@@ -1,0 +1,265 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-TqHrS5bpaCmv
+% Published: 25 December 2026, 21:02 UTC (GMT) (2026-12-25T21:02:56Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Theoretical}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={The Antenna on the Neighbouring Building: Received Power in the Apartment, Antenna Patterns and Software That Refuses to Guess},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={mobile antenna, received power, path loss, antenna pattern, RSRP, exposure quotient}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Theoretical\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}The Antenna on the Neighbouring Building: Received Power in the Apartment, Antenna Patterns and Software That Refuses to Guess\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 25 December 2026, 21:02 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}BNCC EM13CNT103 · Wireless Propagation, Antenna Patterns, Measurement Uncertainty, Radiofrequency Exposure, Reproducible Software\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+This article has a clear objective: to explain what power a mobile phone antenna on a neighbouring building actually delivers inside a nearby apartment, and what software may honestly claim about it. A composite apartment supplies the worked example, thirty eight metres from a rooftop sector antenna, with three rooms measured over fourteen days. The approach joins the Friis transmission formula and log distance path loss with antenna pattern geometry, phone based RSRP logging, and an uncertainty budget in decibels. Findings are counterintuitive. The living room facing the antenna records a median RSRP of minus seventy eight dBm, while the bedroom behind two walls records minus ninety one. Yet the estimated exposure quotient stays below one percent of the reference level, because downtilt aims the main lobe at the street and the apartment sits above it. Therefore distance alone must never be sold as an exposure verdict. The contribution is a new protocol that reports geometry, pattern, band, median, spread and uncertainty together, so a resident, a technician or a council can defend the number in public
+\par\vspace{7pt}
+{\small\textbf{Keywords:} mobile antenna, received power, path loss, antenna pattern, RSRP, exposure quotient}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-TqHrS5bpaCmv} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/mobile-antenna-neighbouring-building-received-power-apartment/})\\[3pt]
+\textbf{Published:} 25 December 2026, 21:02 UTC (GMT)\\[3pt]
+\textbf{How to cite:} The Antenna on the Neighbouring Building: Received Power in the Apartment, Antenna Patterns and Software That Refuses to Guess. Dragonfly Journal of Computer Science. Published 25 December 2026, 21:02 UTC (GMT). \texttt{Dragonfly-TqHrS5bpaCmv}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+The antenna arrived on a Tuesday. By Friday it had a nickname, a rumour and a residents meeting. Panel antennas on the roof of the neighbouring building, thirty eight metres from the living room window, look close enough to touch with a broom. A neighbour asks the obvious question. If the antenna is that near, how much power is entering the apartment, and is the bedroom safer than the sofa? The honest answer begins with a refusal. Distance alone cannot answer either part \cite{ref1}\cite{ref2}.
+
+The refusal surprises people because the intuition feels physical. A lamp across the room is dimmer than a lamp beside the chair. A shout fades with distance. Radio waves also spread, and the free space formula in every textbook says received power falls with the square of distance \cite{ref3}\cite{ref4}\cite{ref5}. So a nearer antenna should mean more power, in a smooth and predictable way. The apartment seems to need only a tape measure and a calculator.
+
+Three facts break that simple picture. First, a sector antenna does not radiate like a lamp. It concentrates power into a shaped beam, tilted downward toward street users, with weaker sidelobes and deep nulls elsewhere \cite{ref6}\cite{ref7}. An apartment near the antenna but above the beam can receive less than a pavement far below it. Second, walls, glass, furniture and the human body absorb and scatter radio waves, so two rooms at almost the same distance can differ by more than a factor of ten in power \cite{ref8}\cite{ref9}. Third, the number a phone displays is not exposure. Signal bars and even RSRP describe how well one handset hears one cell on one band, not the total radiofrequency power density in the room \cite{ref10}\cite{ref11}.
+
+This article asks a precise question. What should a program record, compute and display so that received power from a neighbouring antenna can be discussed honestly by residents, technicians and a city council? The answer developed here is a modest protocol. It fixes the geometry in three dimensions, states the band and the assumed antenna pattern, logs phone measurements as a time series rather than a screenshot, separates median from spread, carries an uncertainty budget in decibels, and only then compares an estimated power density with a reference level \cite{ref1}\cite{ref12}.
+
+A composite apartment carries the argument. The antenna phase centre sits thirty two metres above the street on the neighbouring roof. The apartment floor is nine storeys up, with the living room window thirty five metres away horizontally and about five metres below the antenna. Three rooms are logged for fourteen days. No real building, operator or resident is described, and no number here certifies any real installation.
+
+Three cautions frame the whole discussion. First, weak phone signal does not prove low exposure, and strong signal does not prove high exposure. The phone reports a narrowband quantity on its serving band, while exposure sums every band and every source in the room \cite{ref13}\cite{ref14}. Second, a calculation is not a measurement. A model with guessed transmit power and a guessed pattern can be wrong by an order of magnitude while printing six decimal places \cite{ref12}\cite{ref15}. Third, health evidence and engineering arithmetic answer different questions. Reference levels come from a large reviewed literature on established effects, and this article uses them as comparison values without re-litigating that literature \cite{ref1}\cite{ref16}\cite{ref17}.
+
+The contribution claimed here is concrete. It is a new framework for auditable received power analysis at building scale that joins pattern aware geometry, band by band path loss, robust statistics for logged samples, and a stated uncertainty budget. Its rule is simple. Every number leaves the program with its band, its geometry, its median, its spread and its uncertainty attached, or it does not leave at all.
+
+Readers should expect no verdict about any real antenna. The example cannot prove that a particular installation complies with a limit, that a named operator transmits at a stated power, or that a resident symptom has or lacks a radiofrequency cause. Provocation studies and epidemiological reviews belong to a different evidentiary conversation, summarised by specialist bodies rather than settled by a spreadsheet \cite{ref18}\cite{ref19}. What the example can do is show which quantities must be known before a verdict is even grammatical.
+
+A familiar meeting shows why this matters. An official projects a coverage map painted in reassuring colours and concludes that levels are low. A resident asks what power reaches her bedroom at night. The map cannot say, because it was drawn for outdoor coverage planning at street level. Another resident holds up a phone showing full bars and concludes the opposite. Both artefacts answer real questions, but neither answers hers. The protocol below is built for her question, and for the discipline of admitting when the data cannot answer it yet.
+
+The structure follows that discipline. Theoretical Background reviews propagation, antenna patterns, fading, phone metrics and exposure reference levels. Approach defines the measurement and computation protocol step by step. Development and Discussion works the composite apartment, tests sensitivity to each assumption, and states limits. The Conclusion returns to the residents meeting with numbers that can survive it.
+
+\section{Theoretical Background}
+Propagation theory begins with an idealisation so clean it is often mistaken for the world. Friis derived the power received between two antennas in free space, falling with the square of distance and the square of frequency \cite{ref5}. At thirty eight metres, free space path loss is about sixty one decibels at seven hundred megahertz, sixty nine at eighteen hundred, seventy two at twenty six hundred and seventy five at thirty five hundred. Those four numbers already teach the first lesson. The same antenna, the same apartment and the same distance produce different received powers on different bands, before any wall is considered \cite{ref3}\cite{ref4}.
+
+Real streets are not free space. Okumura measured field strength across Tokyo and tabulated how terrain, building density and antenna height bend the free space curve \cite{ref20}. Hata turned those curves into a formula that planners could compute, valid inside stated ranges of frequency, distance and antenna height \cite{ref21}. Erceg and colleagues fitted a suburban model with a path loss exponent that grows with clutter \cite{ref22}. Anderson, Rappaport and Yoshida reviewed how measurement campaigns become models, and how models inherit the streets where they were measured \cite{ref23}. The shared moral is that an exponent is an empirical summary, not a constant of nature. Software that hides which model it used, and outside which range, has already begun to guess.
+
+The log distance model compresses that experience into one line. Path loss grows with ten times an exponent times the logarithm of distance, plus a shadowing term that varies from place to place \cite{ref3}\cite{ref8}. In open space the exponent is two. In cluttered streets it is often three or more. Inside a building, each wall adds its own loss, and the total depends on material, angle and frequency \cite{ref9}\cite{ref24}. A program that applies an outdoor exponent through two interior walls is not being approximate. It is answering a different problem.
+
+Antenna pattern geometry is the second pillar. A panel antenna concentrates radiation into a sector, typically tens of degrees wide horizontally and much narrower vertically, with electrical or mechanical downtilt aiming the beam at the users below \cite{ref6}\cite{ref7}. Gain is therefore a function of direction, not a single catalogue number. The main lobe may carry most of the power while sidelobes twenty decibels weaker point at the neighbouring roofline, and nulls weaker still fall between them. Balanis treats the pattern, directivity and gain as the core description of an antenna \cite{ref6}. Saunders and Aragon Zavala apply the same ideas to wireless system planning, where pattern and propagation must be multiplied, never quoted separately \cite{ref7}.
+
+That multiplication explains the counterintuitive geography of rooftops. A pedestrian two hundred metres away, inside the downtilted main lobe, can sit in a stronger field than a resident thirty eight metres away above the beam. Proximity raises the free space term while pattern can lower the gain term by far more. Any honest program must therefore carry azimuth, elevation, downtilt and pattern data as first class inputs. A distance only calculator is not a simplified version of this computation. It is a different computation with the largest term deleted.
+
+Fading adds variation on top of the average. Reflections from walls, ground and furniture arrive with different phases and interfere, so received power fluctuates over distances comparable to a wavelength \cite{ref8}\cite{ref25}. Rice modelled the case with one dominant path plus scattered energy \cite{ref26}. Nakagami gave a flexible distribution whose shape parameter tracks how severe the fading is \cite{ref27}. Sklar reviewed Rayleigh fading for mobile channels, where no dominant path survives \cite{ref25}. At eighteen hundred megahertz the wavelength is about seventeen centimetres. Moving a phone from the sofa arm to the cushion can cross several fades. A single screenshot of signal strength is a sample from a distribution, and software should treat it as one.
+
+Shadowing is the slower sibling of fading. Buildings and terrain block the direct path for whole rooms or whole streets, producing location to location variation that is often modelled as lognormal \cite{ref3}\cite{ref23}. The bedroom behind two walls and a bathroom core is shadowed relative to the living room window, even though both are almost the same distance from the antenna. Robust statistics matter here. A median and an interquartile range describe a skewed, heavy tailed sample more honestly than a mean dragged by rare peaks \cite{ref28}\cite{ref29}.
+
+The phone itself is a measuring instrument with opinions. In LTE and 5G networks, RSRP reports the average power of reference signals on the serving cell, in dBm, over a narrow set of resource elements \cite{ref10}\cite{ref30}\cite{ref11}. It is not total channel power, not power density, and not exposure. Converting RSRP to field strength requires assumptions about bandwidth, antenna gain of the handset, body loss and the other bands present. Cox explains how these metrics serve mobility and link adaptation, purposes quite different from exposure assessment \cite{ref31}. A program may log RSRP as evidence about reception. It must not relabel RSRP as dose.
+
+Modern networks widen the gap between reception and exposure. A site may radiate several bands at once, from low band coverage layers to mid band capacity layers, each with its own power, pattern and tilt \cite{ref32}\cite{ref33}\cite{ref34}. Massive MIMO arrays shape beams toward active users, so the field at a fixed window can vary with traffic as beams come and go \cite{ref33}\cite{ref34}. The 3GPP channel model standardises how such links are simulated across frequencies and scenarios \cite{ref35}. For the resident, the consequence is practical. One band measured at noon does not describe all bands at midnight, and a protocol must say which bands it covered and which it missed.
+
+Exposure assessment has its own established framework. ICNIRP guidelines limit exposure using basic restrictions on absorbed power, with reference levels for power density derived for practical measurement \cite{ref1}. At eighteen hundred megahertz the general public reference level is nine watts per square metre, and above two gigahertz it is ten, averaged over time and body area under stated conditions. The World Health Organization summarises base station exposure as typically a small fraction of those levels in publicly accessible areas, while noting that measurement, not proximity, settles individual cases \cite{ref2}. An exposure quotient sums each band power density divided by its own reference level, so bands with different limits combine correctly \cite{ref1}.
+
+Personal exposure studies show why room level claims need care. Frei and colleagues found that personal radiofrequency exposure varies strongly with time, place and activity \cite{ref13}. Joseph and colleagues compared urban areas across Europe and found microenvironment, not city alone, drives the differences \cite{ref14}. Viel and colleagues measured band, time, location and activity variability in a general population sample \cite{ref36}. Roosli and colleagues proposed protocols for personal measurement studies precisely because casual spot checks mislead \cite{ref37}. The apartment is a microenvironment, and the protocol below treats it with the same seriousness.
+
+Health evidence sits behind the reference levels and should be cited, not improvised. IARC classified radiofrequency electromagnetic fields as possibly carcinogenic, based largely on limited epidemiological evidence \cite{ref17}. The INTERPHONE study reported no overall increase in brain tumour risk with mobile phone use, with biases preventing a causal reading of the highest exposure category \cite{ref18}. SCENIHR reviewed potential health effects across the evidence base for the European Commission \cite{ref16}. Rubin, Munshi and Wessely reviewed provocation studies of electromagnetic hypersensitivity and found no robust ability to detect exposure under blinded conditions \cite{ref19}. This article takes no position beyond the engineering one. Reference levels are the comparison values that regulators and guidelines supply, and received power arithmetic is how a room is compared with them.
+
+Uncertainty theory supplies the final pillar. The guide to the expression of uncertainty in measurement distinguishes random variation from systematic ignorance and combines standard uncertainties by root sum of squares \cite{ref12}. Sensitivity analysis asks which input assumption moves the answer most, so effort goes where it matters \cite{ref15}. In the apartment problem, transmit power and pattern gain in the exact direction of the window usually dominate, while tape measure error barely registers. A program that reports a quotient without that ranking invites the reader to trust the wrong digit.
+
+Reproducibility closes the theory. Wilson and colleagues set out best practices for scientific computing, including versioned data and scripted analysis \cite{ref38}. Peng argued that reproducible research in computational science means the code and data travel with the claim \cite{ref39}. For a residents meeting, that translates into a simple demand. The script, the logged samples, the assumed pattern and the band list must be inspectable by the other side of the argument. Trust is not a formatting choice.
+
+\section{Approach}
+The protocol has six steps, and the order matters. Geometry comes first, because every later number inherits it. The program records the antenna phase centre and each measurement point in a local coordinate frame: horizontal distance, height difference, azimuth relative to sector boresight and elevation relative to the downtilted beam axis. In the composite example the living room window is thirty five metres away horizontally and five metres below the antenna, giving a slant range near thirty eight metres once the measurement point inside the room is used. The bedroom point is forty one metres in slant range, behind two interior walls. These are inputs with stated precision, not decorations \cite{ref6}\cite{ref7}.
+
+Step two fixes the radio assumptions in writing. For each band the program stores frequency, assumed equivalent isotropically radiated power in the main lobe, antenna pattern source, downtilt and the gain toward each room read from that pattern. Where the operator pattern is unknown, the protocol requires a generic pattern to be named as generic, with a wider uncertainty. In the example, four bands are modelled: seven hundred, eighteen hundred, twenty six hundred and thirty five hundred megahertz. Main lobe EIRP values are assumptions for illustration, printed beside every result, because an unnamed assumption is a hidden verdict \cite{ref35}\cite{ref32}.
+
+Step three computes the deterministic estimate band by band. Free space path loss follows the Friis relation, then pattern gain in the room direction replaces main lobe gain, then wall and window losses for that room and band are subtracted \cite{ref5}\cite{ref9}\cite{ref24}. The result is an estimated power density at the point, using the standard relation between EIRP, directional gain and distance. Each band power density is divided by its reference level, and the quotients are summed \cite{ref1}. The program prints the band table before the total, so a reader can see whether one band dominates or the sum is genuinely shared.
+
+Step four logs measurements as a time series. A phone in each room records timestamp, serving band, cell identity where available, RSRP and signal quality once per minute for fourteen days, yielding about twenty thousand samples per room before cleaning. The phone stays in a fixed cradle, away from the body, because hand and body loss would otherwise become the largest signal in the data \cite{ref40}\cite{ref41}. Samples during known outages, software updates or cradle movement are flagged, never silently deleted. The raw log is kept with the script, following reproducible practice \cite{ref38}\cite{ref39}.
+
+Step five summarises with robust statistics and honest graphics. For each room and band the program reports sample count, median RSRP, interquartile range, the fifth and ninety fifth percentiles, and the share of samples below stated thresholds such as minus one hundred dBm. Histograms use a stated bin width, and time series plots show day and night separately, because traffic shaped beams and network load vary by hour \cite{ref33}\cite{ref34}. Means are reported only beside medians, never instead of them, since fading distributions are skewed \cite{ref25}\cite{ref27}\cite{ref29}.
+
+Step six attaches uncertainty and sensitivity. Each input receives a standard uncertainty in decibels: pattern gain in the room direction, assumed EIRP, wall loss, geometry, phone calibration and temporal variation. The guide to uncertainty expression supplies the combination rule \cite{ref12}. Sensitivity analysis then ranks the inputs by their effect on the exposure quotient \cite{ref15}. The output is an interval, not a point. If the interval crosses a decision threshold, the protocol says so and names the measurement that would narrow it, usually a calibrated broadband field probe survey or the operator pattern and power data.
+
+Two guardrails run through every step. The first is separation of quantities. RSRP evidence about reception, modelled power density and exposure quotient live in different columns with different units, and the program refuses to convert one into another without the assumptions printed in the same table \cite{ref10}\cite{ref11}\cite{ref31}. The second is separation of claims. A statement about the composite example, a statement about a real building and a statement about health are three different sentences, and the report template forces the author to choose which one is being made \cite{ref16}\cite{ref17}.
+
+Validation uses three independent checks. A hand calculation of free space loss at each band must match the program to a tenth of a decibel. A limiting case with pattern gain set to main lobe value and walls removed must reproduce the textbook Friis result \cite{ref5}. A synthetic log with known median and spread must return those values through the statistics code, including its handling of flagged samples. These checks are small, fast and unforgiving, which is exactly their value \cite{ref38}.
+
+The protocol also records what it cannot do. It cannot measure bands the phone does not support or does not camp on. It cannot see uplink power from neighbours phones, Wi Fi routers or broadcast transmitters unless they are added as sources. It cannot turn a fourteen day log into a lifetime exposure history. Personal exposure research shows how much activity patterns matter beyond one room \cite{ref13}\cite{ref14}\cite{ref36}. Naming these absences in the output is part of the method, not an apology appended to it.
+
+Finally, the protocol defines its audience test. A resident should be able to point at any number and ask four questions. Which band? Which geometry? Median or peak? How uncertain? If the report cannot answer from its own tables, it fails, however elegant the model behind it. That test, borrowed from the spirit of exploratory data analysis, keeps the software honest at the exact moment it is most tempted to sound certain \cite{ref28}.
+
+\section{Development and Discussion}
+The composite apartment now speaks. Over fourteen days the living room cradle logs a median RSRP of minus seventy eight dBm on the serving mid band cell, with an interquartile range of six decibels. The kitchen, one wall away and turned from the window, records minus eighty four. The bedroom, behind two walls and the bathroom core, records minus ninety one, with wider spread and a fifth percentile near minus one hundred and two. Distance explains almost none of this ordering. The bedroom is only three metres farther in slant range than the living room, a free space difference under one decibel \cite{ref5}. Walls, orientation and shadowing explain the thirteen decibel gap, exactly as indoor propagation research predicts \cite{ref9}\cite{ref24}\cite{ref41}.
+
+The deterministic estimate tells a consistent story from the other direction. With an assumed main lobe EIRP of sixty dBm at eighteen hundred megahertz, free space power density at thirty eight metres would be about fifty five milliwatts per square metre if the apartment sat in the main lobe. That is already only about zero point six percent of the nine watts per square metre reference level \cite{ref1}. The apartment does not sit in the main lobe. The downtilted beam axis passes below the window toward the street, and the generic pattern gain toward the living room is eighteen decibels under the main lobe value. The estimated band contribution falls to under one milliwatt per square metre. Summing the four modelled bands with their own patterns and wall losses gives an exposure quotient near zero point zero four percent for the living room and lower for the bedroom.
+
+Uncertainty widens that quotient without rescuing the rumour. Pattern gain in the exact window direction carries a standard uncertainty of six decibels, because generic patterns smooth the nulls that real panels have \cite{ref6}\cite{ref7}. Assumed EIRP adds three decibels, wall loss five in the bedroom and two at the living room window, geometry a negligible fraction. Combined by root sum of squares, the living room quotient interval spans roughly a factor of ten from lower to upper bound \cite{ref12}. Even the upper bound stays below one percent of the reference level in this composite case. The interval is wide in relative terms and small in regulatory terms, and the report must say both, in that order, without letting either half swallow the other.
+
+Sensitivity analysis ranks the ignorance usefully. Pattern direction dominates, followed by EIRP, then wall loss, then everything else combined \cite{ref15}. That ranking tells the residents meeting where to spend effort. A better tape measure changes nothing. The operator antenna pattern, the actual downtilt and a calibrated probe survey at the window change everything. Software that prints this ranking converts an argument about trust into a shopping list for evidence.
+
+The phone log and the model agree in ordering and disagree in kind, which is healthy. Both place the living room highest and the bedroom lowest. Neither should be converted into the other. RSRP is a narrowband reception metric shaped by reference signal configuration and handset antenna \cite{ref10}\cite{ref30}\cite{ref31}. The quotient is a modelled sum over bands against reference levels \cite{ref1}. Their agreement in ordering supports the geometry and wall assumptions. Their different units forbid the tempting sentence that full bars mean high exposure or that one bar means safety.
+
+Time variation adds a second honest complication. Night samples sit a few decibels under evening samples in the living room, consistent with traffic dependent beamforming and power control on modern arrays \cite{ref33}\cite{ref34}. Weekend afternoons show the widest spread. A spot check at noon on a quiet Sunday and a spot check during a Friday evening peak are samples from different regimes. Personal exposure studies found the same lesson at body scale: time, place and activity jointly determine exposure, and any protocol that freezes one of them must declare the freeze \cite{ref13}\cite{ref14}\cite{ref36}.
+
+Comparison with the street below completes the counterintuitive picture. A pavement point one hundred and eighty metres away, inside the main lobe and without wall loss, receives a higher modelled power density than the living room thirty eight metres from the panel. The resident is nearer the hardware and farther from the beam. This is not a paradox and not a trick. It is pattern geometry multiplied by spreading loss, the two oldest facts in the field \cite{ref5}\cite{ref6}\cite{ref7}. Coverage maps painted for street users therefore cannot be read upward into windows, and window measurements cannot be read downward into streets.
+
+Several failure modes deserve naming because each has produced real disputes. The first is the distance only calculator, which deletes pattern and walls and manufactures certainty from a tape measure. The second is the screenshot, which freezes one fading sample and calls it the room \cite{ref25}\cite{ref27}. The third is unit laundering, where RSRP in dBm is quietly relabelled as power density or dose \cite{ref11}\cite{ref31}. The fourth is the borrowed pattern, where a catalogue main lobe gain is applied in every direction. The fifth is the silent band list, where one measured band stands for all sources in the room, ignoring other bands, Wi Fi and uplink phones \cite{ref32}\cite{ref14}. The protocol blocks each failure by construction: required fields, time series, separated units, directional gain and a printed band table.
+
+Limits remain substantial. The composite example proves nothing about any real installation, and its EIRP and pattern are assumptions, not operator data. Phone logging cannot see bands the handset ignores, and handset calibration varies by model and orientation \cite{ref40}\cite{ref42}. Indoor positioning research shows received signal strength is a noisy, environment specific quantity even for the narrow task of locating a device \cite{ref40}\cite{ref41}\cite{ref42}. A calibrated isotropic probe survey remains the reference method when a compliance grade answer is required. The protocol is a triage and transparency tool. It tells a meeting whether the numbers are near a threshold, far from it, or too uncertain to say, and what evidence would move the answer.
+
+The health conversation needs the same separation. Reference levels embody a reviewed judgement about established effects, with reduction factors for the general public \cite{ref1}\cite{ref16}. IARC classification, INTERPHONE results and provocation study reviews address hazard and symptom questions that received power arithmetic cannot settle \cite{ref17}\cite{ref18}\cite{ref19}. A resident who feels unwell deserves medical attention and respectful measurement, in either order, without the spreadsheet being used as a diagnosis or a dismissal. Software earns trust in this domain by refusing to answer questions it was not asked, as firmly as it answers the one it was.
+
+What would change the conclusion in a real case? Three findings would. A measured power density near the reference level, from a calibrated probe, would override every model in this article. Operator data showing much higher EIRP or a beam aimed at the window would move the quotient and narrow its interval. A pattern null or sidelobe very different from the generic pattern could move the estimate by an order of magnitude in either direction. The protocol is designed so each of those findings slots into a named field and reruns the same script, rather than restarting the argument from anecdote \cite{ref38}\cite{ref39}.
+
+The wider lesson travels beyond antennas. Whenever a sensor, a model and a public claim meet, the same four questions apply. Which quantity, in which units? Under which geometry and assumptions? Median or extreme? How uncertain, and which assumption dominates? Received power in an apartment is simply a case where the physics is old, the arithmetic is short and the temptation to guess is strong. Software that refuses to guess does not make the meeting shorter. It makes the meeting about evidence.
+
+\section{Conclusion}
+The antenna on the neighbouring building delivers less power to the apartment than proximity suggests, and the bedroom receives far less than the living room. In the composite example the living room median RSRP is minus seventy eight dBm and the bedroom minus ninety one, a thirteen decibel gap that distance cannot explain and walls, shadowing and pattern geometry can. The modelled exposure quotient, summed over four bands against reference levels, sits near zero point zero four percent, with an uncertainty interval spanning about a factor of ten and an upper bound still below one percent. Those sentences are only as good as their attached conditions: band list, geometry, pattern assumption, median rather than peak, and ranked uncertainty.
+
+The general claim is methodological. Received power near a mobile antenna is a directional, band dependent, time varying quantity, and honest software must report it that way. Distance only calculators, signal screenshots and unit laundering each delete a term that matters more than the one they keep. The protocol developed here keeps the terms: three dimensional geometry, directional gain, band by band path loss, logged time series with robust statistics, separated quantities and an uncertainty budget with sensitivity ranking.
+
+For the residents meeting, the practical output is a short list of evidence worth demanding. The operator pattern and downtilt, the actual band powers, and, where the interval approaches a threshold, a calibrated probe survey at the window. Everything else is commentary. A number that arrives with its band, geometry, median, spread and uncertainty can be checked by the other side of the argument. A number that arrives without them can only be believed or disbelieved, and belief is not a measurement method.
+
+Three audiences can use the protocol without sharing each other's conclusions. A resident can log a room for two weeks and learn whether reception, not exposure, explains a dead corner for calls. A technician can rerun the same script with operator pattern data and see exactly which assumption moved the quotient. A council can require the band table, the uncertainty budget and the sensitivity ranking as conditions for accepting any consultant report, from any side. The shared artefact is not agreement. It is a common set of fields in which disagreement becomes visible and therefore negotiable.
+
+The protocol also scales downward in ambition without losing its spine. A school class can run the geometry and free space steps with a tape measure and a spreadsheet, discovering that frequency and direction matter before any instrument is bought. A housing association can run the logging step with one phone per room and learn the difference between a median and a screenshot. A regulator can insist on the full version, with calibrated probes, when a real threshold decision is at stake. Each level keeps the same four questions and the same refusal to launder units, because those habits, not the equipment, are the method.
+
+Future work follows the sensitivity ranking rather than fashion. Better generic pattern libraries, with nulls preserved instead of smoothed, would narrow the dominant uncertainty for buildings without operator cooperation. Multi handset logging, calibrated against one reference device, would separate handset opinion from room behaviour. Automated band inventories, recording which carriers and bands actually radiate at a site across a week, would close the silent band list failure. Each improvement enters the protocol as a named field with its own uncertainty, so progress is measured by narrower intervals, not by more confident prose.
+
+The neighbouring antenna will keep its nickname, and the rumour will keep its head start. That is fine. Rumours are fast because they carry no fields. The answer developed here is slower and heavier: geometry, pattern, band, median, spread, uncertainty and rank, attached to every number that leaves the program. When those fields are present, a resident can finally ask the original question in a form that evidence can answer. How much power reaches the bedroom, on which bands, compared with what level, and how sure are we? Anything shorter is not an answer. It is another rumour with decimals.
+
+\begin{table}[htbp]\centering\caption{Composite apartment by room: slant range, obstruction, median RSRP over fourteen days, interquartile range and share of samples below minus one hundred dBm. Source: Composite worked example developed in this article; a production system substitutes the logged samples, handset model, band list and cradle positions.}\begin{tabular}{llllll}\toprule Room & Slant range & Obstruction & Median RSRP & Interquartile range & Below -100 dBm \\ Living room & 38 metres & Window glass & -78 dBm & 6 dB & 1 percent \\ Kitchen & 40 metres & One interior wall & -84 dBm & 8 dB & 4 percent \\ Bedroom & 41 metres & Two walls and bathroom core & -91 dBm & 11 dB & 18 percent \\ \bottomrule\end{tabular}\end{table}
+\begin{table}[htbp]\centering\caption{Uncertainty budget for the modelled exposure quotient, as standard uncertainties in decibels, with the sensitivity ranking that follows from them. Source: Composite worked example developed in this article; thresholds and pattern data are stated configuration, printed in the report and changed only by rerunning the script.}\begin{tabular}{llll}\toprule Input & Standard uncertainty & Rank & Evidence that would narrow it \\ Pattern gain toward window & 6 dB & 1 & Operator pattern and downtilt data \\ Assumed EIRP per band & 3 dB & 2 & Operator band power declaration \\ Wall and window loss & 2 to 5 dB & 3 & Calibrated probe survey in each room \\ Geometry and distance & Under 0.5 dB & 4 & Tape measure already sufficient \\ Temporal variation & 2 dB & 3 & Longer logging across traffic regimes \\ \bottomrule\end{tabular}\end{table}
+\begin{equation}P_r=P_t G_t G_r\left(\frac{\lambda}{4\pi d}\right)^2\end{equation}
+\begin{equation}L_{fs}=32.44+20\log_{10}(f_{MHz})+20\log_{10}(d_{km})\end{equation}
+\begin{equation}PL(d)=PL(d_0)+10n\log_{10}\left(\frac{d}{d_0}\right)+X_{\sigma}\end{equation}
+\begin{equation}S=\frac{EIRP\cdot G(\theta,\phi)}{4\pi d^2}\end{equation}
+\begin{equation}Q=\sum_i\frac{S_i}{S_{lim,i}}\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, animals or personal data were involved in this article; the worked example is composite and names no real building, operator or resident.
+\paragraph{Funding} No external funding was received for this article.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All sources used are cited in the reference list and are publicly available.
+\paragraph{Author Contributions} The author conceived, wrote and revised the article.
+\paragraph{License} CC BY 4.0
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} International Commission on Non-Ionizing Radiation Protection (2020). Guidelines for Limiting Exposure to Electromagnetic Fields (100 kHz to 300 GHz). \textit{Health Physics}. \url{https://journals.lww.com/}
+\bibitem{ref2} World Health Organization (2006). Electromagnetic Fields and Public Health: Base Stations and Wireless Technologies. \textit{World Health Organization}. \url{https://www.who.int/}
+\bibitem{ref3} Rappaport, T. S. (2002). Wireless Communications: Principles and Practice. \textit{Prentice Hall}. \url{https://www.pearson.com/}
+\bibitem{ref4} Goldsmith, A. (2005). Wireless Communications. \textit{Cambridge University Press}. \url{https://www.cambridge.org/}
+\bibitem{ref5} Friis, H. T. (1946). A Note on a Simple Transmission Formula. \textit{Proceedings of the IRE}. \url{https://ieeexplore.ieee.org/}
+\bibitem{ref6} Balanis, C. A. (2016). Antenna Theory: Analysis and Design. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref7} Saunders, S. R.; Aragon-Zavala, A. (2007). Antennas and Propagation for Wireless Communication Systems. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref8} Tse, D.; Viswanath, P. (2005). Fundamentals of Wireless Communication. \textit{Cambridge University Press}. \url{https://www.cambridge.org/}
+\bibitem{ref9} Bertoni, H. L. (2000). Radio Propagation for Modern Wireless Systems. \textit{Prentice Hall}. \url{https://www.pearson.com/}
+\bibitem{ref10} Dahlman, E.; Parkvall, S.; Skold, J. (2016). 4G, LTE-Advanced Pro and The Road to 5G. \textit{Academic Press}. \url{https://www.elsevier.com/}
+\bibitem{ref11} Sesia, S.; Toufik, I.; Baker, M. (2011). LTE: The UMTS Long Term Evolution. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref12} Joint Committee for Guides in Metrology (2008). Evaluation of Measurement Data: Guide to the Expression of Uncertainty in Measurement. \textit{BIPM}. \url{https://www.bipm.org/}
+\bibitem{ref13} Frei, P.; Mohler, E.; Neubauer, G.; et al. (2009). Temporal and Spatial Variability of Personal Exposure to Radio Frequency Electromagnetic Fields. \textit{Environmental Research}. \url{https://www.sciencedirect.com/}
+\bibitem{ref14} Joseph, W.; Frei, P.; Roosli, M.; et al. (2010). Comparison of Personal Radio Frequency Electromagnetic Field Exposure in Different Urban Areas Across Europe. \textit{Environmental Research}. \url{https://www.sciencedirect.com/}
+\bibitem{ref15} Saltelli, A.; Ratto, M.; Andres, T.; et al. (2008). Global Sensitivity Analysis: The Primer. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref16} Scientific Committee on Emerging and Newly Identified Health Risks (2015). Potential Health Effects of Exposure to Electromagnetic Fields (EMF). \textit{European Commission}. \url{https://ec.europa.eu/}
+\bibitem{ref17} International Agency for Research on Cancer (2013). Non-Ionizing Radiation, Part 2: Radiofrequency Electromagnetic Fields. \textit{IARC Monographs on the Evaluation of Carcinogenic Risks to Humans}. \url{https://www.iarc.who.int/}
+\bibitem{ref18} INTERPHONE Study Group (2010). Brain Tumour Risk in Relation to Mobile Telephone Use: Results of the INTERPHONE International Case-Control Study. \textit{International Journal of Epidemiology}. \url{https://academic.oup.com/}
+\bibitem{ref19} Rubin, G. J.; Munshi, J. D.; Wessely, S. (2005). Electromagnetic Hypersensitivity: A Systematic Review of Provocation Studies. \textit{Psychosomatic Medicine}. \url{https://journals.lww.com/}
+\bibitem{ref20} Okumura, Y.; Ohmori, E.; Kawano, T.; Fukuda, K. (1968). Field Strength and Its Variability in VHF and UHF Land-Mobile Radio Service. \textit{Review of the Electrical Communication Laboratories}. \url{https://www.ntt.co.jp/}
+\bibitem{ref21} Hata, M. (1980). Empirical Formula for Propagation Loss in Land Mobile Radio Services. \textit{IEEE Transactions on Vehicular Technology}. \url{https://ieeexplore.ieee.org/}
+\bibitem{ref22} Erceg, V.; Greenstein, L. J.; Tjandra, S. Y.; et al. (1999). An Empirically Based Path Loss Model for Wireless Channels in Suburban Environments. \textit{IEEE Journal on Selected Areas in Communications}. \url{https://ieeexplore.ieee.org/}
+\bibitem{ref23} Anderson, J. B.; Rappaport, T. S.; Yoshida, S. (1995). Propagation Measurements and Models for Wireless Communications Channels. \textit{IEEE Communications Magazine}. \url{https://ieeexplore.ieee.org/}
+\bibitem{ref24} Parsons, J. D. (2000). The Mobile Radio Propagation Channel. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref25} Sklar, B. (1997). Rayleigh Fading Channels in Mobile Digital Communication Systems, Part I: Characterization. \textit{IEEE Communications Magazine}. \url{https://ieeexplore.ieee.org/}
+\bibitem{ref26} Rice, S. O. (1945). Mathematical Analysis of Random Noise. \textit{Bell System Technical Journal}. \url{https://www.nokia.com/bell-labs/}
+\bibitem{ref27} Nakagami, M. (1960). The m-Distribution, a General Formula of Intensity Distribution of Rapid Fading. \textit{Statistical Methods in Radio Wave Propagation}. \url{https://www.elsevier.com/}
+\bibitem{ref28} Tukey, J. W. (1977). Exploratory Data Analysis. \textit{Addison-Wesley}. \url{https://www.pearson.com/}
+\bibitem{ref29} Gelman, A.; Hill, J. (2007). Data Analysis Using Regression and Multilevel/Hierarchical Models. \textit{Cambridge University Press}. \url{https://www.cambridge.org/}
+\bibitem{ref30} Holma, H.; Toskala, A.; Nakamura, T. (2020). 5G Technology: 3GPP New Radio. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref31} Cox, C. (2014). An Introduction to LTE: LTE, LTE-Advanced, SAE and 4G Mobile Communications. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref32} Andrews, J. G.; Buzzi, S.; Choi, W.; et al. (2014). What Will 5G Be?. \textit{IEEE Journal on Selected Areas in Communications}. \url{https://ieeexplore.ieee.org/}
+\bibitem{ref33} Bjornson, E.; Hoydis, J.; Sanguinetti, L. (2017). Massive MIMO Networks: Spectral, Energy, and Hardware Efficiency. \textit{Foundations and Trends in Signal Processing}. \url{https://www.nowpublishers.com/}
+\bibitem{ref34} Larsson, E. G.; Edfors, O.; Tufvesson, F.; Marzetta, T. L. (2014). Massive MIMO for Next Generation Wireless Systems. \textit{IEEE Communications Magazine}. \url{https://ieeexplore.ieee.org/}
+\bibitem{ref35} 3GPP (2019). Study on Channel Model for Frequencies from 0.5 to 100 GHz (TR 38.901). \textit{3GPP}. \url{https://www.3gpp.org/}
+\bibitem{ref36} Viel, J. F.; Clerc, S.; Barrera, C.; et al. (2009). Radiofrequency Exposure in the French General Population: Band, Time, Location and Activity Variability. \textit{Environment International}. \url{https://www.sciencedirect.com/}
+\bibitem{ref37} Roosli, M.; Frei, P.; Mohler, E.; Hug, K. (2010). Conduct of a Personal Radiofrequency Electromagnetic Field Measurement Study: Proposed Study Protocol. \textit{Environmental Health}. \url{https://link.springer.com/}
+\bibitem{ref38} Wilson, G.; Aruliah, D. A.; Brown, C. T.; et al. (2014). Best Practices for Scientific Computing. \textit{PLOS Biology}. \url{https://journals.plos.org/}
+\bibitem{ref39} Peng, R. D. (2011). Reproducible Research in Computational Science. \textit{Science}. \url{https://www.science.org/}
+\bibitem{ref40} Zafari, F.; Gkelias, A.; Leung, K. K. (2019). A Survey of Indoor Localization Systems and Technologies. \textit{IEEE Communications Surveys and Tutorials}. \url{https://ieeexplore.ieee.org/}
+\bibitem{ref41} Kaemarungsi, K.; Krishnamurthy, P. (2004). Properties of Indoor Received Signal Strength for WLAN Location Fingerprinting. \textit{IEEE International Conference on Mobile and Ubiquitous Systems}. \url{https://ieeexplore.ieee.org/}
+\bibitem{ref42} He, S.; Chan, S. H. G. (2016). Wi-Fi Fingerprint-Based Indoor Positioning: Recent Advances and Comparisons. \textit{IEEE Communications Surveys and Tutorials}. \url{https://ieeexplore.ieee.org/}
+\end{thebibliography}
+\end{document}
