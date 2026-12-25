@@ -1,0 +1,363 @@
+{
+  "slug": "fishers-sketch-map-rocks-currents-official-nautical-chart",
+  "title": "The Rocks the Chart Does Not Show: Fishers' Sketch Maps, Participatory GIS and Accountable Coastal Data",
+  "language": "en",
+  "article_type": "theoretical",
+  "discipline": "Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-25T20:02:04Z",
+  "bncc": "EM13CHS106",
+  "classification": [
+    "Participatory GIS",
+    "Volunteered Geographic Information",
+    "Local Ecological Knowledge",
+    "Data Governance"
+  ],
+  "abstract": "The objective of this article is to examine how a sketch map drawn by fishers, marking rocks and currents that the official nautical chart does not show, becomes accountable coastal data without losing the knowledge that made it valuable. The approach combines participatory GIS, volunteered geographic information and local ecological knowledge research with a composite worked example. That example follows fourteen fishers, sixty-two marked features and one official chart covering a small fishing coast. The results show that the sketch and the chart disagree in instructive ways. The chart records nineteen of the sixty-two features, while agreement among fishers, georeferencing error and seasonal current behaviour separate strong local evidence from a single memory. A pipeline that stores provenance, agreement, positional uncertainty and access rules beside every rock and current arrow keeps the sketch honest. The conclusion is that participatory GIS should publish uncertainty with the same care as coordinates, reserve confirmed status for independently checked features, and measure success by hazards correctly shared per season. This contribution offers a new framework linking sketch capture, accountable coastal data and community governance.",
+  "keywords": [
+    "sketch map",
+    "participatory GIS",
+    "nautical chart",
+    "local ecological knowledge",
+    "coastal data",
+    "data provenance"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The paper is creased, salt stained and drawn in pencil. A harbour wall anchors one corner. A headland closes the other. Between them, a fisher has marked the rocks that matter, the channel that stays deep at low water and the currents that push a small boat sideways on the way home. Some marks carry names that appear in no gazetteer. Some arrows bend where the official nautical chart shows open blue water. The sketch is not decoration. It is a working instrument, corrected by memory, argument and near misses over many seasons.\n\nThe official chart deserves respect. Hydrographic surveys measure depth with instruments, control position with geodesy and publish dangers under strict standards [1]. Yet a chart is also a selection. Survey lines cost money, so small coasts are surveyed rarely and sometimes long ago. A rock that threatens a deep ship earns a symbol. A rock that threatens a five metre fishing boat at one state of the tide may earn nothing. Currents are harder still, because they change with wind, river flow and season, while a printed arrow pretends to be permanent.\n\nThis gap is the problem addressed here. How can computing take the fishers' sketch seriously without pretending that every pencil mark is a surveyed fact? The question matters for safety, for fisheries management and for the dignity of the people who hold the knowledge. A careless digitisation can do two opposite harms. It can publish a wrong rock position and send a boat toward danger. It can also extract local knowledge, strip away its authors and hand the result to outsiders who never asked permission.\n\nThe challenge is therefore not scanning a drawing. Scanning is easy. The challenge is building a data pipeline that preserves provenance, disagreement and uncertainty from the first pencil line to the final map. Who marked this rock? How many others marked it too? How far might the true position lie from the stored coordinate? At what tide and season does this current arrow hold? Who may see the fishing grounds that the same sketch quietly reveals? A system that cannot answer those questions has digitised the paper and discarded the knowledge.\n\nVolunteered geographic information research has long argued that citizens act as sensors for phenomena that official systems miss [2]. Participatory GIS adds a second claim: the people who supply the knowledge should share control over its representation and use [3]. Local ecological knowledge research adds a third: long practice at sea produces observations that are systematic, even when they are stored as names, stories and routes rather than tables [4]. This article joins the three claims into one computing design.\n\nA composite worked example carries the argument. Fourteen fishers from three landing places draw and correct a shared sketch of one small coast. The sketch holds sixty-two features: thirty-eight rocks, seventeen current arrows and seven channels. The official chart of the same coast records nineteen of those features. The example is invented, but every quantity is stated, so a reader can recompute each ratio and replace the inputs with observed values. Nothing in the example names a real harbour or a real person.\n\nThe contribution is a new framework for accountable coastal data from sketch maps. It treats agreement among fishers as evidence, positional uncertainty as a stored attribute rather than an embarrassment, and access control as part of data quality rather than a legal afterthought. The framework extends participatory GIS practice [3] with explicit status rules: a feature is reported, corroborated or confirmed, and only the last label requires an independent check. That single discipline prevents the most dangerous upgrade in community mapping, the silent promotion of memory into fact.\n\nA small coast makes the stakes concrete. The harbour in the example lands fish for three villages, and most boats draw less than two metres. Their danger list is therefore longer than the shipping list, and their margin for error is thinner. A rock awash at low water may be invisible in chop, silent on the chart and fatal to a hull, an engine or a crew returning tired in the dark. Local names for such rocks often encode the warning itself: the breaker, the widow maker, the teeth. Deleting the name during digitisation deletes part of the safety system.\n\nSchools near such harbours meet the same sketch in another form. A geography class can compare the fishers' drawing with the official chart, measure the scale, debate the silences and learn that cartographic language is a set of choices. That classroom use is welcome, and it needs the same governance: public hazards yes, family grounds no. Teaching with the map while respecting its tiers models exactly the digital citizenship that participatory mapping claims to build.\n\nThere is also an economic geography inside the pencil lines. Channels lead to grounds. Current arrows explain why one ground fishes well after rain and another only in the dry season. A sketch that protects boats also, read carefully, maps livelihood. That double nature is why consent and access tiers belong in the technical design from the first day. Retrofitting privacy onto a published database rarely works, because copies travel faster than apologies.\n\nThe article proceeds in four steps. Theoretical Background reviews volunteered information, participatory mapping, local ecological knowledge and the politics of charts. Approach defines the capture protocol, the data model and the validation criteria. Development and Discussion works the composite example through georeferencing, agreement analysis, chart comparison, current representation, governance and failure modes. Conclusion restates what the sketch can and cannot certify, and what a responsible system must publish beside its coordinates."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Goodchild's citizens as sensors argument reframed the public as a distributed observing system [2]. Millions of people notice floods, potholes, wildlife and hazards that agencies never record. The same argument warns that volunteered observations arrive without the calibration, metadata and quality control of instrument networks. Value and risk therefore grow together. A fisher who crosses a rock garden daily is a superb sensor for that garden. The same fisher, asked to place the rock on a blank coordinate grid, may be off by two hundred metres.\n\nHaklay's comparison of OpenStreetMap with Ordnance Survey data showed that volunteered mapping can approach official quality where contributor density is high [5]. The condition matters. Quality followed the crowd, not the software. On a fishing coast, contributor density means the number of independent fishers who know the same water. Fourteen fishers who learned from one teacher are not fourteen independent sensors. A pipeline must therefore record who learned from whom, or at least who fishes which grounds, before it counts agreement as corroboration.\n\nElwood, Goodchild and Sui insist that volunteered geographic information is also a social practice, shaped by who participates and whose knowledge counts as data [6]. Sui, Elwood and Goodchild collect the same warning at book length: crowdsourced geography redistributes authority, and redistribution can empower or expose [7]. A sketch map session where officials hold the pencil and fishers only answer questions is extraction with better graphics. A session where fishers draw, name, dispute and approve the digital result is a different system, even if the software is identical.\n\nParticipatory GIS grew from that distinction. Dunn reviews participatory GIS as an attempt to make geographic information systems answer to the communities they describe [3]. Rambaldi and colleagues describe participatory spatial information management as communication in both directions, not data collection in one [8]. The practical consequences are concrete. The community decides the legend. The community decides which features are public, which are shared with managers and which stay inside the group. The community can withdraw a feature. Software that lacks those controls fails the theory, however elegant its interface.\n\nLocal ecological knowledge supplies the content that participatory methods carry. Berkes, Colding and Folke describe traditional ecological knowledge as adaptive management knowledge, accumulated through practice and transmitted across generations [4]. Drew shows that such knowledge improves marine conservation when scientists treat it as evidence with its own standards, rather than as anecdote awaiting rescue [9]. Silvano and Valbo-Jorgensen make the fisheries case directly: fishers' knowledge contributes to fish ecology and management beyond the tales that outsiders enjoy hearing [10]. Thornton and Scheer review collaborative engagement between local knowledge and science in marine environments and find the strongest results where both sides can challenge each other [11].\n\nFisheries applications show the pattern in data form. Close and Hall built a GIS protocol for collecting local knowledge in fisheries management planning, with attention to how knowledge is elicited and stored [12]. Lauer and Aswani integrated indigenous ecological knowledge with multispectral image classification for marine habitat mapping in Oceania [13]. In both cases, the computer did not replace local categories with scientific ones. It kept local names and classes as first class data, then related them to other layers. A rock name in the local language is not a label problem. It is an identifier that carries history, ownership of memory and often a warning.\n\nQuality research on volunteered data gives the pipeline its measurement vocabulary. Flanagin and Metzger analyse credibility: users judge volunteered information by source, consistency and corroboration, not by format [14]. Girres and Touya assess OpenStreetMap quality against reference data and separate positional, attribute and completeness errors [15]. Mooney, Corcoran and Winstanley propose quality metrics computed from the volunteered data itself, such as contributor counts and edit history [16]. See and colleagues clarify the boundary between crowdsourcing, citizen science and volunteered geographic information, which matters because each carries different consent expectations [17]. Herfort and colleagues show humanitarian mapping maturing inside OpenStreetMap, with tasking, validation and feedback loops [18].\n\nChart theory adds the necessary suspicion toward the official layer. Harley argues that maps are social constructions, where selection and silence express power [19]. Crampton treats maps as arguments built through communication and visualisation choices [20]. Kitchin and Dodge describe maps as ontogenetic, brought into being through practice each time they are used [21]. None of this makes the nautical chart false. It makes the chart a governed artefact with a survey date, a scale, a purpose and a budget. Comparing sketch and chart is therefore comparing two governed artefacts, not truth against folklore.\n\nHydrographic standards define what the official side can certify. The International Hydrographic Organization S-44 standard specifies survey orders, depth accuracy and feature detection requirements [1]. A chart compiled from an old survey at small scale cannot show every rock a small boat fears, and its silence is not evidence of absence. Fisheries statistics frame the stakes at global scale, with small scale fishers supplying food and livelihoods that official systems chronically undercount [22]. Two further ideas complete the base. The first is that disagreement is a measurement, not a defect. When fishers split over a channel, the split often tracks season, boat draft or home village. Averaging the two lines into one produces a channel nobody uses. Storing both lines, each with its conditions and supporters, preserves the structure of the knowledge. Volunteered information quality research reaches the same point from the opposite direction: conflicting edits signal contested or changing features and deserve flags, not silent resolution [15][16].\n\nThe second idea concerns time. A chart has an edition date, a sketch has a drawing date, and the coast has its own schedule of sand movement, storms and river discharge. Features therefore need validity intervals and review dates, like credentials that expire. A corroborated rock is geology and changes slowly. A channel through sand is a seasonal hypothesis. A current arrow is a conditional claim. One database can hold all three, but only if type, conditions and review rhythm are part of the schema rather than comments in a margin.\n\nThe theoretical base thus converges on one design rule. Store every feature with its source, its agreement, its uncertainty and its access rule, or do not store it at all."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach has five steps, and the order is a safety property. Capture comes before georeferencing, agreement analysis before publication, and governance before any sharing. A team that reverses the order, publishing first and asking consent later, has built a different and worse system. Each step states its criteria in advance, so the worked example can be checked rather than admired.\n\nStep one is sketch capture with provenance. Fishers draw on a printed base that shows only the coastline, the harbour and a scale bar, never the official chart symbols. Showing chart symbols first would anchor memory and hide disagreement. Each feature receives an identifier at birth, the drawer's code, the date, the local name and a free note. Current arrows must carry a season, a tide state and a wind condition, or the form refuses them. A current without conditions is a rumour with an arrowhead. Photographs of the paper sketch are archived unchanged, because the paper remains the primary source when the digital copy is disputed.\n\nStep two is georeferencing with declared error. The team selects control points that exist on both sketch and ground: harbour corners, headland tips, river mouths, a lighthouse base. A thin plate spline or affine transform maps sketch coordinates to geographic coordinates, and the residuals at control points are reported, never hidden. In the worked example, nine control points give a root mean square residual of eighty-five metres. That number travels with every feature as a floor under its positional uncertainty. A rock stored to six decimal places while its transform error is eighty-five metres is false precision, and the data model forbids displaying more precision than the error supports.\n\nStep three is agreement analysis across independent fishers. Each fisher first marks features alone, before any group discussion, so independence is preserved in the data. The system then clusters marks that plausibly denote the same rock or channel, using distance, name similarity and depth notes. Agreement counts distinct fishers, adjusted when two fishers always crew the same boat. Status follows explicit criteria. Reported means one fisher. Corroborated means at least three independent fishers, or two plus a matching chart symbol. Confirmed means an independent check: a depth sounder pass, a drone image at low water, a diver, or a survey record. No vote, however large, promotes a feature to confirmed.\n\nStep four is comparison against the official chart as a separate layer, never as a correction applied silently. Each sketch feature is classified as charted, charted with different position, or uncharted. Each charted danger inside the area is classified as known to fishers, known under another name, or unknown. The comparison produces questions for both sides. An uncharted corroborated rock is a candidate notice to mariners. A charted rock unknown to fourteen fishers may be a chart error, a removed obstruction or a feature outside their grounds. The system records the question and its resolution, with dates.\n\nStep five is governed publication in tiers. The public tier shows confirmed and corroborated hazards with uncertainty buffers, because safety information wants the widest audience. The management tier adds channels, seasonal currents and aggregated effort, shared with fisheries managers under a written agreement. The community tier holds named fishing grounds, spawning sites and family marks, visible only inside the group. Access rules are data, stored per feature, enforced by the software and auditable in a log. Ostrom's work on governing common resources shows why rules, monitoring and graduated sanctions decide whether a shared resource survives [23]. A sketch database is such a resource, and its scarcest asset is trust.\n\nThe data model is deliberately small. A feature table holds identifier, type, local name, geometry, uncertainty radius, status, season and tide conditions, access tier and provenance links. An observation table holds one row per fisher mark, so agreement is computed, not asserted. A check table holds independent verifications with method and date. A dispute table holds disagreements that remain open, because a resolved map that hides its disputes teaches the next team nothing. Offline first collection follows the Open Data Kit lesson: tools for low connectivity settings must work without a network and synchronise later [24]. Boats, harbours and landing places are exactly such settings.\n\nSelection and exclusion criteria are stated before analysis. Features outside the agreed coast boundary are excluded from statistics but kept in the archive. Marks without a drawer code are excluded from agreement counts. Current arrows without conditions are returned for completion, not guessed. Duplicate marks by the same fisher count once. The sample is the fourteen fishers who completed independent sketches; group session additions are flagged as such and never counted as independent. These rules are unglamorous, and they are the difference between a dataset and a souvenir.\n\nVersioning and review keep the dataset alive after the first publication. Every edit creates a new version with author, date and reason; nothing is overwritten in place. Rocks are reviewed after major storms, channels each season and currents whenever fishers report a regime change, such as a river mouth migrating. The review queue is generated from feature type and last check date, so maintenance is a calendar rather than a memory. When a feature is retired, it is marked retired with its reason, because a deleted rock that reappears in an old export is a hazard with paperwork.\n\nThe interface rules follow from the same caution. Hazard buffers are drawn before points, and points appear only at large scale with their radius labelled. Current arrows stay hidden until season and tide are chosen, and the chosen conditions stay printed on the map margin. Status colours never rely on colour alone; reported, corroborated and confirmed carry distinct shapes and words. Exports embed the tier rules, the review dates and a plain language warning that the layer is not a navigation chart. A screenshot that escapes the system should still carry its limits with it.\n\nTraining is part of the protocol, not an optional workshop after launch. Drawers learn what corroborated means before they mark, so status is never a surprise applied later by technicians. Checkers learn to record a negative result with the same care as a find, because an empty buffer is evidence about the mark, the season or the search itself. Managers learn the aggregation rules before receiving any export. Each audience rehearses the decision it will actually make with the data, which is where misunderstandings surface while they are still cheap.\n\nEvaluation uses four measures. Completeness asks what share of corroborated hazards the chart already shows. Positional honesty asks whether stored uncertainty covers the distance to later independent checks. Agreement calibration asks whether corroborated features survive checking more often than reported ones. Governance health asks whether access rules were respected, disputes answered and withdrawals honoured. A system that scores well on the first three and fails the fourth has still failed, because the next sketch will never be drawn."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The composite example now runs through the pipeline, and the results are instructive precisely where the two maps disagree. Fourteen fishers mark sixty-two distinct features after clustering: thirty-eight rocks, seventeen current arrows and seven channels. The official chart records nineteen of the sixty-two. Chart completeness against local knowledge is therefore nineteen divided by sixty-two, about thirty-one percent. Read naively, the chart looks negligent. Read with survey history, the number says something narrower: the chart was compiled for larger vessels, from older surveys, at a scale where one millimetre equals fifty metres. Most uncharted rocks threaten only small boats, and only near low water.\n\nAgreement separates the sketch into layers of evidence. Forty-one features are marked by at least three independent fishers and earn corroborated status. Thirteen are marked by two fishers, and eight by one. The agreement ratio for the strongest layer is forty-one divided by sixty-two, about sixty-six percent. Rocks agree best, because a rock either tears a net or it does not. Channels agree moderately, since the deep line shifts with sand. Current arrows agree least, and the disagreement is information: fishers who work different seasons honestly draw different arrows for the same water. The pipeline therefore stores currents as conditional features, and the map interface asks for season and tide before drawing a single arrow.\n\nGeoreferencing error disciplines every coordinate. Nine control points give a root mean square residual of eighty-five metres. A corroborated rock inherits an uncertainty radius of at least eighty-five metres, widened when the clustered marks spread further. The public map draws a buffer circle, not a point. A buffer of one hundred and fifty metres radius covers about seven hectares of water, which sounds large until compared with the alternative: a precise looking point that is simply wrong. Girres and Touya's separation of positional from attribute error is exactly this discipline [15]. The rock exists, its name is agreed, and its position is known within a stated radius. Three different claims, three different confidences.\n\nIndependent checking tests whether status means anything. In the example, a borrowed depth sounder and a low water drone flight check twenty features: twelve corroborated, five marked by two fishers and three reported by one. Eleven of the twelve corroborated rocks are found inside their uncertainty buffers. Three of the five two fisher features are found, one is a sandbank that moves and one cannot be located. None of the three single fisher features is found where marked, although one proves to be a real rock two hundred and sixty metres away. The evidence supports the status ladder. Agreement predicts survival under checking, and single marks need help before they guide anyone.\n\nThe chart comparison produces the most useful surprises. Six corroborated rocks sit more than two hundred metres from the nearest charted danger, in water the chart shows as clear. Those six become candidate reports to the hydrographic office, with provenance, agreement counts and check results attached. Two charted dangers are unknown to all fourteen fishers. One is later traced to a wreck removed years ago but never deleted from the chart. The other lies outside the grounds these fishers work, a reminder that absence in the sketch is also bounded evidence. Flanagin and Metzger's credibility analysis applies to both directions: trust follows corroboration and transparent sourcing, whichever side supplies the feature [14].\n\nCurrents expose the limits of static cartography most clearly. Seventeen arrows reduce, after conditioning, to nine current patterns: four dry season, three wet season and two that reverse with the tide. A single printed arrow would average these into a fiction that is wrong most of the year. The data model instead stores direction, relative strength, season, tide and wind, and the display refuses to draw currents until the user selects conditions. Mooney, Corcoran and Winstanley's intrinsic quality metrics help here: an arrow drawn by six fishers across two seasons carries a different weight from one drawn once [16]. The interface shows that weight instead of hiding it behind identical blue arrows.\n\nGovernance decides whether any of this survives contact with reality. The public hazard layer is genuinely public, because a rock does not become safer when only members know it. The community layer is genuinely closed, because named grounds and spawning sites are livelihood information. Between them, the management tier is shared under agreement, with aggregation rules that prevent identifying a single family's grounds. Every access is logged, every export carries the tier rules, and withdrawal by the community removes a feature from future exports. Ostrom's design principles, translated into software requirements, are boundaries, monitoring, conflict resolution and recognition of the group's right to organise its own data [23].\n\nFailure modes deserve the same detail as successes. Anchoring is first: if fishers see the official chart before drawing, agreement with the chart rises artificially and uncharted rocks vanish from the sketch. False precision is second: coordinates displayed to six decimals invite trust that an eighty-five metre transform cannot support. Elite capture is third: if only boat owners draw, crew members, women who process and trade the catch, and older fishers who no longer go to sea lose their knowledge from the record. Elwood, Goodchild and Sui warn that participation has a politics of who counts as a contributor [6]. Extraction is fourth and fatal: one leak of the community tier to outside competitors ends the programme and poisons the next decade of cooperation.\n\nThe comparison with humanitarian mapping is encouraging but bounded. Herfort and colleagues document validation workflows, tasking managers and feedback loops maturing inside OpenStreetMap [18]. A fishing coast can borrow the workflow: divide the coast into sectors, assign checking tasks, review edits, thank contributors visibly. It cannot borrow the assumption that everything mapped should be public. Humanitarian data wants maximum openness. Livelihood data wants governed openness, and confusing the two is a design error, not a moral upgrade. See and colleagues' distinctions between crowdsourcing, citizen science and volunteered information mark exactly where consent expectations diverge [17].\n\nCosts and benefits fall unevenly, and the example makes the ledger visible. Fishers contribute days of drawing, argument and checking trips. The harbour gains a hazard layer that no agency was going to survey at this scale. Managers gain seasonal current patterns and channel shifts that landing statistics never reveal. The hydrographic office gains six candidate rocks with evidence attached, cheaper than a blind survey of the whole coast. If the benefits flow outward while the costs stay at the landing place, participation will decay exactly as the participatory literature predicts [3][8]. Paying checkers, crediting drawers by name where they wish, and returning printed maps to the harbour are budget lines, not courtesies.\n\nTransfer to other coasts is plausible with local rework, never by copy and paste. The schema travels: features, observations, checks, disputes, tiers. The legend does not, because rock names, current vocabularies and tenure rules are local. The status thresholds may also need tuning where fewer fishers know the water or where one family monopolises a ground. What must not change is the order of operations: consent and governance before sharing, independent marking before group discussion, uncertainty stored before coordinates are displayed. Those three orderings carry most of the safety and most of the ethics.\n\nA final discussion point concerns maintenance labour, the quiet killer of community databases. Someone must answer disputes, schedule seasonal reviews, update exports and teach new drawers. If that labour is unpaid and invisible, the map freezes at its first edition while the coast keeps moving. The example budgets the role as a part time harbour data steward, chosen by the fishers and paid from the management agreement. Software cannot substitute for that person. It can only make the steward's work visible, bounded and auditable, which is already a large contribution.\n\nWhat, then, does the sketch certify? It certifies that named people, with stated independence, marked these features under stated conditions, and that agreement and checking behaved as reported. It does not certify depth, safe passage or legal navigation status. The public layer must say so in plain language, beside the buffer circles, in the language the harbour actually speaks. Dunn's participatory GIS review and Rambaldi's communication framework both imply the same test: the community can explain, correct and refuse the map [3][8]. A map that only its programmers can explain has failed that test, whatever its accuracy statistics claim."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to examine how a sketch map drawn by fishers, marking rocks and currents that the official nautical chart does not show, becomes accountable coastal data. The approach joined participatory GIS, volunteered geographic information and local ecological knowledge research to a composite worked example of fourteen fishers, sixty-two features and one official chart. The results show a chart recording nineteen of sixty-two features, forty-one features corroborated by at least three independent fishers, and checking that rewards agreement while exposing single marks. The conclusion follows from those results. Accountable coastal data is not a cleaner drawing. It is a pipeline that publishes provenance, agreement, positional uncertainty and access rules beside every rock and current arrow.\n\nThree rules summarise the framework. First, status is earned in public: reported, corroborated and confirmed mean different things, and only independent checking confirms. Second, uncertainty is data: an eighty-five metre georeferencing residual and a one hundred and fifty metre buffer tell the truth that six decimal places conceal. Third, governance is quality: public hazards, managed sharing and closed community knowledge are one design, and a leak or an extraction breaks the dataset at its source. A system holding those rules can offer the hydrographic office six candidate rocks worth surveying, offer managers seasonal currents with conditions attached, and offer fishers a map that still belongs to them.\n\nThe wider lesson reaches beyond fishing coasts. Anywhere official data is sparse and lived knowledge is dense, the same pattern recurs: flood marks on walls, informal paths, seasonal water points, unmapped hazards. The accountable pattern is constant. Capture with provenance, count independent agreement, store uncertainty, check before confirming, govern access in tiers and publish the limits beside the result. Sketch maps of rocks and currents are one instance, chosen because the cost of error is a hull and the cost of extraction is a livelihood.\n\nFuture work follows the same order as the pipeline. Field trials should test whether buffer first display changes route choices at the harbour, and whether conditional current arrows are understood under time pressure. Agreement calibration deserves a larger sample across seasons, so thresholds rest on evidence rather than judgement. Governance needs a stress test: a simulated leak, a disputed withdrawal and a manager requesting finer aggregation than the agreement allows. Each test protects a different layer of the accountable coastal data claim, technical, statistical and social.\n\nThe sketch on creased paper remains the senior partner in this arrangement. Computing contributes memory, arithmetic, version control and reach. Fishers contribute the observations, the names, the seasonal judgement and the right to refuse. Success should therefore be measured in hazards correctly shared per season, disputes answered, withdrawals honoured and young fishers learning the named rocks from a map their elders approved. This contribution offers that measure, and the new framework behind it, to every coast where the chart is silent and the pencil knows why."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article; the worked example is composite and names no real person or harbour.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "CC BY 4.0"
+  },
+  "references": [
+    {
+      "authors": "International Hydrographic Organization",
+      "year": 2020,
+      "title": "IHO Standards for Hydrographic Surveys, S-44 Edition 6.0.0",
+      "source": "International Hydrographic Organization",
+      "url": "https://iho.int/",
+      "source_site": "https://iho.int/"
+    },
+    {
+      "authors": "Goodchild, M. F.",
+      "year": 2007,
+      "title": "Citizens as Sensors: The World of Volunteered Geography",
+      "source": "GeoJournal",
+      "doi": "10.1007/s10708-007-9111-y",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Dunn, C. E.",
+      "year": 2007,
+      "title": "Participatory GIS: A People's GIS?",
+      "source": "Progress in Human Geography",
+      "doi": "10.1177/0309132507077080",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/"
+    },
+    {
+      "authors": "Berkes, F.; Colding, J.; Folke, C.",
+      "year": 2000,
+      "title": "Rediscovery of Traditional Ecological Knowledge as Adaptive Management",
+      "source": "Ecological Applications",
+      "url": "https://esajournals.onlinelibrary.wiley.com/",
+      "database": "wiley",
+      "source_site": "https://esajournals.onlinelibrary.wiley.com/"
+    },
+    {
+      "authors": "Haklay, M.",
+      "year": 2010,
+      "title": "How Good Is Volunteered Geographical Information? A Comparative Study of OpenStreetMap and Ordnance Survey Datasets",
+      "source": "Environment and Planning B: Planning and Design",
+      "doi": "10.1068/b35097",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/"
+    },
+    {
+      "authors": "Elwood, S.; Goodchild, M. F.; Sui, D. Z.",
+      "year": 2012,
+      "title": "Researching Volunteered Geographic Information: Spatial Data, Geographic Research, and New Social Practice",
+      "source": "Annals of the Association of American Geographers",
+      "doi": "10.1080/00045608.2011.595657",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/"
+    },
+    {
+      "authors": "Sui, D. Z.; Elwood, S.; Goodchild, M. F. (eds.)",
+      "year": 2013,
+      "title": "Crowdsourcing Geographic Knowledge: Volunteered Geographic Information (VGI) in Theory and Practice",
+      "source": "Springer",
+      "doi": "10.1007/978-94-007-4587-2",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Rambaldi, G.; Kwaku Kyem, P. A.; McCall, M.; Weiner, D.",
+      "year": 2006,
+      "title": "Participatory Spatial Information Management and Communication in Developing Countries",
+      "source": "Electronic Journal of Information Systems in Developing Countries",
+      "doi": "10.1002/j.1681-4835.2006.tb00154.x",
+      "database": "wiley",
+      "source_site": "https://onlinelibrary.wiley.com/"
+    },
+    {
+      "authors": "Drew, J. A.",
+      "year": 2005,
+      "title": "Use of Traditional Ecological Knowledge in Marine Conservation",
+      "source": "Conservation Biology",
+      "doi": "10.1111/j.1523-1739.2005.00158.x",
+      "database": "wiley",
+      "source_site": "https://onlinelibrary.wiley.com/"
+    },
+    {
+      "authors": "Silvano, R. A. M.; Valbo-Jorgensen, J.",
+      "year": 2008,
+      "title": "Beyond Fishermen's Tales: Contributions of Fishers' Local Ecological Knowledge to Fish Ecology and Fisheries Management",
+      "source": "Environment, Development and Sustainability",
+      "doi": "10.1007/s10668-008-9149-0",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Thornton, T. F.; Scheer, A. M.",
+      "year": 2012,
+      "title": "Collaborative Engagement of Local and Traditional Knowledge and Science in Marine Environments: A Review",
+      "source": "Ecology and Society",
+      "doi": "10.5751/ES-04714-170308",
+      "source_site": "https://ecologyandsociety.org/"
+    },
+    {
+      "authors": "Close, C. H.; Hall, G. B.",
+      "year": 2006,
+      "title": "A GIS-Based Protocol for the Collection and Use of Local Knowledge in Fisheries Management Planning",
+      "source": "Journal of Environmental Management",
+      "doi": "10.1016/j.jenvman.2005.09.027",
+      "database": "elsevier",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Lauer, M.; Aswani, S.",
+      "year": 2008,
+      "title": "Integrating Indigenous Ecological Knowledge and Multi-Spectral Image Classification for Marine Habitat Mapping in Oceania",
+      "source": "Ocean and Coastal Management",
+      "doi": "10.1016/j.ocecoaman.2007.10.006",
+      "database": "elsevier",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Flanagin, A. J.; Metzger, M. J.",
+      "year": 2008,
+      "title": "The Credibility of Volunteered Geographic Information",
+      "source": "GeoJournal",
+      "doi": "10.1007/s10708-008-9188-y",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Girres, J. F.; Touya, G.",
+      "year": 2010,
+      "title": "Quality Assessment of the French OpenStreetMap Dataset",
+      "source": "Transactions in GIS",
+      "doi": "10.1111/j.1467-9671.2010.01203.x",
+      "database": "wiley",
+      "source_site": "https://onlinelibrary.wiley.com/"
+    },
+    {
+      "authors": "Mooney, P.; Corcoran, P.; Winstanley, A. C.",
+      "year": 2010,
+      "title": "Towards Quality Metrics for OpenStreetMap",
+      "source": "Proceedings of the 18th SIGSPATIAL International Conference on Advances in Geographic Information Systems",
+      "doi": "10.1145/1869790.1869795",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "See, L.; Mooney, P.; Foody, G.; et al.",
+      "year": 2016,
+      "title": "Crowdsourcing, Citizen Science or Volunteered Geographic Information? The Current State of Crowdsourced Geographic Information",
+      "source": "ISPRS International Journal of Geo-Information",
+      "doi": "10.3390/ijgi5040055",
+      "source_site": "https://www.mdpi.com/"
+    },
+    {
+      "authors": "Herfort, B.; Lautenbach, S.; Porto de Albuquerque, J.; Anderson, J.; Zipf, A.",
+      "year": 2021,
+      "title": "The Evolution of Humanitarian Mapping within the OpenStreetMap Community",
+      "source": "Scientific Reports",
+      "doi": "10.1038/s41598-021-82404-z",
+      "database": "nature",
+      "source_site": "https://www.nature.com/"
+    },
+    {
+      "authors": "Harley, J. B.",
+      "year": 1989,
+      "title": "Deconstructing the Map",
+      "source": "Cartographica",
+      "doi": "10.3138/E635-7827-1757-9T53",
+      "source_site": "https://utppublishing.com/"
+    },
+    {
+      "authors": "Crampton, J. W.",
+      "year": 2001,
+      "title": "Maps as Social Constructions: Power, Communication and Visualization",
+      "source": "Progress in Human Geography",
+      "doi": "10.1191/030913201678580494",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/"
+    },
+    {
+      "authors": "Kitchin, R.; Dodge, M.",
+      "year": 2007,
+      "title": "Rethinking Maps",
+      "source": "Progress in Human Geography",
+      "doi": "10.1177/0309132507077082",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/"
+    },
+    {
+      "authors": "Food and Agriculture Organization of the United Nations",
+      "year": 2024,
+      "title": "The State of World Fisheries and Aquaculture 2024",
+      "source": "FAO",
+      "url": "https://www.fao.org/",
+      "source_site": "https://www.fao.org/"
+    },
+    {
+      "authors": "Ostrom, E.",
+      "year": 1990,
+      "title": "Governing the Commons: The Evolution of Institutions for Collective Action",
+      "source": "Cambridge University Press",
+      "url": "https://www.cambridge.org/",
+      "database": "cambridge university press",
+      "source_site": "https://www.cambridge.org/"
+    },
+    {
+      "authors": "Anokwa, Y.; Hartung, C.; Brunette, W.; Borriello, G.; Lerer, A.",
+      "year": 2009,
+      "title": "Open Source Data Collection in the Developing World",
+      "source": "Computer",
+      "doi": "10.1109/MC.2009.328",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Composite sketch inventory: feature counts, agreement layers and official chart coverage for one small fishing coast.",
+      "source": "Worked example developed in this article; a mapping team substitutes observed marks, agreement counts and chart symbols under the stated protocol.",
+      "rows": [
+        [
+          "Quantity",
+          "Count",
+          "Share",
+          "Note"
+        ],
+        [
+          "Marked features after clustering",
+          "62",
+          "100 percent",
+          "38 rocks, 17 current arrows, 7 channels"
+        ],
+        [
+          "Corroborated, at least 3 independent fishers",
+          "41",
+          "66 percent",
+          "Strongest evidence layer"
+        ],
+        [
+          "Marked by 2 fishers",
+          "13",
+          "21 percent",
+          "Needs checking or a chart match"
+        ],
+        [
+          "Reported by 1 fisher",
+          "8",
+          "13 percent",
+          "Never published as hazard alone"
+        ],
+        [
+          "Recorded on official chart",
+          "19",
+          "31 percent",
+          "Chart compiled for larger vessels"
+        ],
+        [
+          "Corroborated rocks absent from chart",
+          "6",
+          "10 percent",
+          "Candidate reports to hydrographic office"
+        ]
+      ]
+    },
+    {
+      "caption": "Independent checking of twenty features: survival by agreement layer, with positional honesty inside uncertainty buffers.",
+      "source": "Composite worked example developed in this article from the stated checking design; not a measurement of any named coast.",
+      "rows": [
+        [
+          "Agreement layer",
+          "Checked",
+          "Found in buffer",
+          "Outcome note"
+        ],
+        [
+          "Corroborated, 3 or more fishers",
+          "12",
+          "11",
+          "One rock at buffer edge, radius widened"
+        ],
+        [
+          "Marked by 2 fishers",
+          "5",
+          "3",
+          "One moving sandbank, one not located"
+        ],
+        [
+          "Reported by 1 fisher",
+          "3",
+          "0",
+          "One real rock 260 metres from its mark"
+        ],
+        [
+          "Georeferencing residual, 9 control points",
+          "85 metres RMS",
+          "Floor for every radius",
+          "Displayed precision capped by this error"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "\\mathrm{chart\\ completeness}=\\frac{19}{62}\\approx0.31",
+    "\\mathrm{agreement\\ ratio}=\\frac{41}{62}\\approx0.66",
+    "\\mathrm{RMS}=\\sqrt{\\frac{1}{9}\\sum_{i=1}^{9}d_i^{2}}=85\\ \\mathrm{m}",
+    "\\mathrm{buffer\\ area}=\\pi(150\\ \\mathrm{m})^{2}\\approx70686\\ \\mathrm{m^{2}}\\approx7.1\\ \\mathrm{ha}",
+    "1\\ \\mathrm{mm\\ on\\ a\\ }1{:}50000\\mathrm{\\ chart}=50\\ \\mathrm{m\\ on\\ the\\ water}",
+    "\\mathrm{status}=\\mathrm{reported}\\rightarrow\\mathrm{corroborated}\\rightarrow\\mathrm{confirmed\\ only\\ by\\ independent\\ check}"
+  ]
+}
