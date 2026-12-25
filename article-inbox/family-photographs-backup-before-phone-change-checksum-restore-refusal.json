@@ -1,0 +1,466 @@
+{
+  "slug": "family-photographs-backup-before-phone-change-checksum-restore-refusal",
+  "title": "A Backup of Family Photographs Before Changing Phones: Checksums, Restore Tests and the Software Refusal of a Safe-to-Wipe Verdict",
+  "language": "en",
+  "article_type": "theoretical",
+  "discipline": "Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-25T22:34:37Z",
+  "bncc": "EM13LGG701",
+  "classification": [
+    "Family Photographs",
+    "Backup",
+    "Checksum",
+    "Restore Test",
+    "Refusal Rule"
+  ],
+  "abstract": "This article has a clear objective: to explain what a backup of family photographs must prove before a phone is changed or wiped, and what software must refuse when a copy merely looks finished. The method combines a composite library of 12,480 photographs and 86 videos, transfer arithmetic, checksum verification, sampling for restore tests and explicit refusal rules for safe-to-wipe claims. Results are concrete. The library occupies about 65.5 gigabytes, so a slow wireless copy needs hours rather than minutes. Matching file counts can still hide thumbnails, missing videos or a synchronised deletion. A 300 file restore sample detects a one percent corruption rate with about 95 percent probability. Two independent copies cut an illustrative two percent yearly loss risk to 0.04 percent, while correlated failures keep a floor that extra copies cannot cross. Therefore the contribution is an original protocol, a new framework that separates copied, verified, restorable and safe-to-wipe claims, each with its own evidence. The conclusion is that the progress bar records movement, while honest software mainly prevents an invented safe-to-wipe verdict from an untested copy",
+  "keywords": [
+    "family photographs",
+    "backup",
+    "checksum",
+    "restore test",
+    "phone change",
+    "refusal rule"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A new phone arrives in a small bright box. The old phone holds years of family photographs. Birthdays, beach days, grandparents and first steps live there. The shop offers to transfer everything in minutes. A progress bar fills, turns green and disappears. Someone asks whether the old phone can now be wiped. That question sounds simple and carries an irreversible answer. Wiping destroys the only copy whose existence is certain. Every other copy is a claim until it is tested. Backup literature has warned about this gap for decades [1][2]. A finished copy job is not yet a proven recovery.\n\nThe problem is that several different events share one friendly word. Copying moves bytes from one place to another. Synchronising makes two places mirror each other continuously. Archiving stores material for long term keeping. Backing up keeps a recoverable copy against loss. These events overlap, but they are not interchangeable. A synchronised folder faithfully mirrors an accidental deletion. A cloud thumbnail mirrors the look of a photograph. Neither mirror guarantees the original file back. Software that labels all four events as backup invites disaster. The computing problem is therefore a problem of claim discipline.\n\nThree unknowns hide inside every cheerful green tick. The first is completeness. Did every photograph and video actually arrive? A quota limit can stop a cloud upload silently. A folder selection can skip a messaging application album. The second is integrity. Did the arriving bytes match the departing bytes? A truncated file can keep its name and icon. The third is recoverability. Can a person actually open the copy later? Lost passwords and expired accounts block intact files. A transfer screen answering none of these questions proves little. It reports motion, not safety.\n\nA composite example keeps the reasoning inspectable. The old phone holds 12,480 photographs averaging 3.8 megabytes each. It also holds 86 videos averaging 210 megabytes each. Photographs therefore occupy about 47.4 gigabytes. Videos add about 18.1 gigabytes more. The whole library reaches roughly 65.5 gigabytes. No real family, phone, account or shop is described. Every input is declared before any result appears. Any reader can repeat the arithmetic with other values. That reproducibility is part of the argument, not decoration. It also exposes how large a supposedly quick job is.\n\nThe contribution is twofold. First, the article gives a compact verification model that small software can implement honestly. Second, it defines refusal rules binding each public claim to its evidence. The model is original in its packaging, not in the underlying storage theory. Checksums, redundant copies and restore testing are established practice [1][3][4]. The new framework lies in separating copied, verified, restorable and safe-to-wipe. Each layer carries its own evidence and its own expiry. A new photograph must not rewrite an old verification. A new password must not rewrite an old restore test. Keeping those layers apart is the central design move.\n\nReaders should expect concrete findings rather than slogans. A wired copy at 120 megabytes per second needs about nine minutes. A slow wireless copy can need more than seven hours. Matching counts can hide thumbnails one twentieth the original size. A 300 file sample catches one percent corruption with 95 percent probability. Two independent copies cut illustrative yearly loss risk fiftyfold. Correlated failures then dominate what remains. A synchronised deletion defeats copies that mirror each other. These results explain why one green tick cannot carry a wipe verdict. They also show where effort pays first. Count bytes, verify checksums, then test an actual restore.\n\nThe emotional stakes deserve one honest paragraph. Family photographs are rarely reproducible assets. A deleted spreadsheet can often be rebuilt from records. A deleted photograph of a dead grandparent cannot. Digital asset management treats originals as irreplaceable masters [5]. That status justifies slower, stricter handling than ordinary files. It also justifies software that refuses politely but firmly. Refusal here protects memory, not merely data. The person holding the old phone may feel rushed. The shop queue, the trade-in offer and the new screen all push forward. Software should be the one voice pushing back with evidence.\n\nA final introductory caution concerns the word cloud. It describes somebody else's computer, reached through an account. That account has a password, a quota and terms of service. It can lock, expire, fill up or change price. Cloud storage is useful, and later sections use it [6][7]. Usefulness is not the same as proof. An upload icon does not show what the server holds. A web gallery does not show whether originals survived. Downloading one full file and opening it shows far more. The protocol below formalises what may be said at each stage. Readers who want only a transfer can stop at copying. Readers who want a wipe verdict must accept the longer evidence chain. Both readings are legitimate, provided the interface never mixes them.\n\nHistory sharpens the same lesson at larger scale. Organisations have lost records to backups that never restored [3][8]. The failure was rarely a missing copy job. It was a missing test, a missing password or a missing file. Each absence stayed invisible while everything looked green. It became visible only on the worst possible day. A household changing phones repeats that pattern in miniature. The scale is smaller and the attachment is larger. A company can sometimes rebuild records from partners. A family cannot rebuild a grandmother's laugh from partners. That asymmetry justifies household rules borrowed from contingency planning [3][4]. It also justifies refusing a verdict that evidence has not earned. The rest of this article turns that refusal into arithmetic, checks and a ladder anyone can climb."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Backup theory starts with failure, not with copying. Devices break, disappear, drown and get replaced. Accounts lock and storage media decay quietly. Contingency planning therefore asks what must survive which event [3]. Security control catalogues turn that question into named safeguards [4]. A copy on the same phone survives almost nothing. A copy in the same bag survives little more. A copy in another building survives fire and theft. Each placement answers a different failure list. Software should record which failures a copy claims to survive. A location without a failure list is just geography.\n\nThe best known placement rule is three, two, one. Keep three copies of anything that matters. Store them on two different kinds of media. Keep one copy away from the original site. Photographers popularised the rule for digital asset management [5]. Backup practitioners repeat it for systems of every size [1][2]. The rule is a floor, not a guarantee. Three synchronised copies can still delete together. Three copies under one password can still lock together. Independence matters as much as count. Software should therefore test independence, not only enumerate copies.\n\nDisk failure studies explain why single copies disappoint. Large drive populations show failure rates far above datasheet promises [9]. Consumer drives in a major study also failed in patterned ways [10]. Age, model and environment all shift the risk. A phone adds drops, water, theft and battery death. None of these risks respects a family calendar. The week of changing phones concentrates several risks at once. Old devices get wiped, traded, reset and handed down. That concentration is exactly when verification matters most. Probability arithmetic later in this article stays illustrative. Its purpose is comparing arrangements, not forecasting one phone.\n\nOperating systems manage the files being copied. They track names, sizes, timestamps and directory structure [11][12]. A copy operation reads bytes and writes them elsewhere. Interruption can leave a file present but incomplete. Caches can report success before data reaches durable storage. Filesystem journals protect structure more than file content [11]. None of this makes copying unreliable in general. It makes unverified copying an unfinished claim. The distinction matters at 65 gigabytes of irreplaceable material. Small per file risks multiply across 12,566 files. Even a one in ten thousand failure rate expects a casualty.\n\nChecksums close the integrity gap between copies. A hash function maps file bytes to a short fingerprint [13][14]. Equal fingerprints make equal content overwhelmingly likely. Different fingerprints prove the copies differ somewhere. Hash trees extend the idea to whole collections [15]. A manifest can therefore fingerprint an entire library. Comparing manifests detects missing, extra and altered files. Content addressed storage builds deduplication on the same trick [16]. Software should compute fingerprints at the source first. It should then compare them at the destination. A fingerprint computed only after copying proves nothing about the journey.\n\nTransactions offer a useful analogy for safe completion. Database systems promise atomicity, consistency, isolation and durability [17]. A backup job wants a humbler version of the same promise. Either the whole library is verified, or the claim stays partial. Half verified must never display as fully safe. Storage hardware determines how fast that promise can be checked [18]. Reading 65 gigabytes takes minutes on fast media. It takes far longer across a slow network. Verification cost is therefore part of honest planning. Skipping verification to save ten minutes risks everything. The wipe decision deserves the ten minutes.\n\nSynchronisation deserves separate theoretical treatment. A synchronising service aims at sameness across devices. Deletion is a change, so deletion propagates faithfully. Ransomware encryption is also a change, so it propagates too. Recovery guidance treats such destructive events as a distinct threat [8]. Version history can soften both dangers when it exists. Retention windows decide how far back recovery can reach. A thirty day window cannot rescue a deletion noticed later. Software must ask about versions and retention explicitly. It must never infer them from the word cloud.\n\nCloud computing changes where copies live, not what proof means. The classic definition stresses pooled, elastic, networked resources [6]. The national definition adds service models and deployment models [7]. Neither definition promises that a particular upload completed. Quotas, bandwidth caps and account states still govern reality. A free tier smaller than the library cannot hold it. That arithmetic is brutal and frequently skipped. Sixty five gigabytes does not fit into fifteen. The overflow does not announce itself with trumpets. It appears as stalled uploads and missing recent years. Software should compare library size with quota before starting.\n\nHuman factors complete the theoretical picture. Security tools fail when their mental model confuses users [19]. Design theory warns against modes that look alike [20]. Usability practice demands visible system status and error recovery [21]. Backup, sync and share are three modes that look alike. Their icons differ slightly; their consequences differ enormously. A person cannot be blamed for trusting a green tick. The interface taught that trust through a thousand harmless ticks. Refusal rules therefore speak in consequences, not jargon. They say what could be lost and what to check next.\n\nMeasurement and software quality supply the claim ladder. Uncertainty guidance sets the discipline for reported quantities [22][23]. Product quality models separate correctness from trustworthiness [24]. Risk management asks what a wrong output could cause [25]. Verification standards tie claims to stated purposes [26]. Engineering texts describe requirements, testing and dependability [27][28]. Sensitivity analysis ranks which uncertainty dominates an outcome [29]. Model manifestos warn against hiding consequential choices [30]. Validation theory checks a model against its intended use [31]. Calibration thinking ties parameters to actual observations [32]. Together these sources support a simple rule. Stronger claims need stronger, named evidence. That rule is the theoretical heart of this article.\n\nRetention and rotation add a time dimension to placement. A backup from last year cannot contain last month's photographs. A backup overwritten daily cannot rescue last week's deletion. Rotation schemes keep several generations for exactly this reason [1][2]. Grandfather, father and son rotations are the classic pattern. Households need a humbler version of the same idea. Keep the pre-change copy untouched until the new phone settles. Keep one older copy that no synchronisation can reach. Date every copy so its coverage window is visible. A copy without a date invites false confidence about recency. Software should display the newest photograph each copy contains. That single date often reveals a stalled upload instantly. Time, like place, is part of what a copy claims to survive."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach begins with a composite library and a strict input register. The source phone holds 12,480 photographs and 86 videos. Average sizes are 3.8 and 210 megabytes respectively. Total library size is therefore about 65.5 gigabytes. Three destinations are compared against the same register. Destination A is a computer reached by a fast cable. Destination B is a cloud account reached by home wireless. Destination C is an external drive kept in another building. Every value is declared before any result appears. That order matters for audit. A reader who disputes a value can substitute another. The whole chain then reruns without hidden constants.\n\nInventory comes before copying, as a fixed step sequence. The procedure lists every file with its path and size. It records capture dates, albums and live photo components. It notes edited versions beside their originals. Inclusion criteria are declared before the list is built. Screenshots, downloads and messaging media need explicit decisions. Exclusion criteria matter just as much. A cache folder excluded by name is a decision. A folder forgotten by accident is a future loss. The register separates those two situations clearly. Software should show excluded material, not hide it.\n\nA checksum manifest turns the inventory into evidence. Each file receives a SHA-256 fingerprint at the source [13]. The manifest stores path, size and fingerprint together. It also stores the library totals for count and bytes. Hashing 65.5 gigabytes takes about two minutes at 500 megabytes per second. At 100 megabytes per second it takes about eleven minutes. That cost is small beside the value at stake. The manifest itself gets copied to every destination. It becomes the contract each destination must satisfy. Without a source manifest, later comparison has no anchor.\n\nTransfer arithmetic supplies the first planning equations. Time equals library size divided by sustained transfer rate. Sustained rate matters, not the number printed on a box. Cable, port, drive and phone all cap the rate [18]. Wireless rates vary with walls, neighbours and interference. Upload rates are usually far below download rates. The register therefore records measured rates, not advertised ones. A one minute trial copy measures the real path. Extrapolating from that trial beats trusting packaging. Software should demand the trial before promising a finish time.\n\nFour cases share the same starting register. Case A copies by cable at 120 megabytes per second. Case B copies by older cable at 25 megabytes per second. Case C uploads by wireless at 40 megabits per second. Case D uploads through a 20 megabit broadband connection. The comparison isolates the transport bottleneck. It then confronts the quota question for cloud storage. This controlled structure follows basic experimental design logic. It also mirrors how software should present options. One change per comparison keeps cause and effect legible. Bundled changes invite false confidence about speed.\n\nVerification compares destination against manifest, file by file. Count equality is the weakest check and comes first. Total byte equality is stronger and comes second. Fingerprint equality is strongest and comes third. Each level catches failures the previous level misses. Thumbnails pass count checks and fail byte checks. Truncated videos can pass both and fail fingerprints. Software should display all three results separately. One combined tick would hide exactly the useful information. The register records which level each destination reached. Claims later in the ladder inherit that record.\n\nRestore testing converts verified bytes into proven recovery. A sample of files is restored to a separate location. Restored photographs must open at full resolution. Restored videos must play from start to finish. Dates, locations and album membership get checked too. Sample selection mixes random files with oldest and newest. The oldest files test decay; the newest test completeness. Random files test the broad middle of the library. A sample of 300 files gives the detection power computed later. Restore testing is standard backup practice, not paranoia [1][3]. An untested backup is a hypothesis wearing a uniform.\n\nClaim levels organise everything the software may say. Level one is copied: bytes moved to a named destination. It needs the inventory and a completed transfer record. Level two is verified: fingerprints match the source manifest. It additionally needs count, byte and hash comparison. Level three is restorable: sampled files opened successfully elsewhere. It additionally needs working credentials and a restore record. Level four is safe-to-wipe: the old phone may be erased. It additionally needs two independent verified copies. One of those copies must sit away from the original site. Each level inherits the demands of the levels below. No level may skip its parent. This ladder follows software quality and risk practice [24][25][26].\n\nRefusal rules guard the ladder against hopeful inputs. Synchronisation alone blocks every safe-to-wipe claim. A single copy blocks the verdict however well verified. Missing manifest blocks the verified claim entirely. Untested credentials block the restorable claim. Quota smaller than the library blocks completeness claims. Each refusal names the blocked claim and the evidence shown. It also names the route back to a granted claim. That three part message follows good diagnostic practice [27][28]. A refusal without a route back is merely a locked door. A refusal with a route back is a short shopping list.\n\nUncertainty handling completes the approach. Library size carries uncertainty from hidden albums and caches. Transfer rates carry uncertainty from interference and throttling. Failure probabilities carry uncertainty from device history. The program propagates ranges through the same equations. It reports intervals for time, size and loss risk. Sensitivity methods rank which range dominates each output [29]. Calibration thinking ties parameters to observations [32]. Validation discipline checks the model against its purpose [31]. The result is a claim with visible seams. Visible seams are exactly what a careful owner should demand. A wipe verdict with hidden seams is marketing, not engineering.\n\nReplication is built into the protocol rather than bolted on. The manifest comparison reruns after every destination copy. The restore sample redraws on a schedule, not once. Predictions about transfer time are recorded before copying. Discrepancies between prediction and result trigger investigation. A copy finishing suspiciously fast probably skipped something. A copy finishing slowly may reveal a failing drive. Software can rank those suspects by sensitivity [29]. The next run then targets the top suspect deliberately. This is experimental design at household scale. It costs no extra equipment, only honest bookkeeping.\n\nScheduling turns the one off rescue into a habit. The manifest comparison can rerun monthly without new copying. The restore sample can redraw itself each quarter. Credential tests belong on the same calendar as smoke alarms. Each run appends a dated record to the register. Expiry rules then retire stale evidence automatically. A restore test from two years ago proves little today. Passwords, quotas and devices all change in between. Software should show evidence age beside every granted claim. Fresh evidence glows; stale evidence fades toward refusal. That fading is honest, not hostile. It tells the owner exactly which check to repeat. Small repeated checks beat one heroic rescue every phone change."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "Case A gives the first set of findings. The library totals about 65,484 megabytes. At 120 megabytes per second, copying needs about 546 seconds. That is roughly nine minutes of sustained transfer. Verification hashing adds a similar order of time. The whole verified job fits inside half an hour. This is the case shops imagine when promising minutes. It requires the right cable, port and destination drive. It also requires the phone to stay awake and cool. Thermal throttling can halve the rate on long jobs. The register should record the achieved rate, not the hoped one.\n\nCase B shows the older cable bottleneck. At 25 megabytes per second, copying needs about 2,619 seconds. That is roughly forty four minutes, before verification. Nothing about the library changed between cases. Only the transport path changed. A person watching this bar may cancel and improvise. Improvisation usually means copying only recent photographs. The oldest, least replaceable years then stay behind. Software should predict this duration before starting. A predicted forty four minutes invites a cup of tea. An unpredicted one invites abandonment halfway through.\n\nCase C moves the same library through home wireless. Forty megabits per second equals five megabytes per second. Copying then needs about 13,097 seconds of sustained upload. That is roughly 3.6 hours, assuming nothing interrupts. Case D halves the rate through a broadband uplink. Twenty megabits per second stretches the job to about 7.3 hours. Overnight uploading becomes the realistic plan. Overnight plans fail when phones sleep, update or disconnect. Each interruption needs resume logic and re-verification. The findings show why transport choice is a safety choice. Slow paths create more chances to quit early.\n\nQuota arithmetic delivers a sharper result. A fifteen gigabyte free tier cannot hold 65.5 gigabytes. It holds under a quarter of the library. The missing three quarters do not vanish loudly. Uploads stall, pause or quietly prioritise recent files. The gallery still shows smiling thumbnails for everything. Browsing therefore feels complete while originals are absent. This is the single most dangerous illusion in the article. Count checks against the manifest expose it instantly. Byte checks expose it even faster. Software comparing library size with quota prevents it entirely. That comparison costs one subtraction and saves a decade.\n\nThe thumbnail trap quantifies the same illusion locally. A thumbnail of 200 kilobytes looks fine on a phone screen. The original photograph averages 3.8 megabytes. The thumbnail carries about five percent of the bytes. A destination holding only thumbnails passes a count check. It fails the byte check by roughly sixty two gigabytes. It fails fingerprint comparison on every single file. Three cheap checks therefore separate appearance from possession. Any one of them beats trusting the gallery grid. The ladder insists on all three before verification. Redundancy in checking mirrors redundancy in copying.\n\nSampling mathematics shows what restore tests can prove. Suppose one percent of copied files are silently corrupt. A random sample of 100 files detects at least one with 63 percent probability. A sample of 300 raises detection to about 95 percent. A sample of 59 files detects five percent corruption equally well. These figures follow directly from the sampling equation. They let owners choose sample size by tolerated risk. Checking every file remains possible through fingerprints. Sampling answers a different question than hashing does. Hashing proves bytes match; opening proves files are usable. Both proofs belong in the restorable claim. Neither substitutes for the other.\n\nLoss probability comparisons show why independence dominates. Take an illustrative two percent yearly loss chance per copy. One copy then loses the library with two percent probability yearly. Two independent copies both fail with probability 0.04 percent. Three independent copies reach 0.0008 percent. That fiftyfold and twenty five hundredfold improvement is the prize. Correlated failure then caps the celebration. Suppose a shared cause, like one account or one house, adds 0.5 percent. Total risk can never fall below that shared floor. Extra copies behind the same password buy almost nothing. Moving one copy elsewhere buys more than adding two nearby. Sensitivity ranking makes that ordering explicit [29].\n\nCounterexamples discipline the model boundaries. A synchronised folder deletes everywhere when one device deletes. Version history rescues only inside its retention window. Ransomware encrypts synchronised copies as faithfully as originals [8]. A stolen bag can contain phone, laptop and drive together. A forgotten password can orphan a perfectly verified archive. An edited photograph can overwrite its only original. Live photo components can separate from their still images. Each variant breaks at least one stated assumption. The protocol handles this by refusing transfer. A new arrangement needs its own register and validation [31]. That restraint separates a model from a metaphor. Metaphors do not belong in wipe decisions.\n\nDuplicates and formats add two quieter channels. Suppose eight percent of the library is exact duplicates. Deduplication then saves about 5.2 gigabytes of storage [16]. It also complicates the meaning of a complete copy. Deleting duplicates is safe only with fingerprint proof. Format conversion raises a similar caution. Converting photographs to a smaller format discards information. The converted copy may be useful and still not be a backup. Originals must survive somewhere, byte for byte. Software should label conversions as derivatives, never as copies. That one label prevents a slow, irreversible quality loss.\n\nHousehold assessment is where refusal earns its keep. A person reporting a finished upload has observed well. Declaring the old phone safe to wipe overreaches. The software can praise the copy and block the verdict. It can then request a second independent destination. It can ask for manifest comparison and a restore sample. Each suggestion converts a blocked claim into a next step. That is better teaching than a red cross. It mirrors how careful practitioners actually repair weak evidence [1][2]. Interfaces should reward the repair path explicitly. Otherwise people learn to tap through warnings unread.\n\nReproducibility across households deserves a final look. Different libraries, quotas and uplinks give different safe plans. Pooling advice without those tags creates false universals. Tagging them turns anecdotes into a variable study. Households with fast uplinks can lean on cloud copies. Households with slow uplinks need local drives first. Everyone needs one copy away from the original site. Software can test those patterns across its own records. It must refuse pooled verdicts from untagged situations. The demonstration then teaches data provenance alongside storage. Both lessons outlast the particular phone being replaced.\n\nA worked sensitivity example shows the ranking concretely. Suppose the uplink estimate is wrong by a factor of two. Upload time swings between roughly four and eight hours. That swing changes planning, not safety. Suppose instead the only copy is synchronised, not backed up. One accidental deletion then destroys every copy at once. Suppose the account password is untested and forgotten. The verified archive becomes unreachable in one step. Time spent measuring bandwidth therefore ranks last here. Time spent testing credentials and independence ranks first. Software that recommends upgrades should follow that order. Otherwise it sells speed where fragility actually lives.\n\nThe old phone itself has a role after verification. Keeping it unwiped for a month is cheap insurance. It becomes one of the copies during the transition. A drawer is a legitimate, if temporary, storage location. Trade-in deadlines push against that patience. The value of a trade-in rarely matches a lost decade. Software should name that trade explicitly at decision time. It should show which claims are proven and which are pending. A person may still choose the trade-in with open eyes. Informed risk is their right; uninformed risk is our failure. The ladder exists to keep that choice informed."
+    },
+    {
+      "title": "Conclusion",
+      "text": "A backup of family photographs before changing phones must prove more than movement. The composite library of 12,480 photographs and 86 videos occupies about 65.5 gigabytes. A fast cable copies it in roughly nine minutes. A slow wireless upload needs between 3.6 and 7.3 hours. Matching file counts can hide thumbnails, missing videos and quota overflow. Checksums and byte totals expose those illusions cheaply. A 300 file restore sample detects one percent corruption with about 95 percent probability. Independent duplication reduces that illustrative yearly risk from two percent to 0.04 percent. Correlated failures keep a floor that extra copies cannot cross. The objective was to separate a finished copy from a safe-to-wipe verdict. The findings show why one green tick cannot carry both.\n\nThe practical protocol follows directly. Inventory the library before copying anything. Fingerprint every file into a source manifest. Compare library size with destination quota first. Copy to a named destination and record the achieved rate. Verify counts, total bytes and fingerprints against the manifest. Restore a sample elsewhere and open the files fully. Test the account credentials on a second device. Place a second verified copy away from the original site. Only then ask software for a safe-to-wipe verdict. If new photographs arrive, update the manifest and repeat verification. If credentials change, repeat the restore test without touching copies. This sequence costs little and prevents the commonest false promise. It also leaves an audit trail a sceptical relative can follow.\n\nRefusal is the feature that makes the rest trustworthy. Synchronisation alone cannot support a safe-to-wipe claim. One destination alone can never earn the wipe verdict. Without a manifest, the verified claim stays blocked. Untested credentials block the restorable claim. A quota smaller than the library blocks completeness claims. Every refusal states the evidence shown and the route back. A planning estimate may still be displayed, clearly labelled. It must never silently upgrade itself into a verdict. That discipline aligns the tool with software quality, risk and validation practice [24][25][31]. It also respects the owner, whose memories are at stake. The contribution is an original protocol and a new framework for that discipline. Copied first, verified second, restorable third, safe-to-wipe last.\n\nThe checklist for the household fits on one card. Inventory the library. Fingerprint the files. Check the quota. Verify the copy. Restore a sample. Test the password. Separate the copies. Each item unlocks exactly one rung of claim. Skipping an item does not make the software useless. It makes the software honest about which rung it stands on. That honesty is the product being offered here, alongside the transfer arithmetic. An application that refuses clearly will sometimes disappoint. An application that promises falsely will eventually be found out. Only one of those failures destroys trust in every future tick.\n\nFuture work can refine the model without weakening refusal. Automatic manifest comparison could run after every upload batch. Periodic restore drills could redraw samples without being asked. Independence checks could detect copies sharing one account. Quota forecasting could warn before a library outgrows its tier. Each refinement adds evidence and may unlock stronger claims. None should unlock a claim by assumption alone. The ladder remains: copied, verified, restorable, safe-to-wipe. That ordering protects families, shops and honest tool makers alike. It also gives small software a defensible role in household reasoning. Calculate openly, rank uncertainty, refuse clearly, and let tested evidence speak. The progress bar is green, but a false verdict is heavy in lost years. The manifest, the second copy, the restore sample and the tested password together earn the right to speak about wiping. Until they do, refusal is the correct and helpful answer. The cable, the checksum and the opened photograph have each told part of the truth. Software earns its place by refusing to stitch those parts into more certainty than they contain."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article; the worked example is composite and names no real person, family, product or account.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "CC BY 4.0"
+  },
+  "references": [
+    {
+      "authors": "Preston, W. C.",
+      "year": 2007,
+      "title": "Backup and Recovery: Inexpensive Backup Solutions for Open Systems",
+      "source": "O'Reilly Media",
+      "url": "https://www.oreilly.com/",
+      "source_site": "https://www.oreilly.com/"
+    },
+    {
+      "authors": "de Guise, P.",
+      "year": 2009,
+      "title": "Enterprise Systems Backup and Recovery: A Corporate Insurance Policy",
+      "source": "CRC Press",
+      "url": "https://www.routledge.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.routledge.com/"
+    },
+    {
+      "authors": "Swanson, M.; Bowen, P.; Wohl Phillips, A.; Gallup, D.; Lynes, D.",
+      "year": 2010,
+      "title": "Contingency Planning Guide for Federal Information Systems, NIST Special Publication 800-34 Revision 1",
+      "source": "National Institute of Standards and Technology",
+      "url": "https://www.nist.gov/",
+      "source_site": "https://www.nist.gov/"
+    },
+    {
+      "authors": "Joint Task Force",
+      "year": 2020,
+      "title": "Security and Privacy Controls for Information Systems and Organizations, NIST Special Publication 800-53 Revision 5",
+      "source": "National Institute of Standards and Technology",
+      "url": "https://www.nist.gov/",
+      "source_site": "https://www.nist.gov/"
+    },
+    {
+      "authors": "Krogh, P.",
+      "year": 2009,
+      "title": "The DAM Book: Digital Asset Management for Photographers",
+      "source": "O'Reilly Media",
+      "url": "https://www.oreilly.com/",
+      "source_site": "https://www.oreilly.com/"
+    },
+    {
+      "authors": "Armbrust, M.; Fox, A.; Griffith, R.; Joseph, A. D.; Katz, R.; Konwinski, A.; Lee, G.; Patterson, D.; Rabkin, A.; Stoica, I.; Zaharia, M.",
+      "year": 2010,
+      "title": "A View of Cloud Computing",
+      "source": "Communications of the ACM",
+      "url": "https://cacm.acm.org/",
+      "source_site": "https://cacm.acm.org/"
+    },
+    {
+      "authors": "Mell, P.; Grance, T.",
+      "year": 2011,
+      "title": "The NIST Definition of Cloud Computing, NIST Special Publication 800-145",
+      "source": "National Institute of Standards and Technology",
+      "url": "https://www.nist.gov/",
+      "source_site": "https://www.nist.gov/"
+    },
+    {
+      "authors": "National Cybersecurity Center of Excellence",
+      "year": 2020,
+      "title": "Data Integrity: Recovering from Ransomware and Other Destructive Events, NIST Special Publication 1800-11",
+      "source": "National Institute of Standards and Technology",
+      "url": "https://www.nccoe.nist.gov/",
+      "source_site": "https://www.nccoe.nist.gov/"
+    },
+    {
+      "authors": "Schroeder, B.; Gibson, G. A.",
+      "year": 2007,
+      "title": "Disk Failures in the Real World: What Does an MTTF of 1,000,000 Hours Mean to You?",
+      "source": "Proceedings of the 5th USENIX Conference on File and Storage Technologies",
+      "url": "https://www.usenix.org/",
+      "source_site": "https://www.usenix.org/"
+    },
+    {
+      "authors": "Pinheiro, E.; Weber, W. D.; Barroso, L. A.",
+      "year": 2007,
+      "title": "Failure Trends in a Large Disk Drive Population",
+      "source": "Proceedings of the 5th USENIX Conference on File and Storage Technologies",
+      "url": "https://www.usenix.org/",
+      "source_site": "https://www.usenix.org/"
+    },
+    {
+      "authors": "Tanenbaum, A. S.; Bos, H.",
+      "year": 2015,
+      "title": "Modern Operating Systems",
+      "source": "Pearson",
+      "url": "https://www.pearson.com/",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "Silberschatz, A.; Galvin, P. B.; Gagne, G.",
+      "year": 2018,
+      "title": "Operating System Concepts",
+      "source": "John Wiley and Sons",
+      "url": "https://www.wiley.com/",
+      "database": "wiley",
+      "source_site": "https://www.wiley.com/"
+    },
+    {
+      "authors": "National Institute of Standards and Technology",
+      "year": 2015,
+      "title": "Secure Hash Standard, Federal Information Processing Standards Publication 180-4",
+      "source": "National Institute of Standards and Technology",
+      "url": "https://www.nist.gov/",
+      "source_site": "https://www.nist.gov/"
+    },
+    {
+      "authors": "Schneier, B.",
+      "year": 1996,
+      "title": "Applied Cryptography: Protocols, Algorithms, and Source Code in C",
+      "source": "John Wiley and Sons",
+      "url": "https://www.wiley.com/",
+      "database": "wiley",
+      "source_site": "https://www.wiley.com/"
+    },
+    {
+      "authors": "Merkle, R. C.",
+      "year": 1990,
+      "title": "A Certified Digital Signature",
+      "source": "Advances in Cryptology, CRYPTO 1989, Springer",
+      "url": "https://link.springer.com/",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Quinlan, S.; Dorward, S.",
+      "year": 2002,
+      "title": "Venti: A New Approach to Archival Storage",
+      "source": "Proceedings of the 1st USENIX Conference on File and Storage Technologies",
+      "url": "https://www.usenix.org/",
+      "source_site": "https://www.usenix.org/"
+    },
+    {
+      "authors": "Gray, J.; Reuter, A.",
+      "year": 1993,
+      "title": "Transaction Processing: Concepts and Techniques",
+      "source": "Morgan Kaufmann",
+      "url": "https://www.elsevier.com/",
+      "database": "elsevier",
+      "source_site": "https://www.elsevier.com/"
+    },
+    {
+      "authors": "Patterson, D. A.; Hennessy, J. L.",
+      "year": 2014,
+      "title": "Computer Organization and Design: The Hardware and Software Interface",
+      "source": "Morgan Kaufmann",
+      "url": "https://www.elsevier.com/",
+      "database": "elsevier",
+      "source_site": "https://www.elsevier.com/"
+    },
+    {
+      "authors": "Whitten, A.; Tygar, J. D.",
+      "year": 1999,
+      "title": "Why Johnny Can't Encrypt: A Usability Evaluation of PGP 5.0",
+      "source": "Proceedings of the 8th USENIX Security Symposium",
+      "url": "https://www.usenix.org/",
+      "source_site": "https://www.usenix.org/"
+    },
+    {
+      "authors": "Norman, D. A.",
+      "year": 2013,
+      "title": "The Design of Everyday Things: Revised and Expanded Edition",
+      "source": "Basic Books",
+      "url": "https://www.hachettebookgroup.com/",
+      "source_site": "https://www.hachettebookgroup.com/"
+    },
+    {
+      "authors": "Nielsen, J.",
+      "year": 1993,
+      "title": "Usability Engineering",
+      "source": "Morgan Kaufmann",
+      "url": "https://www.elsevier.com/",
+      "database": "elsevier",
+      "source_site": "https://www.elsevier.com/"
+    },
+    {
+      "authors": "Joint Committee for Guides in Metrology",
+      "year": 2008,
+      "title": "Evaluation of Measurement Data: Guide to the Expression of Uncertainty in Measurement",
+      "source": "BIPM",
+      "url": "https://www.bipm.org/",
+      "source_site": "https://www.bipm.org/"
+    },
+    {
+      "authors": "Taylor, J. R.",
+      "year": 1997,
+      "title": "An Introduction to Error Analysis: The Study of Uncertainties in Physical Measurements",
+      "source": "University Science Books",
+      "url": "https://uscibooks.aip.org/",
+      "source_site": "https://uscibooks.aip.org/"
+    },
+    {
+      "authors": "International Organization for Standardization",
+      "year": 2023,
+      "title": "ISO/IEC 25010: Systems and Software Engineering, Product Quality Model",
+      "source": "ISO",
+      "url": "https://www.iso.org/",
+      "source_site": "https://www.iso.org/"
+    },
+    {
+      "authors": "International Organization for Standardization",
+      "year": 2018,
+      "title": "ISO 31000: Risk Management, Guidelines",
+      "source": "ISO",
+      "url": "https://www.iso.org/",
+      "source_site": "https://www.iso.org/"
+    },
+    {
+      "authors": "Institute of Electrical and Electronics Engineers",
+      "year": 2016,
+      "title": "IEEE 1012: Standard for System, Software, and Hardware Verification and Validation",
+      "source": "IEEE",
+      "url": "https://www.ieee.org/",
+      "source_site": "https://www.ieee.org/"
+    },
+    {
+      "authors": "Pressman, R. S.; Maxim, B. R.",
+      "year": 2020,
+      "title": "Software Engineering: A Practitioner Approach",
+      "source": "McGraw-Hill Education",
+      "url": "https://www.mheducation.com/",
+      "source_site": "https://www.mheducation.com/"
+    },
+    {
+      "authors": "Sommerville, I.",
+      "year": 2016,
+      "title": "Software Engineering",
+      "source": "Pearson",
+      "url": "https://www.pearson.com/",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "Saltelli, A.; Ratto, M.; Andres, T.; Campolongo, F.; Cariboni, J.; Gatelli, D.; Saisana, M.; Tarantola, S.",
+      "year": 2008,
+      "title": "Global Sensitivity Analysis: The Primer",
+      "source": "John Wiley and Sons",
+      "url": "https://www.wiley.com/",
+      "database": "wiley",
+      "source_site": "https://www.wiley.com/"
+    },
+    {
+      "authors": "Saltelli, A.; Bammer, G.; Bruno, I.; Charters, E.; Di Fiore, M.; Didier, E.; Espeland, W. N.; Kay, J.; Lo Piano, S.; Mayo, D.; Menendez, D.; Peterson, D.; Pielke, R.; Reyes-Galindo, L.; Reinert, E.; Sarewitz, D.; Stark, P. B.; Stirling, A.; van der Sluijs, J.; Vineis, P.",
+      "year": 2020,
+      "title": "Five Ways to Ensure That Models Serve Society: A Manifesto",
+      "source": "Nature",
+      "url": "https://www.nature.com/",
+      "database": "nature",
+      "source_site": "https://www.nature.com/"
+    },
+    {
+      "authors": "Oberkampf, W. L.; Roy, C. J.",
+      "year": 2010,
+      "title": "Verification and Validation in Scientific Computing",
+      "source": "Cambridge University Press",
+      "url": "https://www.cambridge.org/",
+      "database": "cambridge university press",
+      "source_site": "https://www.cambridge.org/"
+    },
+    {
+      "authors": "Kennedy, M. C.; O Hagan, A.",
+      "year": 2001,
+      "title": "Bayesian Calibration of Computer Models",
+      "source": "Journal of the Royal Statistical Society: Series B",
+      "url": "https://academic.oup.com/jrsssb",
+      "database": "wiley",
+      "source_site": "https://academic.oup.com/jrsssb"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Four transfer cases for a 65.5 gigabyte family photograph library, comparing sustained rate, copying time and the planning consequence.",
+      "source": "Composite worked example developed in this article; a production system substitutes measured library size, sustained rates, quota and credentials.",
+      "rows": [
+        [
+          "Case",
+          "Path and sustained rate",
+          "Copying time",
+          "Planning consequence"
+        ],
+        [
+          "A, fast cable",
+          "120 megabytes per second",
+          "About 9 minutes",
+          "Verified job fits in half an hour"
+        ],
+        [
+          "B, older cable",
+          "25 megabytes per second",
+          "About 44 minutes",
+          "Predict duration or risk abandonment"
+        ],
+        [
+          "C, home wireless",
+          "40 megabits per second upload",
+          "About 3.6 hours",
+          "Interruption and resume planning needed"
+        ],
+        [
+          "D, broadband uplink",
+          "20 megabits per second upload",
+          "About 7.3 hours",
+          "Overnight plan, re-verify afterwards"
+        ]
+      ]
+    },
+    {
+      "caption": "Illusions that imitate a finished backup of family photographs, with the cheap check that separates each one from a verified copy.",
+      "source": "Verification protocol defined in this article; count, byte and fingerprint comparison against a source manifest remains required.",
+      "rows": [
+        [
+          "Illusion",
+          "What it shows",
+          "Separating check",
+          "Verdict allowed"
+        ],
+        [
+          "Thumbnail gallery",
+          "Every picture visible",
+          "Byte total near five percent",
+          "Refused until originals verified"
+        ],
+        [
+          "Quota overflow",
+          "Recent years present",
+          "Library size against quota",
+          "Refused until completeness proven"
+        ],
+        [
+          "Synchronised folder",
+          "Same files everywhere",
+          "Deletion and version behaviour",
+          "Never alone for safe-to-wipe"
+        ],
+        [
+          "Truncated video",
+          "Name, icon, duration",
+          "Fingerprint against manifest",
+          "Refused until hashes match"
+        ],
+        [
+          "Locked account",
+          "Files listed on screen",
+          "Restore on a second device",
+          "Refused until credentials tested"
+        ]
+      ]
+    },
+    {
+      "caption": "Refusal register for family photograph backup claims, naming the evidence shown and the route back to a granted claim.",
+      "source": "Protocol defined in this article; a planning estimate may still be shown, labelled as such, and never rewrites the verdict.",
+      "rows": [
+        [
+          "Trigger",
+          "Blocked claim",
+          "Evidence shown",
+          "Route back"
+        ],
+        [
+          "Synchronisation only",
+          "Safe-to-wipe",
+          "Mirroring without versions",
+          "Add an independent backup copy"
+        ],
+        [
+          "Single copy",
+          "Safe-to-wipe",
+          "One verified destination",
+          "Second copy, one off site"
+        ],
+        [
+          "Manifest missing",
+          "Verified",
+          "Copy without source anchor",
+          "Fingerprint source, compare again"
+        ],
+        [
+          "Credentials untested",
+          "Restorable",
+          "Archive behind one password",
+          "Restore sample on another device"
+        ],
+        [
+          "Quota too small",
+          "Completeness",
+          "Library larger than tier",
+          "Larger tier or local destination"
+        ],
+        [
+          "Sample never opened",
+          "Restorable",
+          "Bytes matched, usability unknown",
+          "Open restored photos and videos"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "S=\\sum_i s_i\\approx 65.5\\ \\mathrm{GB}",
+    "T=\\frac{S}{R_{\\mathrm{sustained}}}",
+    "P(\\mathrm{detect})=1-(1-q)^{n}",
+    "P(\\mathrm{loss})=p^{k}\\ \\mathrm{for\\ independent\\ copies}",
+    "P(\\mathrm{loss})\\geq p_{\\mathrm{shared}}",
+    "H(f)=\\mathrm{SHA256}(\\mathrm{bytes}(f))",
+    "\\mathrm{verified}\\iff \\forall f:\\ H_{\\mathrm{dest}}(f)=H_{\\mathrm{source}}(f)",
+    "S_{\\mathrm{thumb}}\\approx 0.05\\,S_{\\mathrm{original}}",
+    "T_{\\mathrm{hash}}=\\frac{S}{R_{\\mathrm{hash}}}",
+    "\\mathrm{safe\\!-\\!to\\!-\\!wipe}\\Rightarrow \\mathrm{restorable}\\Rightarrow \\mathrm{verified}\\Rightarrow \\mathrm{copied}"
+  ]
+}
