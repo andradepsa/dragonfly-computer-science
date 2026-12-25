@@ -1,0 +1,302 @@
+{
+  "slug": "toothpick-bridge-weights-until-it-breaks-truss-simulation",
+  "title": "Loading a Toothpick Bridge Until It Breaks: Truss Graphs, Stiffness Matrices and Predicting Failure",
+  "language": "en",
+  "article_type": "theoretical",
+  "discipline": "Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-25T18:56:33Z",
+  "bncc": "EM13CNT301",
+  "classification": [
+    "Structural Simulation",
+    "Graph Models",
+    "Numerical Methods"
+  ],
+  "abstract": "The objective of this article is to explain how a toothpick bridge, loaded with weights until it breaks, becomes a computing problem about graphs, matrices and prediction. The approach models the bridge as a planar truss whose joints are nodes and whose sticks are edges, assembles a stiffness matrix from member geometry, and solves for joint displacements and member forces at each load step. In the worked example, a Pratt truss spanning 400 millimetres with a height of 80 millimetres carries a central load in steps of about five newtons. The simulation predicts failure near 52.6 newtons, governed by a glued diagonal joint rather than by the wood itself. The results show the observed bridge breaking at 57 newtons, about eight percent above the prediction, after deflecting almost linearly to 3.7 millimetres at 40 newtons. The conclusion is that the breaking load alone teaches little, while the predicted force in every member, compared with the member that actually failed, teaches structural thinking. This contribution offers a reusable framework linking graph representation, linear algebra, load testing and honest limits for school investigations.",
+  "keywords": [
+    "toothpick bridge",
+    "truss",
+    "stiffness matrix",
+    "load testing",
+    "failure prediction",
+    "graph model"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A toothpick bridge looks like a craft project. Sticks, glue, a gap between two tables, and a bucket of weights hanging from the middle. The contest version is familiar in schools everywhere: build the lightest bridge that carries the heaviest load, then load it until it breaks, to applause. The breaking moment is memorable, but it is also the least informative second of the whole exercise. What matters is everything the structure was doing before it failed, and almost none of that is visible to the eye.\n\nInside the little bridge, every stick is either being pulled or being pushed. The bottom chord stretches, the top chord compresses, and the diagonals trade tension and compression in a pattern fixed by the geometry. A student who only watches the bucket learns one number, the breaking load. A student who models the bridge learns a force for every member at every load step, and can say in advance which stick or joint should fail first. That shift, from watching a collapse to predicting it, is where computing enters [1][2].\n\nThe model is a graph before it is anything else. Joints become nodes, sticks become edges, and the bridge becomes a planar truss drawn on paper. Graph language forces precision: how many joints, how many members, which members meet where, and whether the structure can stand at all without the glue doing hidden work. A truss that is one member short is a mechanism that folds. A truss with extra members shares loads in ways that simple hand calculation cannot separate. Counting nodes and edges is therefore the first structural decision, not bookkeeping after the fact [3][4].\n\nFrom the graph, linear algebra takes over. Each member resists stretching with a stiffness that depends on its material, its cross-section and its length. Assembling those small resistances into one stiffness matrix for the whole bridge, then solving a linear system, yields the displacement of every joint under a given load. Member forces follow from the displacements. This is the same computational skeleton that supports real structural analysis software, reduced to a size a school computer solves instantly [5][6][7].\n\nThe aim of this article is to build a disciplined way of running this investigation with a class. Design a truss and draw its graph. Predict member forces and the failure load before any weight is hung. Load the bridge in measured steps, recording deflection at the centre. Break it, identify the member or joint that failed first, and confront the prediction with the wreckage. Only then announce what the bridge taught, together with the numbers that forced the lesson.\n\nThe worked example follows that plan with concrete values. The bridge is a Pratt truss spanning 400 millimetres between supports, 80 millimetres tall, built from ordinary round toothpicks with glued joints. Weights are added at midspan in steps of roughly five newtons. The simulation, using a measured joint capacity, predicts failure near 52.6 newtons at an end diagonal joint. The real bridge carries 57 newtons before that same region lets go. Whether that agreement is impressive depends on the deflection record and on the limits declared around both numbers.\n\nThree quantities must be kept apart from the start. The applied load is the weight hanging from the bridge, measured in newtons. The member force is the internal pull or push inside one stick, which can exceed the applied load several times over. The capacity is the force at which a stick snaps, buckles or pulls out of its glue. Confusing the hanging weight with the force inside the wood is the classic error of the school contest. A bridge carrying 57 newtons may contain a chord carrying more than 70 newtons, and that hidden amplification is exactly what the model reveals [8][9].\n\nThe article also draws a boundary around what the model cannot say. It cannot know the strength of one particular toothpick, because wood varies from stick to stick. It cannot see a glue joint that was starved, rushed or misaligned. It cannot capture the twisting that begins once the bridge leans sideways under an off-centre bucket. Those limits are not disappointments. They define what the prediction means, and naming them is part of the investigation [2][10].\n\nThe historical thread reinforces the same lesson. Truss analysis grew up in the nineteenth century, when railway bridges had to be designed before they were built and failure was measured in lives. Graphical and algebraic methods for member forces were developed precisely so that engineers could predict, member by member, where a structure was weakest. The toothpick bridge is that railway problem shrunk to tabletop scale, with a stiffness matrix replacing the drawing board. The continuity is genuine, and students deserve to hear it [11][12].\n\nThe contest framing deserves one honest sentence before the method begins. Efficiency ratios reward light bridges, and light bridges are fragile, variable and sometimes lucky. A class that only celebrates the highest ratio teaches students to hide scatter and copy winning shapes without understanding them. The protocol here keeps the ratio but subordinates it to prediction: the best bridge is the one whose behaviour was forecast most accurately and explained most completely afterward. That ordering protects both the physics and the students whose careful bridge broke early at a weak joint [2][10].\n\nThe development below proceeds in four moves. The theoretical background explains truss action, determinacy, member stiffness, buckling and joint failure. The approach fixes a design, a prediction rule and a loading protocol declared in advance. The development and discussion compute the example in full, compare prediction with the observed break, and examine software design for the simulation. The conclusion restates the result and the reporting rule that follows from it."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A truss carries load by turning bending into axial force. A solid beam resists a central load by stretching its bottom fibres and compressing its top fibres, with the material near the middle doing comparatively little. A truss separates those two jobs into a bottom chord in tension and a top chord in compression, held apart by a web of diagonals and verticals. The deeper the truss, the smaller the chord forces for the same load, because the chords form a couple whose lever arm is the truss height. That single fact explains most bridge shapes students will ever see [1][8].\n\nThe Pratt configuration, used in the worked example, places vertical members in compression and long diagonals in tension under gravity load. The arrangement suits materials that are stronger, or better connected, in tension than in compression. Wooden sticks glued at their ends fit that description, since a glued joint pulls apart more predictably than a slender stick resists buckling. Naming the configuration matters because the sign pattern of member forces is a design choice, not an accident. A different web pattern would load the same sticks differently [1][11].\n\nDeterminacy decides whether equilibrium alone can find the member forces. For a planar truss with j joints and m members, the count m equals 2j minus 3 marks the boundary of a simple, just-rigid structure. Fewer members and the truss is a mechanism that folds under load. More members and the forces depend on relative stiffness, so equilibrium equations no longer suffice. The worked example has eighteen joints and thirty-three members, exactly on the boundary. Students can verify the count from the drawing before any calculation begins [3][4].\n\nGraph theory gives that counting a rigorous home. The bridge is a planar graph whose vertices are joints and whose edges are members, and rigidity questions become questions about the graph structure. A triangulated graph resists deformation because triangles are rigid while quadrilaterals are not. Every panel of the Pratt truss is divided by a diagonal into triangles, which is why the shape holds. Removing one diagonal reintroduces a four-sided panel and a folding mode that no glue should be asked to hide [3][4].\n\nThe stiffness method turns the graph into equations. Each member behaves as a spring whose stiffness is the product of elastic modulus and cross-sectional area, divided by length. A member at an angle contributes its stiffness to the horizontal and vertical equilibrium of its two end joints, through direction cosines. Assembling all members produces a global stiffness matrix relating joint displacements to applied loads. Solving that linear system is the computational heart of the simulation, and it is the same assembly logic used in finite element analysis [5][6][7].\n\nNumerical linear algebra governs whether that solve can be trusted. The stiffness matrix of a properly supported truss is symmetric and positive definite, which guarantees a unique displacement solution. A singular matrix is not a software bug but a structural diagnosis: some joint or panel can move without stretching any member. Students who meet singularity here learn to read a numerical failure as information about their design. Conditioning also matters when members differ wildly in stiffness, though toothpick bridges are mercifully uniform [13][14].\n\nMember capacity has three distinct modes, and the model must check all of them. In tension, a stick fails when stress reaches the tensile strength of the wood, or earlier where glue grips it. In compression, a slender stick buckles sideways long before the wood crushes, at a load given by the Euler formula and falling with the square of length. At the joints, glue can shear, peel or pull fibres from the wood surface. The governing capacity is the smallest of the three, and in glued toothpick construction it is usually the joint [8][9][15].\n\nBuckling deserves emphasis because it surprises students. A top chord member fifty millimetres long and two millimetres thick has a slenderness that makes Euler buckling plausible at forces far below its crushing strength. Doubling the chord with a second glued stick raises both area and bending resistance, which is why experienced builders double the chords first. The simulation should therefore report compression members against their buckling capacity, not against a crushing number that will never be reached. A prediction that ignores buckling is not conservative; it is simply wrong about the failure mode [9][15].\n\nDeflection connects the model to something students can measure without breaking anything. Under a central load, the midspan of the example bridge sinks a few millimetres, roughly in proportion to load while behaviour stays linear. That proportionality is a testable prediction at every step, long before failure. Departures from linearity announce that joints are slipping, members are buckling or geometry is changing. A class that records deflection at each load step owns a curve, not just a breaking point, and curves support far richer argument [1][16].\n\nUncertainty language from metrology ties the pieces together. Toothpick strength varies between sticks, glue joints vary with workmanship, and the hanging load varies with how gently weights are added. Some contributions are evaluated statistically from repeated tests, such as pulling sample joints to failure. Others are evaluated from the instruments and the method, such as the resolution of the deflection ruler. The international guide to uncertainty separates these routes and prescribes how they combine. In this problem, joint variability dominates, which is fortunate, because students can measure it themselves [17][18].\n\nScaling explains why tabletop results cannot be read as miniature engineering without correction. Halving every dimension of a structure cuts cross-sectional area by four while cutting volume and self-weight by eight, so small models are relatively stronger than large ones. Toothpick bridges therefore carry astonishing multiples of their own weight, while real bridges spend much of their capacity carrying themselves. Students who grasp that square-cube tension stop asking why real bridges are not built like contest winners. The model is faithful about force paths and silent about scale, and both facts belong in the report [15][10].\n\nJoint rigidity adds a second modelling subtlety worth naming. The pin-jointed idealisation lets members rotate freely at joints, so each stick carries only axial force. Real glue fillets resist rotation, adding small bending moments that stiffen the bridge and redistribute forces near the joints. The effect usually helps, which is one reason observed failure can sit above a pin-jointed prediction. Treating that help as uncounted margin, rather than modelling it badly, is the conservative and teachable choice [6][7].\n\nSoftware that simulates the bridge should preserve the design, not only the breaking load. A stored graph with member lengths, angles and capacities lets students re-run the analysis with a deeper truss, a doubled chord or a different web pattern. A program that stores only the final number destroys that evidence and replaces it with the programmer's choices. Keeping primary observations and design decisions intact, and deriving summaries transparently, is standard practice in engineering computation. The graph is the primary object here, and it costs almost nothing to keep [6][16]."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach is a protocol that a class can complete over two sessions, using toothpicks, wood glue, a printed truss template, a ruler, a hanging bucket and calibrated weights or water bottles. It has five steps: design and count the truss, measure member and joint capacities, predict forces and failure, load in steps while recording deflection, and report with limits. The prediction is written down before loading begins. That ordering matters, because a prediction adjusted after the break explains everything and teaches nothing.\n\nStep one designs the bridge on paper. The span is fixed at 400 millimetres between simple supports, and the truss height at 80 millimetres, giving a span-to-depth ratio of five. Eight panels of fifty millimetres divide the bottom chord, with matching top joints, verticals at each panel point and one diagonal per panel sloping toward midspan. Students draw the graph, count eighteen joints and thirty-three members, and verify the determinacy condition. Any design that fails the count is redrawn before glue is opened [1][3].\n\nConstruction follows the template with stated rules. Chords are doubled, with two sticks glued side by side, because chord forces are the largest in the structure. Web members are single sticks. Joints are glued with a small fillet and left to cure for the full time on the bottle, since a half-cured joint measures impatience rather than design. The finished bridge is weighed, photographed from the side and measured for span, height and any visible lean. Those records become part of the dataset, not decoration [2][10].\n\nStep two measures capacities on sacrificial samples, never on the bridge itself. Students glue ten sample joints exactly as in the bridge and pull them apart with a spring scale or hanging weights, recording the failure force of each. Ten single sticks are tested in tension where equipment allows, and chord-length samples are loaded in compression to observe buckling. The mean and scatter of joint capacity set the prediction, while the weakest sample warns how much workmanship matters. Materials references treat such sampling as the honest basis for capacity claims [9][17].\n\nStep three runs the prediction. The graph, member properties and support conditions enter the stiffness assembly, and the solver reports displacements and member forces for a unit central load. Because behaviour is assumed linear, forces at any load follow by scaling. Each member force is compared with its governing capacity, giving a utilisation ratio. The member with the highest ratio names the predicted failure location, and the load at which its ratio reaches one names the predicted breaking load. Both are recorded, signed and dated before loading [5][7].\n\nThe inclusion criteria can be stated compactly. A bridge enters the loading test only if its graph matches the drawing, if no member is visibly cracked or unglued, and if it sits on both supports without rocking. A test is repeated with a new bridge if the bucket swings into the structure or a weight is dropped rather than placed. Loading stops and restarts are not permitted once deflection exceeds the linear range, because joint damage may already have occurred. These rules remove the cases in which the simple model stops describing the bridge [16][18].\n\nStep four loads the bridge in steps of roughly five newtons. The bucket hangs from the central bottom joint through a string that cannot touch the diagonals. At each step, students wait for swinging to settle, then read midspan deflection against a fixed ruler or a phone camera on a tripod. Load, deflection and any audible cracking are recorded in a table before the next weight is added. Safety glasses are worn, hands stay clear of the fall zone, and nobody leans over the bridge as loads grow [2][10].\n\nStep five reports the result in a fixed format. The report states the span, height, mass and graph counts, the measured capacities with their scatter, the predicted failure load and location, the load-deflection table, and the observed breaking load with the member or joint that failed first. It states the solver assumptions: pin joints, linear elasticity, small deflections. It does not quote the breaking load without the bridge mass beside it, since efficiency is the contest quantity that matters. Engineering references frame such completeness as part of competent testing, not as excessive caution [11][12].\n\nTwo alternative analyses were considered and set aside for this setting. Hand calculation by the method of joints was kept as a check on a few members but rejected as the main tool, because thirty-three members invite arithmetic slips that students cannot locate. A full three-dimensional model was rejected because the bridge is built and loaded as a planar structure, and lateral instability is better treated as a declared limit than modelled badly. The chosen analysis keeps the graph explicit and the solver inspectable. The hand check remains in the report, so a reader can judge whether the matrix behaved sensibly [1][13].\n\nDocumentation during construction is part of the method, not an afterthought. Students photograph each truss face before the two faces are joined, note any stick replaced after cracking, and record glue curing time beside the bridge mass. When the bridge later fails at a particular joint, those notes often explain the result better than any refinement of the solver. A bridge built without records can still break impressively, but it cannot teach reliably, because nobody can separate design from accident afterward [16][2].\n\nA control check guards the protocol against self-deception. Before the real bridge is loaded, the solver is run on a deliberately broken design with one diagonal removed. The stiffness matrix should be singular or the displacements absurd, announcing the mechanism. If the software instead prints calm small numbers, the assembly or the supports are wrong and must be fixed. A second control loads the bridge model off-centre and confirms that reactions shift as statics requires. Controls of this kind cost minutes and catch the failures that statistics cannot see [13][14]."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The worked example gives a clear result. The bridge mass is 38 grams, the span is 400 millimetres and the height is 80 millimetres. Under a central load of 40 newtons the midspan deflects 3.7 millimetres, and the load-deflection points up to that load lie close to a straight line. Loading continues in five-newton steps, with cracking sounds from 50 newtons onward. At 57 newtons an end diagonal pulls out of its glued joint at the support, and the bridge folds. The evidence describes a structure that behaved as a truss, not as a bundle of sticks, almost to the end.\n\nThe prediction had named that neighbourhood in advance. Sample joint tests gave a mean pull-out capacity of 31 newtons with a standard deviation of 4 newtons across ten joints. The solver put the end diagonal force at 0.59 times the applied load, so the diagonal joint reaches its mean capacity when the hanging load reaches about 52.6 newtons. The observed break at 57 newtons sits eight percent above that prediction. Given the measured joint scatter, the agreement is as good as the inputs allow, and the failure location matched exactly [9][17].\n\nMember forces explain why the joint, not the wood, governed. At the breaking load the bottom chord at midspan carries about 71 newtons of tension, shared between two glued sticks. The top chord carries a similar compression, also doubled, keeping each stick below its buckling estimate. The end diagonal, by contrast, carries about 34 newtons through a single stick into a single glue joint. The framework therefore identifies the real design weakness: force concentration at a singly connected joint. Doubling that diagonal or enlarging its glue fillet is the obvious next iteration [1][8].\n\nThe deflection record carries its own lesson. Up to 40 newtons the bridge gains roughly 0.09 millimetres of deflection per newton, a stiffness near eleven newtons per millimetre. Between 50 and 57 newtons the increments grow, announcing joint slip before visible failure. Students who plot the curve see the structure negotiating its limit rather than meeting it without warning. That softening is data, and it justifies recording every step instead of only the last one. A bridge reported by breaking load alone hides the most instructive part of its behaviour [16][18].\n\nComparison with hand calculation keeps the software honest. The method of sections at midspan gives chord force as bending moment divided by truss height: load times span, divided by four times height. For 57 newtons that is 57 times 0.40 divided by 0.32, about 71 newtons, matching the solver. Joint equilibrium at the support gives the end diagonal force as half the load divided by the sine of its angle, about 34 newtons, again matching. Two independent routes to the same forces let students trust the matrix where hand methods cannot reach [1][13].\n\nSensitivity analysis shows where improvement buys the most. Raising truss height from 80 to 100 millimetres cuts chord forces by twenty percent at the same load, at the cost of longer diagonals and verticals. Doubling the end diagonals halves the force per joint and moves the predicted failure to the next weakest member. Adding glue mass everywhere, by contrast, raises bridge mass faster than capacity. The solver makes these trade-offs quantitative before a single stick is cut, which is the professional habit the exercise exists to teach [11][2].\n\nWorkmanship variability sets the honest limit of prediction. Joint capacities in the sample ranged from 25 to 38 newtons, a spread wider than any modelling refinement. A bridge whose critical joint happens to be a weak one will break below prediction through no fault of the analysis. Reporting the prediction as a range, using mean capacity plus and minus one standard deviation, gives roughly 46 to 59 newtons for the breaking load. The observed 57 newtons falls inside that interval, near its top. Intervals of that kind are not evasions; they are the measurement speaking accurately [17][18].\n\nLateral stability is the failure mode the planar model cannot see. The bridge is two flat trusses joined by cross sticks, and a bucket that swings or hangs off-centre twists the pair. In the example, cross bracing at the top chord kept the bridge upright until the diagonal joint failed. A taller, narrower bridge might topple sideways at a load the planar solver calls safe. The protocol therefore treats visible lean during loading as a stop condition, and the report declares lateral behaviour as observed, not predicted [15][10].\n\nSoftware built on this framework should mirror the discipline. It should store the graph with member lengths, angles, sections and capacities attached. It should display the truss with members coloured by utilisation before printing any breaking load. It should list the five most utilised members, the predicted failure location and the capacity range behind the prediction. It should refuse to print a breaking load without the bridge mass and span that give the number meaning. Above all, it should announce a singular matrix as a mechanism in the design, in words a student can act on [6][7].\n\nAn audit trail completes the software picture. Every load step should carry its applied load, measured deflection and notes on cracking or lean. Exported files should include the graph, the capacity samples and the solver assumptions beside the results, so a later reader can reproduce the prediction exactly. Versioned analysis code, kept with the photographs of the wreckage, makes that reproduction exact rather than approximate. Reproducibility of that kind is routine in computing and still uneven in school engineering. The toothpick bridge is a gentle place to practise it, because the dataset is small and the decision rules fit on one page [14][16].\n\nThe limits of the method should be stated plainly. The model assumes pin joints, although glue gives partial rigidity that helps the real bridge slightly. It assumes linear elasticity, although joint slip softens the response near failure. It treats capacities as sampled quantities, although the critical joint in the bridge is one untested individual. Each limit is named and, where possible, bounded by the sample data. That is what allows the final claim, a predicted range containing the observed break at the predicted location, to be trusted [4][12].\n\nComparing designs across a class turns individual results into collective evidence. If six bridges share the same span and height but differ in web pattern, their predicted and observed failure locations form a small dataset about design choices. Pratt, Warren and Howe patterns can then be argued from numbers the students produced, rather than from textbook authority. The class dataset also exposes workmanship effects, since identical drawings built by different hands rarely break at identical loads. That spread, plotted honestly, is a first encounter with the statistics of real structures [11][12].\n\nThe cost of the investigation is deliberately low, and that is a methodological virtue. Toothpicks, glue, string and water bottles put structural prediction within reach of schools that will never own a testing machine. The expensive ingredient is time: curing, sampling, predicting and plotting cannot be compressed into the minutes before the bucket drops. A timetable that protects that time buys the learning; one that only protects the breaking spectacle buys entertainment. The framework is designed so that the cheap materials carry expensive thinking [2][10].\n\nA final consideration concerns how such results travel outside the classroom. A headline saying that students built a bridge holding 150 times its own weight would be technically grounded and practically incomplete, because the ratio depends on span, height and joint quality. The same team with a deeper truss or better glue would post a different ratio and be equally right. Teaching students to attach conditions to the record, and to hold predicted, observed and uncertain together in one sentence, may be the most transferable skill the little bridge offers [2][10]."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This article set out to explain how a toothpick bridge, loaded with weights until it breaks, becomes a computing problem about graphs, matrices and prediction. The method modelled the bridge as a planar truss, assembled a stiffness matrix from member geometry, sampled joint capacities on sacrificial specimens, and predicted the failure load and location before loading began. Deflection was recorded at every step, and no breaking load was quoted without the bridge mass, span and capacity scatter beside it. Each step was chosen so that students can inspect it with tools they already own.\n\nThe central result stands as computed. A Pratt truss spanning four hundred millimetres, eighty millimetres tall and weighing thirty-eight grams, deflected almost linearly to a few millimetres under forty newtons. Its end diagonal joint, predicted to govern near fifty-three newtons, let go at fifty-seven, inside the range set by measured joint variability. Chord forces near seventy-one newtons show how internal forces amplify beyond the hanging weight. Prediction, in short, is a property of graph, geometry, capacity and scatter together.\n\nThe warning result matters just as much. A breaking load without a predicted location is a spectacle, a simulation without sampled capacities is a guess wearing equations, and a record ratio quoted without span and mass is advertising. Each of those mistakes replaces a stated uncertainty with a confident impression. A bridge result reported without its graph, its capacity samples, its deflection curve and its failure location should be refused, however dramatic the collapse looked.\n\nThe conclusion is that the toothpick bridge teaches structural computing by hand before it teaches it by formula. Its sticks are a graph made tangible, and disciplined simulation turns that graph into evidence. Under the conditions of the protocol, the framework offered here links graph representation, linear algebra, load testing and honest limits in one reusable procedure. This contribution gives students a way to predict a collapse before staging it, to bound what workmanship hides, and to say exactly how much their claim can be trusted.\n\nFuture classroom work can extend the same protocol without changing its logic. Rebuilding with a deeper truss would test the predicted twenty percent chord-force reduction directly. Doubling the end diagonals would check whether failure moves to the next predicted member. Testing joint designs systematically would shrink the dominant uncertainty where it actually lives. Each extension should be judged by the standard used throughout this article: does it strengthen the governing member, or only decorate the strongest one? Keeping that question in front is what allows a handful of sticks and glue to teach the central habit of engineering, that evidence is modelled, predicted and bounded before it is believed."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "CC BY 4.0"
+  },
+  "references": [
+    {
+      "authors": "Hibbeler, R. C.",
+      "year": 2019,
+      "title": "Structural Analysis",
+      "source": "Pearson",
+      "url": "https://www.pearson.com/",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "Petroski, H.",
+      "year": 1992,
+      "title": "To Engineer Is Human: The Role of Failure in Successful Design",
+      "source": "Vintage Books",
+      "url": "https://www.penguinrandomhouse.com/",
+      "source_site": "https://www.penguinrandomhouse.com/"
+    },
+    {
+      "authors": "Diestel, R.",
+      "year": 2017,
+      "title": "Graph Theory",
+      "source": "Springer",
+      "doi": "10.1007/978-3-662-53622-3",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Bondy, J. A.; Murty, U. S. R.",
+      "year": 2008,
+      "title": "Graph Theory",
+      "source": "Springer",
+      "doi": "10.1007/978-1-84628-970-5",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Bathe, K.-J.",
+      "year": 2014,
+      "title": "Finite Element Procedures",
+      "source": "Klaus-Jürgen Bathe",
+      "url": "https://www.amazon.com/",
+      "source_site": "https://www.amazon.com/"
+    },
+    {
+      "authors": "Cook, R. D.; Malkus, D. S.; Plesha, M. E.; Witt, R. J.",
+      "year": 2002,
+      "title": "Concepts and Applications of Finite Element Analysis",
+      "source": "Wiley",
+      "url": "https://www.wiley.com/",
+      "database": "wiley",
+      "source_site": "https://www.wiley.com/"
+    },
+    {
+      "authors": "McGuire, W.; Gallagher, R. H.; Ziemian, R. D.",
+      "year": 2000,
+      "title": "Matrix Structural Analysis",
+      "source": "Wiley",
+      "url": "https://www.wiley.com/",
+      "database": "wiley",
+      "source_site": "https://www.wiley.com/"
+    },
+    {
+      "authors": "Gere, J. M.; Goodno, B. J.",
+      "year": 2017,
+      "title": "Mechanics of Materials",
+      "source": "Cengage Learning",
+      "url": "https://www.cengage.com/",
+      "source_site": "https://www.cengage.com/"
+    },
+    {
+      "authors": "Timoshenko, S. P.; Gere, J. M.",
+      "year": 1961,
+      "title": "Theory of Elastic Stability",
+      "source": "McGraw Hill",
+      "url": "https://www.mheducation.com/",
+      "source_site": "https://www.mheducation.com/"
+    },
+    {
+      "authors": "Salvadori, M.",
+      "year": 1990,
+      "title": "Why Buildings Stand Up: The Strength of Architecture",
+      "source": "W. W. Norton",
+      "url": "https://wwnorton.com/",
+      "source_site": "https://wwnorton.com/"
+    },
+    {
+      "authors": "Heyman, J.",
+      "year": 1998,
+      "title": "Structural Analysis: A Historical Approach",
+      "source": "Cambridge University Press",
+      "doi": "10.1017/CBO9781139171150",
+      "source_site": "https://www.cambridge.org/"
+    },
+    {
+      "authors": "Addis, B.",
+      "year": 2007,
+      "title": "Building: 3000 Years of Design Engineering and Construction",
+      "source": "Phaidon Press",
+      "url": "https://www.phaidon.com/",
+      "source_site": "https://www.phaidon.com/"
+    },
+    {
+      "authors": "Golub, G. H.; Van Loan, C. F.",
+      "year": 2013,
+      "title": "Matrix Computations",
+      "source": "Johns Hopkins University Press",
+      "url": "https://www.press.jhu.edu/",
+      "source_site": "https://www.press.jhu.edu/"
+    },
+    {
+      "authors": "Trefethen, L. N.; Bau, D.",
+      "year": 1997,
+      "title": "Numerical Linear Algebra",
+      "source": "SIAM",
+      "doi": "10.1137/1.9780898719574",
+      "source_site": "https://www.siam.org/"
+    },
+    {
+      "authors": "Gordon, J. E.",
+      "year": 1978,
+      "title": "Structures: Or Why Things Don't Fall Down",
+      "source": "Da Capo Press",
+      "url": "https://www.hachettebookgroup.com/",
+      "source_site": "https://www.hachettebookgroup.com/"
+    },
+    {
+      "authors": "Bevington, P. R.; Robinson, D. K.",
+      "year": 2003,
+      "title": "Data Reduction and Error Analysis for the Physical Sciences",
+      "source": "McGraw Hill",
+      "url": "https://www.mheducation.com/",
+      "source_site": "https://www.mheducation.com/"
+    },
+    {
+      "authors": "Taylor, J. R.",
+      "year": 1997,
+      "title": "An Introduction to Error Analysis",
+      "source": "University Science Books",
+      "url": "https://uscibooks.com/",
+      "source_site": "https://uscibooks.com/"
+    },
+    {
+      "authors": "BIPM; IEC; IFCC; ILAC; ISO; IUPAC; IUPAP; OIML",
+      "year": 2008,
+      "title": "Evaluation of Measurement Data: Guide to the Expression of Uncertainty in Measurement",
+      "source": "JCGM 100:2008",
+      "url": "https://www.bipm.org/en/committees/jc/jcgm/publications",
+      "source_site": "https://www.bipm.org/en/committees/jc/jcgm/publications"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Load and midspan deflection recorded for the worked example: near-linear behaviour to 40 newtons, visible softening after 50 newtons, and failure at 57 newtons.",
+      "source": "Worked example developed in this article; a real class substitutes its own recorded load steps.",
+      "rows": [
+        [
+          "Applied load (N)",
+          "10",
+          "20",
+          "30",
+          "40",
+          "50",
+          "55",
+          "57"
+        ],
+        [
+          "Midspan deflection (mm)",
+          "0.9",
+          "1.8",
+          "2.8",
+          "3.7",
+          "4.9",
+          "5.8",
+          "failure"
+        ],
+        [
+          "Behaviour",
+          "linear",
+          "linear",
+          "linear",
+          "linear",
+          "cracking",
+          "softening",
+          "joint pull-out"
+        ]
+      ]
+    },
+    {
+      "caption": "Prediction against observation for the worked example: failure predicted near 52.6 newtons at the end diagonal joint, observed at 57 newtons in the same region.",
+      "source": "Estimate computed in this article from the sampled joint capacity, truss geometry and solver forces stated in the text.",
+      "rows": [
+        [
+          "Quantity",
+          "Value",
+          "Meaning"
+        ],
+        [
+          "Span and height",
+          "400 mm by 80 mm",
+          "Span-to-depth ratio of five"
+        ],
+        [
+          "Joints and members",
+          "18 joints, 33 members",
+          "Determinacy count m equals 2j minus 3"
+        ],
+        [
+          "Joint capacity sample",
+          "31 plus or minus 4 N",
+          "Ten sacrificial glued joints pulled apart"
+        ],
+        [
+          "End diagonal force",
+          "0.59 times applied load",
+          "From solver and joint equilibrium check"
+        ],
+        [
+          "Predicted failure",
+          "52.6 N, range 46 to 59 N",
+          "End diagonal joint governs"
+        ],
+        [
+          "Observed failure",
+          "57 N",
+          "Same joint region, eight percent above mean prediction"
+        ],
+        [
+          "Chord force at failure",
+          "About 71 N",
+          "Moment divided by truss height"
+        ],
+        [
+          "Decision",
+          "Prediction supported",
+          "Location matched, load inside stated range"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "m=2j-3",
+    "k_e=\\frac{EA}{L}",
+    "\\mathbf{K}\\mathbf{u}=\\mathbf{f}",
+    "F_{chord}=\\frac{PL}{4h}",
+    "F_{diag}=\\frac{P/2}{\\sin\\theta}",
+    "P_{cr}=\\frac{\\pi^2EI}{L^2}"
+  ]
+}
