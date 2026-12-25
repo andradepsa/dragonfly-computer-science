@@ -1,0 +1,268 @@
+{
+  "slug": "streaming-subscriptions-split-siblings-different-houses",
+  "title": "Streaming Subscriptions Split Among Siblings in Different Houses: Screens, Households, Fair Shares and the Spreadsheet Audit",
+  "language": "en",
+  "article_type": "theoretical",
+  "discipline": "Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-25T18:14:58Z",
+  "bncc": "EM13MAT203",
+  "classification": [
+    "Subscription Computing",
+    "Access Control",
+    "Consumer Software"
+  ],
+  "abstract": "The objective of this article is to explain what really happens, in money, access rules, and family fairness, when siblings who live in different houses split streaming subscriptions. The approach combines the economics of information goods, versioning and bundling with a spreadsheet audit of generic plan tiers, an exact calculation of simultaneous-screen conflicts, and a comparison of equal, usage-weighted, and extra-member ways of dividing the monthly bill. The method prices three arrangements for three siblings: separate standard plans, one shared premium plan where the terms allow it, and a premium plan with two paid extra members. The central result is that separate plans cost 40 currency units per sibling per month, the shared premium plan costs 20 each but may breach household rules, and the extra-member arrangement costs 28 each, a saving of 30 percent that keeps every house legitimate. A two-screen plan shared by three siblings who each watch on Saturday evening with probability 0.7 produces a conflict on about 34 percent of Saturdays. The conclusion is that the cheapest split is not always an available split, and that screens, households, and viewing hours, not only price, decide the fair division. This contribution gives students a reusable framework linking percentages, probability, and access control to an everyday family decision.",
+  "keywords": [
+    "streaming subscription",
+    "account sharing",
+    "concurrent screens",
+    "household verification",
+    "cost splitting",
+    "subscription rotation"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Three siblings grew up in one house, sharing one television, one remote control, and a running negotiation about what to watch. Now they live in three different houses, in three different neighbourhoods, and the negotiation has moved into a group chat. Each of them subscribes to the same streaming service. Each pays the standard plan, month after month, to watch films and series on a screen that nobody else is using at that moment. One evening someone asks the obvious question. Why are we paying three times for what looks like the same thing? Why not buy the premium plan together, the one with four simultaneous screens, and split it three ways?\n\nThe arithmetic seems irresistible. In the generic prices used throughout this article, a standard plan costs 40 currency units a month and allows two simultaneous screens, while a premium plan costs 60 and allows four. Three separate standard plans cost 120 a month in total, 40 from each sibling. One premium plan split three ways costs 20 each. The family appears to save 60 a month, 720 a year, by doing nothing except sharing a password. Few household decisions offer a saving that large for that little effort, which is exactly why the question deserves a careful audit rather than a quick yes.\n\nThe audit has to ask what is actually being bought. A streaming subscription is not a film. It is a licence to access a catalogue, under conditions, for a period, on a number of screens, usually within one household. The word household does heavy work in those conditions, and it is precisely what three siblings in three houses do not form. Services have spent recent years turning that word from fine print into software: checking the network address of the television, asking a device to confirm that it belongs to the account holder's home, and selling paid extra-member slots for people who live elsewhere. The password still opens the door. The question is whether the door was meant to be opened from another house, and what happens, technically and financially, when it is.\n\nThis is why the topic belongs to computer science as much as to family budgeting. A subscription is enforced by programs. Authentication decides who may sign in. Authorisation decides what a signed-in profile may do, on how many screens at once, in which country, at what picture quality. A concurrency counter decides whether the third sibling who presses play on Saturday evening gets a film or an error message. A household check decides whether a television in another neighbourhood counts as travelling or as a separate home. Each rule is code, each code embodies a pricing decision, and the siblings who understand the rules can choose among legitimate arrangements instead of discovering the rules by being locked out during a final episode.\n\nThe objective of this article is to make that choice calculable. It asks four questions. First, how much does each arrangement really cost per sibling, per year, and per hour watched? Second, when a plan allows fewer simultaneous screens than there are siblings, how often will someone be turned away? Third, what is a fair share when one sibling watches thirty hours a month and another watches five? Fourth, which arrangements remain inside the service's terms, and what do the legitimate versions of sharing cost? Each question has a precise answer once prices, screen limits, and viewing habits are stated, and each answer teaches a general skill: percentages on a declared base, probability of a conflict, proportional division, and reading access rules as part of the price.\n\nThe setting is deliberately ordinary, and the sums are small enough to be dismissed. That dismissal is the trap. A saving of 12 or 20 currency units a month, repeated across two or three services and several years, becomes a sum worth having, while a lockout, a cancelled account, or a family argument about who forgot to transfer their share costs more than money. The spreadsheet skill behind this article, applying mathematics with applications and spreadsheets to family budgets and decisions, exists for exactly this class of problem: small, recurring, rule-bound, and shared among people who must keep living with each other after the calculation.\n\nThere is also a fairness dimension that pure arithmetic can hide. The sibling who pays the bill carries the card, the renewal risk, and the awkward task of collecting shares. The sibling who watches least subsidises the sibling who watches most under an equal split. The sibling whose house is registered as the account home holds a power the others do not. None of these asymmetries makes sharing wrong. They mean the division rule should be chosen deliberately, written down, and revisited when habits change, rather than inherited from whoever happened to sign up first.\n\nThe article proceeds as follows. The theoretical background reviews information goods, versioning, bundling, mental accounting, fairness, password research, and access control. The approach then states the audit model: named inputs, plan tiers, division rules, and a conflict probability. The development works the three-sibling example through separate, shared, extra-member, and rotating arrangements, and discusses limits and design remedies. The conclusion restates the discipline in a form a family can apply at the next renewal date."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The theoretical background begins with the nature of the good being sold. A streamed film is an information good: costly to produce the first time, almost free to reproduce and deliver to one more viewer. Shapiro and Varian showed that such goods break ordinary pricing intuition, because the marginal cost of serving an additional customer is close to zero while the fixed cost of the catalogue is large, so prices are set by value and by version rather than by cost [1]. Varian analysed buying, sharing, and renting information goods directly, and showed that sharing arrangements change both the price a seller can charge and the welfare of buyers, depending on how sharing affects willingness to pay [2]. Three siblings splitting one subscription are, in this theory, a sharing arrangement for an information good, and the seller's household rule is an attempt to bound that arrangement.\n\nVersioning is the seller's main instrument. Bhargava and Choudhary studied when offering versions of an information good, a basic version and a premium version with more features, is optimal, and showed that the answer depends on how customers differ in valuation and how much the premium version cannibalises the basic one [3]. Streaming tiers are versioning in plain sight. The basic plan limits screens and picture quality and may carry advertising. The standard plan raises both. The premium plan raises them further and adds simultaneous screens, which is the feature a sharing family actually wants. Notice what the versioning does to the siblings' calculation: the premium plan is not priced as three standard plans, because it was designed for one household with several screens, not for three households with one screen each. The gap between 60 and 120 is the arbitrage the family spotted, and the household rule is the fence built around it.\n\nBundling completes the pricing picture. Adams and Yellen modelled commodity bundling, selling goods together for one price, and showed how it can extract more revenue than separate pricing when buyers value the components differently [4]. Bakos and Brynjolfsson extended the analysis to information goods, where near-zero marginal cost makes large bundles, such as a whole catalogue for one monthly fee, especially powerful [5]. A streaming subscription is a bundle of thousands of titles, most of which any given sibling will never watch. That is why cost per hour watched, not cost per title available, is the honest unit for comparing arrangements, and why rotating between services, subscribing to one bundle at a time and watching it intensively, can beat holding every bundle at once.\n\nMental accounting explains why the monthly fee feels smaller than it is. Thaler proposed that people organise money into mental accounts and evaluate each account separately [6]. A subscription is easily filed under entertainment and forgotten, renewing silently while attention is elsewhere. The sunk cost literature adds a twist: once a period is paid for, people tend to consume more to justify the payment, even when the extra consumption brings little pleasure [7]. A sibling who keeps a separate plan out of inertia, or who watches late into the night because the month is already paid, is exhibiting both effects. The spreadsheet audit counters them by converting the silent monthly fee into an annual sum and a price per hour, numbers that belong to no comfortable mental account.\n\nTariff choice research warns that people also choose the wrong plan size. Lambrecht and Skiera documented tariff-choice biases, including flat-rate bias, the tendency to prefer an unlimited tariff even when a smaller one would cost less, driven partly by the pleasure of not metering consumption [8]. The premium plan tempts a family the same way: four screens feel safe and generous, although the siblings may rarely use more than two at once. The correct question is not whether more screens are nice. It is how often the extra screens are used, and what each avoided conflict costs.\n\nFairness research governs the division rule. Kahneman, Knetsch, and Thaler showed that people judge prices and divisions against reference transactions and punish arrangements they perceive as unfair, even at cost to themselves [9]. An equal split is the reference transaction among siblings, which is why it survives even when viewing hours differ sixfold. A usage-weighted split may be more accurate and still feel like metering a family relationship. The theory predicts, correctly, that the division rule is a social choice with arithmetic consequences, not an arithmetic choice with social consequences, and that a rule nobody resents beats a precise rule somebody does.\n\nPlatform economics explains the seller's side of the fence. Rochet and Tirole's theory of two-sided markets shows that platforms price to balance participation on each side [10], and Parker, Van Alstyne, and Choudary describe how platform fees and rules are designed to protect the model that funds the catalogue [11]. A streaming service must pay for content whose cost does not fall when siblings share, so unrestricted sharing across houses would force either higher prices for everyone or a smaller catalogue. This does not make every household check proportionate. It does mean the extra-member fee is not pure spite: it is the price of extending the licence to another household, and it should be compared with the alternatives rather than resented in the abstract.\n\nThe security literature governs the password that sharing requires. Bonneau and co-authors, evaluating the quest to replace passwords, documented how sharing, reuse, and recovery undermine authentication that assumes one person per credential [12]. Field research on passwords in their natural habitat shows that people share credentials within families routinely, often without understanding what else the credential unlocks, including payment methods and account recovery [13]. The sibling who shares a streaming password may also be sharing the ability to change the account email, see the payment card's last digits, or lock everyone else out. Authentication guidance from the National Institute of Standards and Technology treats the credential as bound to a subscriber, which is why a shared password is an identity problem before it is a pricing problem [14].\n\nAccess control theory supplies the vocabulary for the legitimate alternative. Sandhu and co-authors formalised role-based access control, in which permissions attach to roles rather than to individual people [15]. Profiles, extra-member slots, and household devices are consumer versions of the same idea: the account holder role, the household member role, the extra member role, each with stated permissions. A family that buys extra-member slots is buying roles. A family that shares one password is collapsing three people into one role and accepting every risk that collapse implies, from mixed recommendations to a single point of failure when the card expires.\n\nTwo further literatures complete the background. The economics of digital piracy and sampling, studied by Peitz and Waelbroeck for music, shows that unpaid access can sometimes increase later paid demand through discovery, which is one reason sellers tolerated sharing for years before enforcing household rules [16]. And the policy literature on personalised pricing stresses transparency about how a price was formed as a condition for consumers to discipline it [17], which applies directly to household verification: a family should be able to learn what counts as a household, how travel is treated, and what an extra member costs, before the lockout screen teaches them. Retention research adds a final caution: Ascarza showed that targeting customers predicted to leave can be ineffective when the intervention reaches people who would have stayed anyway [18], a reminder that a service's save offers and a family's rotation plan both need evidence, not hope.\n\nThe theoretical background therefore converges on a practical requirement. Name the licence being bought, including its household boundary. Price each arrangement per sibling, per year, and per hour. Compute the screen conflict instead of discovering it. Choose a division rule the family accepts as fair. Prefer roles over shared passwords. The approach section turns that requirement into a model."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach has five steps, and each step produces an artefact that can be checked. The first step is to name every input before any arithmetic begins. For the worked example the inputs are these: three siblings in three houses; a basic plan at 25 currency units a month with one simultaneous screen and advertising; a standard plan at 40 with two screens; a premium plan at 60 with four screens; an extra-member slot at 12 a month for a person in another house, where the service offers one; and viewing habits of 30, 15, and 5 hours a month for the three siblings. Naming inputs sounds trivial. It is the step that marketing is designed to skip, because a family that has listed screen limits and household rules has already converted the subscription from a story about films into a licence with boundaries, which is what versioning theory says it always was [1][3].\n\nThe second step writes each arrangement as an explicit formula. Total monthly cost equals the plan price, plus the extra-member fee multiplied by the number of extra members, for each service held. Cost per sibling depends on the division rule. Under an equal split, each sibling pays the total divided by three. Under a usage-weighted split, each pays the total multiplied by that sibling's share of viewing hours. Annual cost is the monthly cost multiplied by twelve, and cost per hour is the monthly share divided by the sibling's viewing hours. The formulas make two things visible that the renewal email hides. The extra-member fee is charged per house, so it grows with the number of houses, exactly the dimension along which the siblings differ from one household. And cost per hour punishes light viewers under every division rule except the usage-weighted one, which is why the light viewer is usually the sibling who raises the question.\n\nThe third step evaluates the formulas on stated arrangements rather than in the abstract. The arrangements are: separate standard plans; one premium plan shared across the three houses; one premium plan with two extra-member slots; one standard plan shared, to expose the screen conflict; and rotation, in which the siblings hold one service at a time and move between services month by month. For each arrangement the approach reports the total, the share per sibling, the annual share, and the saving against separate plans, with percentages computed on a declared base. Saving percentage here means the reduction divided by the separate-plan share of 40, so that a share of 28 is a saving of 30 percent. Declaring the base matters, because the same 12 units are 30 percent of 40 and about 43 percent of 28, and a debater can choose whichever base flatters the argument.\n\nThe fourth step computes the screen conflict as a probability, not an anecdote. If each sibling independently watches on Saturday evening with probability p, and the plan allows k simultaneous screens, a conflict occurs when more than k siblings watch at once. For three siblings and a two-screen plan, the conflict probability is simply p cubed, the probability that all three watch. The approach evaluates it at several values of p, because the family argument usually turns on whether Saturday collisions are rare or routine, and that is an empirical question a month of diary-keeping can settle. Independence is an assumption, and a generous one: siblings often watch the same final, the same new series, on the same night, which makes collisions more likely than the independent calculation suggests. The formula therefore gives a floor, not a ceiling, for the conflict rate.\n\nThe fifth step audits legitimacy and risk alongside price. For each arrangement the approach records whether it sits inside the stated terms, what credential is shared, who holds the payment card, what happens when someone leaves, and how recommendations and viewing histories are separated. This step exists because the cheapest arrangement in the table, one premium plan shared across three houses at 20 each, may not be an available arrangement at all if the terms define the licence by household. A price for something the seller does not offer is not a saving. It is a hypothetical, and the honest comparison is among arrangements the family can actually hold without a lockout, a forced upgrade, or a cancelled account.\n\nTwo design rules govern the whole approach. First, compare arrangements that deliver the same access. A shared plan that excludes one sibling on a third of Saturdays is not the same good as three separate plans, and pricing it as if it were repeats the versioning confusion the seller built into the tiers [3]. Second, write the division rule down before the first payment, including who pays, on what day shares are transferred, what happens in a month when someone watches nothing, and how the arrangement ends. The fairness literature predicts that an unwritten rule will be renegotiated at the worst moment, usually when money is tight or a lockout has just embarrassed someone in front of guests [9].\n\nThe approach also specifies what to record. A shared spreadsheet with one row per month, recording plan price, extra-member fees, shares transferred, and a rough count of viewing hours per sibling, converts a recurring family arrangement into data. After three months the family knows its real p for Saturday collisions, its real cost per hour, and whether the light viewer is still light. Recording is the same discipline that budget practice recommends at larger scales: state the inputs, state the rule, score the outcome, and keep the price formation transparent enough to be learned [17]."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The worked example now runs through the machinery. With separate standard plans, each sibling pays 40 a month, 480 a year, and the three together pay 1,440 a year for one service. If the siblings hold two services each, the figures double: 80 a month each, 960 a year each, 2,880 a year for the family. These are the numbers the mental account hides, because no single renewal email ever shows 960. The spreadsheet shows it in one cell, which is the entire argument for keeping one [6].\n\nWith one premium plan shared across the three houses, the total is 60 a month and the equal share is 20 each, 240 a year each, a saving of 50 percent against separate plans. This is the number that starts the family conversation, and the audit must immediately qualify it. If the terms license the plan to one household, this arrangement is outside them, and the saving is contingent on non-enforcement. Enforcement is software: a television that never connects to the account home's network, month after month, is distinguishable from a travelling laptop, and services have built exactly that distinction. The family that budgets around a 50 percent saving it may lose at any renewal, possibly mid-series, has not saved 240 a year. It has borrowed 240 a year against an enforcement decision it does not control.\n\nWith one premium plan and two extra-member slots, the total is 60 plus twice 12, which is 84 a month, and the equal share is 28 each, 336 a year each. The saving against separate plans is 12 a month each, 30 percent, and every house is legitimate, with its own profile, its own recommendations, and no shared password. This is the honest headline of the audit. The extra-member arrangement captures a large part of the sharing gain, the part that comes from pooling the premium tier, while paying the per-house fee that versioning theory predicts the seller will charge for extending the licence [2][3]. A family that compares 28 with the hypothetical 20 feels it is overpaying. A family that compares 28 with the available alternative, 40, sees a 30 percent saving bought without risk. The reference point decides the emotion, which is why the approach insists on comparing available arrangements [9].\n\nThe screen conflict calculation disciplines the cheaper tiers. Suppose the siblings instead share one standard plan at 40, two screens, splitting it at about 13.33 each. The price is attractive and the access is not the same good. If each sibling watches on Saturday evening with probability 0.7, independently, the probability that all three watch, and one is turned away, is 0.343: about one Saturday in three, roughly seventeen Saturdays a year. If each watches with probability 0.5, the conflict probability falls to 0.125, about one Saturday in eight. If the siblings' habits are correlated, because a popular series drops episodes on Fridays and everyone watches on Saturday, the true rate is higher than either figure. The premium plan's four screens remove the conflict entirely for three siblings, which is part of what the extra 20 over the standard plan buys. Priced per avoided conflict, at p equal to 0.7, the family pays 20 a month to avoid about 1.5 lockouts a month, roughly 13 units per avoided lockout. Whether that is worth it is a family judgement, but it is now a judgement with a number attached, rather than a surprise during a final episode [8].\n\nThe division rule changes who feels the arrangement is fair. Under the extra-member total of 84, an equal split charges each sibling 28. Their costs per hour watched are then about 0.93 for the 30-hour viewer, 1.87 for the 15-hour viewer, and 5.60 for the 5-hour viewer. The light viewer pays six times the heavy viewer's price per hour, and may reasonably ask why a separate basic plan at 25, with advertising but no family negotiation, is not simply better. Under a usage-weighted split, the 50 total hours price the hour at 1.68, and the shares become 50.40, 25.20, and 8.40. Now the heavy viewer pays more than a separate standard plan, 50.40 against 40, and may reasonably leave. Neither rule is wrong. They allocate the pooling gain differently: the equal split gives the gain to heavy viewers, the usage split gives it to light viewers, and a hybrid, half equal and half by usage, gives shares of 39.20, 26.60, and 18.20, under which everyone pays less than the separate plan and nobody's cost per hour exceeds about 3.64. The hybrid is often the rule a family can actually sustain, because it respects both the equal-split reference transaction and the visible inequality of use [9].\n\nRotation attacks the problem from the other side: not who shares, but how many bundles are held at once. Because a subscription bundle contains far more than anyone watches in a month [5], a family can hold one service for a month, watch its priority titles intensively, then cancel and move to the next service, returning later when new seasons accumulate. Three services held continuously at the extra-member total of 84 each cost 252 a month. One service at a time costs 84. The saving is two thirds, bought with waiting and with a shared watchlist discipline. Rotation suits siblings whose tastes overlap enough to agree on the month's service, and it converts the sunk-cost pressure to watch everything now into a plan to watch the chosen catalogue well [7]. Its risks are real: prices may rise between rotations, a cancelled account may lose profiles or downloads, and a service may offer a retention discount that changes the arithmetic, which should be evaluated as evidence rather than accepted as a gift [18]. The spreadsheet settles it after two cycles, because rotation either fits the family's habits or it visibly does not.\n\nThe payment mechanics deserve the same attention as the price. In most sharing arrangements one sibling's card is charged and the others transfer shares. That sibling carries the renewal if a transfer is late, the price rise nobody noticed, and the task of asking. A standing transfer on a fixed day, for a fixed share, reviewed when prices change, removes the monthly negotiation. So does rotating the payer each quarter, although rotation complicates the account home and the extra-member slots. The exit rule matters most and is discussed least: when a sibling moves abroad, partners with someone who has their own plan, or simply stops watching, the shares must be recomputed for two, at which point the extra-member total becomes 60 plus 12, which is 72, or 36 each, still below the separate 40 but by a margin thin enough that separate plans may win on simplicity. An arrangement that cannot be exited gracefully will be exited ungracefully.\n\nSecurity and privacy run through every arrangement that shares a credential. One password for three houses means one password known in three houses, typed into televisions, tablets, and guests' devices, and probably reused somewhere else [12][13]. Whoever holds it can usually change the account email, view payment details, and see every profile's viewing history, which is a window into each sibling's evenings, tastes, and children's habits. Extra-member slots and separate profiles are therefore not bureaucratic decoration. They are access control, assigning each person a role with bounded permissions, exactly as role-based models prescribe [15], and they align the credential with one subscriber, as authentication guidance assumes [14]. A family that would not share a bank password should ask why a streaming password, attached to a payment card, feels different. The answer is usually that the stakes feel small, which is precisely the condition under which credentials leak.\n\nHousehold verification raises the mirror-image concern: the seller's software now observes the family. Checking whether a television belongs to the account home requires recording network addresses, device identifiers, and viewing locations, data that reveal when a house is empty and when its occupants are awake. The transparency standard from the policy literature applies: the family should be able to learn what is checked, how travel and second homes are treated, how long location data are kept, and how to appeal a false lockout [17]. A sibling who travels for work, a child who alternates between two parents' houses, and a student in term-time accommodation are all legitimate patterns that a crude household rule can misclassify. The audit should record these cases before choosing, because the cheapest legitimate arrangement for three settled houses may be the wrong arrangement for a family whose members move.\n\nThe educational reading of the example is direct. The catalogue skill behind this article concerns spreadsheets, budgets, and percentages in everyday decisions. The streaming split exercises all three, plus probability, proportional division, and the reading of access rules, in a context where students can collect real plan prices, survey real viewing habits, and defend an arrangement with evidence. A class can test the fairness prediction on itself: present the equal, usage-weighted, and hybrid splits for the same total and ask which the class would accept, then compare the answers with the arithmetic. That experiment teaches more about reference transactions than any summary, because the students become the data [9].\n\nLimits must be stated plainly. The example uses generic prices; real services differ in tiers, advertising, extra-member availability, and household enforcement, and prices change. Viewing hours are treated as known, although families estimate them badly and a new series can triple one sibling's hours for a month. The analysis treats the catalogue as identical across arrangements, although download limits, picture quality, and simultaneous screens differ by tier in ways some viewers care about. It assumes the siblings trust each other with money and data, which is the premise of the whole arrangement and not always true. None of these limits invalidates the framework. Each names an input to measure: the real price list, a month of viewing diary, the tier features each sibling actually uses, and an honest conversation about trust.\n\nDesign remedies follow from the diagnosis, and they are mostly about making the licence legible. Services should state the household definition, the extra-member price, and the travel rules at the moment of purchase, in the same size type as the monthly price, not behind a help page discovered at lockout. Families should be offered a split-billing feature, in which each extra member pays their own share directly, removing the collecting sibling and the shared credential at once. Viewing-hour summaries, shown only to each profile holder, would let a family choose a division rule with data instead of impressions. A platform confident that its extra-member price is fair should welcome the family comparing 28 with 40. A platform that hides the household rule until enforcement is telling the family which price it expects them to decide on.\n\nA final discussion point concerns repetition and learning. A single month's subscription is a small decision, and no family should spend an evening optimising it. The value of the audit is that it is done once, carefully, and then converted into standing rules: hold only the services the spreadsheet justifies, split by the hybrid rule, transfer shares on a fixed day, rotate when the watchlist allows, and review when a price, a house, or a habit changes. Standing rules are how bounded attention is spent well, and a written rule is how siblings remain siblings after the calculation. The spreadsheet, the viewing diary, and the worked example are the one-time investment. The monthly saving, and the absence of the lockout argument, are the return."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this article was to explain what happens, in money, access rules, and family fairness, when siblings in different houses split streaming subscriptions, and the approach can now be restated as a short discipline. Name every input before computing: plan tiers, simultaneous screens, extra-member fees, household rules, and viewing hours. Write each arrangement as a formula, so that the per-house fee and the cost per hour become visible. Evaluate the arrangements that are actually available, separate plans, premium with extra members, and rotation, and report savings on a declared base. Compute the Saturday screen conflict as a probability instead of discovering it as an error message. Choose a division rule, equal, usage-weighted, or hybrid, that every sibling accepts as fair, and prefer roles and separate profiles over a shared password. The result in the worked example was that separate standard plans cost 40 per sibling per month, a premium plan shared across houses cost a hypothetical 20 that household terms may not allow, and premium with two extra members cost 28 each, a legitimate saving of 30 percent, while a shared two-screen plan turned one sibling away on about 34 percent of Saturdays when each watched with probability 0.7. The conclusion is therefore practical. The cheapest split is not always an available split, and screens, households, and viewing hours, not only price, decide the fair division. This contribution gives students and families a reusable framework in which percentages, probability, proportional division, and access control meet in one monthly decision, enforced by software that the family is entitled to audit."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "CC BY 4.0"
+  },
+  "references": [
+    {
+      "authors": "Shapiro, C.; Varian, H. R.",
+      "year": 1999,
+      "title": "Information Rules: A Strategic Guide to the Network Economy",
+      "source": "Harvard Business School Press",
+      "url": "https://www.hbs.edu/",
+      "source_site": "https://www.hbs.edu/"
+    },
+    {
+      "authors": "Varian, H. R.",
+      "year": 2000,
+      "title": "Buying, Sharing and Renting Information Goods",
+      "source": "Journal of Industrial Economics",
+      "doi": "10.1111/1467-6451.00133",
+      "database": "wiley",
+      "source_site": "https://onlinelibrary.wiley.com/"
+    },
+    {
+      "authors": "Bhargava, H. K.; Choudhary, V.",
+      "year": 2008,
+      "title": "When Is Versioning Optimal for Information Goods?",
+      "source": "Management Science",
+      "doi": "10.1287/mnsc.1070.0827",
+      "source_site": "https://pubsonline.informs.org/"
+    },
+    {
+      "authors": "Adams, W. J.; Yellen, J. L.",
+      "year": 1976,
+      "title": "Commodity Bundling and the Burden of Monopoly",
+      "source": "Quarterly Journal of Economics",
+      "doi": "10.2307/1886095",
+      "database": "jstor",
+      "source_site": "https://www.jstor.org/"
+    },
+    {
+      "authors": "Bakos, Y.; Brynjolfsson, E.",
+      "year": 1999,
+      "title": "Bundling Information Goods: Pricing, Profits, and Efficiency",
+      "source": "Management Science",
+      "doi": "10.1287/mnsc.45.12.1613",
+      "source_site": "https://pubsonline.informs.org/"
+    },
+    {
+      "authors": "Thaler, R. H.",
+      "year": 1985,
+      "title": "Mental Accounting and Consumer Choice",
+      "source": "Marketing Science",
+      "doi": "10.1287/mksc.4.3.199",
+      "source_site": "https://pubsonline.informs.org/"
+    },
+    {
+      "authors": "Arkes, H. R.; Blumer, C.",
+      "year": 1985,
+      "title": "The Psychology of Sunk Cost",
+      "source": "Organizational Behavior and Human Decision Processes",
+      "doi": "10.1016/0749-5978(85)90049-4",
+      "database": "elsevier",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Lambrecht, A.; Skiera, B.",
+      "year": 2006,
+      "title": "Paying Too Much and Being Happy About It: Existence, Causes, and Consequences of Tariff-Choice Biases",
+      "source": "Journal of Marketing Research",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/"
+    },
+    {
+      "authors": "Kahneman, D.; Knetsch, J. L.; Thaler, R. H.",
+      "year": 1986,
+      "title": "Fairness as a Constraint on Profit Seeking: Entitlements in the Market",
+      "source": "American Economic Review",
+      "url": "https://www.jstor.org/",
+      "database": "jstor",
+      "source_site": "https://www.jstor.org/"
+    },
+    {
+      "authors": "Rochet, J.-C.; Tirole, J.",
+      "year": 2003,
+      "title": "Platform Competition in Two-Sided Markets",
+      "source": "Journal of the European Economic Association",
+      "doi": "10.1162/154247603322493212",
+      "database": "oxford academic",
+      "source_site": "https://academic.oup.com/jeea"
+    },
+    {
+      "authors": "Parker, G. G.; Van Alstyne, M. W.; Choudary, S. P.",
+      "year": 2016,
+      "title": "Platform Revolution: How Networked Markets Are Transforming the Economy",
+      "source": "W. W. Norton",
+      "url": "https://wwnorton.com/",
+      "source_site": "https://wwnorton.com/"
+    },
+    {
+      "authors": "Bonneau, J.; Herley, C.; van Oorschot, P. C.; Stajano, F.",
+      "year": 2012,
+      "title": "The Quest to Replace Passwords: A Framework for Comparative Evaluation of Web Authentication Schemes",
+      "source": "IEEE Symposium on Security and Privacy",
+      "doi": "10.1109/SP.2012.44",
+      "database": "ieee xplore",
+      "source_site": "https://ieeexplore.ieee.org/"
+    },
+    {
+      "authors": "Pearman, S.; Zhang, S. A.; Bauer, L.; Christin, N.; Cranor, L. F.",
+      "year": 2019,
+      "title": "Let's Go in for a Closer Look: Observing Passwords in Their Natural Habitat",
+      "source": "ACM SIGSAC Conference on Computer and Communications Security",
+      "doi": "10.1145/3319535.3354197",
+      "database": "acm digital library",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Grassi, P. A.; Fenton, J. L.; Newton, E. M.; Perlner, R. A.; Regenscheid, A. R.; Burr, W. E.; Richer, J. P.; Lefkovitz, N. B.; Danker, J. M.; Choong, Y.-Y.; Greene, K. K.; Theofanos, M. F.",
+      "year": 2017,
+      "title": "Digital Identity Guidelines: Authentication and Lifecycle Management (NIST SP 800-63B)",
+      "source": "National Institute of Standards and Technology",
+      "doi": "10.6028/NIST.SP.800-63b",
+      "source_site": "https://www.nist.gov/"
+    },
+    {
+      "authors": "Sandhu, R. S.; Coyne, E. J.; Feinstein, H. L.; Youman, C. E.",
+      "year": 1996,
+      "title": "Role-Based Access Control Models",
+      "source": "IEEE Computer",
+      "doi": "10.1109/2.485845",
+      "database": "ieee xplore",
+      "source_site": "https://ieeexplore.ieee.org/"
+    },
+    {
+      "authors": "Peitz, M.; Waelbroeck, P.",
+      "year": 2006,
+      "title": "Why the Music Industry May Gain from Free Downloading: The Role of Sampling",
+      "source": "International Journal of Industrial Organization",
+      "doi": "10.1016/j.ijindorg.2005.03.002",
+      "database": "elsevier",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Organisation for Economic Co-operation and Development",
+      "year": 2018,
+      "title": "Personalised Pricing in the Digital Era",
+      "source": "OECD Publishing",
+      "url": "https://www.oecd.org/",
+      "source_site": "https://www.oecd.org/"
+    },
+    {
+      "authors": "Ascarza, E.",
+      "year": 2018,
+      "title": "Retention Futility: Targeting High-Risk Customers Might Be Ineffective",
+      "source": "Journal of Marketing Research",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Monthly cost per sibling for three siblings in three houses, one service, generic prices (standard 40 with two screens, premium 60 with four screens, extra member 12).",
+      "source": "Worked example developed in this article; a real family substitutes the price list and household rules of the service actually used.",
+      "rows": [
+        [
+          "Arrangement",
+          "Total per month",
+          "Share each",
+          "Share per year",
+          "Saving vs separate"
+        ],
+        [
+          "Separate standard plans",
+          "120",
+          "40",
+          "480",
+          "none"
+        ],
+        [
+          "Premium shared across houses (may breach household terms)",
+          "60",
+          "20",
+          "240",
+          "50 percent, contingent"
+        ],
+        [
+          "Premium with two extra members",
+          "84",
+          "28",
+          "336",
+          "30 percent"
+        ],
+        [
+          "Standard shared, two screens for three siblings",
+          "40",
+          "about 13.33",
+          "about 160",
+          "about 67 percent, with conflicts"
+        ],
+        [
+          "Rotation, one of three services at a time (extra-member total)",
+          "84 for one service",
+          "28",
+          "336",
+          "two thirds against holding three"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "C=P+12m",
+    "\\text{share}_{equal}=\\frac{C}{3}",
+    "P(\\text{conflict})=p^{3}\\ \\text{for two screens and three siblings}",
+    "\\text{cost per hour}=\\frac{\\text{share}}{\\text{hours}}"
+  ]
+}
