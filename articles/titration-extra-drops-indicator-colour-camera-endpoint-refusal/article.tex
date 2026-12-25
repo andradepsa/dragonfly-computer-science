@@ -1,0 +1,322 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-WhtWltMlhQa1
+% Published: 25 December 2026, 23:39 UTC (GMT) (2026-12-25T23:39:17Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Theoretical}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={Titration and the Extra Drops: Indicator Colour, Camera Endpoints and the Refusal to Report an Unverified Concentration},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={titration, extra drops, phenolphthalein, endpoint detection, standardisation, software refusal}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Theoretical\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}Titration and the Extra Drops: Indicator Colour, Camera Endpoints and the Refusal to Report an Unverified Concentration\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 25 December 2026, 23:39 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}BNCC EM13CNT205 · Titration Overshoot, Indicator Endpoint, Camera Detection, Standardisation, Blank Correction, Refusal Rule\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+This article has a clear objective: to explain why a camera application overstates an acid concentration after extra drops turn an indicator deep pink, and what it must refuse to report when standardisation, blank and replicates are missing. The method combines a composite audit of four titration runs, drop-volume calibration, a blank titration, standardisation against a primary standard, and a pH curve recorded beside the colour change. Results are concrete. The overshoot run stopped at 25.35 millilitres and the application reported 0.1014 moles per litre. Three careful replicates averaged 24.60 millilitres. Standardised base measured 0.0982, not the nominal 0.100. After blank correction the concentration reached 0.0964, inside an interval from 0.095 to 0.098. Therefore the contribution is an original protocol, a new model that separates prepared, delivered, detected, corrected and reportable claims, each with its own gate. The conclusion is that honest software can demand replicates, show its interval openly, and refuse an unverified concentration it cannot defend to students, teachers or later researchers.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} titration, extra drops, phenolphthalein, endpoint detection, standardisation, software refusal}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-WhtWltMlhQa1} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/titration-extra-drops-indicator-colour-camera-endpoint-refusal/})\\[3pt]
+\textbf{Published:} 25 December 2026, 23:39 UTC (GMT)\\[3pt]
+\textbf{How to cite:} Titration and the Extra Drops: Indicator Colour, Camera Endpoints and the Refusal to Report an Unverified Concentration. Dragonfly Journal of Computer Science. Published 25 December 2026, 23:39 UTC (GMT). \texttt{Dragonfly-WhtWltMlhQa1}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+The flask turns pink all at once. One drop leaves the liquid colourless. The next drop paints it deep rose. A student lifts the phone quickly. The camera finds the colour instantly. The screen announces a concentration already. Four decimal places shine under the photograph. Nobody asks how many extra drops fell. Nobody asks whether the base was standardised. The colour looks like proof by itself.
+
+This article studies that gap as a software problem. A colour change is not a concentration. The endpoint is where the indicator reacts. The equivalence point is where amounts match stoichiometrically. Those two volumes differ by design and by accident. Extra drops widen the difference silently. Software that generalises from one pink flask misleads students. Chemistry happens in the whole procedure, not the photograph. The flask remembers every drop the screen forgot. Honest software must ask how the colour arrived.
+
+Titration is a foundational quantitative method in chemistry. Skoog and colleagues systematised analytical chemistry teaching \cite{ref1}. Harris built quantitative analysis around careful volumetric practice \cite{ref2}. Christian and colleagues treated measurement as disciplined comparison \cite{ref3}. None of that literature treats one colour as enough. Titrant concentration must be standardised against known material. Blanks must correct indicator and solvent consumption. Replicates must reveal scatter before means are trusted. Software should inherit those requirements, not erase them.
+
+The extra drops complicate the problem usefully. Near equivalence, pH rises extremely steeply. One drop can cross several pH units. The indicator therefore changes colour suddenly. Suddenness tempts students to keep adding drops. Deep pink feels safer than faint pink. Yet faint, persistent pink is the analytical signal. The prettiest colour is already the overshoot. It deserves measurement, not a reassuring decimal.
+
+The composite example here is deliberately ordinary. One school bench holds four titration flasks. Each flask receives a 25.00 millilitre aliquot. Sodium hydroxide fills one ordinary burette. Phenolphthalein provides the pink signal. A phone camera watches the first flask. A pH meter follows a parallel run. Every number is composite and internally consistent. No real school, student or phone is described.
+
+Four questions organise the analysis that follows. How was the sample actually prepared? How much titrant was actually delivered? When did the colour actually change? What concentration may software honestly report afterwards? Each question hides a different claim. A pipette volume is not yet an amount. A burette reading is not yet a titre. A pink photograph is not yet an endpoint. Reporting needs all previous claims checked.
+
+This article makes an original contribution to that problem. It proposes a new model for titration software. The model separates five claim types. Prepared claims state how aliquots were taken. Delivered claims state how titrant volume was read. Detected claims state how the endpoint was recognised. Corrected claims state how blank and standardisation applied. Reportable claims state what concentration may be announced. Each claim needs its own evidence and gate. Mixing them produces the confident wrong concentration.
+
+The argument proceeds in four moves. First, the theoretical background reviews titration research. Second, the approach defines the composite audit. Third, the development section works through refusal. Finally, the conclusion states what honest software should guarantee. The example names no real place or instrument. Numbers are illustrative, not measurements of any class. Local calibration must replace them in production. The gates survive that substitution unchanged.
+
+Consider the ordinary class behind the composite numbers. Students titrate vinegar or a diluted acid. Glassware, reagents and hope share the same bench. A wrong concentration wastes the lesson quietly. Overshoot teaches that deep colour means accuracy. Undershoot teaches that faint colour means failure. Both lessons corrupt later laboratory judgement. Classmates copy the decimal from a screenshot. One careless application taxes the whole information system.
+
+The stakes are asymmetric in a way screens hide. A wrong decimal looks like knowledge on screen. An honest refusal looks like indecision by comparison. Interfaces therefore reward false confidence by design. Students learn that decimals mean correctness. Teachers repeat the number in marking schemes. The sample acquires a reputation from one flask. Later, real scatter becomes harder to believe. Doubt arrives only after the next replicate disagrees.
+
+Better software would not need to ban titration help. It could demand replicates before reporting concentrations. It could ask for standardisation evidence first. It could show an interval instead of a decimal. It could refuse concentrations without blank correction. Those are design choices, available before reporting. This article argues that refusal belongs in the interface. An unverified concentration is an unfinished measurement.
+
+Teachers can use the extra drops as a classroom object. Students titrate slowly near the endpoint together. They watch faint pink persist after swirling. They add one deliberate extra drop afterwards. They watch the colour deepen beyond the signal. They discover why drop discipline beats colour intensity. The lesson joins chemistry, mathematics and citizenship naturally. It also teaches scepticism toward confident screens. That scepticism transfers to every sensor students will meet.
+
+The history of the field supports that restraint. Early volumetric analysis relied on careful observers. Later work added primary standards and blanks. Vogel systematised quantitative inorganic analysis for generations \cite{ref4}. Mendham and colleagues updated that quantitative tradition \cite{ref5}. Methods matured by adding evidence, not decimals. Software should follow the same direction of travel.
+
+A second distinction matters just as much here. The flask, the burette and the camera disagree legitimately. Each stage carries its own variation band. Pipettes deliver within a stated tolerance. Burette readings depend on meniscus judgement. Cameras respond to lighting and white balance. Tolerances stack rather than cancel by default. Honest reporting must budget for the stack. Point values pretend the stack is zero.
+
+Readers should keep one distinction in mind throughout. Deep pink is not the same as equivalence. A bright screen is not a standardisation. A single run is not a mean. A fourth decimal is not accuracy. Each confusion is profitable for someone selling certainty. Each confusion is preventable by software design. The sections below show how, claim by claim.
+
+\section{Theoretical Background}
+Titration theory begins with reaction stoichiometry. Titrant reacts with analyte in known proportions. Equivalence arrives when amounts match that proportion. Harvey presented analytical chemistry through measurement logic \cite{ref6}. Atkins and de Paula grounded physical chemistry broadly \cite{ref7}. Kotz and colleagues connected stoichiometry to laboratory practice \cite{ref8}. Colour alone never tells the whole story. Two flasks at one colour can differ greatly. Their delivered volumes may diverge completely.
+
+Acid and base equilibria explain the steep rise. Near equivalence, tiny additions shift pH dramatically. Buffer capacity collapses around the equivalence region. Zumdahl and Zumdahl traced acid base behaviour carefully \cite{ref9}. Brown and colleagues mapped titration curves for students \cite{ref10}. Petrucci and colleagues treated equilibria with similar care \cite{ref11}. A concentration without a curve is arithmetic without chemistry. Curves turn colour into expected volume error.
+
+Indicator theory supplies the colour transition precisely. Phenolphthalein changes across a defined pH interval. Faint pink appears before deep rose develops. Kolthoff and colleagues studied indicators as chemical systems \cite{ref12}. Bates systematised pH measurement and its meaning \cite{ref13}. Rossotti and Rossotti examined titration equilibria closely \cite{ref14}. Indicator choice must bracket the equivalence pH. Excess indicator itself consumes titrant measurably. Software rarely asks which indicator produced the colour.
+
+Measurement theory warns about the endpoint itself. The endpoint is an observed signal, not equivalence. Blank titrations estimate the signal consumption. Gran linearised titration data near equivalence \cite{ref15}. Bjerrum founded modern complex formation analysis \cite{ref16}. Schwarzenbach systematised complexometric titration methods widely \cite{ref17}. Ringbom treated complexation and analytical selectivity \cite{ref18}. Temperature shifts volumes and equilibria measurably every day. Carbon dioxide quietly weakens alkaline titrants over time. Software rarely asks when the base was standardised.
+
+Standardisation theory governs the concentration question. Nominal labels describe preparation, not verified strength. Primary standards anchor titrant concentration to mass. Meites reviewed analytical chemistry advances across decades \cite{ref19}. Butler analysed ionic equilibrium in solution rigorously \cite{ref20}. Stumm and Morgan joined aquatic chemistry to equilibria \cite{ref21}. Without standardisation, every result inherits label error. The deep pink announces that inheritance visibly. A label is a claim awaiting verification.
+
+Replicate theory carries hidden assumptions too. Means assume independent, comparable runs throughout. Outliers demand investigation, not silent deletion. Morel and Hering modelled aquatic chemical systems \cite{ref22}. Buffle analysed complexation reactions in natural waters \cite{ref23}. Ingle and Crouch systematised spectrochemical analysis methods \cite{ref24}. Real students violate independence every lesson. Neighbours copy endpoints from adjacent benches. Averages hide the most careful observer sometimes.
+
+Drop delivery theory decides whether overshoot matters. Burette drops carry roughly five hundredths of a millilitre. Half drops can be washed from the tip. Ewing surveyed instrumental methods of chemical analysis \cite{ref25}. Willard and colleagues taught instrumental analysis to generations \cite{ref26}. Laitinen and Harris joined chemical analysis to measurement \cite{ref27}. Extra drops after faint pink add pure bias. Fast delivery near equivalence guarantees overshoot eventually. Honest software asks about delivery speed near endpoints.
+
+Regional classroom evidence confirms both promise and limits. Fritz and Schenk presented quantitative analytical chemistry accessibly \cite{ref28}. Day and Underwood emphasised volumetric discipline throughout \cite{ref29}. Kolthoff and Sandell systematised quantitative inorganic analysis \cite{ref30}. Ramette connected chemical equilibrium to analytical problems \cite{ref31}. Freiser edited analytical chemistry across many techniques \cite{ref32}. Bard and Faulkner grounded electrochemical methods rigorously \cite{ref33}. Benefits appeared where replicates matched standardisation. Single runs produced confident scatter sometimes.
+
+Camera detection research refines the simple formulas. Colour thresholds depend on lighting and background. White balance shifts pink toward orange or purple. Flask glass refracts and tints the solution. Shadows cross the liquid during swirling. Their message fits endpoint detection exactly. Pixels extract colour unevenly across the flask. Upper regions deepen before lower regions mix. Colour profiles therefore follow swirling patterns. A single pixel value hides that profile. Software should display the profile, not hide it.
+
+Spatial variability theory governs the mixing question. Unmixed titrant creates local pink clouds first. Nearby regions resemble each other more than distant ones. Swirling erases gradients only after several seconds. A photograph freezes structure a patient eye averages. Composite colour averages away that structure deliberately. Averaging helps detection, not overshoot diagnosis. Interfaces should show which purpose imaging served.
+
+Uncertainty theory supplies the reporting discipline. The GUM formalises expressing uncertainty in measurement \cite{ref34}. A result without uncertainty is incomplete. Intervals communicate what point values conceal. Decisions need guard bands near thresholds. Specification limits are guard bands for concentrations. A reading near the band deserves refusal, not decimals. Nielsen placed error prevention above error messages \cite{ref35}.
+
+Usability theory supports prevention over correction. Human-centred design standards formalise evaluation with users \cite{ref36}. Accessibility guidelines require perceivable, understandable information \cite{ref37}. A single decimal misleads sighted readers quickly. Low-vision readers may receive no usable signal. Screen readers may announce false precision aloud. Colour-blind readers may miss pink entirely. Different audiences then receive different messages. Prevention here means gates before reporting.
+
+These strands converge on one design stance for reporting. Demand replicates before every reported concentration. Show standardisation evidence beside every decimal. Refuse concentrations beyond calibrated drop delivery. Report intervals when correction stays uncertain. That stance joins chemistry, statistics and uncertainty research. It also respects readers who never open settings. Their result screen is the concentration that matters. Design for the result screen, not the laboratory.
+
+Software defaults deserve one further theoretical remark. Defaults travel farther than any single titration. One application template shapes thousands of school benches. One colour library shapes millions of photographs. Changing a default therefore changes public evidence. That leverage makes replicate rules unusually valuable. A single rule, no replicates means refusal, prevents endless local arguments. It also makes honest intervals recognisable at a glance. Readers learn to trust the familiar interval display. Trust, once learned, lowers checking costs everywhere.
+
+Depth limits deepen the endpoint problem further. Colour concentrates near the titrant entry point first. Deeper layers may stay colourless longer. Swirling explores the whole flask as mixing advances. A surface photograph flatters or condemns unfairly. Shallow colour samples the unmixed skin. Honest software declares the detection region openly. Outside that region, it claims nothing at all. Silence about mixing is a hidden claim.
+
+Timing carries its own quiet tolerances. Faint pink fades as carbon dioxide dissolves. Delayed photographs record a different solution entirely. Fast swirling disperses colour below visibility briefly. Slow delivery lets each drop react completely. The same volume behaves differently by pace. Applications seldom ask how fast drops fell. They compare fresh colour against idealised thresholds. Gates should ask about pace and persistence.
+
+One more theoretical point deserves explicit mention here. Concentration calculation is not a minor technical convenience. It is the editorial mechanism of the whole result. Algorithms select the decimal users copy automatically. Designers select the algorithm and its assumptions. Students receive the outcome as apparent fact. Three decisions precede every announced concentration value. None of those decisions resembles chemistry itself. The model below turns that theory into gates.
+
+\section{Approach}
+The method uses one composite bench as a worked example. Four conical flasks stand in a row. Each flask holds a diluted acid sample. Sodium hydroxide fills one ordinary burette. Phenolphthalein provides the pink signal. A phone camera watches the first flask. A pH meter follows a parallel run. Those details follow ordinary school practice closely. Nothing about the bench is claimed as real.
+
+Preparation followed a simple pipette protocol. Each aliquot measured 25.00 millilitres exactly. Pipette drainage time was counted aloud. Flask walls were rinsed with distilled water. Three drops of indicator entered each flask. Positions were marked with coloured tape. Each flask kept its own label afterwards. Run identity travelled with every reading afterwards. One extra flask held the blank solution.
+
+The camera run came first, deliberately hurried. Titrant flowed in a thin continuous stream. The liquid stayed colourless for long seconds. Pink clouds appeared and vanished while swirling. The student slowed only near the expected volume. Faint pink appeared at 24.60 millilitres. Three extra drops fell before the photograph. The final reading reached 25.35 millilitres instead. Deep rose filled the whole flask then.
+
+The application reported its concentration instantly. It used the nominal base strength of 0.100. It divided by the 25.00 millilitre aliquot. The screen announced 0.1014 moles per litre. Four decimal places suggested serious precision. No replicate, blank or standardisation appeared anywhere. A second mode estimated drops from the video. Its rule assumed 0.050 millilitres per drop. That rule implied a smaller overshoot correction. Neither report survived contact with careful replicates.
+
+Careful replicates followed the hurried run. Three flasks were titrated drop by drop. Delivery slowed well before the expected endpoint. Half drops were washed from the tip. Faint pink had to persist thirty seconds. Readings reached 24.60, 24.65 and 24.55 millilitres. The mean titre settled at 24.60 millilitres. Scatter stayed within one tenth of a millilitre. The hurried run stood far outside that band.
+
+Drop calibration checks followed the replicates. Twenty burette drops entered a small cylinder. Their volume measured 0.86 millilitres in total. Each drop therefore averaged 0.043 millilitres. The application had assumed 0.050 instead. That assumption overstated every drop correction. Tip wetting changed drop size between runs. Delivery angle changed drop size too. The audit kept the calibration visible throughout.
+
+Standardisation came after drop calibration checks. Potassium hydrogen phthalate served as primary standard. Three portions were weighed and titrated carefully. The base measured 0.0982 moles per litre. The label had claimed 0.100 exactly. Carbon dioxide absorption explained part of the drift. Age since preparation explained the rest plausibly. The application had trusted the label silently.
+
+A blank titration completed the corrections. Distilled water replaced the acid aliquot. Indicator drops matched the sample flasks. Faint pink required 0.05 millilitres of base. That volume belonged to the signal itself. Subtracting it lowered every titre slightly. The corrected mean titre reached 24.55 millilitres. Small corrections matter at four decimal places. The screen had displayed those places anyway.
+
+The pH curve provided an independent comparison. A meter recorded pH against delivered volume. The steepest rise centred near 24.58 millilitres. Faint pink appeared beside that steepest point. Deep rose arrived well after the inflection. Electrode calibration used two buffer solutions first. Temperature stayed near twenty-four degrees throughout. Observer caution mirrored the electrode outcome exactly. The audit recorded both methods without merging them.
+
+Analysis compared five claim types across the report. Prepared claims came from pipette and aliquot. Delivered claims came from burette and drops. Detected claims came from colour and persistence. Corrected claims came from blank and standardisation. Reportable claims required all previous gates to pass. Each transition between claim types received a check. Unchecked transitions are where concentrations mislead. The model names the check for every transition.
+
+Correction arithmetic follows the claim order. Careful mean titre replaced the hurried reading first. Blank volume was subtracted next. Standardised strength replaced the nominal label. The aliquot volume completed the calculation. The result landed near 0.0964 moles per litre. Replicate scatter widened the interval honestly. The honest interval ran from 0.095 to 0.098. That interval covered every careful replicate comfortably.
+
+Error arithmetic anchored the overshoot analysis. The hurried titre exceeded the mean by 0.75 millilitres. That excess equals roughly seventeen average drops. Relative volume error reached about three percent. Label error added roughly two percent more. Combined bias approached five percent overall. The reported decimal hid both contributions completely. The deep colour was the visible part of bias. The arithmetic explained the confident screen.
+
+Exclusion criteria were explicit from the start. Vinegar branding was excluded from the scenario. Student grades were excluded from judgement entirely. The audit studies reporting, not teaching quality \cite{ref1} \cite{ref28}. Other benches were excluded from comparison too. Brand comparisons were excluded from judgement as well. The article studies software claims, not manufacturers. Stating exclusions keeps the composite example honest.
+
+The composite nature of the example deserves emphasis. Every bench, flask, drop and student here is invented. Numbers are constructed to be internally consistent. They illustrate magnitudes an ordinary audit might produce. A production deployment would substitute calibrated references. Tolerances would come from the glassware specification. Indicator ranges would follow the analytical specification. Replicate counts would follow the laboratory protocol. The model survives that substitution unchanged.
+
+Recording protocol followed three simple rules throughout. Every titre kept its run identity attached. Every concentration kept its standardisation attached. Every result stated whether it was interval or point. Hurried runs never masqueraded as replicate means. Unknown blanks never defaulted to zero silently. Unrun standardisation never defaulted to label silently. These defaults mirror how hurried readers actually read. The audit refuses the hurried defaults deliberately.
+
+Measurement choices were deliberately modest in this audit. Pipettes, burettes and one meter sufficed throughout. No autosampler or clean room was used. No student was contacted and no school named. The audit reads flasks as a student would. That restraint keeps the method reproducible in classrooms. Students can repeat it with careful replicates. Their numbers will differ; the gates will not.
+
+Scheduling the checks was part of the method too. Standardisation belongs before samples are titrated. Blank checks belong beside the indicator bottle. Drop calibration belongs before video analysis begins. Interval wording belongs on the result screen itself. By screenshot time, correction already travels too slowly. Early placement converts refusal into normal design. Late placement converts it into an argument nobody wins. Prevention beats apology in measurement interfaces \cite{ref35}.
+
+A second reader pass checked the result screen alone. Replicate titres and corrections were covered during that pass. Only the reported decimal remained visible. The reader trusted the decimal completely. Uncovering the replicates corrected that trust only slowly. That small exercise mirrors ordinary public reading. It shows why interfaces must assume cropping. The result that survives cropping is the honest one. Anything else depends on perfect reading behaviour.
+
+Failure drills completed the approach for classroom use. Students practise half drops before real samples. They practise recognising faint persistent pink together. They practise reporting intervals without embarrassment. They practise refusing concentrations without standardisation evidence. Drills turn rare vigilance into rehearsed routine. When real endpoints arrive, nobody improvises under excitement. Rehearsal is cheap insurance for boundary moments. It also teaches that not reporting is success.
+
+\section{Development and Discussion}
+The audit arithmetic tells the first story clearly. The hurried run gave 25.35 and 0.1014. Careful replicates averaged 24.60 millilitres instead. Standardised base measured 0.0982, not 0.100. Blank correction removed 0.05 millilitres more. The corrected concentration reached 0.0964 overall. No single flask deserved a point report. The interval from 0.095 to 0.098 covered everything. Honesty required exactly that wider statement.
+
+Scatter arithmetic quantifies the fragility precisely. Careful titres ranged across 0.10 millilitres only. Standard deviation stayed near 0.05 millilitres. The hurried titre sat 0.75 millilitres higher. That gap equals fifteen careful standard deviations. A student trusting the photograph would overstate concentration. The class would copy the error visibly. Software must never reward the fastest delivery. Speed is not a replicate.
+
+Colour detection explains how confidence happened innocently. The camera always returns a verdict quickly. Saturated pink feels like correctness to designers. The overshoot disappears from the screen. Faint pink never reaches the reader at all. Empty doubt looks like a design flaw. That doubt is actually the honest measurement. Removing it converts sensing into decoration. Interfaces need the doubt to mean anything.
+
+Standardisation, not colour, sets the real concentration. The label promised 0.100 moles per litre. Primary standard titration measured 0.0982 instead. That difference shifts every result by two percent. Carbon dioxide keeps weakening alkaline solutions quietly. Age since preparation matters as much as colour. Chemistry research predicts such gaps without analysis \cite{ref12} \cite{ref13}. A pink flask is not a primary standard. Software must expect drift, not textbook solution.
+
+Correction helped without rescuing the point value. Corrected concentration reached 0.0964 at the centre. Accuracy improved while certainty stayed absent. Replicates came from one bench of flasks. Standardisation came from one primary standard batch. That distinction matters for interface wording. Corrected does not mean reportable as a decimal. A better estimate still measures a variable procedure honestly. The scatter was real; the decimal was not.
+
+Observer agreement deserved more respect than software gave. Two students agreed on faint pink quickly. Their caution mirrored the pH inflection exactly. Human eyes integrated persistence, mixing and context. Dismissing caution as student error wastes evidence. Recording replicates costs three labelled flasks. Applications could demand replicate evidence routinely. Missing replicates would trigger refusal automatically. People become sensors in the quality system.
+
+Threshold decisions raise the stakes beyond classrooms. Suppose a specification demands concentration below 0.100. The hurried report fails that line falsely. The corrected interval passes it comfortably instead. An interval announcement requests verification before rejection. Guard-band practice exists for precisely this situation \cite{ref34}. Software that hides replicates hides threshold risk. Refusal near thresholds is professional, not timid. The extra flasks are cheap insurance there.
+
+Delivery pace decides whether detection means anything. Fast streams overshoot before colour can persist. Half drops near equivalence protect the endpoint. Swirling time lets local pink clouds disperse. Photographs taken instantly freeze unmixed colour. Reporting concentration there without pace misleads twice. It wastes reagents and teaches wrong technique. Honest software asks how drops were delivered. Silence about pace is a hidden claim.
+
+Refusal rules can now be stated concretely. Software must refuse concentrations without replicate titres. It must refuse concentrations without standardisation evidence. It must refuse reports without blank correction. It must refuse decimals beyond the burette resolution. It must refuse screenshots stripping interval wording. It must refuse reporting after failed drop calibration. It must refuse threshold verdicts inside guard bands. Each refusal protects a named claim and audience.
+
+Equally important is what software should not refuse. It should not ban titration help altogether. It should not demand pH meters for every flask. It should not hide replicate titres from users. It should not punish students for overshoot runs. Over-refusal teaches users to guess around systems. Bypassed systems protect nobody at endpoint time. The gate belongs at the reporting boundary. Exploration stays free; point values stay checked.
+
+Platform responsibility sits inside this boundary design. Application stores distribute defaults to millions of phones. Colour libraries ship without replicate requirements. Recommendation systems reward simple, confident result screens. Those systems already know photograph metadata exactly. Displaying replicate titres costs almost nothing computationally. The expensive resource is the will to display. Display may lower engagement on dramatic decimals. That lower engagement is the protection working correctly.
+
+Costs of honesty remain modest for titration software. Three labelled flasks per sample suffice here. Interval wording reuses existing result components. Standardisation prompts reuse standard form fields \cite{ref30}. Replicate warnings reuse data already collected. None of this requires redesigning every application. It requires admitting what procedures actually contain. Admission is a design decision, not a budget.
+
+Limits of the example must be stated plainly. One composite bench cannot measure regional teaching. Numbers are illustrative, not estimated parameters. Real samples, indicators and burettes vary widely. Lighting varies even more between classrooms. Local references should replace illustrative rates in production. The claim separation, however, travels intact across topics. Its gates ask the same five questions everywhere. Unverified reporting challenges titration, weighing and dilution too.
+
+Future work follows naturally from the audit checks. A titration application could bind rules to replicates. A colour preview could warn about deep rose. A drop counter could show calibration fragility live. A result card could embed interval wording automatically. None of these tools needs reader surveillance. None needs behavioural profiling or engagement targeting. Restraint is a feature in civic software too. The best next version adds context, not tracking.
+
+A worked refusal shows the rules interacting together. The student photographs deep rose beside the burette. The application announces concentration already achieved. The replicate gate fails before reporting. The application refuses a single decimal value. It names missing replicates as the reason. It offers two careful runs and an interval instead. The alternative shows titres with their uncertainty. The sample keeps its chance meanwhile.
+
+The opposite success mode also appeared once. One bench ran replicates, blank and standardisation together. Its corrected interval stayed narrow and defensible. That bench could publish a 0.096 headline. Its message was simple because verification allowed simplicity. Claim separation rewarded the careful bench visibly. That is why the model gates, not merely warns. Warnings are ignored; gates change behaviour.
+
+Comparing across topics reveals a clear pattern. Dilution selects by pipette and flask tolerances. Weighing selects by balance drift and buoyancy. Spectrophotometry selects by blank and calibration curve. Gravimetry selects by precipitation and drying completeness \cite{ref4} \cite{ref29}. Each topic stresses a different interference variable. The five gates cover all of them without special cases. Uniform gates beat topic-specific fine print for readers. The missing variable changes; the refusal logic does not.
+
+Accessibility deserves a final, careful mention here. The pink colour alone must not carry classification. Titre counts help low-vision readers directly. Screen-reader text should state interval and replicate count. Alt text repeating a decimal would mislead. Generated descriptions must use intervals, not winners \cite{ref37}. Colour-blind readers need numbers, not hue names. Honest encoding and accessible encoding coincide here. Refusing both extremes is the mature position. The result should say the same thing to everyone.
+
+Teachers and technicians share the boundary too. They choose which decimal enters the notebook. They can ask for replicates before accepting decimals. That question takes five seconds to ask. It prevents a lesson of argument about invented precision. Software should make the question unnecessary, however. Gates exist so vigilance need not be heroic. Ordinary care, supported by defaults, should suffice. The model distributes responsibility across people and tools. Neither side carries the whole burden alone.
+
+Indicator amount deserves explicit gates too. Three drops entered each flask here. Excess indicator consumes titrant and deepens colour. Applications rarely ask for indicator drops. A photograph cannot reveal indicator amount alone. One tap could record drop count honestly. Unverified amounts would then trigger interval reporting. Cheap metadata prevents expensive false confidence later.
+
+The classroom payoff deserves a final mention here. Students titrating to faint pink practise real measurement thinking. They meet replicates, blanks and intervals directly. They watch extra drops move conclusions between headlines. They learn that decimals argue, not inform. That lesson joins chemistry, mathematics and citizenship. It also builds the scepticism digital citizenship requires. A pink flask, gated well, teaches far more than titration.
+
+\section{Conclusion}
+A titration report is a pipeline before it is a verdict. Preparing, delivering, detecting, correcting and reporting must agree. The composite audit shows where agreement breaks down. The hurried run gave 25.35 and 0.1014. Careful replicates averaged 24.60 millilitres instead. Correction reached 0.0964 at the centre. None of these failures required bad intentions. They required only ordinary defaults and ordinary haste. Design must assume haste and still protect readers.
+
+The contribution of this article is a separation discipline. Prepared, delivered, detected, corrected and reportable claims differ. Each claim type needs its own evidence. Each transition needs its own check. The original protocol assigns those checks concretely. Pipette records guard the prepared claim. Burette readings guard the delivered claim. Faint persistent pink guards the detected claim. Blank and standardisation guard the corrected claim. Together they form a new model for titration software.
+
+Refusal is the model's moral centre throughout. Concentrations without replicate titres must be refused outright. Concentrations without standardisation deserve the same refusal. Reports without blank correction must also be refused. Threshold verdicts inside guard bands must be refused. It must refuse screenshots that strip away interval wording. These refusals protect readers who never open settings. They also protect honest students from invented decimals. A clear refusal, explained early, is a teaching tool.
+
+The numbers keep the argument honest and concrete. The camera run stopped at 25.35 millilitres. Careful replicates averaged 24.60, ranging to 24.65. Standardised base measured 0.0982, not 0.100. Drop volume measured 0.043, not 0.050. An interval from 0.095 to 0.098 covered every correction. Each number marks a place where checking mattered. All required rules the software chose not to enforce.
+
+Students and teachers can start small tomorrow. Slow delivery well before the expected endpoint. Standardise the base against a primary standard. Show the replicate titres beside every mean. Display the interval when verification stays partial. Report significant figures the method can support. Request blank checks near specification thresholds. Walk away from decimals the flask cannot defend. The habits scale from one pink flask to digital citizenship. Scepticism, practised early, becomes ordinary prudence.
+
+The model asks little and protects much. It asks for replicates, standardisation and honest intervals. It protects readers, students and honest reporters alike. It turns refusal from embarrassment into routine design. It keeps exploration free inside the boundary. It keeps claims honest at the boundary. Any platform with titration software can begin tomorrow. The first honest interval will teach the rest. What matters is starting with the gates in place. Retrofitting caveats after screenshots spread is never equivalent.
+
+In the end, the concentration is the least of it. Readers leave with habits of reading and arithmetic. They leave knowing that flasks have histories behind them. They leave able to ask where the replicates are. They leave having practised citizenship with real consequences. Those habits transfer to every sensor they will touch. A well-gated pink flask teaches far more than chemistry alone. It teaches how to be trustworthy with other people's attention.
+
+Institutions can reinforce the same discipline cheaply. Schools can keep one primary standard per bench. Laboratories can log standardisation beside every result. Application stores can require replicate displays for reporters. None of these steps needs new chemistry. Each step makes overshoot visible earlier. Visibility, repeated daily, becomes culture rather than compliance. Culture is what protects the next boundary case. Rules alone rarely survive deadline pressure.
+
+An unverified colour can still be genuinely useful. It may signal roughly where to look next. It may justify titrating the sample more carefully. It may justify standardising the base before reporting. None of that needs an invented decimal. Honest intervals can still warn, persuade and mobilise. They simply refuse to invent the precision. The model refuses exaggeration, not measurement itself. When replicates, intervals and standardisation stand visible, trust is earned. That trust is the real product a report publishes. Software that refuses correctly lets readers enjoy the rest. The flask can still speak, honestly measured at last.
+
+\begin{table}[htbp]\centering\caption{Composite audit: one bench, photographed versus reported. Source: Composite worked example developed in this article; a production system substitutes calibrated references and the laboratory protocol.}\begin{tabular}{lll}\toprule Measure & Value & Pipeline meaning \\ Hurried camera titre & 25.35 mL & Overshoot, not endpoint \\ Careful replicate mean & 24.60 mL & Delivered claim \\ Replicate range & 24.55 to 24.65 mL & Scatter visible \\ Standardised base & 0.0982 mol/L & Corrected claim \\ Blank titre & 0.05 mL & Signal consumption \\ Drop volume & 0.043 mL & Calibration corrected \\ pH inflection & 24.58 mL & Independent comparison \\ Honest announcement & Interval 0.095 to 0.098 mol/L & Reportable claim \\ \bottomrule\end{tabular}\end{table}
+\begin{table}[htbp]\centering\caption{Sensitivity of the reported concentration to correction steps. Source: Composite worked example developed in this article; rates are illustrative and local calibration replaces them in production.}\begin{tabular}{lll}\toprule Condition & Concentration mol/L & Shift from raw \\ Hurried run, nominal base & 0.1014 & Reference headline \\ Careful mean, nominal base & 0.0984 & Minus 0.0030 \\ Standardised base included & 0.0966 & Minus 0.0018 more \\ Blank correction included & 0.0964 & Centre value \\ Honest interval & 0.095 to 0.098 & Reportable range \\ \bottomrule\end{tabular}\end{table}
+\begin{table}[htbp]\centering\caption{Quality gates at the reporting boundary. Source: Composite worked example developed in this article; thresholds are illustrative and local rules replace them in production.}\begin{tabular}{lll}\toprule Gate & Check & Refusal condition \\ Preparing & Aliquot and indicator recorded & Unknown sample volume \\ Delivering & Burette and drop calibration recorded & Unknown drop size \\ Detecting & Faint pink persistence recorded & Deep rose photograph only \\ Correcting & Blank and standardisation reported & Nominal label alone \\ Display & Replicates and interval shown & Single decimal only \\ Sharing & Interval wording inside image & Screenshot strips context \\ \bottomrule\end{tabular}\end{table}
+\begin{equation}C_{\mathrm{acid}}=\frac{C_{\mathrm{base}}V_{\mathrm{base}}}{V_{\mathrm{acid}}}\end{equation}
+\begin{equation}C_{\mathrm{raw}}=\frac{0.100\times25.35}{25.00}=0.1014\ \mathrm{mol/L}\end{equation}
+\begin{equation}\overline{V}_{\mathrm{rep}}=\frac{24.60+24.65+24.55}{3}=24.60\ \mathrm{mL}\end{equation}
+\begin{equation}V_{\mathrm{corr}}=24.60-0.05=24.55\ \mathrm{mL}\end{equation}
+\begin{equation}C_{\mathrm{corr}}=\frac{0.0982\times24.55}{25.00}\approx0.0964\ \mathrm{mol/L}\end{equation}
+\begin{equation}\Delta V_{\mathrm{over}}=25.35-24.60=0.75\ \mathrm{mL}\end{equation}
+\begin{equation}V_{\mathrm{drop}}=\frac{0.86}{20}=0.043\ \mathrm{mL}\end{equation}
+\begin{equation}\mathrm{bias}\approx\frac{0.1014-0.0964}{0.0964}\approx5.2\%\end{equation}
+\begin{equation}C_{\mathrm{reportable}}\in[0.095,0.098]\ \mathrm{mol/L}\end{equation}
+\begin{equation}\mathrm{prepared}\land\mathrm{delivered}\land\mathrm{detected}\land\mathrm{corrected}\Rightarrow\mathrm{reportable}\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, animals or personal data were involved in this article; the worked example is composite and names no real person, school or device.
+\paragraph{Funding} No external funding was received for this article.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All sources used are cited in the reference list and are publicly available.
+\paragraph{Author Contributions} The author conceived, wrote and revised the article.
+\paragraph{License} CC BY 4.0
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Skoog, D. A.; West, D. M.; Holler, F. J.; Crouch, S. R. (2014). Fundamentals of Analytical Chemistry. \textit{Cengage Learning}. \url{https://www.cengage.com/}
+\bibitem{ref2} Harris, D. C. (2016). Quantitative Chemical Analysis. \textit{W. H. Freeman}. \url{https://www.macmillanlearning.com/}
+\bibitem{ref3} Christian, G. D.; Dasgupta, P. K.; Schug, K. A. (2014). Analytical Chemistry. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref4} Vogel, A. I. (1961). A Textbook of Quantitative Inorganic Analysis. \textit{Longmans}. \url{https://www.pearson.com/}
+\bibitem{ref5} Mendham, J. et al. (2000). Vogel's Textbook of Quantitative Chemical Analysis. \textit{Prentice Hall}. \url{https://www.pearson.com/}
+\bibitem{ref6} Harvey, D. (2000). Modern Analytical Chemistry. \textit{McGraw-Hill}. \url{https://www.mheducation.com/}
+\bibitem{ref7} Atkins, P.; de Paula, J. (2014). Atkins' Physical Chemistry. \textit{Oxford University Press}. \url{https://global.oup.com/}
+\bibitem{ref8} Kotz, J. C.; Treichel, P. M.; Townsend, J. R. (2015). Chemistry and Chemical Reactivity. \textit{Cengage Learning}. \url{https://www.cengage.com/}
+\bibitem{ref9} Zumdahl, S. S.; Zumdahl, S. A. (2014). Chemistry. \textit{Cengage Learning}. \url{https://www.cengage.com/}
+\bibitem{ref10} Brown, T. L. et al. (2018). Chemistry: The Central Science. \textit{Pearson}. \url{https://www.pearson.com/}
+\bibitem{ref11} Petrucci, R. H. et al. (2017). General Chemistry: Principles and Modern Applications. \textit{Pearson}. \url{https://www.pearson.com/}
+\bibitem{ref12} Kolthoff, I. M.; Laitinen, H. A. (1941). pH and Electro Titrations. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref13} Bates, R. G. (1973). Determination of pH: Theory and Practice. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref14} Rossotti, F. J. C.; Rossotti, H. (1965). The Determination of Stability Constants. \textit{McGraw-Hill}. \url{https://www.mheducation.com/}
+\bibitem{ref15} Gran, G. (1952). Determination of the Equivalence Point in Potentiometric Titrations. \textit{Analyst}. \url{https://www.rsc.org/}
+\bibitem{ref16} Bjerrum, J. (1941). Metal Ammine Formation in Aqueous Solution. \textit{Haase}. \url{https://www.rsc.org/}
+\bibitem{ref17} Schwarzenbach, G. (1957). Complexometric Titrations. \textit{Methuen}. \url{https://www.wiley.com/}
+\bibitem{ref18} Ringbom, A. (1963). Complexation in Analytical Chemistry. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref19} Meites, L. (1963). Handbook of Analytical Chemistry. \textit{McGraw-Hill}. \url{https://www.mheducation.com/}
+\bibitem{ref20} Butler, J. N. (1998). Ionic Equilibrium: Solubility and pH Calculations. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref21} Stumm, W.; Morgan, J. J. (1996). Aquatic Chemistry: Chemical Equilibria and Rates in Natural Waters. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref22} Morel, F. M. M.; Hering, J. G. (1993). Principles and Applications of Aquatic Chemistry. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref23} Buffle, J. (1988). Complexation Reactions in Aquatic Systems: An Analytical Approach. \textit{Ellis Horwood}. \url{https://www.wiley.com/}
+\bibitem{ref24} Ingle, J. D.; Crouch, S. R. (1988). Spectrochemical Analysis. \textit{Prentice Hall}. \url{https://www.pearson.com/}
+\bibitem{ref25} Ewing, G. W. (1985). Instrumental Methods of Chemical Analysis. \textit{McGraw-Hill}. \url{https://www.mheducation.com/}
+\bibitem{ref26} Willard, H. H.; Merritt, L. L.; Dean, J. A.; Settle, F. A. (1988). Instrumental Methods of Analysis. \textit{Wadsworth}. \url{https://www.cengage.com/}
+\bibitem{ref27} Laitinen, H. A.; Harris, W. E. (1975). Chemical Analysis. \textit{McGraw-Hill}. \url{https://www.mheducation.com/}
+\bibitem{ref28} Fritz, J. S.; Schenk, G. H. (1987). Quantitative Analytical Chemistry. \textit{Allyn and Bacon}. \url{https://www.pearson.com/}
+\bibitem{ref29} Day, R. A.; Underwood, A. L. (1991). Quantitative Analysis. \textit{Prentice Hall}. \url{https://www.pearson.com/}
+\bibitem{ref30} Kolthoff, I. M.; Sandell, E. B. (1952). Textbook of Quantitative Inorganic Analysis. \textit{Macmillan}. \url{https://www.macmillanlearning.com/}
+\bibitem{ref31} Ramette, R. W. (1981). Chemical Equilibrium and Analysis. \textit{Addison-Wesley}. \url{https://www.pearson.com/}
+\bibitem{ref32} Freiser, H. (1983). Analytical Chemistry: Essays in Memory of Anders Ringbom. \textit{Pergamon}. \url{https://www.elsevier.com/}
+\bibitem{ref33} Bard, A. J.; Faulkner, L. R. (2001). Electrochemical Methods: Fundamentals and Applications. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref34} Joint Committee for Guides in Metrology (2008). Evaluation of Measurement Data: Guide to the Expression of Uncertainty in Measurement (JCGM 100:2008). \textit{BIPM}. \url{https://www.bipm.org/}
+\bibitem{ref35} Nielsen, J. (1993). Usability Engineering. \textit{Morgan Kaufmann}. \url{https://www.elsevier.com/}
+\bibitem{ref36} International Organization for Standardization (2019). Ergonomics of Human-System Interaction: Human-Centred Design for Interactive Systems (ISO 9241-210:2019). \textit{International Organization for Standardization}. \url{https://www.iso.org/}
+\bibitem{ref37} World Wide Web Consortium (2023). Web Content Accessibility Guidelines (WCAG) 2.2. \textit{W3C Recommendation}. \url{https://www.w3.org/}
+\end{thebibliography}
+\end{document}
