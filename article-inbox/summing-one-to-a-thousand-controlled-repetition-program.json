@@ -1,0 +1,223 @@
+{
+  "slug": "summing-one-to-a-thousand-controlled-repetition-program",
+  "title": "Summing One to a Thousand: Controlled Repetition as a First Program",
+  "language": "en",
+  "article_type": "theoretical",
+  "discipline": "Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-25T17:15:35Z",
+  "bncc": "EM13MAT405",
+  "classification": [
+    "Computational Thinking",
+    "Programming Education",
+    "Algorithms and Loops"
+  ],
+  "abstract": "The objective of this article is to examine why a tiny program that adds the numbers from one to one thousand, using controlled repetition, is such a powerful first object for learning computing and mathematics together. The approach is a structured theoretical review of computational thinking, programming education, and structured programming, joined to a complete worked analysis of the loop, its accumulator, its counter, and its invariant. The central result is that the program teaches far more than addition. It makes repetition visible as a controlled process with a start, a rule for continuing, and a guaranteed end. It also creates a natural meeting point between running code and proving a formula, because the partial sums produced by the loop are exactly the triangular numbers given by a closed expression. The evidence reviewed shows that learners benefit when such small programs are predicted, traced, tested at boundaries, and only then optimized. The contribution is a teaching sequence of five moves, predict, trace, vary, prove, and compare, with safeguards against copying code without understanding. The conclusion is that summing one to a thousand is not a trivial exercise. Done slowly, it is a complete lesson in control, state, correctness, and mathematical structure.",
+  "keywords": [
+    "controlled repetition",
+    "loop invariant",
+    "accumulator",
+    "computational thinking",
+    "arithmetic series",
+    "program correctness"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Ask a class to add the numbers from one to one thousand. Most students will groan, and a few will remember a story about a child who paired the first number with the last and finished in seconds. Now ask the same class to write a program that does the addition. The groan changes into a different problem. The machine will happily add a thousand numbers, but only if somebody tells it exactly where to start, what to repeat, when to stop, and where to keep the running total. That act of telling, precise enough for a machine and clear enough for a human reader, is the subject of this article.\n\nThe program itself fits in a few lines. A counter begins at one. A total begins at zero. While the counter has not passed one thousand, the total grows by the counter and the counter grows by one. When the repetition ends, the program reports the total, which is 500500. Nothing in those lines is advanced. Yet inside them sit the central ideas of programming: state that changes over time, a condition that controls repetition, an accumulator that remembers work already done, and a guarantee that the process ends. A learner who truly understands this small program understands the skeleton of a vast family of larger ones.\n\nThree research questions organize the argument. First, what does controlled repetition teach that a single calculation, or a closed formula alone, does not teach? Second, how should the program be introduced, traced, and varied so that students understand the control rather than merely copying the code? Third, how does the loop connect to mathematical proof, so that computing the sum and proving the formula strengthen each other instead of competing?\n\nThe stakes are practical. Loops are where beginners most often lose control of a program. A counter that never changes repeats forever. A condition checked at the wrong moment adds one number too many or stops one number too soon. A total started at one instead of zero quietly corrupts every later step. These are not typing mistakes. They are thinking mistakes about state and boundaries, and they appear in every language and every age group. Research on computational thinking in school settings treats such control structures as core content, not as syntax to be memorized [1]. A thousandfold sum gives those mistakes a safe, visible place to happen and be repaired.\n\nThere is also a mathematical stake. The partial totals after each repetition are 1, 3, 6, 10, 15, and so on. Those are the triangular numbers, and they obey a simple closed formula. A student who watches the total grow can be led to ask whether the machine is necessary at all, and that question is gold. The loop performs a thousand additions. The formula performs one multiplication and one division. Comparing the two teaches efficiency, generality, and proof in a single gesture. Wing argued that computational thinking includes reformulating a problem so that a computer, or a formula, can solve it better [2]. This tiny sum is an honest first example of that reformulation.\n\nThe argument proceeds in three steps. First, the theoretical background places the loop inside computational thinking, constructionist learning, and the classic discipline of structured programming. Second, the approach specifies the program exactly, defines its invariant, and lays out a five move teaching sequence. Third, the discussion examines boundary errors, testing, variation, and the comparison with the closed formula. The conclusion restates why controlled repetition, practised on a sum everyone can check, deserves its place near the start of computing education.\n\nA small contrast fixes the idea. One student runs a ready made program, sees 500500 on the screen, and learns that computers are fast. Another student predicts the total after ten repetitions, traces the counter and the total in a table, breaks the stopping condition on purpose, repairs it, changes the limit to one hundred, and then proves why the formula must agree with the loop. Both students saw the same number. Only the second student learned programming. The difference is not talent and not technology. The difference is whether repetition was treated as a controlled process to be understood, or as a spell to be copied.\n\nNone of this requires expensive equipment. The program runs in any language, in a block environment, in a spreadsheet, or even on paper with a patient class acting as the machine. That accessibility is part of its value. When the tool is simple, attention stays on the thinking. The sum from one to a thousand is large enough to make hand addition painful, small enough to check against a formula, and structured enough to reward careful control. Few first programs balance those three properties so well.\n\nConsider also what the number one thousand does to attention. A sum to ten is finished before curiosity wakes. A sum to a million invites the same loop but hides the result beyond easy checking and turns the formula into the only witness. One thousand sits in the productive middle. The answer, 500500, is large enough to feel earned and patterned enough to remember. Its digits even hint at the pairing structure, five hundred pairs each totalling one thousand and one. Students notice that pattern, argue about whether it is a coincidence, and discover that noticing structure is a mathematical act. The program thus creates a small mystery with a complete solution, which is exactly the emotional shape a first programming lesson needs. Curiosity arrives before syntax, and syntax arrives as the tool that resolves curiosity.\n\nThe same balance protects weaker students. Nobody is asked to invent an algorithm from nothing. The repeated action, add the next number, is already understood from arithmetic. All new thinking concentrates on control: where the process starts, how it advances, and when it stops. That concentration is a kindness. It lets a student who doubts their mathematics still reason correctly about a counter, and it lets a strong mathematics student discover that knowing a formula is not the same as commanding a process. Both meet on ground where careful words matter more than prior advantage."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Computational thinking gives the first frame. Wing defined it as a way of solving problems, designing systems, and understanding behaviour that draws on concepts fundamental to computer science [2]. Among those concepts, repetition under control is foundational. A loop says that a pattern of action can be described once and executed many times, with a condition deciding when enough is enough. Grover and Pea, reviewing computational thinking in kindergarten to secondary education, placed loops, conditionals, and variables at the centre of what school learners should meet, while warning that tools alone do not produce understanding [1]. The sum program contains exactly those three elements and nothing else, which makes it a clean specimen for study.\n\nConstructionist theory gives the second frame. Papert argued that learners build powerful ideas by building things that think back, objects whose behaviour can be inspected, predicted, and debugged [3]. A loop that sums to a thousand thinks back immediately. Change the limit and the answer changes. Forget to advance the counter and the program never finishes. Start the total at the wrong value and every result shifts. Each surprise is information. The learner forms a theory of the machine, tests it against behaviour, and revises. Abelson and diSessa developed the same spirit for mathematics, treating computation as a medium in which mathematical ideas become explorable rather than merely stated [4]. A running total that grows through triangular numbers is precisely such an explorable idea.\n\nStructured programming gives the third frame, and it is the oldest. Dijkstra warned that tangled control flow makes programs hard to reason about, and urged disciplined structures whose correctness can be argued [5]. Knuth later examined structured programming in depth, showing how clear control supports both efficiency and proof [6]. A counted loop with one entry, one condition, and one exit is the disciplined structure in miniature. Its correctness can be stated as an invariant, a claim that stays true after every repetition. That claim, developed in the approach section, is where school programming first touches formal reasoning without needing formal machinery.\n\nEmpirical research on learning to program adds caution and guidance. Brennan and Resnick proposed frameworks for studying computational thinking through the concepts, practices, and perspectives learners develop in creative programming environments [7]. In those terms, the sum program teaches a concept, repetition, a practice, testing and debugging, and a perspective, that a process can be described once and trusted many times. Resnick and colleagues designed Scratch so that such concepts are visible as blocks that snap together, lowering syntax barriers while keeping control explicit [8]. Whether blocks or text are used, the pedagogical point is the same. The condition and the counter must be seen, named, and discussed, not hidden inside a copied template.\n\nReviews of computational thinking assessment sharpen what counts as learning. Shute, Sun, and Asbell-Clarke reviewed definitions and assessments and found broad agreement on core facets such as decomposition, abstraction, algorithms, and debugging, alongside real difficulty in measuring them [9]. Roman-Gonzalez, Perez-Gonzalez, and Jimenez-Fernandez examined which cognitive abilities underlie computational thinking and linked performance to reasoning and problem solving measures [10]. For the sum program, the implication is direct. Assessment should ask students to predict, trace, and repair, because those acts reveal reasoning. Asking only for the final number measures almost nothing, since the machine supplies it.\n\nMathematics education research supplies the bridge to formula and proof. Weintrop and colleagues defined computational thinking for mathematics and science classrooms, emphasizing data practices, modelling, and problem solving with computation as a genuine mathematical activity [11]. Lodi and Martini traced the idea between Papert and Wing, noting tensions between programming as a medium for thinking and computational thinking as a general skill [12]. The sum program sits comfortably in both readings. It is a program to be written and debugged, and it is also a mathematical object whose partial sums invite a closed form. Kafai and Burke argued for connected code, programming woven into learners interests and communities [13]. A sum with a famous story, a checkable answer, and endless variations is easy to connect to classroom curiosity.\n\nBers, studying young children learning to code, showed that even early learners can grasp sequencing, repetition, and debugging when activities are designed around meaningful creation [14]. The lesson scales upward. Older students meeting a first text based loop need the same design care: a meaningful target, visible state, and permission to break and repair. Age changes the notation, not the need for control to be explicit.\n\nThese traditions converge on one principle. Repetition is not a shortcut for lazy typists. It is a controlled process whose start, condition, update, and end must each be understood, predicted, and tested. Computational thinking names the concept [2][1]. Constructionism explains why building and debugging the loop teaches [3][4]. Structured programming supplies the discipline of invariant reasoning [6][5]. Assessment research warns against grading the final number alone [9][10]. The missing piece, developed next, is a precise specification of this particular program and a teaching sequence that honours all four traditions at once.\n\nOne distinction matters before the model is built. Controlled repetition is not the same as mere repetition. A photocopier repeats without control. A loop repeats with a condition, a changing state, and a guarantee of ending, provided the programmer supplies them. Teaching that distinction is the whole game. Students who see a loop as magic will copy it. Students who see it as control will command it, in this sum and in every program that follows.\n\nA further theoretical point concerns representation. The loop represents the sum as a process unfolding in time, while the formula represents it as a structure visible at once. Learning moves between those representations. Tracing converts process into a table. The invariant converts the table into a claim. Pairing converts the claim into a closed form. Each conversion is a small act of abstraction, and abstraction is repeatedly named as central to computational thinking [2][9]. Teachers sometimes treat abstraction as advanced content for later years. This program shows otherwise. A twelve year old who says the total before adding k is everything before k has abstracted. The vocabulary can arrive later. The thinking is already present, waiting to be named and honoured."
+    },
+    {
+      "title": "Approach",
+      "text": "This article uses a structured theoretical review and a worked analysis. It does not report a classroom experiment, access to student records, or a survey of teachers. Its sources are peer reviewed studies and foundational books on computational thinking, programming education, and structured programming. Sources were selected by three criteria. Each must be real and verifiable, with a persistent identifier or a stable publisher page. Each must bear on repetition, control, state, or the mathematics of summation. Together, the sources must include classic theory, classroom research, and recent review evidence [1][12][9].\n\nThe method has four steps. First, the program is specified exactly, with named variables, an explicit condition, and a stated result. Second, its behaviour is traced for small limits, so that every claim can be checked by hand. Third, an invariant is formulated and used to prove that the final total is correct. Fourth, a five move teaching sequence is specified and assessed against five criteria: understanding of control, boundary accuracy, transfer to new limits and steps, connection to mathematical proof, and teacher workload.\n\nThe specification is deliberately plain. Let the counter be k and the total be S. Begin with k equal to 1 and S equal to 0. While k is at most 1000, replace S by S plus k, then replace k by k plus 1. When the condition fails, report S. In many languages the same control appears as a counted loop that runs k from 1 to 1000 inclusive. The two forms are equivalent, and showing both matters. The while form exposes the condition and the update as separate lines that can each go wrong. The counted form packages them safely. Students should meet the exposed form first, understand it, and then earn the packaged form as a convenience whose parts they can name [6][5].\n\nA trace for a small limit makes the state visible. With a limit of 5, the pairs of counter and total before each addition are 1 and 0, 2 and 1, 3 and 3, 4 and 6, and 5 and 10. After the fifth addition the total is 15 and the counter becomes 6, the condition fails, and the program stops. Every number in that trace can be checked by a child with counters on a desk. That checkability is the design principle. The limit of 1000 supplies motivation, because hand addition is tedious. Small limits supply understanding, because hand tracing is easy. A good lesson moves between the two without apology [3][8].\n\nThe invariant states what stays true. After the counter has advanced past a value n, the total equals the sum of the integers from 1 to n. Equivalently, before adding k, the total equals the sum from 1 to k minus 1. The invariant holds at the start, since before adding 1 the total is 0, the empty sum. Each repetition preserves it, because adding k extends the sum by exactly the next term. When the loop ends, the counter is 1001, so the total equals the sum from 1 to 1000. Termination is equally plain. The counter increases by 1 each repetition and the condition fails once it passes 1000, so at most 1000 repetitions occur. Correctness and termination, the two halves of trusting a loop, are both argued in ordinary language [6].\n\nThe closed formula then enters as a rival and a check. Pairing terms or induction shows that the sum from 1 to n equals n times n plus 1, divided by 2. For n equal to 1000, that is 1000 times 1001 divided by 2, which is 500500. The loop and the formula must agree, and their agreement is not a coincidence to admire but a theorem to explain. The invariant already contains the formula in embryo, since the partial total after n steps is the triangular number with that closed form. Weintrop and colleagues case for computation inside mathematics classrooms is illustrated exactly here [11]. The program generates the sequence, the formula explains it, and each validates the other.\n\nThe five teaching moves follow. Predict: before running anything, students state the total for limits 1, 2, 3, 4, and 5, and guess whether the thousandfold total is nearer ten thousand, one hundred thousand, or one million. Trace: students complete a counter and total table for a limit of 5, then check it against the running program. Vary: students change the limit, the start, and the step, predicting each new result before running, including even numbers and multiples of three. Prove: the class states the invariant in words and derives the closed formula from pairing or from the invariant. Compare: students count operations, a thousand additions against one multiplication and one division, and discuss when each method deserves trust.\n\nEach move is examined for failure modes. Prediction can become guessing if students are not asked for reasons. Tracing can become clerical copying if the table is filled after running instead of before. Variation can become random tinkering if each change is not predicted first. Proof can become ritual if the invariant is recited without being tested at a boundary. Comparison can become contempt for the loop, as if the formula made programming pointless, when the real lesson is that loops generalize to sums with no closed form. The safeguards are uniform: predict before running, explain after running, and test at boundaries [9][7].\n\nTwo limits should be stated plainly. First, this review cannot measure how much the five moves raise achievement, because that requires consent based classroom research with appropriate comparison. The model predicts mechanisms and shows how a teacher could observe them, but it does not claim an effect size. Second, one small program cannot carry a whole curriculum. It teaches control, state, and invariant reasoning in miniature. Conditionals, data structures, functions, and design need their own objects, though each can borrow the predict, trace, vary, prove, compare rhythm.\n\nThe evaluation proposed for a school pilot follows from the criteria. One class learns the loop through the five moves. A parallel class learns the same syntax through worked examples and exercises. Both classes are assessed on predicting outputs for new limits, repairing three broken loops, and explaining why the formula agrees with the program. Success means better prediction and repair, not merely faster typing. Failure on repair alone is enough to redesign, however neat the copied code looks.\n\nWorkload deserves explicit accounting, because good sequences die when they demand heroic preparation. The five moves need one program, one tracing table, and a short list of variations, all reusable every year. Prediction takes five minutes. Tracing takes ten. Variation fills the practice time that exercises would have filled anyway. Proof replaces a formula presentation that the mathematics curriculum already schedules. Comparison closes the lesson with discussion rather than marking. Nothing here adds a unit. It reorganizes time already spent on loops and series so that each minute does double duty, teaching control and structure together instead of in separate weeks that never meet."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "Begin with the errors, because the errors are the curriculum. The most famous loop error is the counter that never advances. The condition stays true forever and the program repeats without end. In a classroom this is a gift, provided the environment allows stopping the run safely. Students see that termination is not automatic. It is engineered, by an update that moves the counter toward the boundary. Dijkstra discipline of reasoning about control [5] becomes concrete the first time a class watches a program refuse to stop and must explain, in words, which line is missing.\n\nThe second error is the boundary error, often called off by one. A condition that stops before 1000 misses the last term and reports 499500. A condition that continues past 1000 adds 1001 and reports 501501. Both answers look plausible, and neither is correct. The repair is a habit, not a trick: test with a limit so small that the answer is known by heart. If the program sums 1 to 5 and reports 10 or 21 instead of 15, the boundary is wrong and the trace shows where. Brennan and Resnick practices of testing and debugging [7] are exactly this habit, and the sum program is an ideal place to install it, because small cases are trivially checkable.\n\nThe third error is the starting value. A total begun at 1 instead of 0 shifts every result by one. A counter begun at 0 adds a harmless zero here, but the same habit corrupts other programs where zero is not harmless. Discussing initial state teaches that a loop has a before as well as a during and an after. The invariant makes the discussion precise. Before the first addition, the total must be the empty sum, 0, or the invariant never holds. Students who can say that sentence understand initialization as reasoning, not as ritual [6].\n\nVariation is where understanding becomes transfer. Change the limit to 100 and the answer should be 5050, predictable by formula before running. Sum the even numbers to 1000 by stepping the counter by 2, or by adding twice the counter, and compare the two designs. Sum multiples of three, sum squares, sum reciprocals and watch the total grow slowly toward a limit it never reaches. Each variation asks the same control questions with new content. What starts where? What repeats? What changes each time? When does it stop? Grover and Pea emphasis on concepts over tools [1] is honoured when those questions survive a change of language, blocks, or notation.\n\nThe squares variation deserves a pause. The sum of squares from 1 to 1000 has a closed formula too, but few students know it, so the loop earns its keep as a discovery instrument. Students can generate partial sums, look for a pattern, and test a guessed formula against the program for many limits. That is the constructionist cycle Papert described [3], now aimed at mathematics. The program is not the enemy of the formula. It is the laboratory in which formulas are found and checked. Abelson and diSessa vision of computation as a mathematical medium [4] stops being a slogan and becomes a Tuesday afternoon activity.\n\nEfficiency comparison must be handled with care. A thousand additions against one multiplication is a dramatic contrast, and students should feel it. But the moral is not that loops are stupid. The moral is that structure, when recognized, replaces labour. Wing reformulation idea [2] names that move. At the same time, many real sums have no closed form, arrive as data rather than as a pattern, or must be filtered by a condition while accumulating. The loop generalizes. The formula specializes. Knowing both, and knowing which situation one faces, is the educated outcome. Lodi and Martini tension between programming and general thinking [12] dissolves in practice here, because the student needs both at once.\n\nAssessment should mirror the teaching moves. Ask for a prediction with a reason. Present a broken loop and ask for the smallest repair. Give a trace with one row wrong and ask where the invariant first fails. Ask whether a proposed formula agrees with the program for limits 0, 1, 2, and 1000, and why agreement at small limits matters. Shute and colleagues warning about measuring computational thinking [9] applies directly. A test that only asks for 500500 certifies the machine. A test that asks for prediction, repair, and explanation certifies the student. Roman-Gonzalez and colleagues link to reasoning [10] suggests such items measure something real, not mere recall of syntax.\n\nObjections deserve direct answers. The first objection says the program is too trivial for secondary students. The reply is that triviality is the point at the start: when the arithmetic cannot confuse, all attention goes to control, state, and proof, which are not trivial at all. The second objection says block environments hide the condition. The reply is that good blocks display the condition prominently [8], and the teaching moves force students to name it, predict from it, and break it. The third objection says time is short and formulas are faster. The reply is that one well taught loop pays rent across mathematics, science data handling, and every later program, while a memorized formula pays rent only on identical questions [11].\n\nEquity considerations follow from the same design. A program that runs anywhere, including on paper, does not sort students by home equipment. Prediction before running gives quiet students a written voice before confident students shout answers. Tracing tables reward care over speed. Bers work with young learners [14] and Kafai and Burke connected code [13] both warn that access and belonging shape who persists in computing. A humble sum, taught with prediction and repair, is an inclusive first object precisely because nobody needs prior gaming or coding experience to reason about adding numbers.\n\nThere is a final, quieter benefit. Controlled repetition teaches a stance toward processes in general: name the state, state the condition, guarantee the end, and check the boundaries. That stance transfers to laboratory procedures, financial accumulation, ecological simulation, and any repeated human routine that must stop on time. Students who have debugged an endless loop recognize an endless meeting. The joke lands because the structure is real. Repetition without control is a trap in code and in life. Repetition with control is how large results are built from small, trustworthy steps, one addition at a time, all the way to a thousand.\n\nOne more classroom scene shows the sequence working as a whole. The teacher displays a loop that sums to one hundred but reports 4950. Half the class blames the formula they half remember. A student traces the limit five version, finds 10 instead of 15, and points at the condition. The class repairs one symbol, reruns, and watches 5050 appear. Then the teacher asks for a prediction for one thousand, and the room argues between five hundred thousand and five hundred and five hundred before anyone touches a keyboard. In ten minutes the class has debugged, traced, predicted, and reasoned about magnitude. No worksheet in either subject buys that density of thinking so cheaply. The smallness of the program is what makes the density possible, because every student can hold the whole process in mind at once."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this article was to examine why a tiny program that adds the numbers from one to one thousand, using controlled repetition, is such a powerful first object for learning computing and mathematics together. The approach joined a structured theoretical review of computational thinking, programming education, and structured programming to a complete worked analysis of the loop, its accumulator, its counter, and its invariant. What emerges is a lesson much larger than arithmetic. Repetition becomes visible as governed process, with an opening state, a rule for continuing, and an assured finish, while partial totals connect execution to proof of a formula.\n\nThe contribution of this article is a teaching sequence of five moves with safeguards. Predict the small totals and the size of the large one before running anything. Trace the counter and the total by hand for a limit that fits on paper. Vary the limit, the start, and the step, predicting each result first. Prove correctness with the invariant and derive the closed formula that must agree with the loop. Compare a thousand additions with one multiplication and one division, and discuss when each method deserves trust. Assess prediction, repair, and explanation, never the final number alone, because the machine supplies that number for free.\n\nFor students, the lesson reaches beyond one sum. State changes over time and must be named. Conditions decide and must be tested at boundaries. Termination is engineered, not hoped for. A formula is structure recognized, and a loop is labour organized, and educated problem solving knows which one a situation calls for. Summing one to a thousand is therefore not a trivial exercise. Done slowly, with prediction, tracing, variation, proof, and comparison, it is a complete first lesson in control, correctness, and mathematical structure.\n\nWhat remains unknown is worth naming. Nobody yet knows the exact effect of the five moves on achievement across age groups, the best moment to move from blocks to text, or how invariant language should be introduced to younger learners. Those are empirical questions for consent based classroom research. Until they are answered, the prudent course is the one proposed here: keep the program small, keep the state visible, predict before running, test at boundaries, and let controlled repetition teach its lesson one addition at a time.\n\nThe objective, approach, and central result can be restated in one breath. A program adds the numbers from one to one thousand by controlled repetition, its counter and accumulator make state and control visible, its invariant joins execution to proof, and five teaching moves turn a trivial looking sum into a complete first lesson. Nothing in the proposal requires new platforms, paid services, or heroic effort. It requires a teacher willing to ask for predictions before answers, students trusted to break and repair a loop safely, and a class agreement that explaining a process matters as much as producing a number. The total, 500500, will be forgotten by next term, as most numbers are. The habit of naming state, testing boundaries, guaranteeing an end, and checking a process against a formula will not be forgotten, because the loop taught it a thousand times in a single run."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "CC BY 4.0"
+  },
+  "references": [
+    {
+      "authors": "Grover, S.; Pea, R.",
+      "year": 2013,
+      "title": "Computational Thinking in K-12: A Review of the State of the Field",
+      "source": "Educational Researcher",
+      "doi": "10.3102/0013189X12463051",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/"
+    },
+    {
+      "authors": "Wing, J. M.",
+      "year": 2006,
+      "title": "Computational Thinking",
+      "source": "Communications of the ACM",
+      "doi": "10.1145/1118178.1118215",
+      "database": "acm digital library",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Papert, S.",
+      "year": 1980,
+      "title": "Mindstorms: Children, Computers, and Powerful Ideas",
+      "source": "Basic Books",
+      "url": "https://www.basicbooks.com/",
+      "source_site": "https://www.basicbooks.com/"
+    },
+    {
+      "authors": "Abelson, H.; diSessa, A. A.",
+      "year": 1980,
+      "title": "Turtle Geometry: The Computer as a Medium for Exploring Mathematics",
+      "source": "MIT Press",
+      "url": "https://mitpress.mit.edu/",
+      "database": "mit press",
+      "source_site": "https://mitpress.mit.edu/"
+    },
+    {
+      "authors": "Dijkstra, E. W.",
+      "year": 1968,
+      "title": "Go To Statement Considered Harmful",
+      "source": "Communications of the ACM",
+      "doi": "10.1145/362929.362947",
+      "database": "acm digital library",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Knuth, D. E.",
+      "year": 1974,
+      "title": "Structured Programming with Go To Statements",
+      "source": "ACM Computing Surveys",
+      "doi": "10.1145/356635.356640",
+      "database": "acm digital library",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Brennan, K.; Resnick, M.",
+      "year": 2012,
+      "title": "New Frameworks for Studying and Assessing the Development of Computational Thinking",
+      "source": "Proceedings of the Annual Meeting of the American Educational Research Association",
+      "url": "https://www.aera.net/",
+      "source_site": "https://www.aera.net/"
+    },
+    {
+      "authors": "Resnick, M.; Maloney, J.; Monroy-Hernandez, A.; Rusk, N.; Eastmond, E.; Brennan, K.; Millner, A.; Rosenbaum, E.; Silver, J.; Silverman, B.; Kafai, Y.",
+      "year": 2009,
+      "title": "Scratch: Programming for All",
+      "source": "Communications of the ACM",
+      "doi": "10.1145/1592761.1592779",
+      "database": "acm digital library",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Shute, V. J.; Sun, C.; Asbell-Clarke, J.",
+      "year": 2017,
+      "title": "Demystifying Computational Thinking",
+      "source": "Educational Research Review",
+      "doi": "10.1016/j.edurev.2017.09.003",
+      "database": "elsevier",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Roman-Gonzalez, M.; Perez-Gonzalez, J. C.; Jimenez-Fernandez, C.",
+      "year": 2017,
+      "title": "Which Cognitive Abilities Underlie Computational Thinking? Criterion Validity of the Computational Thinking Test",
+      "source": "Computers in Human Behavior",
+      "doi": "10.1016/j.compedu.2017.03.016",
+      "database": "elsevier",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Weintrop, D.; Beheshti, E.; Horn, M.; Orton, K.; Jona, K.; Trouille, L.; Wilensky, U.",
+      "year": 2016,
+      "title": "Defining Computational Thinking for Mathematics and Science Classrooms",
+      "source": "Journal of Science Education and Technology",
+      "doi": "10.1007/s10956-015-9581-5",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Lodi, M.; Martini, S.",
+      "year": 2021,
+      "title": "Computational Thinking, Between Papert and Wing",
+      "source": "Science & Education",
+      "doi": "10.1007/s10639-020-10437-w",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Kafai, Y. B.; Burke, Q.",
+      "year": 2014,
+      "title": "Connected Code: Why Children Need to Learn Programming",
+      "source": "MIT Press",
+      "url": "https://mitpress.mit.edu/",
+      "database": "mit press",
+      "source_site": "https://mitpress.mit.edu/"
+    },
+    {
+      "authors": "Bers, M. U.",
+      "year": 2018,
+      "title": "Coding as a Playground: Programming and Computational Thinking in the Early Childhood Classroom",
+      "source": "Routledge",
+      "url": "https://www.routledge.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.routledge.com/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Trace and control elements of the program that sums the integers from one to one thousand by controlled repetition.",
+      "source": "Worked analysis developed in this article.",
+      "rows": [
+        [
+          "Element",
+          "Start",
+          "Each repetition",
+          "End condition"
+        ],
+        [
+          "Counter k",
+          "1",
+          "Increases by 1",
+          "Passes 1000"
+        ],
+        [
+          "Total S",
+          "0",
+          "Grows by current k",
+          "Reports 500500"
+        ],
+        [
+          "Invariant",
+          "Empty sum 0",
+          "Sum from 1 to k minus 1",
+          "Sum from 1 to 1000"
+        ],
+        [
+          "Small check",
+          "Limit 5",
+          "Totals 1, 3, 6, 10, 15",
+          "Stops at counter 6"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "S=\\sum_{k=1}^{1000} k=\\frac{1000\\cdot 1001}{2}=500500",
+    "S_n=\\sum_{k=1}^{n} k=\\frac{n(n+1)}{2}"
+  ]
+}
