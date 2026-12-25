@@ -1,0 +1,214 @@
+{
+  "slug": "fair-spreadsheet-price-expiry-freshness-timestamp-trust",
+  "title": "When the Price Expires: Freshness Timestamps in the Shared Fair Spreadsheet",
+  "language": "en",
+  "article_type": "theoretical",
+  "discipline": "Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-25T17:02:56Z",
+  "bncc": "EM13LGG703",
+  "classification": [
+    "Computer-Supported Cooperative Work",
+    "Data Provenance",
+    "Digital Literacy"
+  ],
+  "abstract": "The objective of this article is to examine when a price in a shared fair spreadsheet stops being true, even though nobody typed a wrong number. The approach is a structured theoretical review of spreadsheet quality, collaborative editing, workspace awareness, and data provenance, joined to a simple freshness model with timestamps and expiry windows. The central result is that a correct price can expire. Tomatoes priced on Monday may cost more on Saturday, after rain, transport trouble, or a weak harvest. A spreadsheet that shows the number without its age presents old information with new confidence. The contribution of this article is a practical freshness design for market stalls and classrooms: every price carries who updated it, when, and until when it should be trusted, after which the cell asks for confirmation instead of silently pretending. The conclusion is that trust in collective digital production depends less on locking cells and more on making time visible. A shared spreadsheet should say not only what the price is, but how old that claim has become.",
+  "keywords": [
+    "shared spreadsheet",
+    "price freshness",
+    "timestamp",
+    "expiry",
+    "provenance",
+    "street market"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "On Monday evening, a stallholder types the price of tomatoes into the shared spreadsheet of the street market. The number is correct. It matches the sign on the stall, the notebook in her apron, and the price she charged that morning. On Saturday, a customer arrives holding a phone. The spreadsheet still shows the Monday price. Rain has damaged part of the harvest, transport has become more expensive, and the stall sign now shows a higher value. The customer feels deceived. The stallholder feels accused of something she never promised. Nobody made a typing error. The price simply expired, and the spreadsheet did not say so.\n\nThis small conflict exposes a blind spot in how collective digital tools are usually taught. Students learn to create a shared spreadsheet, invite collaborators, format cells, and perhaps protect formulas. They rarely learn to ask how long a value remains valid. Yet many shared values are claims about a changing world. Prices change. Stock runs out. Opening hours shift on holidays. A bus timetable, a medicine shelf, and a classroom duty roster all contain facts with a lifetime. When the lifetime ends, the cell does not turn red by itself. It keeps displaying the old claim with the same calm authority as a fresh one.\n\nSpreadsheet research gives reason to take such quiet failures seriously. A large literature review of spreadsheet quality found that errors are common in operational spreadsheets and that quality must be addressed across the whole life cycle, not only at creation [1]. The expired price belongs to the later part of that life cycle. It was not wrong when entered. It became wrong by standing still while the market moved. Quality methods that only check formulas and typing will never catch it, because the defect is temporal rather than arithmetic.\n\nCollaboration adds a second difficulty. In a shared fair spreadsheet, each stall updates its own rows, while customers and organizers read the whole table. Recent work on collaborative spreadsheets shows that concurrent edits can produce results that reflect implementation choices rather than user intention [2]. The fair case adds a social version of the same problem. A reader sees one table and assumes one moment of truth. In reality, the table is a patchwork of moments. One row was updated an hour ago. Another row has not been touched since last month. The grid hides that difference, and the hiding is what breaks trust.\n\nThis article asks four questions. What does it mean for a shared value to expire? Which signals allow a reader to judge freshness without interrogating every stallholder? How should a spreadsheet behave when a price passes its trusted window: delete it, hide it, mark it, or ask for confirmation? Finally, what can students learn about collective digital production from designing such a system for a real market, where errors cost money and reputation rather than marks?\n\nA concrete comparison clarifies the stakes. Two stalls sell oranges at the same listed price. The first stall confirmed its price this morning. The second stall last confirmed its price five weeks ago, before a drought raised wholesale costs. On screen, the two rows look identical. In the market, they are not identical at all. One row is a current offer. The other row is a historical record wearing the clothes of an offer. Any honest design must make that difference visible at the moment of reading, not buried in a version history that customers will never open.\n\nThe argument developed here has three parts. First, freshness is part of the meaning of a shared value, not decoration around it. Second, a timestamp alone is not enough, because readers should not have to compute ages and guess lifetimes for every product. Each price needs an expiry window suited to how fast that product changes. Third, expiry should trigger a request for confirmation, not automatic deletion, because an old price may still be right and because stallholders deserve a dignified way to renew their claim.\n\nThe fair spreadsheet is a small system, and that is its teaching strength. Students can see every actor: the stallholder who updates, the customer who trusts, the organizer who mediates disputes, and the classmate who forgot to update a row. The same structure appears later in hospital stock lists, school lunch menus, community tool libraries, and public data portals. Learning to stamp time onto shared claims is therefore not a spreadsheet trick. It is a basic habit of responsible collective production with digital tools.\n\nThere is also a question of dignity hidden inside the technical problem. A stallholder who has sold at the same corner for thirty years carries her reputation in her face, her voice, and the quality of her produce. The spreadsheet carries that reputation to people who have never met her. When an expired row sends a stranger to her stall with a wrong expectation, the damage lands on her name, not on the software. Designers who treat freshness as a minor display detail are, without intending it, spending other people's reputations. Naming that cost plainly helps students understand why a timestamp can be an ethical feature and not merely a column of dates."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Groupware research has long warned that shared systems succeed or fail on social dynamics, not only on features. Grudin described how groupware often demands extra work from some people while others receive the benefit, and how that imbalance undermines adoption [3]. The fair spreadsheet has exactly this shape. Stallholders do the updating work. Customers receive the benefit of comparing prices. If updating feels like unpaid bureaucracy, rows will go stale. A freshness design must therefore make renewal nearly effortless, ideally one tap that says the price was checked and still holds.\n\nAwareness research explains what readers need in order to coordinate through a shared artefact. Dourish and Bellotti defined awareness as an understanding of the activities of others, which provides a context for one's own activity [4]. In the fair table, the relevant activity is confirmation. A customer who can see that a price was confirmed this morning understands the row differently from a price confirmed last month. Gutwin and Greenberg later built a descriptive framework of workspace awareness for real-time groupware, covering who is present, what they are doing, and where they are working [5]. A market spreadsheet is slower than real-time editing, but the same questions apply in a stretched form. Who stands behind this row? When did they last touch it? Is anyone minding this stall today?\n\nSpreadsheet error research supplies the quality background. Powell, Baker, and Lawson reviewed the literature on spreadsheet errors and stressed how difficult quality remains in operational settings [6]. Poon and colleagues, reviewing decades of studies, concluded that spreadsheet quality is best addressed throughout the whole life cycle rather than at a few stages [1]. The expired price extends that lesson. Even a spreadsheet that was correct at birth needs maintenance rituals, because the world it describes keeps moving. Hermans, Pinzger, and van Deursen showed that spreadsheet formulas develop code smells that can be detected and refactored [7]. Stale values are a data smell of the same family: a pattern that signals risk before any single cell can be proved wrong.\n\nEnd-user software engineering frames the stallholder as a programmer in a modest but real sense. Ko and colleagues argued that most programs are written by people with expertise in other domains who need computational support for their own goals [8]. A stallholder maintaining prices is building a small public information system, whether or not she uses that name. Nardi made a similar point earlier, treating spreadsheets as a successful form of end-user programming grounded in familiar tasks [9]. Respecting that expertise matters for design. The stallholder knows that leafy greens change price faster than dried beans. The system should ask her for that knowledge once, as an expiry window, instead of forcing a programmer's guess onto every product.\n\nData provenance research provides the vocabulary for recording where a value came from and what happened to it. Buneman, Khanna, and Tan characterized provenance through two questions: why a result exists and where its data came from [10]. Simmhan, Plale, and Gannon surveyed provenance in e-science and showed how lineage supports trust, debugging, and reuse [11]. Moreau and colleagues standardized an open provenance model describing entities, activities, and agents [12]. Translated to the fair, the entity is the price, the activity is the confirmation, and the agent is the stallholder. A freshness stamp is provenance reduced to the three facts a customer actually needs.\n\nRecent provenance work pushes toward finer granularity. Chapman and colleagues built fine-grained provenance for data science pipelines, tracking how each step transforms individual elements [13]. The fair spreadsheet needs the same granularity at a humbler scale. A single last-modified date for the whole file is useless, because one active stall makes the file look fresh while neglected rows rot inside it. Freshness must be recorded per row, and ideally per price cell. Granularity is what turns a vague feeling of recency into evidence a reader can act on.\n\nCollaborative editing research adds the concurrency dimension. Yanakieva, Bird, and Bieniusa studied the semantics of collaborative spreadsheets and showed how concurrent modifications can yield unexpected results when implementation decisions override user intention [2]. In a market, concurrency is usually gentle: two people rarely edit the same price at the same second. The harder problem is asynchronous neglect. Ellis, Gibbs, and Rein, in an early account of groupware, already noted that shared systems must support both simultaneous and separated work [14]. Expiry design belongs to the separated half. It governs what the table should claim during the long hours when nobody is editing at all.\n\nThese traditions converge on one principle. A shared value is a claim made by someone, at some time, about a world that changes. Interfaces that display only the value amputate the claim from its maker and its moment. Restoring the maker supports accountability. Restoring the moment supports judgment. Restoring an expiry supports action, because the system itself can ask for renewal before a customer discovers the problem at the stall. The next section turns that principle into a model simple enough for a school class to build and a market association to use.\n\nOne more distinction from the literature deserves emphasis, because it prevents a common design error. Version history is not freshness. Most collaborative spreadsheet platforms already record who changed a cell and when, deep inside an activity panel. That record answers an auditor question after something has gone wrong. Freshness answers a reader question before anything goes wrong: should I trust this value now? Provenance systems make the same separation between storing lineage and presenting the part of lineage that supports a decision [13][11]. Burying timestamps in a history panel is therefore not a freshness design. It is an archive. The reader at the bus stop, deciding whether to travel across town, needs the age of the price on the surface of the table, in the same glance as the price itself.\n\nTrust research in collaborative systems points in the same direction. People calibrate trust through visible signals of care: recent activity, named responsibility, and responsiveness when something changes. A row confirmed this morning signals care even before its price is compared. A row untouched for two months signals absence, whatever its number says. Gutwin and Greenberg framework of workspace awareness helps explain why such signals matter: collaborators and readers alike use traces of activity to decide how much weight to place on shared information [5]. Expiry design simply makes those traces deliberate instead of accidental."
+    },
+    {
+      "title": "Approach",
+      "text": "This article uses a structured theoretical review and a design model. It does not report a field experiment, a survey of stallholders, or access to a real market spreadsheet. Its evidence comes from peer-reviewed research on spreadsheet quality, groupware, awareness, end-user programming, collaborative editing, and data provenance [1][2][13]. The fair spreadsheet is treated as a diagnostic case. Because prices visibly change and disputes are easy to imagine, the case exposes freshness problems that also appear in stock lists, rosters, menus, and public datasets.\n\nThe model gives every price three companions. The first is the value itself, in currency per unit. The second is a confirmation timestamp, recording when the responsible stallholder last stated that the value holds. The third is an expiry window, a duration chosen by product type, after which the value should no longer be presented as current without renewal. A derived state follows from these companions. A price is fresh inside its window, aging near the end of the window, and expired beyond it. The state is computed, never typed by hand, so it cannot be forgotten.\n\nA worked miniature shows the model in motion. On Monday, the tomato row shows a value confirmed that evening, with a seven day window, so its state is fresh. On Friday, the same row is aging, and the table quietly notes the confirmation date for readers planning a Saturday journey. On the following Tuesday, without renewal, the row becomes expired: still visible, muted, labelled as awaiting confirmation, and removed from the cheapest tomato ranking. Nothing was deleted and nobody was accused. The table simply stopped presenting a Monday claim as a Tuesday promise. When the stallholder taps confirm on Wednesday morning, the row returns to fresh in one act, and the cycle begins again with a new date that readers can trust.\n\nEach design choice is assessed by five criteria. It must protect the customer from acting on old information. It must protect the stallholder from being bound by a promise she no longer makes. It must demand almost no extra work, because updating labour falls on stallholders while benefits flow to readers [3]. It must work on cheap phones with intermittent connectivity, since market mornings are busy and signals are weak. Finally, it must be teachable: a student should be able to explain why a cell changed colour, using the timestamp and the window, without invoking magic.\n\nThree families of solutions are compared. The first family relies on discipline: organizers remind stallholders to update, and customers are told to confirm before travelling. The second family relies on deletion: old prices are removed automatically, so nothing stale can mislead. The third family, defended here, relies on visible expiry: values remain, but their state changes, and renewal is a single deliberate act. Discipline fails quietly, because reminders compete with the work of selling. Deletion fails loudly, because a missing price looks like a closed stall and punishes the honest stallholder whose price genuinely did not change. Visible expiry keeps the information while withdrawing the false confidence.\n\nThe model also separates confirmation from editing. Changing a price is one act. Confirming that an unchanged price still holds is another act, and it is the more common one. Most weeks, most prices stay the same. A system that only records edits therefore records almost nothing, and every row looks ancient even when stallholders checked their signs that morning. A confirm button, or a simple re-typing of the same value, creates the timestamp that freshness needs. This distinction is the heart of the design.\n\nWorked examples use round numbers and ordinary products. Leafy greens might carry a window of three days, because quality and supply shift quickly. Tomatoes might carry seven days. Dried beans, honey, and preserves might carry thirty days or more. These numbers are illustrations, not recommendations for any real market. Each association should set windows from its own rhythm: how often the fair meets, how fast wholesale prices move, and how far customers travel based on the table. A window that is too short creates alarm fatigue. A window that is too long recreates the original problem with better graphics.\n\nTwo limits should be stated plainly. First, freshness does not guarantee correctness. A stallholder can confirm a wrong price this morning, and the cell will glow with undeserved confidence. Expiry design complements validation and honesty; it does not replace them. Second, this review does not claim that every shared value needs an expiry. A stall number, a founding date, or a recipe ingredient list changes rarely and can carry a long window or none. The argument concerns claims about a changing world that other people act on. Those limits narrow the proposal, and they also keep it honest.\n\nThe evaluation proposed for a classroom pilot follows from the criteria. Students would first record, for two ordinary Saturdays, how many listed prices disagree with stall signs and how old the disagreeing rows are. That baseline separates typing errors from expiry errors, a distinction spreadsheet quality research insists on when classifying defects [1][6]. The class would then enable timestamps, windows, and muted expired cells for the following Saturdays. Success would not be measured by clicks or compliments. It would be measured by fewer journeys based on expired prices, fewer disputes at stalls, and renewal effort that stallholders themselves describe as trivial. If renewal feels heavy, the design has failed its most important criterion, however elegant its colours may be.\n\nA second evaluation angle concerns reading comprehension. Customers of different ages would be shown three versions of the same table: plain values, values with raw timestamps, and values with freshness states. Each reader would be asked which stall they would travel to and why. The hypothesis is that raw timestamps help careful readers but burden everyone else, while states communicate the judgment directly. That hypothesis is testable with paper printouts in a school corridor. It also teaches a general interface lesson: data about data must itself be designed, or it becomes another burden dumped on the reader."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "Begin with the arithmetic of staleness. Suppose a fair meets every Saturday and the spreadsheet lists forty stalls with ten products each. That is four hundred prices. If each stallholder updates only when a price changes, and prices change for roughly one product in five each week, then about eighty cells receive a new timestamp weekly. The other three hundred and twenty cells grow older, even when their values remain correct. After a month, most of the table looks abandoned. A customer cannot distinguish a stable price from a neglected row. The table has not become false. It has become unreadable as evidence, which for a trusting reader amounts to nearly the same thing.\n\nConfirmation repairs the arithmetic at almost no cost. If each stallholder spends twenty seconds on Saturday morning confirming that unchanged prices still hold, the whole table becomes fresh for the day customers actually use it. The act is small enough to fit beside opening the stall and arranging crates. Design should honour that scale. One button per row, or one button for the whole stall when nothing changed, respects the imbalance Grudin identified between who works and who benefits [3]. Asking for a form, a login ceremony, and a justification would convert a kindness into a chore, and chores are what go stale.\n\nThe expiry window turns age into meaning. A raw timestamp forces every reader to do private mathematics and private guessing. Is a price from nine days ago old? For honey, no. For coriander, certainly. The window encodes the stallholder knowledge that end-user programming research asks designers to respect [8][9]. Once the window exists, the interface can speak plainly. Fresh prices appear normally. Aging prices carry a small note, such as confirmed six days ago. Expired prices are shown muted, with words like awaiting confirmation, and they are excluded from any cheapest price ranking. The customer still sees that the stall usually sells the product. The customer no longer sees a promise.\n\nExcluding expired prices from rankings matters more than it first appears. A stale low price does not merely mislead one customer. It wins every comparison, attracts travellers across the market, and then disappoints them at the stall. Honest stallholders who updated their prices look expensive beside a ghost. Over time, the ranking teaches a perverse lesson: never update, because old low prices attract crowds. Visible expiry reverses the incentive. Only confirmed prices compete. Updating becomes the way to be seen, which aligns the stallholder interest with the customer interest instead of setting them against each other.\n\nDisputes change character under this design. Without timestamps, a dispute is a contest of memories. The customer says the spreadsheet promised one price. The stallholder says she changed her sign weeks ago. Both may be telling the truth. With a confirmation record, the conversation gains a shared fact. The price was last confirmed on a stated date, and its window had expired before the customer travelled. Blame becomes less important than repair: renew the row, adjust the window, and perhaps apologize for the journey. Provenance research makes the same point at larger scale, where lineage turns arguments about results into inspections of history [12][11].\n\nOffline work must be treated as normal, not as failure. Market mornings combine weak signals, busy hands, and customers asking questions. A stallholder may confirm prices on a phone that syncs only in the evening. Collaborative spreadsheet research shows how much care concurrent and offline editing require if user intention is to survive synchronization [2]. For freshness, the crucial rule is that the confirmation time is the moment of the act at the stall, not the moment the server receives it. Otherwise a morning confirmation uploaded at night looks like an evening afterthought, and a price confirmed before the fair could appear expired during it. Recording both times, act and arrival, keeps the record honest.\n\nGaming deserves direct attention, because any visible freshness signal can be performed rather than earned. A stallholder could tap confirm every morning without checking the sign, keeping rows bright while prices drift. No timestamp can prove attention. What the timestamp does provide is accountability. A confirmed price is a dated public claim by a named stall. If the sign disagrees, the discrepancy is no longer fog; it is a specific broken claim that organizers can discuss. Awareness research suggests that visibility of others activity supports coordination precisely through such soft accountability [4][5]. The system cannot manufacture honesty. It can make dishonesty easier to notice and harder to excuse.\n\nEquity shapes the details. Some stallholders are older, some share a phone with family, and some read with difficulty. A design that requires small text, precise tapping, or written explanations will exclude exactly the people whose produce anchors the market. Confirmation should be a large button, usable with wet hands, labelled in plain words, and possible through a helper such as a market organizer with a tablet. The helper role must be recorded as helper, not disguised as the stallholder, because provenance distinguishes agents for a reason [12]. Assistance that hides itself corrupts the record it was meant to keep.\n\nStudents building this system learn more than spreadsheet functions. They must interview stallholders about how fast each product changes, which is requirements gathering. They must decide what the table claims when nobody has confirmed anything, which is specification. They must test whether customers understand muted cells, which is evaluation. Ko and colleagues describe exactly these activities as the substance of end-user software engineering [8]. The fair gives those activities real stakes at classroom scale. A confusing colour is not a lost mark. It is a neighbour travelling across town for a price that no longer exists.\n\nThe same pattern travels well beyond the market. A school lunch menu expires when the cook substitutes an ingredient. A community tool library list expires when a drill is lent and not returned. A clinic stock sheet expires as medicines are dispensed. In each case, the value may have been correct when typed and dangerous when trusted later. Poon and colleagues argue that spreadsheet quality belongs to the whole life cycle [1]. Freshness stamps are how a small collective system honours that argument without buying enterprise software or hiring a data team.\n\nObjections deserve direct answers. The first objection says customers should simply ask before travelling. The reply is that the spreadsheet exists to save that asking, and a tool that requires verification of every cell has failed at its purpose. The second objection says expiry windows are arbitrary. The reply is that windows are explicit and revisable, while the current alternative hides an implicit window of forever, which is the most arbitrary choice of all. The third objection says stallholders will feel surveilled. The reply is that the stamp records a public claim about a public price, not private behaviour, and it protects stallholders from being bound by forgotten rows. Visibility, designed with the community, is a shield as much as a spotlight.\n\nNone of this requires pretending that a spreadsheet can govern a market. Prices also live on cardboard signs, in shouted offers, and in relationships built over years. The shared table is one voice among several. Its special danger is that it travels farther than the voice and lasts longer than the shout. A price called out on Saturday dies with the morning. A price typed on Monday can still be read in another neighbourhood on Saturday, stripped of tone, weather, and context. Freshness design returns a little of that context to the travelling claim. It lets the number carry its date the way a spoken offer carries its day.\n\nSeasonality complicates windows in a productive way. During harvest abundance, tomato prices may fall every few days as crates pile up. During scarcity, the same prices may jump after a single rainy night. A fixed window chosen in a calm month may be too generous in a turbulent one. The design can respond without becoming complicated. Organizers may shorten windows for a product category during unstable weeks, and the table can announce that prices are moving fast and confirmation matters more than usual. That announcement itself is valuable information. It tells customers that the market is unsettled, and it tells stallholders that their renewal today carries unusual weight. Freshness, in other words, can have a weather report.\n\nThere is a final, quieter benefit for the collective itself. A table full of fresh confirmations is visible proof that the market association is alive and coordinated. New stallholders see the ritual and learn it by imitation. Customers see many rows confirmed this morning and reasonably infer that the fair is organized and worth the journey. Grudin warned that groupware needs critical mass before its value appears [3]. Freshness signals help critical mass become visible. Each confirmation is a small public act of participation, and the accumulated acts reassure the next person that participating is normal here. The spreadsheet stops being a file that someone once made. It becomes a weekly ceremony of mutual reliance, recorded in timestamps."
+    },
+    {
+      "title": "Conclusion",
+      "text": "A price in a shared fair spreadsheet can become false without anyone typing a wrong number. It expires. The market moves, the cell stands still, and the reader receives old information with new confidence. Treating that expiry as a design problem, rather than a discipline problem, is the central move of this article.\n\nThe evidence reviewed here supports the move from several directions. Spreadsheet quality must be maintained across the whole life cycle, because operational spreadsheets accumulate defects over time [1][6]. Groupware succeeds when the work of maintaining shared information is light and visibly rewarded [3]. Awareness of who confirmed what, and when, supports coordination among people who rarely meet [4][5]. Provenance research shows how recording entities, activities, and agents turns trust from a feeling into an inspectable record [12][11]. Collaborative editing research warns that intention must survive synchronization and delay [2].\n\nThe contribution of this article is a new framework that joins these traditions at market scale: freshness as a computed state, confirmation as a distinct act from editing, and expiry as a request for renewal rather than a deletion. None of the pieces is exotic. Timestamps, windows, and muted cells exist in many systems. The advance lies in assembling them around the social reality of a fair, where the maintainer is busy, the reader is travelling, and the cost of staleness is paid in money and reputation. A framework that fits that reality can be carried, with changed windows, to menus, rosters, stock lists, and tool libraries.\n\nThe practical proposal is small enough for a class or a market association to build. Every price carries a value, a confirmation timestamp, and an expiry window chosen by product type. Fresh prices display normally and compete in rankings. Aging prices show their age. Expired prices remain visible but muted, labelled as awaiting confirmation, and excluded from cheapest price claims. Renewal is one deliberate tap, recorded with the agent who performed it, whether stallholder or helper.\n\nFor students, the lesson reaches beyond spreadsheets. Collective digital production is not finished when the file is shared. It continues every day that strangers act on what the file claims. Designing for that continuation means stamping time onto claims, making age readable, and giving maintainers a dignified way to renew their word. A table that knows how old its prices are respects both the customer who travels and the stallholder who rises before dawn. It says what the price is, who stands behind it, and until when that standing should be trusted. That is a modest sentence for a spreadsheet to speak, and a considerable improvement over silent, confident, expired numbers.\n\nThe fair spreadsheet will never capture everything that matters at a market: the smell of herbs, the stallholder who sets aside the best mangoes for a regular customer, the negotiation that ends in laughter. It does not need to. Its job is narrower and still worthy. It carries claims across distance and time to people who cannot yet see the stall. Claims that travel should carry their date. When the price expires, the table should say so, gently and in time. A community that learns that habit has learned something true about every shared digital artefact it will ever make together."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "CC BY 4.0"
+  },
+  "references": [
+    {
+      "authors": "Poon, P.-L.; Lau, M.; Yu, Y.; Tang, S.",
+      "year": 2024,
+      "title": "Spreadsheet Quality Assurance: A Literature Review",
+      "source": "Frontiers of Computer Science",
+      "doi": "10.1007/s11704-023-2384-6",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Yanakieva, E.; Bird, P.; Bieniusa, A.",
+      "year": 2023,
+      "title": "A Study of Semantics for CRDT-Based Collaborative Spreadsheets",
+      "source": "Workshop on Principles and Practice of Consistency for Distributed Data",
+      "doi": "10.1145/3578358.3591324",
+      "database": "acm digital library",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Grudin, J.",
+      "year": 1994,
+      "title": "Groupware and Social Dynamics: Eight Challenges for Developers",
+      "source": "Communications of the ACM",
+      "doi": "10.1145/175222.175230",
+      "database": "acm digital library",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Dourish, P.; Bellotti, V.",
+      "year": 1992,
+      "title": "Awareness and Coordination in Shared Workspaces",
+      "source": "Proceedings of the ACM Conference on Computer-Supported Cooperative Work",
+      "doi": "10.1145/143457.143468",
+      "database": "acm digital library",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Gutwin, C.; Greenberg, S.",
+      "year": 2002,
+      "title": "A Descriptive Framework of Workspace Awareness for Real-Time Groupware",
+      "source": "Computer Supported Cooperative Work",
+      "doi": "10.1023/A:1021271517844",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Powell, S. G.; Baker, K. R.; Lawson, B.",
+      "year": 2008,
+      "title": "A Critical Review of the Literature on Spreadsheet Errors",
+      "source": "Decision Support Systems",
+      "doi": "10.1016/j.dss.2008.06.001",
+      "database": "elsevier",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Hermans, F.; Pinzger, M.; van Deursen, A.",
+      "year": 2012,
+      "title": "Detecting and Refactoring Code Smells in Spreadsheet Formulas",
+      "source": "Empirical Software Engineering",
+      "doi": "10.1007/s10664-011-9190-5",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Ko, A. J.; Abraham, R.; Beckwith, L.; Blackwell, A.; Burnett, M.; Erwig, M.; Scaffidi, C.; Lawrance, J.; Lieberman, H.; Myers, B.; Rosson, M. B.; Rothermel, G.; Shaw, M.; Wiedenbeck, S.",
+      "year": 2011,
+      "title": "The State of the Art in End-User Software Engineering",
+      "source": "ACM Computing Surveys",
+      "doi": "10.1145/1922649.1922658",
+      "database": "acm digital library",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Nardi, B. A.",
+      "year": 1993,
+      "title": "A Small Matter of Programming: Perspectives on End User Computing",
+      "source": "MIT Press",
+      "url": "https://mitpress.mit.edu/",
+      "database": "mit press",
+      "source_site": "https://mitpress.mit.edu/"
+    },
+    {
+      "authors": "Buneman, P.; Khanna, S.; Tan, W.-C.",
+      "year": 2001,
+      "title": "Why and Where: A Characterization of Data Provenance",
+      "source": "International Conference on Database Theory",
+      "doi": "10.1007/3-540-44503-X_20",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Simmhan, Y. L.; Plale, B.; Gannon, D.",
+      "year": 2005,
+      "title": "A Survey of Data Provenance in E-Science",
+      "source": "ACM SIGMOD Record",
+      "doi": "10.1145/1083784.1083785",
+      "database": "acm digital library",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Moreau, L.; Clifford, B.; Freire, J.; Futrelle, J.; Gil, Y.; Groth, P.; Kwasnikowska, N.; Miles, S.; Missier, P.; Myers, J.; Plale, B.; Simmhan, Y.; Stephan, E.; Van den Bussche, J.",
+      "year": 2011,
+      "title": "The Open Provenance Model Core Specification (v1.1)",
+      "source": "Future Generation Computer Systems",
+      "doi": "10.1016/j.future.2010.07.005",
+      "database": "elsevier",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Chapman, A.; Lauro, L.; Missier, P.; Torlone, R.",
+      "year": 2024,
+      "title": "Supporting Better Insights of Data Science Pipelines with Fine-Grained Provenance",
+      "source": "ACM Transactions on Database Systems",
+      "doi": "10.1145/3644385",
+      "database": "acm digital library",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Ellis, C. A.; Gibbs, S. J.; Rein, G. L.",
+      "year": 1991,
+      "title": "Groupware: Some Issues and Experiences",
+      "source": "Communications of the ACM",
+      "doi": "10.1145/99977.99987",
+      "database": "acm digital library",
+      "source_site": "https://dl.acm.org/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Freshness states for a shared fair price: how the state is computed, how it is displayed, and whether the price may compete in rankings.",
+      "source": "Framework synthesized in this article from the cited literature.",
+      "rows": [
+        [
+          "State",
+          "Condition",
+          "Display and ranking"
+        ],
+        [
+          "Fresh",
+          "Age within the expiry window",
+          "Normal display; included in cheapest price ranking"
+        ],
+        [
+          "Aging",
+          "Age near the end of the window",
+          "Age note shown; still included in ranking"
+        ],
+        [
+          "Expired",
+          "Age beyond the expiry window",
+          "Muted, awaiting confirmation; excluded from ranking"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "PriceAge = reading time - confirmation time; expired when PriceAge > expiry window"
+  ]
+}
