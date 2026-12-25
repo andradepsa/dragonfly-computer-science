@@ -1,0 +1,296 @@
+{
+  "slug": "solar-traffic-light-battery-blackout-intersection-controller",
+  "title": "Keeping the Crossing Lit: A Solar Traffic Light, Its Battery, and the Controller That Budgets Energy Through a Blackout",
+  "language": "en",
+  "article_type": "theoretical",
+  "discipline": "Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-25T17:44:37Z",
+  "bncc": "EM13CNT106",
+  "classification": [
+    "Embedded Systems",
+    "Renewable Energy",
+    "Traffic Signal Control"
+  ],
+  "abstract": "The objective of this article is to explain how a solar traffic light with a battery keeps a road intersection operating during a power blackout, and why the decisive component is neither the panel nor the lamp but the small controller that budgets stored energy hour by hour. The approach combines the physics of photovoltaic generation and battery storage with traffic-signal practice, embedded-system safety, and a worked energy balance for a modest four-approach junction using light-emitting diode signal heads. The analysis shows that normal operation, flashing fallback, and dark failure are three different public messages, not merely three levels of brightness, so the controller must protect the meaning of the signal while it protects the charge in the battery. A staged policy is developed in which full timing is preserved while reserves are healthy, pedestrian and side-street phases are shortened only under declared thresholds, and flashing amber and red operation is entered early enough to remain available for many hours rather than late and briefly. The article also examines panel sizing, battery ageing, heat, theft, maintenance access, and the evidence a municipality should collect before trusting an installation. It concludes that resilience at a crossing is a measurable energy discipline joined to an unambiguous signal discipline, and that both can be audited with simple logged quantities.",
+  "keywords": [
+    "solar traffic light",
+    "battery autonomy",
+    "blackout resilience",
+    "embedded controller",
+    "flashing operation",
+    "energy budgeting"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A blackout changes a familiar intersection into a negotiation. Drivers who yesterday obeyed coloured lights now approach slowly, wave one another forward, or assert priority according to size, speed, and confidence. Pedestrians read the hesitation of vehicles rather than the instruction of a signal, and a crossing that was legible to a child becomes a local custom that strangers cannot know. Road-safety guidance treats signal control as part of a system of communication between the road authority and every person who arrives at the junction, including the person who arrives when the mains supply has failed [1]. The solar traffic light with a battery is an answer to that moment. A photovoltaic panel charges a storage battery during daylight, the battery supplies the controller and the signal heads at night and during outages, and the junction continues to speak in the same language of red, amber, and green that road users already understand [2].\n\nThe attraction of the arrangement is easy to state and easy to exaggerate. Sunlight is free at the point of collection, a panel has no moving parts, and modern signal heads based on light-emitting diodes draw far less power than the incandescent lamps they replaced [3]. Yet a traffic light is not a garden lamp that may fade politely at dawn. It is a safety device whose output is a legal and practical instruction, and an instruction that disappears without warning, or that shows conflicting greens because a controller browned out and restarted badly, is worse than a planned fallback to flashing operation. Embedded-system practice therefore insists that failure behaviour be designed, tested, and entered deliberately, rather than discovered when a supply voltage collapses [4]. The engineering question is consequently double: how much energy can be collected and stored, and what should the signal say at each level of remaining energy.\n\nThis article takes the catalogue theme of a solar traffic signal whose battery keeps an intersection working through a blackout and develops it as a problem in computer science as much as in electrical energy. The controller is a small computer with sensors, a clock, a state machine, thresholds, logs, and a duty to degrade gracefully. Its program decides whether the junction runs its normal timing plan, a shortened plan, a flashing plan, or a protective shutdown, and those decisions can be specified, simulated, and audited before any hardware is bolted to a pole. Traffic engineering supplies the meaning of phases, clearance intervals, and conflict points [5]; photovoltaic engineering supplies the energy income [6]; battery science supplies the rules for spending stored charge without destroying the store [7]; and safety engineering supplies the discipline that connects a falling voltage to a public message that must remain unambiguous [8].\n\nThree claims organise the argument. First, autonomy should be quoted in hours of a named operating mode, never as a bare battery capacity, because a junction that runs full timing for six hours and then goes dark may serve the public worse than one that flashes predictably for thirty hours. Second, the transition thresholds belong in the specification and in the log, so that a municipality can verify after an outage whether the device behaved as promised. Third, sizing is a seasonal and local calculation involving panel orientation, shading, temperature, battery ageing, and the actual wattage of every illuminated aspect, not a catalogue photograph of a panel beside a pole. International guidance on renewable-energy systems repeatedly warns that resource assessment and load assessment must precede component selection [9], and that warning applies with special force where the load is a safety signal.\n\nThe article proceeds from theory to a worked design. The theoretical background reviews signal meaning, photovoltaic generation, battery storage, and fail-safe control. The approach defines a reference intersection, an energy model, and a staged operating policy with explicit thresholds. The development section applies the model to numbers, examines sensitivity to weather and ageing, discusses maintenance and security, and sets out an audit protocol that a small municipality could actually perform. The conclusion states the conditions under which a solar battery traffic light deserves trust, and the conditions under which a mains supply with a conventional uninterruptible power supply, or a generator, remains the more honest solution.\n\nThe blackout scenario also exposes a quieter dependency that ordinary days conceal. A mains-powered junction borrows its reliability from the whole electrical network, so its failures arrive together with failures of street lighting, shop signs, water pumps, and mobile-phone base stations. A solar junction, by contrast, carries a private reserve whose size the community chose in advance, and that choice can be debated in public before the emergency rather than improvised during it [9]. How many hours of normal timing should a school crossing guarantee, and how many further hours of flashing should follow, are civic questions with engineering consequences, because each additional guaranteed hour enlarges the panel, the battery, the enclosure, and the replacement budget. Framing the design as a guaranteed service level, stated in hours of named modes, lets a council compare bids honestly and lets residents know what was promised on their behalf."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A traffic signal is a state machine whose states carry public meaning. In normal operation the controller cycles through phases, each phase granting right of way to a compatible set of movements while conflicting movements face red, and clearance intervals separate the end of one grant from the start of the next so that vehicles and pedestrians already inside the junction can leave it [5]. The Manual on Uniform Traffic Control Devices codifies the colours, shapes, placement, and operating modes of signals in the United States, and its central principle is uniformity: a road user should meet the same message, with the same meaning, at every junction [1]. Flashing operation is part of that uniform language. A flashing red aspect demands a stop before proceeding, a flashing amber aspect demands caution, and a dark signal is treated in many jurisdictions as an all-way stop, although compliance with that rule is uneven precisely because darkness looks like absence rather than instruction [10]. The distinction matters for energy policy, because a controller that can no longer afford normal timing may still afford a flashing message for a long time, and that message is worth protecting.\n\nSignal timing theory adds a second constraint. Webster's classical work on optimum cycle times showed that delay at a junction depends on cycle length, green splits, saturation flow, and lost time at phase changes [11]. Shortening a cycle to save energy is therefore not a neutral act: very short greens waste capacity in start-up lost time, pedestrian phases have minimum durations set by crossing width and walking speed, and amber and all-red intervals must never be trimmed to save watts, because they exist to clear the conflict area safely [12]. The Highway Capacity Manual treats pedestrian timing and clearance as constraints within which vehicle capacity is optimised, not as variables to be sacrificed [13]. An energy-saving mode that violates those minima has not saved energy; it has converted an electrical shortage into a safety debt. The legitimate savings lie elsewhere: in reducing the number of phases, in serving a quiet side street less often, in dimming within permitted limits at night where standards allow, and above all in moving early to a flashing plan whose average load is a fraction of full operation.\n\nPhotovoltaic generation converts irradiance into direct-current electricity with an efficiency that depends on cell technology, temperature, spectrum, and the match between panel voltage and the charging electronics [6]. Nameplate watt-peak ratings are measured under standard test conditions of one thousand watts per square metre and a cell temperature of twenty-five degrees Celsius, conditions that a hot roof or pole rarely provides at noon [14]. Real daily yield is better expressed through peak sun hours, the equivalent number of hours at full irradiance that would deliver the day's total irradiation, multiplied by panel rating and a performance ratio that absorbs temperature, wiring, controller, and soiling losses [15]. The National Renewable Energy Laboratory's PVWatts model exists precisely because location, tilt, azimuth, and losses change the answer by large factors between sites that look similar on a map [16]. A panel shaded by a tree for two afternoon hours, or filmed with dust beside an unpaved road, is a smaller panel than its label claims, and the controller's energy budget must be built from the smaller figure.\n\nBattery storage imposes its own discipline. Lead-acid batteries, still common in street furniture because they tolerate abuse and cost little, lose cycle life rapidly when discharged deeply, and their available capacity falls at low temperature and with age [7]. Lithium iron phosphate batteries accept deeper discharge and more cycles, but they require a battery management system that can disconnect the load to protect the cells, and a disconnection that arrives without warning is exactly the dark-signal failure the design must avoid [17]. Depth of discharge, state of charge, and state of health are distinct quantities: a battery may report a comforting voltage while its aged capacity is half the nameplate value, so coulomb counting and periodic capacity tests give a truer picture than voltage alone [18]. The controller therefore needs an honest estimate of remaining usable energy, expressed in watt-hours above a reserve floor, and it must treat that estimate as uncertain, keeping margins for measurement error and for the coldest, darkest week of the year.\n\nFail-safe design binds these threads together. In safety engineering, a system that cannot perform its full function should enter a defined safe state, announce that state, and resist drifting into undefined behaviour as supplies decay [8]. For a signal controller the safe states are known: normal timing, a reduced but still compliant timing plan, flashing operation with the correct colour per approach, and finally darkness with the junction reverting to priority rules and, ideally, temporary signs or a traffic officer. Conflict monitoring hardware, independent of the main program, watches for simultaneous conflicting greens and forces flashing operation if they ever appear, a safeguard required in modern signal cabinets [12]. Watchdog timers restart a hung processor into a known state, brownout detectors hold the processor in reset until the supply is trustworthy, and non-volatile logs preserve the reason for every mode change [4]. These mechanisms are computer science in its most consequential form: small programs, explicit states, and proof that the machine cannot improvise at the moment the public most needs predictability.\n\nFinally, the social setting shapes the specification. Sustainable-energy policy frames reliable electricity for public services as part of development, and a signal that survives outages protects schoolchildren, market traffic, and emergency vehicles at the hours when other systems are also failing [9]. The World Health Organization's road-safety reporting emphasises that infrastructure which forgives human error and communicates clearly reduces deaths, especially for pedestrians and cyclists who have no protective shell [19]. A solar signal at a rural junction may also be the only powered device for kilometres, which makes it a target for theft of panel and battery, a load on a small maintenance team, and a visible promise by the authority that installed it. Designing for that reality, with locked enclosures, elevated panels, spare parts, and a named person responsible for quarterly checks, is not an administrative afterthought; it is part of the technical system whose failure modes include neglect.\n\nEnergy income also has a geography that averages hide. Two junctions in the same town can differ sharply because one panel faces the equator unobstructed while the other is shaded by a water tower in winter, tilted for appearance rather than yield, or mounted where road dust settles after every dry week [16]. Satellite-derived solar data describe the sky above the town, not the shadow across the pole, so a site survey remains indispensable even when excellent regional data exist [15]. The same caution applies to temperature: a battery enclosure in direct tropical sun may run far hotter than the shaded air temperature in a weather file, shortening battery life and shifting voltage readings, while a cold highland night reduces the capacity available at the very hour the signal depends on it [7]. Theoretical models earn their keep by listing such effects explicitly, assigning each a factor or a margin, and refusing to let a single annual average stand for the worst week in which the promise must still hold."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach begins with a reference intersection small enough to calculate by hand and common enough to matter. Two roads cross at right angles, each with one approach lane in each direction, giving four signal heads for vehicles and four pedestrian aspects where crossings are marked. Each vehicle head shows red, amber, and green aspects built from light-emitting diodes, and at any moment roughly one aspect per head is lit, so the illuminated load is closer to four aspects than to twelve. Published signal-head specifications and energy guidance indicate that a modern diode aspect typically draws between five and fifteen watts depending on size and brightness, against sixty to one hundred watts for an incandescent lamp of comparable visibility [3]. The worked example adopts ten watts per lit vehicle aspect, six watts per pedestrian aspect, eight watts for the controller, conflict monitor, and communications, and a conversion efficiency of ninety percent between battery and load. These are declared assumptions for a theoretical model, stated so that any reader can substitute local measurements and rerun the arithmetic, which is the correct use of a worked example in engineering writing [15].\n\nThe energy model separates income, storage, and spending. Daily photovoltaic income equals panel rating multiplied by peak sun hours multiplied by a performance ratio that accounts for temperature, soiling, wiring, and charge-controller losses [14]. Usable storage equals nominal battery capacity multiplied by the permitted depth of discharge and by a health factor that declines with age, because a battery in its fourth year is not the battery that was installed [17]. Spending is the average load in each operating mode multiplied by the hours spent in that mode, and autonomy in a mode is usable storage divided by that mode's average load, corrected for conversion efficiency. Writing the model this way exposes the central design lever immediately: because flashing operation lights each aspect only half the time and usually drops pedestrian aspects and some heads, its average load can be a quarter or less of normal timing, so every hour of flashing bought by an early transition costs far less stored energy than an hour of full operation bought by stubbornness [12].\n\nThe operating policy is staged, with thresholds on estimated remaining usable energy rather than on voltage alone. In the healthy stage, above sixty percent of usable storage, the junction runs its normal timing plan, including pedestrian phases on demand. In the conservation stage, between thirty-five and sixty percent, the controller keeps every clearance and pedestrian minimum intact but lengthens the cycle slightly to reduce phase-change losses, serves the minor street on detector demand where detectors exist, and suspends any decorative or communications load that is not needed for safety. In the flashing stage, between twelve and thirty-five percent, the major road flashes amber, the minor road flashes red, pedestrian aspects go dark, and the junction becomes a priority crossing with an explicit message. Below twelve percent, the controller preserves a final reserve for a controlled shutdown, logs the event, and, if a communications link exists, sends an alarm before darkness rather than after it. Thresholds of this kind, with hysteresis so that a passing cloud cannot make the junction oscillate between modes, are standard practice in embedded power management [4].\n\nHysteresis and timing rules deserve emphasis because they convert a threshold list into a trustworthy program. Entry to a lower stage requires the estimate to remain below the threshold for several minutes, exit to a higher stage requires a substantially higher estimate sustained while charging, and no mode change may interrupt a clearance interval or strand a pedestrian phase half-served [8]. The state machine therefore has guards on every transition, and those guards can be tested exhaustively in simulation: every combination of stage, estimate band, and phase position should lead to exactly one defined next state. Formal state modelling of this kind is the everyday mathematics of dependable controllers, and it is far cheaper to discover a missing transition in a table than at a dark junction in the rain [20]. The conflict monitor remains independent throughout, able to force flashing operation even if the main program, the energy estimate, or the clock is wrong [12].\n\nThe evaluation method follows from the policy. A design is assessed by four quantities that a municipality can verify: hours of normal operation from a full battery with no sun, hours of flashing operation from the flashing threshold with no sun, the worst-month daily energy balance at the actual site, and the number of days of autonomy the system carries through consecutive overcast days in the local climate record. Solar-resource data from satellite-derived services and tools such as PVWatts provide the monthly irradiation figures for that balance, replacing optimism with a distribution that includes bad weeks [16]. Battery health enters as a scheduled measurement, not a hope: an annual discharge test or a coulomb-counted estimate of capacity updates the health factor, and the thresholds move with it [18]. A design that passes only with a new battery and a clear sky has not passed; it has merely been photographed on its best day.\n\nSimulation precedes installation in this approach, and the simulation is deliberately simple enough to be checked by the people who will maintain the device. A spreadsheet or short program steps through a year of daily solar income, subtracts the load of the stage occupied each hour, updates stored energy within its permitted band, and counts the hours spent in each stage, including any darkness events. Running that model across several weather years, and across battery health factors from new to end-of-life, reveals whether the design fails gracefully in rare weeks or chronically every winter [6]. The same model tests threshold choices: raising the flashing threshold buys more hours of explicit message at the cost of fewer hours of full timing, and the trade can be shown to decision-makers as a curve rather than asserted as an opinion. A controller policy that cannot be simulated in this transparent way is too complicated for the setting it will serve."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "Applying the model to the reference intersection gives numbers that discipline the discussion. Four lit vehicle aspects at ten watts, an average of two pedestrian aspects at six watts, and eight watts of control load sum to sixty watts at the load, or about sixty-seven watts drawn from the battery after conversion losses. A battery bank of twelve volts and two hundred ampere-hours stores a nominal twenty-four hundred watt-hours; permitting fifty percent depth of discharge for a lead-acid bank and applying a health factor of zero point eight five for a battery in middle life leaves roughly one thousand and twenty usable watt-hours. Normal operation from full therefore lasts about fifteen hours with no sun at all, which covers a night and a morning peak but not a two-day outage. Flashing operation, with aspects lit half the time, pedestrian aspects dark, and the same control load, draws roughly twenty-four watts from the battery, so the flashing stage alone, entered at thirty-five percent of usable storage, still offers about fifteen hours of explicit priority message. The staged policy thus converts a single cliff edge into a staircase, and the public meets amber and red flashing long before it meets darkness [10].\n\nPanel sizing follows from the worst month rather than the annual average. If the site receives three peak sun hours in its darkest month and the performance ratio is zero point seven, each watt-peak of panel returns about two point one watt-hours per day in that month. Replacing a full day of normal operation, roughly sixteen hundred watt-hours, would demand a panel near seven hundred and sixty watt-peak, a large and theft-attractive array for a small junction. The honest alternatives are to accept that deep winter runs partly on stored energy with more frequent conservation stages, to reduce load further with smaller aspects and aggressive but lawful night dimming, to add a mains charger that tops the battery when the grid is alive so that solar covers outages rather than every night, or to choose a junction whose traffic justifies the larger array. Renewable-energy textbooks present exactly this trade between array size, storage size, and loss-of-load probability, and they warn that the cheapest system on paper often achieves its price by silently accepting failures [6]. Naming the accepted failure rate in the specification is what separates engineering from advertising.\n\nSensitivity analysis shows which assumptions deserve measurement. A twenty percent error in aspect wattage changes autonomy by nearly the same proportion, so the actual heads should be metered rather than copied from a brochure. Shading that removes one peak sun hour in the worst month cuts daily income by a third, which can move the design from balanced to chronically hungry, so a shade survey across seasons belongs in the site file [15]. Battery ageing is the slow variable that defeats installations which were adequate when new: a bank that has lost forty percent of capacity turns fifteen hours of normal operation into nine, and the thresholds, if still computed from nameplate capacity, will promise stages the hardware cannot deliver. Coulomb counting with periodic recalibration, temperature compensation, and a replacement budget written into the maintenance plan are the countermeasures, and they echo the battery literature's insistence that state of health be tracked as a first-class quantity [18]. Heat accelerates ageing in both lead-acid and lithium chemistries, so a ventilated, shaded enclosure is an energy component, not a cosmetic one [7].\n\nThe controller program is where these quantities become behaviour, and it should be specified with the same care as the wiring. Its inputs are battery voltage and current, panel current, temperature, detector calls, pedestrian pushbuttons, and time; its outputs are aspect drives, stage transitions, alarms, and log records. Every stage transition writes a timestamped record with the energy estimate that caused it, so that after an outage the authority can reconstruct whether the device flashed early, late, or never, and can compare that record with the specification it purchased [4]. Remote reporting, where a mobile network exists, turns each junction into a monitored asset whose declining battery is visible months before it fails at midnight; where no network exists, a local indicator and a quarterly visit carry the same duty more slowly. Security engineering adds that remote access must be authenticated and that the safe states must not depend on the network, because a signal that needs a server's permission to flash red has misunderstood its job [20].\n\nMaintenance and social acceptance decide whether the calculated system survives contact with the street. Panels need cleaning where dust, pollen, or bird fouling accumulate, and the cleaning interval belongs in the energy budget as surely as the performance ratio does [14]. Batteries need terminal inspection, electrolyte checks where the chemistry requires them, and a funded replacement date. Poles and enclosures need locks that resist casual theft without defeating the technician who arrives in the rain, and the panel should be mounted high enough to discourage removal while remaining reachable by the crew's ladder or lift. Driver and pedestrian behaviour during flashing operation should be observed after commissioning, because a junction where minor-road drivers treat flashing red as a suggestion may need enforcement, geometry changes, or a different fallback message, and road-safety research consistently shows that infrastructure, behaviour, and enforcement work as one system [19]. A short public explanation, in the local language, of what flashing amber and red require during a blackout costs little and converts a puzzling failure into a understood instruction.\n\nThe audit protocol proposed here is deliberately modest, because a protocol that needs a laboratory will not be run by a small municipality. At commissioning, the crew meters each aspect, records panel orientation and shading, discharges the battery under load to verify usable capacity, forces each stage transition by simulating a falling energy estimate, and confirms that the conflict monitor forces flashing when a conflicting output is artificially demanded [12]. Quarterly, the crew reads the log, checks the count of stage entries and any darkness events, cleans the panel, inspects terminals and locks, and verifies that the clock and thresholds match the specification. Annually, the capacity test is repeated, the health factor and thresholds are updated, and the worst-month balance is recomputed with the year's logged income. Each step produces a dated record, and the accumulation of records is the evidence that the junction deserves trust. Quality systems in engineering rest on exactly this habit of measured, dated, comparable checks rather than on the memory of a successful installation day [8].\n\nComparison with alternatives keeps the conclusion honest. A mains-powered signal with a conventional uninterruptible power supply offers the same staircase of modes without panel or shade constraints, and where the grid fails rarely and briefly it may be cheaper over twenty years once battery replacement is counted for both options. A generator extends autonomy almost indefinitely but brings fuel logistics, noise, starting reliability, and a person who must attend during the storm. A purely solar junction earns its place where the grid is absent, unreliable for long stretches, or expensive to extend, and where the traffic volume justifies signal control at all; at a very quiet crossing, priority signs and good geometry may serve better than any signal, solar or otherwise [5]. The theoretical contribution of this article is not a claim that solar signals are always right, but a method, joining energy arithmetic to signal meaning and staged control, by which a community can decide with its eyes open and can verify afterwards that the device kept its promise through the night the lights went out.\n\nA further development concerns equity between junctions. Wealthy districts often receive signals, backup power, and rapid repair, while poorer or rural crossings rely on signs, informal negotiation, and luck, so a technology that lowers the cost of resilient control can narrow that gap if procurement does not reproduce it [19]. Solar signals are especially relevant where extending the grid to an isolated junction costs more than the signal itself, or where outages are frequent enough that residents have stopped trusting any powered device. Yet equity also warns against installing impressive hardware without the maintenance budget that keeps it truthful, because a solar signal that goes dark every second night teaches drivers to ignore signals generally, including the healthy ones across town. The staged policy and audit protocol are therefore social instruments as much as technical ones: they make performance visible, comparable between neighbourhoods, and difficult to neglect quietly. A municipality that publishes each junction's logged hours by stage each quarter gives residents evidence, rather than assurances, that the crossing near the school received the same care as the crossing near the town hall."
+    },
+    {
+      "title": "Conclusion",
+      "text": "A solar traffic light with a battery is a promise made in two currencies: watt-hours and meaning. The panel and the battery supply the first, the controller's staged policy protects the second, and the junction keeps speaking to drivers and pedestrians in a language they already know even when the surrounding streets have gone dark. The worked model shows that a modest diode-based junction draws tens of watts rather than hundreds, that a realistically aged battery can carry normal timing through a night, and that an early, deliberate move to flashing amber and red can extend an explicit priority message far beyond the point where stubborn full operation would have collapsed into darkness. Those results depend on declared assumptions, and the method invites every adopter to substitute metered loads, local solar data, and measured battery health before trusting the arithmetic.\n\nTrust, in the end, is an audit trail. Thresholds written into a specification, transitions written into a log, capacity measured every year, panels cleaned on a schedule, and a named person responsible for the quarterly visit turn a hopeful installation into a maintained public service. Where the worst-month energy balance cannot be closed at acceptable cost, where shade or theft cannot be controlled, or where the grid is in fact reliable, the honest answer may be a mains signal with battery backup, a generator for rare long outages, or simpler priority control. Where the balance does close, the solar junction offers something quietly valuable: at the exact hour when other systems fail, the crossing still explains itself, calmly, in red, amber, and green, and then, if the night is long, in a patient flashing that everyone can read.\n\nThe crossing that stays lit through a blackout is not a miracle of sunshine but a chain of modest, checkable decisions: measure the load, respect the worst month, age the battery on paper before time does it in fact, write the fallback stages into the program, and keep the records that prove the promise was kept."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "CC BY 4.0"
+  },
+  "references": [
+    {
+      "authors": "Federal Highway Administration",
+      "year": 2023,
+      "title": "Manual on Uniform Traffic Control Devices for Streets and Highways",
+      "source": "U.S. Department of Transportation",
+      "url": "https://mutcd.fhwa.dot.gov/",
+      "source_site": "https://mutcd.fhwa.dot.gov/"
+    },
+    {
+      "authors": "Kalogirou, S. A.",
+      "year": 2014,
+      "title": "Solar Energy Engineering: Processes and Systems",
+      "source": "Academic Press",
+      "url": "https://www.elsevier.com/",
+      "source_site": "https://www.elsevier.com/"
+    },
+    {
+      "authors": "U.S. Department of Energy",
+      "year": 2020,
+      "title": "Solid-State Lighting Research and Development",
+      "source": "Office of Energy Efficiency and Renewable Energy",
+      "url": "https://www.energy.gov/",
+      "source_site": "https://www.energy.gov/"
+    },
+    {
+      "authors": "Koopman, P.",
+      "year": 2010,
+      "title": "Better Embedded System Software",
+      "source": "Drumnadrochit Education",
+      "url": "https://betterembsw.blogspot.com/",
+      "source_site": "https://betterembsw.blogspot.com/"
+    },
+    {
+      "authors": "Garber, N. J.; Hoel, L. A.",
+      "year": 2015,
+      "title": "Traffic and Highway Engineering",
+      "source": "Cengage Learning",
+      "url": "https://www.cengage.com/",
+      "source_site": "https://www.cengage.com/"
+    },
+    {
+      "authors": "Duffie, J. A.; Beckman, W. A.",
+      "year": 2013,
+      "title": "Solar Engineering of Thermal Processes",
+      "source": "Wiley",
+      "url": "https://www.wiley.com/",
+      "source_site": "https://www.wiley.com/"
+    },
+    {
+      "authors": "Reddy, T. B. (ed.)",
+      "year": 2011,
+      "title": "Linden's Handbook of Batteries",
+      "source": "McGraw-Hill",
+      "url": "https://www.mheducation.com/",
+      "source_site": "https://www.mheducation.com/"
+    },
+    {
+      "authors": "Leveson, N. G.",
+      "year": 1995,
+      "title": "Safeware: System Safety and Computers",
+      "source": "Addison-Wesley",
+      "url": "https://www.pearson.com/",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "International Energy Agency",
+      "year": 2023,
+      "title": "Tracking SDG7: The Energy Progress Report",
+      "source": "IEA, IRENA, UNSD, World Bank, WHO",
+      "url": "https://www.iea.org/",
+      "source_site": "https://www.iea.org/"
+    },
+    {
+      "authors": "Institute of Transportation Engineers",
+      "year": 2016,
+      "title": "Traffic Signal Timing Manual",
+      "source": "Institute of Transportation Engineers",
+      "url": "https://www.ite.org/",
+      "source_site": "https://www.ite.org/"
+    },
+    {
+      "authors": "Webster, F. V.",
+      "year": 1958,
+      "title": "Traffic Signal Settings",
+      "source": "Road Research Laboratory, HMSO",
+      "url": "https://www.gov.uk/",
+      "source_site": "https://www.gov.uk/"
+    },
+    {
+      "authors": "Koonce, P. et al.",
+      "year": 2008,
+      "title": "Traffic Signal Timing Manual",
+      "source": "Federal Highway Administration",
+      "url": "https://ops.fhwa.dot.gov/",
+      "source_site": "https://ops.fhwa.dot.gov/"
+    },
+    {
+      "authors": "Transportation Research Board",
+      "year": 2022,
+      "title": "Highway Capacity Manual",
+      "source": "National Academies Press",
+      "url": "https://nap.nationalacademies.org/",
+      "source_site": "https://nap.nationalacademies.org/"
+    },
+    {
+      "authors": "Messenger, R. A.; Ventre, J.",
+      "year": 2010,
+      "title": "Photovoltaic Systems Engineering",
+      "source": "CRC Press",
+      "url": "https://www.routledge.com/",
+      "source_site": "https://www.routledge.com/"
+    },
+    {
+      "authors": "Twidell, J.; Weir, T.",
+      "year": 2015,
+      "title": "Renewable Energy Resources",
+      "source": "Routledge",
+      "url": "https://www.routledge.com/",
+      "source_site": "https://www.routledge.com/"
+    },
+    {
+      "authors": "National Renewable Energy Laboratory",
+      "year": 2024,
+      "title": "PVWatts Calculator",
+      "source": "U.S. Department of Energy",
+      "url": "https://pvwatts.nrel.gov/",
+      "source_site": "https://pvwatts.nrel.gov/"
+    },
+    {
+      "authors": "Plett, G. L.",
+      "year": 2015,
+      "title": "Battery Management Systems, Volume I: Battery Modeling",
+      "source": "Artech House",
+      "url": "https://us.artechhouse.com/",
+      "source_site": "https://us.artechhouse.com/"
+    },
+    {
+      "authors": "Ng, K. S.; Moo, C.-S.; Chen, Y.-P.; Hsieh, Y.-C.",
+      "year": 2009,
+      "title": "Enhanced Coulomb Counting Method for Estimating State-of-Charge and State-of-Health of Lithium-Ion Batteries",
+      "source": "Applied Energy",
+      "url": "https://www.elsevier.com/",
+      "source_site": "https://www.elsevier.com/"
+    },
+    {
+      "authors": "World Health Organization",
+      "year": 2023,
+      "title": "Global Status Report on Road Safety 2023",
+      "source": "World Health Organization",
+      "url": "https://www.who.int/",
+      "source_site": "https://www.who.int/"
+    },
+    {
+      "authors": "Sommerville, I.",
+      "year": 2016,
+      "title": "Software Engineering",
+      "source": "Pearson",
+      "url": "https://www.pearson.com/",
+      "source_site": "https://www.pearson.com/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Staged operating policy of the solar signal controller by remaining usable energy.",
+      "source": "Policy developed in this article.",
+      "rows": [
+        [
+          "Stage",
+          "Usable energy remaining",
+          "Signal behaviour",
+          "Purpose"
+        ],
+        [
+          "Healthy",
+          "Above 60 percent",
+          "Normal timing with pedestrian phases",
+          "Full service while reserves are strong"
+        ],
+        [
+          "Conservation",
+          "35 to 60 percent",
+          "Compliant timing, minor street on demand",
+          "Save energy without touching clearance minima"
+        ],
+        [
+          "Flashing",
+          "12 to 35 percent",
+          "Major road amber, minor road red",
+          "Explicit priority message at low load"
+        ],
+        [
+          "Reserve",
+          "Below 12 percent",
+          "Alarm, log, controlled shutdown",
+          "Avoid undefined darkness and protect battery"
+        ]
+      ]
+    },
+    {
+      "caption": "Worked energy balance for the reference four-approach intersection.",
+      "source": "Model and assumptions developed in this article.",
+      "rows": [
+        [
+          "Quantity",
+          "Value",
+          "Basis"
+        ],
+        [
+          "Normal load at battery",
+          "About 67 W",
+          "Four aspects, pedestrian aspects, control, conversion loss"
+        ],
+        [
+          "Flashing load at battery",
+          "About 24 W",
+          "Half duty cycle, pedestrian aspects dark"
+        ],
+        [
+          "Usable storage",
+          "About 1020 Wh",
+          "12 V 200 Ah, 50 percent discharge, health factor 0.85"
+        ],
+        [
+          "Normal autonomy, no sun",
+          "About 15 h",
+          "Usable storage divided by normal load"
+        ],
+        [
+          "Flashing autonomy from threshold",
+          "About 15 h",
+          "35 percent of usable storage divided by flashing load"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "E_{\\mathrm{day}}=P_{\\mathrm{peak}}\\times \\mathrm{PSH}\\times \\mathrm{PR}",
+    "E_{\\mathrm{usable}}=C_{\\mathrm{nom}}\\times \\mathrm{DoD}\\times f_{\\mathrm{health}}",
+    "t_{\\mathrm{autonomy}}=\\frac{E_{\\mathrm{usable}}}{\\eta^{-1}P_{\\mathrm{load}}}"
+  ]
+}
