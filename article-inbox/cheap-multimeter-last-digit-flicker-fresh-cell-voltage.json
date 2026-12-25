@@ -1,0 +1,290 @@
+{
+  "slug": "cheap-multimeter-last-digit-flicker-fresh-cell-voltage",
+  "title": "The Flickering Last Digit: A Cheap Multimeter, a Fresh Cell and the Difference Between Resolution and Accuracy",
+  "language": "en",
+  "article_type": "theoretical",
+  "discipline": "Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-25T18:46:52Z",
+  "bncc": "EM13CNT205",
+  "classification": [
+    "Digital Measurement",
+    "Quantization",
+    "Measurement Uncertainty"
+  ],
+  "abstract": "The objective of this article is to explain why the last digit of a cheap multimeter flickers when it measures a fresh cell, and what voltage should honestly be reported. The method combines quantization theory, sampling and measurement uncertainty with a complete worked example. One hundred logged readings on the 2.000 volt range run from 1.598 to 1.603 volts, with a mean of 1.60023 volts and a standard deviation of 1.03 millivolts. The results show that quantization alone would contribute only 0.29 millivolts of standard deviation, so ordinary noise, not the display step, dominates the flicker. Averaging shrinks the random error of the mean to about 0.10 millivolts. The accuracy specification of the meter, however, allows an error near 10 millivolts, one hundred times larger. The conclusion is that resolution, repeatability and accuracy are three different quantities, and only the largest relevant one may set the reported digits. The defensible report is therefore 1.60 plus or minus 0.01 volts. This contribution offers a new framework that students can reuse whenever a digital display shows more digits than the instrument can defend.",
+  "keywords": [
+    "digital multimeter",
+    "last digit",
+    "quantization",
+    "resolution",
+    "accuracy",
+    "fresh cell"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A fresh alkaline cell, a pair of test leads and the cheapest digital multimeter in the school cupboard make a small scene of false confidence. The display settles near 1.600 volts, then steps to 1.601, falls back to 1.599, touches 1.602 and returns. The first three digits look like knowledge. The last digit behaves like a nervous witness, changing its story several times a minute. A student watching the screen naturally asks which reading is the true voltage, and whether the cell itself is unstable.\n\nThe problem of this article is that the question has no single-digit answer. A digital multimeter does not reveal a continuous voltage. It samples an analogue signal, converts each sample into a number from a finite ladder of values, and prints that number on a display with a fixed step. Noise rides on the signal before conversion. The reference inside the meter may sit slightly away from its nominal value. The leads, the contacts and the temperature add their own small effects. The flickering last digit is the visible sum of all those layers, and reading it well means separating them.\n\nFour words must be kept apart from the start. Resolution is the smallest change the display can show, here one millivolt. Repeatability describes how closely repeated readings agree with each other under the same conditions. Accuracy describes how close the reading may be to the true value, and it is governed by the specification printed in the manual. Stability describes whether the quantity itself, or the instrument, drifts with time. A meter can have fine resolution, decent repeatability and modest accuracy at the same time. Confusing those words is exactly how a flickering digit turns into an exaggerated claim.\n\nThe computing angle is direct. Inside the meter sits an analogue-to-digital converter, the same family of device that turns microphone signals, sensor outputs and camera light into numbers a program can store. Quantization theory studies what is lost when a continuous value is rounded to a ladder step [1][2]. Sampling theory studies when a sequence of numbers can stand for a changing signal [3]. Digital signal processing then decides how those numbers should be filtered, averaged and summarised [4][5]. The humble multimeter is therefore a complete measurement computer in miniature, and its last digit is an excellent teacher.\n\nThe aim here is practical. The article builds a new framework for reading such an instrument in a school laboratory. First, log many readings instead of staring at one. Second, summarise the log with a mean, a median and a spread. Third, compare that spread with the quantization step and with the accuracy specification. Fourth, report only the digits that survive the comparison. The framework costs nothing, needs no better instrument, and turns an annoying flicker into quantitative evidence about noise, conversion and calibration.\n\nThe worked example follows one fresh cell measured one hundred times. The readings occupy six neighbouring display values, from 1.598 to 1.603 volts. Their mean is 1.60023 volts and their standard deviation is about 1.03 millivolts. Those two numbers already change the conversation. The cell is not jumping between voltages. The measurement system is reporting a nearly constant voltage through a noisy channel with a one millivolt step. The interesting question becomes how much of the observed spread each layer explains, and how much uncertainty remains after averaging.\n\nA second comparison decides the final report. The manual for a typical cheap meter promises an accuracy near plus or minus 0.5 percent of the reading, plus two digits, on the direct voltage ranges. At 1.600 volts that promise allows an error of about ten millivolts. Ten millivolts is ten last digits. So the display offers millivolt resolution while the specification defends only the nearest hundredth of a volt. Reporting 1.60023 volts as the voltage of the cell would claim a precision one hundred times finer than the instrument promises. The honest report, developed below, is 1.60 plus or minus 0.01 volts.\n\nThis does not make the cheap meter useless. It makes its job description clear. It can tell a fresh cell from a tired one with a wide margin. It can compare two cells measured minutes apart far more finely than it can state either voltage absolutely, because much of the systematic error is shared. It can reveal contact problems, loading effects and drift, precisely because the last digit moves. Used with a log and an uncertainty budget, the flicker stops being a defect to hide and becomes diagnostic information.\n\nThe article proceeds in four moves.\n\nThere is also a historical reason to take the scene seriously. Analogue meters forced the reader to interpolate between needle positions, so uncertainty was visible in the act of reading. Digital displays removed that visible labour and replaced it with exact-looking integers. The numbers feel finished, even when the conversion behind them is noisy. Much of modern measurement, from fitness trackers to weather stations, inherits the same illusion. Learning to interrogate one flickering digit is therefore training for every dashboard that prints a value without an interval. The cell on the bench is small, but the habit it teaches travels far. The theoretical background explains quantization, converter noise, sampling, input loading and the language of uncertainty. The approach gives a repeatable protocol with selection criteria and the exact data of the worked example. The development computes the summary statistics, separates quantization from noise, tests averaging and range choice, and examines decisions the meter can and cannot support. The conclusion restates the result and the reporting rule that follows from it."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Every digital measurement begins with an analogue quantity that refuses to be a tidy number. The voltage between the cell terminals varies continuously, and small disturbances ride on it. The converter inside the meter must choose one value from a finite set. That choice is quantization, and its statistical theory is old and well tested. Bennett analysed the spectra of quantized signals in 1948, treating the rounding error as a signal in its own right [6]. Widrow and co-workers later gave the statistical theory of quantization a rigorous form, including the conditions under which the error behaves like uniform noise [1]. Gray and Neuhoff surveyed quantization as a whole, from scalar rounding to vector methods [2].\n\nThe elementary model is enough for the multimeter. If the display step, often called one count or one least significant digit, is q, then rounding maps every true voltage inside an interval of width q to the same displayed value. The rounding error lies between minus q over two and plus q over two. When the signal wanders across many intervals, that error is well modelled as uniform, with standard deviation q divided by the square root of twelve [1][2]. For q equal to one millivolt, the quantization standard deviation is about 0.29 millivolts. That number is a floor set by the display itself. No averaging trick can make a single reading finer than the ladder it was rounded to, although averaging many readings can locate the centre of the distribution more finely.\n\nReal converters add more than rounding. The input stage has thermal noise. The reference voltage has its own error and drift. The conversion itself, in many cheap meters an integrating dual-slope design, averages the input over a fixed window and then counts a discharge time. Integrating converters are prized in multimeters because a window matched to the mains period rejects much of the hum picked up by the leads [7][8]. A window that is not matched lets a slice of the 60 hertz interference survive into each reading. As the phase of that interference drifts against the conversion clock, successive readings wander up and down. The last digit then flickers with a rhythm that belongs to the room wiring, not to the cell.\n\nSampling theory frames that behaviour. Shannon showed when a band-limited signal can be reconstructed from its samples, and the same mathematics explains aliasing when the sampling is too slow for the disturbances present [3]. A handheld meter updates its display only two or three times per second. Any interference faster than that rate cannot be followed faithfully. It folds down into slow apparent wander. Digital signal processing texts treat this folding, and the filtering that prevents it, as foundational [4][5]. The student who logs one reading every two seconds is sampling the wander, not the mains, and should expect neighbouring readings to look almost independent.\n\nThe analogue front end matters as much as the converter. A voltmeter should draw almost no current, which means a high input resistance. Bench and quality handheld meters present about ten megohms. Very cheap meters may present only one megohm, and some ranges differ again. When the source itself has a large resistance, the meter and the source form a voltage divider, and the reading falls below the true open-circuit voltage [7][9]. For a fresh cell, whose internal resistance is well under one ohm, even one megohm of loading changes the reading by less than a microvolt. For a sensor divider with a hundred kilohms of source resistance, the same meter steals about nine percent of the signal. Loading is therefore a property of the pair, meter plus circuit, never of the meter alone.\n\nThe cell is not an ideal voltage source either. Its terminal voltage depends on the current drawn, on temperature, on recent history and on the slow chemistry at its electrodes. Under a load, the terminal voltage sags by the product of current and internal resistance, then recovers when the load is removed. Even at the microamp level drawn by the meter, contact resistance at a dirty terminal can add noise as the probe pressure changes. Electronics texts model these effects with an ideal source in series with a resistance, and the model is good enough to predict the size of each disturbance [9][10]. The flicker budget must therefore include the source and the contacts, not only the converter.\n\nUncertainty language ties the layers together. The Guide to the Expression of Uncertainty in Measurement separates Type A evaluation, from the statistics of repeated observations, from Type B evaluation, from specifications, calibration certificates and other information [11]. The NIST guidelines present the same discipline for laboratory practice [12]. In the present problem, the scatter of one hundred readings is a Type A matter. The accuracy specification in the manual is Type B information. The two must be combined, not confused, and the larger one usually dominates the final interval. Measurement systems texts insist on this separation because averaging attacks only the first kind [13][14].\n\nAveraging deserves its own caution. The mean of n independent readings has a standard error smaller than the single-reading spread by the square root of n. That is why logging helps. But the improvement applies to random variation around the meter's own indication. It does nothing to a reference that sits high, a divider that sits low, or a specification that allows either. Signal processing can reduce noise; it cannot manufacture calibration [15][4]. A program that averages ten thousand readings and prints six decimal places has computed very precisely the wrong thing, unless the systematic part has been bounded separately.\n\nFinally, the specification format itself needs reading.\n\nCounts and bits are cousins, not twins. A 2000 count display can show about eleven binary digits worth of distinct values, yet its analogue accuracy may correspond to far fewer trustworthy bits. Converter datasheets express this gap through effective number of bits, which folds noise and distortion into an equivalent ideal resolution [8][16]. A converter with twelve nominal bits and ten effective bits is not lying. It is reporting that its last two bits carry mostly noise. The cheap multimeter makes the same confession through its flicker, if the reader knows how to listen. Resolution describes the ladder. Effective resolution describes how much of the ladder can be believed.\n\nTemperature and time complete the theoretical picture. The reference and the input divider drift as the meter warms in the hand or cools near a window. Manufacturers bound that drift inside the specification only for a stated temperature band and a stated period, often one year, after calibration. Outside the band, or years after the last calibration, the printed accuracy is a memory rather than a promise. The cell drifts too, as its chemistry responds to temperature. A careful budget therefore records the room temperature beside the log, not as decoration, but because both halves of the measurement, source and instrument, are temperature-sensitive devices [11][14]. Manufacturers state direct voltage accuracy as a percentage of the reading plus a number of counts, valid for a stated period after calibration and inside a stated temperature band [8][16]. The percentage term scales with the signal. The counts term protects the last digits, where offset and noise live. On a 2000 count meter, the 2.000 volt range resolves one millivolt, while the 20.00 volt range resolves ten millivolts. Choosing the higher range makes the display look calm by hiding the flicker inside a coarser step. Calm is not the same as correct, and the theory predicts exactly that illusion."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach is a protocol that a student team can repeat with one cheap multimeter, one fresh cell and a notebook or spreadsheet. It has five steps: prepare the measurement, log the readings, summarise the log, build the uncertainty budget, and decide the report. The selection criteria and analysis choices are fixed before the worked example is computed. The method is deliberately conservative. When a criterion fails, the readings are kept as observations and refused as a voltage claim.\n\nStep one is preparation. The cell is a fresh AA alkaline cell, rested at room temperature, with clean terminals. The meter is a 2000 count handheld model whose manual states a direct voltage accuracy of plus or minus 0.5 percent of the reading plus two digits. The 2.000 volt range is selected manually, so the resolution is one millivolt and the range cannot hop during the log. The leads are short, the probes are held with steady pressure or clipped, and the cell sits away from motors and chargers. A shorted-leads check comes first: with the probes touching, the display should read within a count or two of zero. A meter that cannot find zero cannot be trusted at 1.600 volts [7][16].\n\nStep two is logging. One hundred readings are recorded, one every two seconds, without touching the cell or the leads between them. The slow pace matters. It lets each conversion finish, avoids copying the same display refresh twice, and samples the slow wander of interference rather than one frozen phase of it [3][5]. The raw values are written exactly as displayed, in millivolts, with no mental rounding and no deletion of embarrassing values. If a probe slips, that event is noted beside the reading instead of silently erasing it. The log is the data. Everything later is arithmetic performed on it in the open.\n\nThe inclusion criteria can be stated compactly. A reading enters the analysis only if the range stayed fixed, the probes stayed seated, the cell was unloaded except by the meter, and the display had completed its update. The whole log is excluded and repeated if the shorted-leads check fails, if the low-battery indicator is lit, or if the readings march steadily in one direction, which signals drift, warming or a dying cell rather than stationary noise. These rules remove exactly the cases in which the simple model, a constant voltage observed through stationary noise, stops describing the bench [12][11].\n\nStep three summarises the log. The team computes the frequency of each displayed value, the mean, the median, the standard deviation and the range. The median is reported beside the mean because it resists a few wild readings, while the mean uses every value and connects directly to the standard error. A histogram of the six occupied values is drawn before any conclusion is attempted. Its shape is diagnostic: a roughly bell-shaped mound suggests ordinary noise, a flat top suggests a signal sitting on a rounding boundary, and two separated humps suggest interference or an intermittent contact [1][15].\n\nStep four builds the uncertainty budget. The Type A part comes from the log itself: the standard deviation of the readings and the standard error of their mean. The quantization part is computed from the display step. The Type B part comes from the manual specification, converted into millivolts at the measured voltage, and treated as a bound rather than as a standard deviation. The budget table places the three parts side by side in the same unit. Only then can the team see which part deserves effort. More readings shrink the first part. A better meter, or a calibration against a reference, shrinks the third. Nothing shrinks the second except a finer range, which the meter does not offer [12][11][13].\n\nStep five decides the report and the decisions the measurement can support. The reported value is rounded so that its last digit matches the place of the expanded uncertainty. The team also tests three practical questions against the budget. Is the cell fresh, judged against a threshold of 1.50 volts? Is one cell stronger than another by three millivolts, measured with the same meter in the same session? Has the cell voltage changed since yesterday by five millivolts, measured with a different meter? Each question has a different relevant uncertainty, and the protocol answers them separately instead of waving one number at all three.\n\nTwo alternative analyses were considered\n\nTwo control checks guard the protocol against self-deception. The first is the shorted-leads reading already described, repeated at the end of the log as well as the beginning. If the zero has wandered by several counts, the whole session is suspect. The second is a sanity check on a second, different source, such as a USB power bank output or a regulated supply, measured briefly before and after. Its exact voltage need not be known. What matters is that the meter responds plausibly and returns to the same neighbourhood, which rules out a stuck digit or a failing lead. Controls of this kind cost two minutes and catch the failures that statistics cannot see.\n\nThe recording sheet deserves the same care as the circuit. Each row carries the reading, the range, the time and a note column. The header records the meter model, its stated accuracy, the cell type, the room temperature and the date of the last known calibration, if any. Those header fields look bureaucratic until the day two teams compare logs and disagree. Then the header is what turns an argument about memory into a comparison of conditions. A measurement without its conditions is only half a measurement, however many readings fill the page [12][13]. and set aside for this setting. Fitting a smooth curve through the readings over time would pretend that the wander is a trend, when the histogram already shows stationary scatter. Deleting the highest and lowest readings as outliers would flatter the spread without a physical reason, since every value lies within three counts of the centre. A trimmed mean is computed in the development section only as a check. The chosen procedure keeps every quantity visible: a frequency table, two centres, one spread and one specification. A reader with the log can reproduce every number, which is the minimum standard for a measurement claim."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The worked example gives a clear result. The one hundred readings occupy six display values. Four readings show 1.598 volts, eighteen show 1.599, forty-one show 1.600, twenty-seven show 1.601, eight show 1.602 and two show 1.603. The mean is 1.60023 volts. The median and the mode are both 1.600 volts. The standard deviation is 1.03 millivolts, and the full range is five millivolts. The evidence describes a mound centred almost exactly on 1.600 volts, not a cell jumping between states. The flicker is the width of that mound made visible one conversion at a time.\n\nThe first comparison separates quantization from noise. A one millivolt step, acting alone on a wandering signal, would contribute a standard deviation near 0.29 millivolts [1][2]. The observed spread is 1.03 millivolts, about three and a half times larger. In variance terms, quantization explains roughly eight percent of the total. The remaining ninety-two percent belongs to analogue noise, interference pickup, contact variation and the converter input stage. The findings show that buying a meter with one more digit would not calm this display. It would resolve the same noise more finely, and the last digit would flicker through more values, not fewer.\n\nThe second comparison concerns averaging. The standard error of the mean of one hundred readings is the standard deviation divided by ten, about 0.10 millivolts. As a statement about the centre of this meter's indications, 1.60023 volts is therefore quite precise. A second log of one hundred readings, taken minutes later with the same setup, should land within a few tenths of a millivolt of the first. That repeatability is real and useful. It is also the trap. Students who stop here report five decimal places, because the spreadsheet offers them, and mistake the precision of an average for the accuracy of a voltage [12][13].\n\nThe specification comparison reverses the conclusion. Half a percent of 1.600 volts is 8.0 millivolts. Two digits add 2.0 millivolts. The manual therefore allows the indication to differ from the true voltage by up to about 10 millivolts, even when every reading repeats perfectly. That bound is one hundred times the standard error of the mean and ten times the display step. Combining the parts honestly, the expanded uncertainty is dominated by the specification, and the defensible report is 1.60 plus or minus 0.01 volts. The result demonstrates that the largest term in the budget, not the most visible one, must set the digits.\n\nRange choice provides a simple sensitivity test. On the 20.00 volt range the same meter resolves ten millivolts, so the display sits calmly at 1.60 volts and never flickers. Nothing about the cell or the noise has changed. The coarser ladder simply rounds every reading to the same rung. The percentage part of the specification is unchanged, while the two-digit term grows to twenty millivolts, so the higher range is actually less accurate for this signal. The evidence favours the lowest range that does not overload, together with a log that makes the noise visible instead of hiding it [8][16].\n\nThe three practical decisions now separate cleanly. Judging freshness is easy: the threshold is 1.50 volts, the indication is 1.60 volts, and the margin of one hundred millivolts dwarfs the ten millivolt specification bound. The meter answers that question with room to spare. Comparing two cells in one session is subtler and more interesting. If a second cell averages 1.603 volts on the same meter, the three millivolt difference is large beside the 0.10 millivolt standard errors, and most of the specification error is common to both measurements. The difference is probably real, even though neither absolute voltage is known to three millivolts. Comparing across days and meters is the weak case: a five millivolt change sits inside the combined specification bounds, and no conclusion should be drawn.\n\nLoading and source resistance explain when the same flicker would mean something else. With the cell, the divider formed by a fraction of an ohm and a megohm of input resistance shifts the reading by a negligible amount [7][9]. Replace the cell with a high-resistance sensor divider and the story changes. A source resistance of one hundred kilohms against a one megohm meter reads about nine percent low, and against a ten megohm meter about one percent low. The display would still flicker by a digit or two, drawing attention to the smallest error present while the largest error sat silent in the divider. The framework therefore asks about source resistance before it admires the statistics.\n\nA load test adds the complementary lesson. Connecting a ten ohm resistor across the cell draws roughly 0.15 amperes and pulls the terminal voltage down to about 1.52 volts in this example. The sag of eighty millivolts implies an internal resistance near half an ohm. That sag is eighty times the flicker spread, and it carries the real information about whether the cell can do work. A tired cell can still show a respectable open-circuit voltage and collapse under load. The discussion shows why a single unloaded reading, however many digits it carries, is a weak health test, while a loaded reading with a coarse display can be a strong one [9][10].\n\nSoftware built on this framework should mirror the discipline. It should store the raw log with timestamps, range and resolution. It should draw the frequency histogram before printing any average. It should show the standard deviation, the standard error and the specification bound in one table, in the same unit. It should round the reported value to the uncertainty place automatically, and it should warn when the user asks for a comparison smaller than the relevant bound. Above all, it should never print the mean with more digits than the budget defends. A program that does those things teaches measurement. A program that prints 1.60023 volts teaches false confidence, however modern its interface looks [15][4].\n\nThe limits of the method should be stated plainly.\n\nThe shape of the histogram carries one more diagnostic that the summary numbers hide. In this log the mound is slightly right-skewed, with a longer tail toward 1.603 than toward 1.598. Mild skew of that kind often appears when the true value sits between two display rungs and noise pushes readings upward across a boundary more easily than downward. A flat-topped histogram would suggest the opposite geometry, a signal parked exactly on a boundary. Two separated humps would warn of interference beating against the conversion clock, or of a contact making and breaking. Reading the shape before the average is therefore not cosmetic. It is how the team decides whether the mean is even the right summary [1][15].\n\nA trimmed mean provides a numerical cross-check on that judgement. Removing the four lowest and two highest readings, the extreme values of the log, moves the centre by less than a tenth of a millivolt. The median agrees with the mean to within a quarter of a millivolt. Three different summaries landing in the same small neighbourhood is evidence that no handful of wild readings is dragging the result. Had they disagreed by a millivolt or more, the correct response would have been to inspect the bench, not to choose the summary that looked best. Robustness checks earn their keep by being boring when the data are healthy.\n\nThe paired comparison of two cells can be sharpened further by alternating measurements. Instead of logging one hundred readings of the first cell and then one hundred of the second, the team can alternate in blocks of ten. Slow drift of the meter, the room or the contacts then touches both cells almost equally, and the difference of the means becomes cleaner than either mean alone. This is the same logic that makes differential measurements powerful throughout electronics [7][10]. It also shows the framework growing naturally: once the budget names the dominant term, experimental design can be aimed at cancelling it, rather than merely averaging harder against the smallest one. The log characterises one meter, one cell, one room and one afternoon. It does not calibrate the meter, because no reference voltage was measured. It does not separate mains interference from contact noise, because no spectrum was recorded. It does not follow the cell over its discharge life. Each extension is possible: a reference source would attack the Type B term, a faster logger would reveal the interference rhythm, and repeated logs over weeks would trace ageing. The present result is narrower and, for teaching, stronger. It proves that the flicker can be budgeted with school equipment, and that the budget, not the display, decides what may be claimed."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this article was to explain why the last digit of a cheap multimeter flickers on a fresh cell, and what voltage should honestly be reported. The method combined quantization theory, sampling and measurement uncertainty in a protocol that students can repeat. One hundred logged readings were summarised, their spread was compared with the display step, and both were compared with the accuracy specification in the manual. Each step was chosen so that a reader can inspect it: a frequency table, a mean, a standard deviation and a printed specification.\n\nThe central result stands as computed. The readings ran from 1.598 to 1.603 volts, averaging a little above 1.600 volts with a spread close to one millivolt. Quantization alone would contribute only 0.29 millivolts, so ordinary noise dominates the flicker. Averaging one hundred readings shrinks the random error of the mean to about 0.10 millivolts. The accuracy specification, however, allows an error near 10 millivolts. Resolution, repeatability and accuracy are therefore three different quantities, and the largest relevant one sets the reported digits. The defensible report is 1.60 plus or minus 0.01 volts.\n\nThe warning result matters just as much. Switching to a coarser range makes the display calm without making the voltage better known. Averaging more readings makes the mean steadier without moving it closer to the truth. Both moves feel like progress and neither touches the dominant term. A voltage reported without its uncertainty, its range and its specification should be refused, however steady the last digit looks.\n\nThe conclusion is that a flickering digit is information, not failure. It reveals the noise floor of the measurement, invites a log instead of a stare, and forces the distinction between what the display can show and what the instrument can defend. Under the conditions of the protocol, the framework offered here links quantization, sampling, uncertainty and honest reporting in one reusable procedure. This contribution gives students a way to judge a fresh cell, to compare two cells fairly, and to say exactly how much their number can be trusted.\n\nFuture classroom work can extend\n\nFor the classroom, the deepest value of the exercise may be social rather than numerical. Students arrive trusting displays and leave asking who calibrated them, over what range, and with what bound. That scepticism is not cynicism. It is the professional habit that separates a reading from a result. The same habit applies to a phone battery percentage, a smartwatch heart rate and a weather application forecast. Each prints confident digits. Each hides a converter, a model and a specification. A team that has budgeted one flickering digit has the questions ready for all of them. the same protocol without changing its logic. Measuring a reference voltage would convert part of the specification bound into a correction. Logging with a faster converter would show whether the wander follows the mains rhythm. Repeating the log as the cell ages, under load as well as open circuit, would turn one afternoon of flicker into a discharge story. Each extension should be judged by the same standard used throughout this article: does it shrink the largest term in the budget, or only polish the smallest one? Keeping that question in front is what allows the cheapest meter in the cupboard to teach the most expensive lesson in measurement, that digits are cheap and defended digits are earned."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "CC BY 4.0"
+  },
+  "references": [
+    {
+      "authors": "Widrow, B.; Kollar, I.; Liu, M.-C.",
+      "year": 1996,
+      "title": "Statistical Theory of Quantization",
+      "source": "IEEE Transactions on Instrumentation and Measurement",
+      "doi": "10.1109/19.492761",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/"
+    },
+    {
+      "authors": "Gray, R. M.; Neuhoff, D. L.",
+      "year": 1998,
+      "title": "Quantization",
+      "source": "IEEE Transactions on Information Theory",
+      "doi": "10.1109/18.720541",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/"
+    },
+    {
+      "authors": "Shannon, C. E.",
+      "year": 1949,
+      "title": "Communication in the Presence of Noise",
+      "source": "Proceedings of the IRE",
+      "doi": "10.1109/JRPROC.1949.232969",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/"
+    },
+    {
+      "authors": "Lyons, R. G.",
+      "year": 2011,
+      "title": "Understanding Digital Signal Processing",
+      "source": "Pearson",
+      "url": "https://www.pearson.com/",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "Oppenheim, A. V.; Schafer, R. W.",
+      "year": 2010,
+      "title": "Discrete-Time Signal Processing",
+      "source": "Pearson",
+      "url": "https://www.pearson.com/",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "Bennett, W. R.",
+      "year": 1948,
+      "title": "Spectra of Quantized Signals",
+      "source": "Bell System Technical Journal",
+      "doi": "10.1002/j.1538-7305.1948.tb01338.x",
+      "database": "wiley",
+      "source_site": "https://onlinelibrary.wiley.com/"
+    },
+    {
+      "authors": "Horowitz, P.; Hill, W.",
+      "year": 2015,
+      "title": "The Art of Electronics",
+      "source": "Cambridge University Press",
+      "doi": "10.1017/CBO9781139777239",
+      "database": "cambridge university press",
+      "source_site": "https://www.cambridge.org/"
+    },
+    {
+      "authors": "Kester, W. (ed.)",
+      "year": 2005,
+      "title": "The Data Conversion Handbook",
+      "source": "Newnes",
+      "url": "https://www.sciencedirect.com/",
+      "database": "elsevier",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Sedra, A. S.; Smith, K. C.; Carusone, T. C.; Gaudet, V.",
+      "year": 2020,
+      "title": "Microelectronic Circuits",
+      "source": "Oxford University Press",
+      "url": "https://academic.oup.com/",
+      "database": "oxford academic",
+      "source_site": "https://academic.oup.com/"
+    },
+    {
+      "authors": "Razavi, B.",
+      "year": 2017,
+      "title": "Design of Analog CMOS Integrated Circuits",
+      "source": "McGraw Hill",
+      "url": "https://www.mheducation.com/",
+      "source_site": "https://www.mheducation.com/"
+    },
+    {
+      "authors": "BIPM; IEC; IFCC; ILAC; ISO; IUPAC; IUPAP; OIML",
+      "year": 2008,
+      "title": "Evaluation of Measurement Data: Guide to the Expression of Uncertainty in Measurement",
+      "source": "JCGM 100:2008",
+      "url": "https://www.bipm.org/en/committees/jc/jcgm/publications",
+      "source_site": "https://www.bipm.org/en/committees/jc/jcgm/publications"
+    },
+    {
+      "authors": "Taylor, B. N.; Kuyatt, C. E.",
+      "year": 1994,
+      "title": "Guidelines for Evaluating and Expressing the Uncertainty of NIST Measurement Results",
+      "source": "NIST Technical Note 1297",
+      "doi": "10.6028/NIST.TN.1297",
+      "source_site": "https://www.nist.gov/"
+    },
+    {
+      "authors": "Doebelin, E. O.; Manik, D. N.",
+      "year": 2019,
+      "title": "Measurement Systems: Application and Design",
+      "source": "McGraw Hill",
+      "url": "https://www.mheducation.com/",
+      "source_site": "https://www.mheducation.com/"
+    },
+    {
+      "authors": "Morris, A. S.; Langari, R.",
+      "year": 2016,
+      "title": "Measurement and Instrumentation: Theory and Application",
+      "source": "Academic Press",
+      "doi": "10.1016/C2015-0-03646-4",
+      "database": "elsevier",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "D'Antona, G.; Ferrero, A.",
+      "year": 2006,
+      "title": "Digital Signal Processing for Measurement Systems: Theory and Applications",
+      "source": "Springer",
+      "doi": "10.1007/0-387-33051-6",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Baker, R. J.",
+      "year": 2019,
+      "title": "CMOS: Circuit Design, Layout, and Simulation",
+      "source": "Wiley",
+      "doi": "10.1002/9781119488439",
+      "database": "wiley",
+      "source_site": "https://onlinelibrary.wiley.com/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Frequency of the one hundred logged readings on the 2.000 volt range: a mound centred on 1.600 volts, five millivolts wide from lowest to highest.",
+      "source": "Worked example developed in this article; a real team substitutes its own logged readings.",
+      "rows": [
+        [
+          "Displayed value (V)",
+          "Count",
+          "Deviation from 1.600 V (mV)"
+        ],
+        [
+          "1.598",
+          "4",
+          "-2"
+        ],
+        [
+          "1.599",
+          "18",
+          "-1"
+        ],
+        [
+          "1.600",
+          "41",
+          "0"
+        ],
+        [
+          "1.601",
+          "27",
+          "+1"
+        ],
+        [
+          "1.602",
+          "8",
+          "+2"
+        ],
+        [
+          "1.603",
+          "2",
+          "+3"
+        ],
+        [
+          "Total",
+          "100",
+          "Mean 1.60023 V, median 1.600 V"
+        ]
+      ]
+    },
+    {
+      "caption": "Uncertainty budget for the worked example: averaging shrinks the random part to 0.10 millivolts, while the accuracy specification allows about 10 millivolts and therefore sets the reported digits.",
+      "source": "Budget computed in this article from the logged spread, the display step and the stated manual specification.",
+      "rows": [
+        [
+          "Component",
+          "Size",
+          "Kind"
+        ],
+        [
+          "Display step (resolution)",
+          "1 mV",
+          "Quantization"
+        ],
+        [
+          "Quantization standard deviation",
+          "0.29 mV",
+          "Step divided by square root of 12"
+        ],
+        [
+          "Standard deviation of readings",
+          "1.03 mV",
+          "Type A, from the log"
+        ],
+        [
+          "Standard error of the mean (n = 100)",
+          "0.10 mV",
+          "Type A, random part only"
+        ],
+        [
+          "Accuracy specification bound",
+          "10 mV",
+          "Type B, 0.5 percent plus 2 digits"
+        ],
+        [
+          "Reported voltage",
+          "1.60 plus or minus 0.01 V",
+          "Rounded to the uncertainty place"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "\\sigma_q=\\frac{q}{\\sqrt{12}}",
+    "\\bar{x}=\\frac{1}{n}\\sum_{i=1}^{n}x_i",
+    "\\sigma_{\\bar{x}}=\\frac{s}{\\sqrt{n}}",
+    "\\Delta_{\\mathrm{spec}}=0.005\\,|x|+2q"
+  ]
+}
