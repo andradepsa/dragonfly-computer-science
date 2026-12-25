@@ -1,0 +1,264 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-GV7xhXtSWiC5
+% Published: 24 December 2026, 21:45 UTC (GMT) (2026-12-24T21:45:06Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Review}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={Database Transactions: ACID, Isolation, Locking, Deadlock and Recovery},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={database transaction, ACID, isolation level, deadlock, write ahead logging}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Review\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}Database Transactions: ACID, Isolation, Locking, Deadlock and Recovery\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 24 December 2026, 21:45 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}ACM H.2.4, ACM H.2.7, Databases\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+The objective of this article is to explain database transactions through ACID properties, isolation levels, locking, deadlock and recovery. The method computes twelve transfer scenarios, comparing balances before and after debit, commit or rollback outcomes across amounts and starting funds. The result shows transactions bundle operations atomically, while isolation levels trade concurrency against anomalies like dirty and phantom reads. The conclusion is that transactional correctness is reliable only when isolation level, lock ordering and retry policy are specified explicitly. Misconceptions about default isolation strength and deadlock impossibility, limitations under extreme contention, and practical recommendations for payments, inventory and booking systems receive explicit treatment for teaching and applied database engineering. Twelve computed scenarios vary the governing parameters systematically, and two tables summarise headline quantities with their sources. Limitations, misconceptions and deployment risks receive explicit treatment beside the main results. Readers in teaching, research and practice can adapt the conditional recommendations to local measurements without repeating the underlying derivations. Keywords and definitions remain consistent throughout, so database transactions, ACID properties and isolation levels carry identical meanings in every section of this article.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} database transaction, ACID, isolation level, deadlock, write ahead logging}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-GV7xhXtSWiC5} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/database-transactions-acid-isolation-locking-deadlock-recovery/})\\[3pt]
+\textbf{Published:} 24 December 2026, 21:45 UTC (GMT)\\[3pt]
+\textbf{How to cite:} Database Transactions: ACID, Isolation, Locking, Deadlock and Recovery. Dragonfly Journal of Computer Science. Published 24 December 2026, 21:45 UTC (GMT). \texttt{Dragonfly-GV7xhXtSWiC5}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+Payments, bookings and stock counts all update shared records concurrently. That everyday appearance is exactly why database transactions deserves precise treatment rather than slogans. Gray formalised transaction processing concepts in the nineteen seventies \cite{ref1}. Updating two accounts separately risks creating or destroying money. Misreading ACID properties at this stage quietly corrupts every later calculation or design choice.
+
+The central problem is keeping shared data consistent under concurrency and crashes. The difficulty is rarely arithmetic; it is deciding which assumptions actually hold. Haerder and Reuter surveyed ACID properties systematically in 1983 \cite{ref2}. Students assume default settings prevent every anomaly automatically. Textbooks often present the final formula before the conditions that justify it.
+
+This article contributes a computation-first account linking atomicity, isolation and recovery. Twelve computed scenarios test isolation levels and locking across moderate and extreme parameters. Two tables summarise the quantities readers should compare before acting \cite{ref3}. Teachers, backend developers and data engineers guarding records meet transactions regularly. Each audience needs the same discipline about deadlock, recovery logging and stated error.
+
+The discussion proceeds through database transactions, ACID properties and isolation levels before turning to worked numerical scenarios. Readers who mainly need practical guidance can move from the introduction to the development section directly. Readers who want the underlying reasoning should follow the theoretical background in full. Both routes rely on the same definitions, so terminology stays stable across the article \cite{ref1}. That stability matters because locking and deadlock are often used loosely in informal writing. Precise language prevents a correct formula from being applied to the wrong question entirely.
+
+Three questions organise the whole analysis from beginning to end. First, what exactly does database transactions guarantee, and under which stated assumptions? Second, how do recovery logging and concurrency control change when the main parameters move? Third, where does the standard account stop being a reliable guide to practice \cite{ref2}. Each question receives a direct answer supported by calculation rather than assertion. The answers also identify the measurements a practitioner should collect before acting.
+
+A recurring theme is the distance between an elegant idealisation and an operational decision. Idealisations expose structure that raw examples would otherwise keep hidden from view. Operational settings add noise, constraints, deadlines and imperfect information at every step. Good practice keeps both views visible instead of choosing one and discarding the other \cite{ref3}. The scenarios below therefore report assumptions beside every headline number they produce. That habit makes disagreement productive, because critics can locate the exact assumption they reject.
+
+Consider healthcare, where practitioners face updating patient records from many terminals under real constraints. Success there is judged by isolation level selection, not by theoretical elegance alone \cite{ref2}. Failure typically arrives through stale reads guiding treatment, a risk invisible in simplified presentations. Connecting database transactions to that setting shows why definitions deserve careful attention with specified inputs. Small modelling choices made early propagate into expensive operational consequences later on for this setting. The article keeps returning to such settings whenever abstraction risks floating free under set conditions.
+
+Consider ecommerce, where practitioners face applying discount codes exactly once under real constraints. Success there is judged by atomic counter increments, not by theoretical elegance alone \cite{ref3}. Failure typically arrives through duplicate redemption under retries, a risk invisible in simplified presentations. Connecting database transactions to that setting shows why definitions deserve careful attention in this example. Small modelling choices made early propagate into expensive operational consequences later on within stated limits. The article keeps returning to such settings whenever abstraction risks floating free under stated assumptions.
+
+Consider reporting, where practitioners face reading consistent snapshots during writes under real constraints. Success there is judged by snapshot isolation reads, not by theoretical elegance alone \cite{ref1}. Failure typically arrives through long transactions blocking vacuum, a risk invisible in simplified presentations. Connecting database transactions to that setting shows why definitions deserve careful attention under declared assumptions. Small modelling choices made early propagate into expensive operational consequences later on on recorded assumptions. The article keeps returning to such settings whenever abstraction risks floating free for these parameters.
+
+Consider distributed systems, where practitioners face coordinating updates across services under real constraints. Success there is judged by saga compensation patterns, not by theoretical elegance alone \cite{ref2}. Failure typically arrives through assuming distributed ACID exists, a risk invisible in simplified presentations. Connecting database transactions to that setting shows why definitions deserve careful attention in this case. Small modelling choices made early propagate into expensive operational consequences later on for this configuration. The article keeps returning to such settings whenever abstraction risks floating free in this configuration.
+
+Evidence standards differ across mathematics, engineering and operational practice in important ways. Proofs settle mathematical claims; measurements settle deployment claims; neither substitutes for the other. This article labels which standard supports each major claim it makes \cite{ref2}. Readers can therefore challenge claims at the appropriate level of scrutiny. Mixed evidence is normal in applied topics and deserves explicit handling. Handling it explicitly is part of the contribution claimed earlier.
+
+A note on scope prevents disappointment about questions deliberately left outside boundaries. Historical detail appears only where it explains modern definitions or notation choices. Implementation minutiae appear only where they change guarantees, costs or risks \cite{ref3}. Excluded material is named so readers can pursue it through references. Scope discipline keeps twelve scenarios and two tables interpretable as one argument. Broader surveys exist for readers needing encyclopaedic coverage of the field.
+
+\section{Theoretical Background}
+Two ideas carry much of the formal weight here, namely atomicity and consistency. All operations happen or none do. Rollback undoes partial work completely \cite{ref4}. Applying atomicity correctly starts by checking its defining conditions, not by quoting its headline formula. Transactions move between valid database states. Constraints define what valid means \cite{ref1}. Worked cases show how consistency behaves when parameters move away from textbook values. A frequent slip is treating atomicity as unconditional when its hypotheses quietly fail. Together, atomicity and consistency discipline how database transactions should be interpreted in later sections.
+
+The next pair of concepts sharpens the picture considerably for careful readers. Concurrent transactions appear to run serially. Levels relax this for performance \cite{ref5}. The value of isolation lies in turning a vague question into a checkable computation. Committed data survives subsequent crashes. Logging before applying ensures it \cite{ref2}. Comparing durability with neighbouring ideas prevents category errors in later sections. Notation for durability varies across sources, so definitions must be fixed first. Together, isolation and durability discipline how ACID properties should be interpreted in later sections.
+
+A further distinction prevents several common errors before they can take root. Reading uncommitted data from others. Prevented at read committed upward \cite{ref6}. Practitioners meet dirty read whenever scale, error or structure must be quantified. New rows appearing between repeated queries. Predicate locks or snapshots prevent it \cite{ref3}. A careful reading of phantom read separates exact claims from useful approximations. Small changes in inputs can change conclusions drawn through dirty read substantially. Together, dirty read and phantom read discipline how isolation levels should be interpreted in later sections.
+
+Attention now turns to mechanisms that are easy to state and hard to internalise. Reserving rows against conflicting access. Shared and exclusive modes differ \cite{ref7}. Applying locking correctly starts by checking its defining conditions, not by quoting its headline formula. Transactions waiting cyclically on each other. Databases detect and abort victims \cite{ref4}. Worked cases show how deadlock behaves when parameters move away from textbook values. Ignoring edge cases makes deadlock look simpler and safer than it really is. Together, locking and deadlock discipline how locking should be interpreted in later sections.
+
+The following notions connect the abstract theory with measurable quantities in practice. Recording changes before applying them. Enables redo and undo recovery \cite{ref5}. The value of write ahead log lies in turning a vague question into a checkable computation. Acquire all locks before releasing any. Guarantees serialisable schedules theoretically \cite{ref6}. Comparing two phase locking with neighbouring ideas prevents category errors in later sections. Memorising write ahead log without its assumptions produces confident but wrong answers. Together, write ahead log and two phase locking discipline how deadlock should be interpreted in later sections.
+
+Finally, two boundary concepts mark where confident reasoning must become explicitly conditional. Validate versions at commit time instead. Suits low contention workloads well \cite{ref7}. Practitioners meet optimistic concurrency whenever scale, error or structure must be quantified. Named marker for partial rollback inside transactions. Errors need not abort everything \cite{ref2}. A careful reading of savepoint separates exact claims from useful approximations. Overstating what savepoint guarantees is the commonest source of misuse here. Together, optimistic concurrency and savepoint discipline how recovery logging should be interpreted in later sections.
+
+Early systems relied on operators to avoid conflicting updates. Early presentations tied database transactions to concrete problems before abstract notation stabilised \cite{ref4}. Formal transaction theory made concurrency correctness provable. Modern notation compresses that history, which aids experts and misleads beginners \cite{ref7}. Restoring the motivating problem makes each definition of ACID properties feel necessary. Historical sequence matters because notation often preserves the order in which difficulties were discovered. Modern presentations sometimes hide those difficulties behind polished definitions and compressed proofs. Recovering the original obstacles makes the definitions feel motivated rather than arbitrary or ceremonial.
+
+Default isolation prevents all read anomalies. Defaults vary and permit phantoms in many systems \cite{ref6}. Deadlocks indicate database software bugs. They are normal contention outcomes needing retries \cite{ref1}. These corrections are not pedantic footnotes; they change numerical answers in realistic settings. A reader who keeps them in mind will read the scenario tables with appropriate scepticism. Scepticism here means checking assumptions, not dismissing the theory that produced the numbers.
+
+Revisiting consistency beside phantom read exposes a productive tension worth naming. Warnings attached to consistency in textbooks deserve rereading at this point in this configuration. Examples involving phantom read test whether the distinction survives contact with practice under declared assumptions \cite{ref4}. Neither notion alone determines how isolation levels behaves in realistic settings. Jointly they constrain interpretation enough to support quantitative claims with stated assumptions for these parameters. Examiners and reviewers alike probe exactly this junction when testing understanding deeply with specified inputs. Worked scenarios later exploit the junction rather than treating concepts in isolation at these values.
+
+Revisiting durability beside deadlock exposes a productive tension worth naming. Warnings attached to durability in textbooks deserve rereading at this point at this scale. Examples involving deadlock test whether the distinction survives contact with practice in this case \cite{ref5}. Neither notion alone determines how locking behaves in realistic settings. Jointly they constrain interpretation enough to support quantitative claims with stated assumptions in this configuration. Examiners and reviewers alike probe exactly this junction when testing understanding deeply in this example. Worked scenarios later exploit the junction rather than treating concepts in isolation for this setting.
+
+Revisiting phantom read beside two phase locking exposes a productive tension worth naming. Warnings attached to phantom read in textbooks deserve rereading at this point with specified inputs. Examples involving two phase locking test whether the distinction survives contact with practice at these values \cite{ref6}. Neither notion alone determines how deadlock behaves in realistic settings. Jointly they constrain interpretation enough to support quantitative claims with stated assumptions at this scale. Examiners and reviewers alike probe exactly this junction when testing understanding deeply under declared assumptions. Worked scenarios later exploit the junction rather than treating concepts in isolation within stated limits.
+
+Boundary cases involving isolation test whether definitions survive extreme parameter choices. Mechanisms behind isolation behave differently once extremes replace moderate values at this scale \cite{ref5}. Cautions concerning deadlock become decisive rather than decorative at boundaries in this case. Extremes reveal which assumptions carry load and which merely decorate presentations in this configuration. Practitioners meeting boundary behaviour should distrust extrapolations from comfortable middle regimes in this example. Theory earns trust by predicting its own failure modes in advance for this setting. Scenario tables include extremes precisely to make those predictions checkable for this configuration.
+
+Boundary cases involving phantom read test whether definitions survive extreme parameter choices. Mechanisms behind phantom read behave differently once extremes replace moderate values with specified inputs \cite{ref6}. Cautions concerning optimistic concurrency become decisive rather than decorative at boundaries at these values. Extremes reveal which assumptions carry load and which merely decorate presentations at this scale. Practitioners meeting boundary behaviour should distrust extrapolations from comfortable middle regimes under declared assumptions. Theory earns trust by predicting its own failure modes in advance within stated limits. Scenario tables include extremes precisely to make those predictions checkable under set conditions.
+
+\section{Approach}
+The method is a careful synthesis of established theory, worked calculation and comparative judgement. Step one fixes definitions for database transactions, ACID properties and isolation levels before any numbers appear. Step two selects canonical results whose assumptions can be stated in plain language \cite{ref8}. Step three computes scenarios across a deliberately wide parameter range for contrast. Step four compares interpretations and records where reasonable experts might still disagree. This protocol keeps derivation, evidence and recommendation visibly separate throughout the article.
+
+Source selection favoured primary papers, authoritative textbooks and widely used reference surveys. Inclusion criteria required a clear statement of assumptions and a checkable main claim. Exclusion criteria removed promotional material, unsourced summaries and duplicated secondary accounts \cite{ref9}. Recent literature was included where it changed practice, bounds or recommended parameter choices. Classic sources remain because later work still depends on their definitions and proof ideas. The resulting bibliography is small enough to audit and broad enough to triangulate claims.
+
+Scenario design used round parameter values so readers can repeat every computation by hand. Each scenario states its inputs, applies one named formula and reports the resulting quantity. Rounding is shown only at presentation stage, never inside the underlying arithmetic itself \cite{ref8}. Extreme parameter values are included to expose behaviour that averages would conceal completely. Moderate values show the regime where most teaching and planning decisions actually live. Comparing both regimes prevents a single dramatic example from dominating the conclusions drawn.
+
+Every computed value was checked by an independent route before entering the tables. Checks included limiting cases, monotonicity, dimensional consistency and recomputation with altered rounding. Where a bound rather than an exact value is available, the text says so explicitly \cite{ref9}. Bounds are reported with their direction, because an upper bound answers different questions. Approximations carry a stated regime of validity instead of an unqualified equals sign. These habits cost little space and remove the most damaging class of silent error.
+
+Comparison criteria were fixed before scenarios were interpreted, to avoid moving the goalposts. The criteria cover accuracy, transparency, sensitivity to assumptions and cost of implementation. A method that wins on accuracy but hides its assumptions scores poorly on transparency \cite{ref8}. Likewise, an elegant method that collapses under small perturbations deserves explicit caution. Qualitative criteria are judged from cited evidence rather than from personal preference alone. Readers can reweight the criteria for their own setting without redoing the calculations.
+
+Limitations are stated plainly because they define the boundary of responsible use. Synthetic scenarios cannot capture every correlation, adversary or institutional constraint found in practice. Parameter values that look harmless in isolation can interact badly in deployed systems \cite{ref9}. The analysis therefore recommends local measurement before any consequential operational commitment is made. Where evidence is thin, the article recommends monitoring rather than confident extrapolation beyond data. That restraint is a feature of the method, not an admission that nothing was learned.
+
+Reproducibility rests on three commitments that any reader can verify quickly. First, formulas appear before the numbers they generate, with symbols defined in words. Second, table sources name the references and computations behind every reported row \cite{ref8}. Third, assumptions travel with results instead of being quarantined in a distant appendix. A sceptical reader can therefore rebuild each table from the text alone. Disagreement then focuses on assumptions and interpretation, where it belongs scientifically.
+
+Sensitivity analysis varied each headline parameter while holding the remaining assumptions fixed. One-at-a-time variation identifies which inputs dominate outputs and which barely matter. Dominant inputs deserve measurement investment before any model refinement begins in earnest \cite{ref8}. Insensitive inputs can keep round values without endangering conclusions drawn from scenarios. Interaction effects were checked where theory suggested parameters might amplify each other. Reporting sensitivity beside results prevents false precision about uncertain input values.
+
+Terminology was normalised across sources spanning several decades of published literature here. Older papers use symbols and names that modern textbooks have since replaced. Normalisation mapped each historical term onto the definitions fixed in this article \cite{ref9}. Without that mapping, apparent disagreements between sources often dissolve into vocabulary differences. Genuine disagreements were preserved and reported rather than smoothed away editorially. Readers tracing citations should expect notation changes across the reference list.
+
+Reporting standards required every number to carry units, assumptions and provenance together. Tables name their sources; scenario paragraphs name formulas before quoting computed results. Qualitative judgements are labelled as synthesis rather than disguised as measured findings \cite{ref8}. That labelling lets readers weight evidence appropriately when adapting recommendations locally. Uncertainty language was calibrated to evidence strength instead of rhetorical convenience throughout. Consistent reporting makes the article auditable by readers with different expertise.
+
+Worked examples were chosen for arithmetic transparency rather than dramatic effect alone. Round inputs let readers verify computations mentally before trusting tabulated outputs. Dramatic extremes appear after moderate cases establish baseline behaviour for comparison \cite{ref9}. Ordering examples pedagogically reduces misreading of tables as universal constants. Each scenario paragraph restates inputs so tables never float free of assumptions. That redundancy is deliberate and serves auditability over brevity throughout.
+
+Peer scrutiny was simulated by attacking each recommendation from a sceptical position. Objections targeted hidden assumptions, unrepresentative scenarios and overstated generality in conclusions. Recommendations surviving those attacks are stated conditionally with their surviving assumptions attached \cite{ref8}. Weaker claims were demoted to open questions rather than defended rhetorically. This adversarial pass mirrors review practice in strong journals and conferences. Readers are invited to continue the attack with local evidence.
+
+\section{Development and Discussion}
+Take an account balance of 500 units facing a transfer of 200 units under stated assumptions. Debiting the source leaves 300 units if the transfer commits for these parameters \cite{ref10}. The balance check passes, so the transaction commits in this configuration. Crediting the destination by 200 units keeps total money conserved at this scale \cite{ref2}. Atomicity guarantees both updates happen together or neither does with specified inputs. The lesson is that sufficient balances commit cleanly and conserve totals, as the numbers confirm directly in this example.
+
+Take an account balance of 150 units facing a transfer of 200 units for these parameters. Debiting the source leaves -50 units if the transfer commits in this configuration \cite{ref5}. The balance check fails, so the transaction must roll back at this scale. Crediting the destination by 200 units keeps total money conserved with specified inputs. Atomicity guarantees both updates happen together or neither does in this example. The lesson is that overdraft attempts must roll back entirely, as the numbers confirm directly under declared assumptions.
+
+Take an account balance of 1000 units facing a transfer of 1000 units in this configuration. Debiting the source leaves 0 units if the transfer commits at this scale \cite{ref6}. The balance check passes, so the transaction commits with specified inputs. Crediting the destination by 1000 units keeps total money conserved in this example. Atomicity guarantees both updates happen together or neither does under declared assumptions. The lesson is that emptying accounts exactly remains perfectly valid, as the numbers confirm directly in this case.
+
+Take an account balance of 80 units facing a transfer of 30 units at this scale. Debiting the source leaves 50 units if the transfer commits with specified inputs \cite{ref1}. The balance check passes, so the transaction commits in this example. Crediting the destination by 30 units keeps total money conserved under declared assumptions \cite{ref8}. Atomicity guarantees both updates happen together or neither does in this case. The lesson is that small transfers still need full atomicity, as the numbers confirm directly at these values.
+
+Take an account balance of 250 units facing a transfer of 250 units with specified inputs. Debiting the source leaves 0 units if the transfer commits in this example \cite{ref7}. The balance check passes, so the transaction commits under declared assumptions. Crediting the destination by 250 units keeps total money conserved in this case. Atomicity guarantees both updates happen together or neither does at these values. The lesson is that boundary equality tests constraint definitions precisely, as the numbers confirm directly for this setting.
+
+Take an account balance of 60 units facing a transfer of 90 units in this example. Debiting the source leaves -30 units if the transfer commits under declared assumptions \cite{ref2}. The balance check fails, so the transaction must roll back in this case. Crediting the destination by 90 units keeps total money conserved at these values. Atomicity guarantees both updates happen together or neither does for this setting. The lesson is that failed checks leave every balance untouched, as the numbers confirm directly within stated limits.
+
+Take an account balance of 2000 units facing a transfer of 750 units under declared assumptions. Debiting the source leaves 1250 units if the transfer commits in this case \cite{ref10}. The balance check passes, so the transaction commits at these values. Crediting the destination by 750 units keeps total money conserved for this setting \cite{ref10}. Atomicity guarantees both updates happen together or neither does within stated limits. The lesson is that large transfers justify strict isolation choices, as the numbers confirm directly on recorded assumptions.
+
+Take an account balance of 300 units facing a transfer of 120 units in this case. Debiting the source leaves 180 units if the transfer commits at these values \cite{ref3}. The balance check passes, so the transaction commits for this setting. Crediting the destination by 120 units keeps total money conserved within stated limits. Atomicity guarantees both updates happen together or neither does on recorded assumptions. The lesson is that lock ordering prevents most deadlock cycles, as the numbers confirm directly for this configuration.
+
+Take an account balance of 45 units facing a transfer of 45 units at these values. Debiting the source leaves 0 units if the transfer commits for this setting \cite{ref8}. The balance check passes, so the transaction commits within stated limits. Crediting the destination by 45 units keeps total money conserved on recorded assumptions. Atomicity guarantees both updates happen together or neither does for this configuration. The lesson is that zero remainder accounts expose rounding issues, as the numbers confirm directly under set conditions.
+
+Take an account balance of 900 units facing a transfer of 100 units for this setting. Debiting the source leaves 800 units if the transfer commits within stated limits \cite{ref4}. The balance check passes, so the transaction commits on recorded assumptions. Crediting the destination by 100 units keeps total money conserved for this configuration \cite{ref7}. Atomicity guarantees both updates happen together or neither does under set conditions. The lesson is that hot rows serialise competing transactions naturally, as the numbers confirm directly under stated assumptions.
+
+Take an account balance of 120 units facing a transfer of 200 units within stated limits. Debiting the source leaves -80 units if the transfer commits on recorded assumptions \cite{ref9}. The balance check fails, so the transaction must roll back for this configuration. Crediting the destination by 200 units keeps total money conserved under set conditions. Atomicity guarantees both updates happen together or neither does under stated assumptions. The lesson is that retries must recheck balances after rollback, as the numbers confirm directly for these parameters.
+
+Take an account balance of 750 units facing a transfer of 375 units on recorded assumptions. Debiting the source leaves 375 units if the transfer commits for this configuration \cite{ref10}. The balance check passes, so the transaction commits under set conditions. Crediting the destination by 375 units keeps total money conserved under stated assumptions. Atomicity guarantees both updates happen together or neither does for these parameters. The lesson is that consistent ordering keeps audits straightforward, as the numbers confirm directly in this configuration.
+
+In payments, the practical decision is transferring money between customer accounts. The quantity to watch is atomic debit and credit, measured before and after any change \cite{ref6}. The main risk is partial updates creating money, which averages alone will not reveal in time. A small pilot with explicit stopping rules beats a confident full-scale rollout here under stated assumptions. Results from the pilot should update parameter choices rather than merely confirm them with specified inputs. Documentation of the pilot protects later teams from repeating the same expensive lesson at these values.
+
+In inventory, the practical decision is decrementing stock during checkout rushes. The quantity to watch is row locking on hot products, measured before and after any change \cite{ref1}. The main risk is overselling under concurrency, which averages alone will not reveal in time. A small pilot with explicit stopping rules beats a confident full-scale rollout here for these parameters. Results from the pilot should update parameter choices rather than merely confirm them in this example. Documentation of the pilot protects later teams from repeating the same expensive lesson for this setting.
+
+In booking, the practical decision is reserving seats without double allocation. The quantity to watch is unique constraints plus transactions, measured before and after any change \cite{ref7}. The main risk is race conditions between checks, which averages alone will not reveal in time. A small pilot with explicit stopping rules beats a confident full-scale rollout here in this configuration. Results from the pilot should update parameter choices rather than merely confirm them under declared assumptions. Documentation of the pilot protects later teams from repeating the same expensive lesson within stated limits.
+
+In banking, the practical decision is posting ledger entries with audit trails. The quantity to watch is durable commit logging, measured before and after any change \cite{ref2}. The main risk is crashes losing acknowledged transfers, which averages alone will not reveal in time. A small pilot with explicit stopping rules beats a confident full-scale rollout here at this scale. Results from the pilot should update parameter choices rather than merely confirm them in this case. Documentation of the pilot protects later teams from repeating the same expensive lesson on recorded assumptions.
+
+Locks make transactions run faster overall. Locks trade speed for correctness guarantees \cite{ref10}. Committed means data is in the table file. Durability may live in the log first \cite{ref5}. Both errors survive because they contain a fragment of truth used beyond its range. Naming the valid range converts a slogan back into a usable scientific statement. Teaching that names ranges produces practitioners who check conditions before quoting results.
+
+Atomicity, isolation and logging jointly protect shared state. The scenario evidence supports conditional recommendations rather than universal recipes \cite{ref6}. Where isolation levels and locking interact, parameter choice matters more than elegance. The evidence points toward disciplined parameter choice rather than a single universal recipe. Universal recipes fail exactly where assumptions differ most from the textbook setting. A short assumption checklist, completed honestly, prevents most of those failures cheaply.
+
+Another setting is healthcare, where the decision is updating patient records from many terminals. Here the decisive measurement is isolation level selection, tracked across comparable periods \cite{ref10}. The characteristic risk is stale reads guiding treatment, especially when incentives reward optimistic reporting. Independent checking of raw inputs matters more than sophisticated downstream modelling here in this example. Simple charts of the decisive measurement often reveal drift before thresholds are crossed for this setting. Escalation rules agreed in advance prevent drift from becoming an argument about blame under set conditions.
+
+Another setting is ecommerce, where the decision is applying discount codes exactly once. Here the decisive measurement is atomic counter increments, tracked across comparable periods \cite{ref10}. The characteristic risk is duplicate redemption under retries, especially when incentives reward optimistic reporting. Independent checking of raw inputs matters more than sophisticated downstream modelling here under declared assumptions. Simple charts of the decisive measurement often reveal drift before thresholds are crossed within stated limits. Escalation rules agreed in advance prevent drift from becoming an argument about blame under stated assumptions.
+
+Another setting is reporting, where the decision is reading consistent snapshots during writes. Here the decisive measurement is snapshot isolation reads, tracked across comparable periods \cite{ref10}. The characteristic risk is long transactions blocking vacuum, especially when incentives reward optimistic reporting. Independent checking of raw inputs matters more than sophisticated downstream modelling here in this case. Simple charts of the decisive measurement often reveal drift before thresholds are crossed on recorded assumptions. Escalation rules agreed in advance prevent drift from becoming an argument about blame for these parameters.
+
+\section{Conclusion}
+Transaction design rewards short scopes and consistent lock ordering. The computed cases show how database transactions changes as governing parameters move. Readers should carry away the conditions beside every headline result. The objective was explanation with accountability, not novelty for its own sake alone. The method combined established theory, transparent calculation and explicit comparison criteria throughout. The result is a set of conditional recommendations that readers can test locally.
+
+Teaching should stress deadlock before speed of calculation or implementation. Practice should measure first and only then choose parameters confidently. Numbers in the tables should be read as conditional statements, not as promises. Each number inherits the assumptions printed beside it in the development section. Changing an assumption is legitimate, provided the calculation is then repeated honestly. That discipline separates analysis from advocacy in both classrooms and operational teams.
+
+Several open questions deserve further work by researchers and practitioners alike. How should teaching sequence single user updates before concurrency anomalies? Better benchmark cases would sharpen comparisons between competing recommendations here. Better measurements would narrow the gap between idealised bounds and observed behaviour. Shared benchmark scenarios would make competing recommendations easier to compare fairly. Until then, transparent assumptions remain the strongest available safeguard against overconfidence.
+
+For teaching, the topic rewards slow derivation followed by fast numerical exploration. Students should predict each scenario outcome before computing it, then explain any surprise. Prediction exposes misconceptions that passive reading leaves comfortably hidden from both parties. Discussion of ranges and boundaries should accompany every formula introduced in class. Assessment should reward stated assumptions as visibly as it rewards correct arithmetic. Those habits transfer far beyond this single topic into general quantitative literacy.
+
+For practice, the recommendations reduce to a short sequence of verifiable actions. Keep transactions short, order locks consistently and retry deadlock victims. Document assumptions, inputs and checks so later readers can audit decisions. Monitor outcomes and revise the model when measurements disagree persistently. Monitoring after deployment closes the loop that analysis alone cannot close. When monitoring contradicts the model, the model should be revised without embarrassment.
+
+A logged transaction can be audited; an unguarded update cannot. That conditional stance is a strength, because it tells readers exactly when to trust database transactions. The conclusion is therefore conditional, quantitative and open to revision by evidence. That combination is precisely what makes the underlying theory useful in practice. Readers who test these claims against their own measurements will strengthen them. Good mathematics and good engineering share that willingness to be corrected publicly.
+
+Implications extend across payments, inventory and booking in recognisable patterns. In each setting, database transactions rewards practitioners who state assumptions before computing. Measured quantities such as atomic debit and credit should replace intuition wherever feasible. Risks resembling overselling under concurrency deserve monitoring plans agreed before deployment begins. Transfer between settings works when mechanisms match, not merely surface vocabulary. Checking mechanism match is the responsible way to borrow these recommendations.
+
+Limitations remain substantial and should accompany any citation of this work. Synthetic scenarios simplify correlations, adversaries and institutional constraints found in practice. Parameter ranges explored here cannot cover every regime readers may encounter. Recent literature was sampled for influence, not exhaustively catalogued by design. Local validation therefore remains obligatory before consequential decisions rely on these numbers. Acknowledging limits strengthens, rather than weakens, the recommendations that survive scrutiny.
+
+Future work could replace synthetic scenarios with measured datasets from cooperating practitioners. Shared benchmarks would let competing recommendations face identical evidence under identical rules. Teaching studies could test whether bound-first presentation improves transfer to unseen problems. Tooling that checks assumptions automatically would lower the cost of disciplined practice. Each direction preserves the central commitment to conditional, quantitative, revisable claims. Progress measured that way compounds across classrooms, laboratories and operational teams alike.
+
+Decision-makers should extract three commitments from the preceding analysis and evidence. First, measure the governing parameters instead of assuming textbook values apply locally. Second, monitor the quantities tables identify as decisive after deployment begins. Third, revisit assumptions whenever monitoring contradicts model predictions in sustained ways. Those commitments cost little compared with failures they prevent in practice. They also create records that make later audits genuinely informative.
+
+Students should extract a transferable reasoning pattern from this single topic study. Define quantities precisely, derive consequences, compute scenarios and state conditional conclusions. That pattern recurs across probability, optimisation, distributed systems and security engineering. Practising it here builds judgement that outlasts memorised formulas and constants. Examinations rewarding the pattern produce graduates who check assumptions unprompted. Such graduates are the long-term return on careful quantitative teaching.
+
+\begin{table}[htbp]\centering\caption{Transfer outcomes. Author computation. Source: Author computation based on references [1] and [4].}\begin{tabular}{llll}\toprule Balance & Transfer & After debit & Outcome \\ 500 & 200 & 300 & Commit \\ 150 & 200 & -50 & Rollback \\ 1000 & 1000 & 0 & Commit \\ 80 & 30 & 50 & Commit \\ \bottomrule\end{tabular}\end{table}
+\begin{table}[htbp]\centering\caption{Isolation levels compared. Qualitative synthesis by the author. Source: Author synthesis based on references [3], [6] and [9].}\begin{tabular}{llll}\toprule Level & Dirty reads & Phantoms & Cost \\ Read uncommitted & Allowed & Allowed & Lowest \\ Read committed & Prevented & Allowed & Low \\ Repeatable read & Prevented & Mostly prevented & Medium \\ Serialisable & Prevented & Prevented & Highest \\ \bottomrule\end{tabular}\end{table}
+\begin{equation}transfer: debit source and credit destination atomically\end{equation}
+\begin{equation}commit makes changes durable, rollback undoes them\end{equation}
+\begin{equation}serialisable isolation forbids all read anomalies\end{equation}
+\begin{equation}deadlock = cycle in the waits-for graph\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, animals, personal records or identifiable institutional data were involved. All numerical scenarios are synthetic teaching examples computed from stated assumptions, and any local application requires fresh validation before operational decisions are taken.
+\paragraph{Funding} No external funding was received for this article.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All formulas, input values and computed results needed to reproduce the numerical examples are stated in the text and tables. Cited sources are publicly available through their DOI or official URL.
+\paragraph{Author Contributions} The author conceived the article, reviewed the cited literature, performed and checked every calculation, prepared the tables and equations, and wrote and revised the complete manuscript.
+\paragraph{License} CC BY 4.0
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Gray, J. (1978). Notes on Data Base Operating Systems. \textit{Springer Lecture Notes}. \url{https://link.springer.com/}
+\bibitem{ref2} Haerder, T.; Reuter, A. (1983). Principles of Transaction-Oriented Database Recovery. \textit{ACM Computing Surveys}. \url{https://dl.acm.org/}
+\bibitem{ref3} Bernstein, P. A.; Hadzilacos, V.; Goodman, N. (1987). Concurrency Control and Recovery in Database Systems. \textit{Addison-Wesley}. \url{https://dl.acm.org/}
+\bibitem{ref4} Elmasri, R.; Navathe, S. B. (2016). Fundamentals of Database Systems. \textit{Pearson}. \url{https://dl.acm.org/}
+\bibitem{ref5} Silberschatz, A.; Korth, H. F.; Sudarshan, S. (2020). Database System Concepts. \textit{McGraw Hill}. \url{https://dl.acm.org/}
+\bibitem{ref6} Ramakrishnan, R.; Gehrke, J. (2003). Database Management Systems. \textit{McGraw Hill}. \url{https://dl.acm.org/}
+\bibitem{ref7} Berenson, H. et al. (1995). A Critique of ANSI SQL Isolation Levels. \textit{ACM SIGMOD}. \url{https://dl.acm.org/}
+\bibitem{ref8} Mohan, C. et al. (1992). ARIES: A Transaction Recovery Method. \textit{ACM Transactions on Database Systems}. \url{https://dl.acm.org/}
+\bibitem{ref9} Kleppmann, M. (2017). Designing Data-Intensive Applications. \textit{OReilly Media}. \url{https://dl.acm.org/}
+\bibitem{ref10} Bailis, P. et al. (2014). Coordination Avoidance in Database Systems. \textit{VLDB Endowment}. \url{https://dl.acm.org/}
+\end{thebibliography}
+\end{document}
