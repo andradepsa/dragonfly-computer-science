@@ -1,0 +1,267 @@
+{
+  "slug": "delivery-motorcycle-repair-installments-down-payment",
+  "title": "Repairing the Delivery Motorcycle in a Few Installments with a Down Payment: The Loan Simulator, the Effective Rate and the Cost of Waiting",
+  "language": "en",
+  "article_type": "theoretical",
+  "discipline": "Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-25T18:22:37Z",
+  "bncc": "EM13MAT203",
+  "classification": [
+    "Personal Finance Software",
+    "Numerical Methods",
+    "Spreadsheets"
+  ],
+  "abstract": "The objective of this article is to explain how a delivery rider can finance a motorcycle repair in a few installments with a down payment, and how a loan simulator or spreadsheet turns three competing offers into one comparable decision. The approach combines the theory of interest, credit rationing and behavioural biases with an exact present-value calculation that recovers the hidden monthly rate of each offer by numerical root finding. The method prices a repair of 3,600 currency units with 900 paid down and 2,700 financed, comparing six payments of 510 at the workshop, six of 485 at a bank, ten of 315 on a card and three of 960, against a cash price of 3,240 that the rider cannot yet afford. The central result is that the workshop offer hides a rate of about 3.70 percent a month, the bank offer about 2.18 percent, and the longer card plan, despite the smallest payment, costs the most in total, while one week with the motorcycle stopped loses about 800 in net earnings, more than the entire interest of the bank offer. The conclusion is that the payment size is the worst summary of a loan, so the software should always show the effective rate, the total paid, the amortization schedule rounded to cents and the cost of waiting. This contribution gives students a reusable framework linking geometric series, bisection, floating-point rounding and interface design to a concrete working deadline.",
+  "keywords": [
+    "installment loan",
+    "effective interest rate",
+    "amortization schedule",
+    "down payment",
+    "loan simulator",
+    "rounding"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The motorcycle is the rider's office, warehouse and pay cheque at once. When the engine starts to knock on a Friday night, the problem is not only mechanical. Every day the motorcycle stands in the workshop is a day with no deliveries, no tips and no income, while rent, food and the telephone bill keep arriving on schedule. The mechanic opens the engine, names the worn parts, and writes the quote on a sheet of paper: 3,600 currency units, parts and labour, the motorcycle ready in three days. Paid in cash, today, the price falls to 3,240. Paid with 900 down, the rest can be split, the mechanic says, in a few installments. Six payments of 510, and the rider rides away on Monday.\n\nThat sentence, six payments of 510, is where the mathematics hides. It sounds gentle. It fits inside a weekly budget. It says nothing about the price of the money itself, and that silence is not an accident of this particular workshop. Sellers of goods and credit alike know that buyers anchor on the size of the payment, and the research on information disclosure in consumer borrowing shows that how a cost is framed changes what people choose, even when the underlying numbers are identical [1]. A payment is a framing device. A rate is an accounting device. The rider is offered the first and needs the second.\n\nThis article treats the repair bill as a small computational system. A spreadsheet or a loan simulator application receives four numbers, the price, the down payment, the number of installments and the size of each installment, and must return the things the offer did not say: the effective monthly rate hidden inside the payments, the total amount that will leave the rider's pocket, the balance still owed after each payment, the saving from paying early, the fine for paying late, and the comparison with the cash price that looks cheaper but may be unreachable. Each of those outputs is elementary mathematics, a geometric series, a root of a monotone equation, a table built by a loop. Together they form the difference between signing a number and understanding a contract.\n\nThe case is deliberately concrete. The repair costs 3,600. The rider has 900 in hand, which becomes the down payment, so 2,700 is financed. Four offers compete. The workshop proposes six monthly payments of 510. A bank, after a slower approval, proposes six payments of 485. A card proposes ten payments of 315, the smallest monthly burden and, as will be seen, the most expensive road. A fourth possibility, three payments of 960, is painful each month and cheap in total. Against all of them stands the cash price of 3,240, which the rider cannot pay today, and the alternative of saving toward it while the motorcycle waits, losing roughly 160 of net earnings for each working day, about 800 in a five-day week.\n\nThree questions organise the analysis. First, what rate of interest is each offer really charging, and how does software recover that rate when the contract only names the payment? Second, how should the schedule of balances be computed and rounded so that the table the rider sees is the table the contract will enforce, cent by cent? Third, when is paying interest the rational choice, given that waiting also has a price and that a worker whose tool is broken is not choosing between debt and freedom, but between two different costs?\n\nThe argument developed below is that a good simulator answers all three questions on one screen, and that building it is an ideal school and undergraduate exercise in computer science. It needs a loop, a bisection search, careful rounding, input validation and honest interface design, and it produces a decision that matters to a real household. Financial literacy research repeatedly finds that people who can compute compound interest make different and better borrowing decisions than people who cannot [2], and that education which only lectures about money works worse than tools used at the moment of decision [3]. A simulator used at the workshop counter is exactly such a tool.\n\nThe article proceeds as follows. The theoretical background reviews the price of time, why credit is rationed and priced differently for different borrowers, and why payment framing misleads. The approach section defines the model, the equations and the numerical method, including the rounding discipline. The development section computes the four offers, builds the amortization schedule, prices early settlement and late payment, weighs the cost of waiting, and discusses errors, limits and design rules for the software. The conclusion summarises what the rider, and the student who builds the simulator, should take away."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Interest is the price of time. In the classical formulation, a sum available today and a sum available next month are different goods, and the rate of interest is the exchange rate between them [4]. A lender who hands over 2,700 today and receives six payments of 510 is not being repaid 3,060 for nothing; the extra 360 is the price of having the motorcycle repaired now instead of after months of saving. Whether that price is fair cannot be judged from the payment alone, because the same payment can hide very different prices depending on how much was financed and for how long. The present value equation, which discounts each future payment back to today, is the only honest common currency, and it is the equation the simulator must solve.\n\nWhy do the four offers charge different prices for the same 2,700? Part of the answer is risk and information. In credit markets, the lender cannot perfectly observe how likely each borrower is to repay, and raising the rate can attract worse risks rather than compensate for them, which is why lenders ration credit instead of simply pricing it [5]. The workshop knows the rider, sees the motorcycle, and can hold the vehicle until the down payment clears, so its information problem is small; the bank knows the rider's documents but not the motorcycle; the card issuer knows almost nothing and prices accordingly, spreading the losses of those who default over the payments of those who do not. The older and more general point is that when quality is hidden, markets can unravel toward the average, and both sides then demand signals, guarantees and down payments to separate good risks from bad [6]. The 900 down payment in this case is exactly such a signal: it proves the rider can accumulate money, and it reduces the lender's exposure before the first installment falls due.\n\nThe borrower's side of the market has its own distortions. People evaluate outcomes relative to a reference point and feel losses more intensely than equivalent gains, so a repair framed as avoiding the loss of a week's income is judged differently from the same repair framed as a purchase [7]. They also discount the future hyperbolically, preferring relief now and underweighting costs that arrive in monthly slices, which makes a long schedule of small payments feel cheaper than a short schedule of large ones even when the total is higher [8]. Mental accounting completes the picture: the installment is filed in the mental account of monthly expenses, next to rent and fuel, where it competes with other monthly items, while the total interest is never filed anywhere, because no single payment displays it [9]. A simulator that only repeats the payment therefore cooperates with every one of these biases. A simulator that displays the rate and the total corrects them.\n\nEvidence from consumer credit markets supports this design duty. In the credit card market, competition famously failed to discipline interest rates because borrowers did not shop on the rate, issuers competed on the visible terms instead, and the price of borrowing stayed high and sticky [10]. In payday and small-loan settings, simply disclosing the cost in a clearer unit, for example the total fees over a realistic repayment horizon rather than a daily charge, measurably changed borrowing behaviour [1]. Defaults matter too: when people must actively choose, many postpone, and the option that requires no decision tends to win, which in the workshop means the first offer on the paper [11]. The software therefore has to make the comparison the default view, not a hidden advanced screen.\n\nFinancial literacy is the human counterpart of the same problem. Surveys across countries find that only a minority of adults can correctly answer basic questions about compound interest and inflation, and that this inability predicts more expensive borrowing [2][12]. Meta-analysis of financial education finds small average effects from classroom programmes, with effects decaying over time, which argues for just-in-time tools that compute at the moment of choice rather than knowledge stored for later [3]. Scarcity adds a further twist: a rider whose income has just stopped has attention captured by the immediate emergency, leaving less mental bandwidth for comparing rates, precisely when the comparison matters most [13]. Good design responds by doing the arithmetic for the user and presenting the few decisive numbers large.\n\nOn the computational side, three bodies of knowledge govern the simulator. The first is numerical root finding. The rate hidden in an installment plan is the root of the present value equation, a monotone function of the rate, so a bracketing method such as bisection converges with a guarantee and needs no derivative; classical references treat such safeguarded methods as the reliable workhorses when the function is cheap and the bracket is known [14]. The second is floating-point arithmetic. Money in a contract is decimal and rounded to cents, while the machine computes in binary fractions, and the gap between the two is a classic source of one-cent disputes; every computer scientist is expected to know why 0.1 has no exact binary representation and what error bounds follow [15]. The standard that defines the arithmetic, including its rounding modes, is the IEEE 754 family, whose current revision specifies formats and operations precisely so that results are reproducible across machines [16]. The third is spreadsheet and software error research. Audits of real spreadsheets find errors in a large share of models, most often in formulas copied across cells, hard-coded constants and broken references, which is why a loan table built by hand in a spreadsheet deserves the same suspicion as any other program [17].\n\nFinally, regulation in many jurisdictions already recognises the principle this article applies. In Brazil, for example, the central bank requires credit contracts to disclose the total effective cost, the custo efetivo total, which folds interest, fees, taxes and insurance into a single annual rate so that offers can be compared on one scale [18]. The simulator in this article is the household-scale version of that rule. It cannot force the workshop to disclose, but it can compute the disclosure from the numbers the workshop does provide, and that computation is the subject of the next section."
+    },
+    {
+      "title": "Approach",
+      "text": "The model has five inputs and treats everything else as derived. The inputs are the cash price of the repair, the down payment, the number of installments, the size of each installment, and, for the waiting comparison, the net daily earnings lost while the motorcycle is stopped. In the worked case the price is 3,600, the cash price with discount is 3,240, the down payment is 900, the financed amount is therefore 2,700, and the offers are six payments of 510, six of 485, ten of 315 and three of 960. All amounts are in generic currency units so that the method transfers to any country and any workshop; a real rider substitutes the numbers on the quote.\n\nThe first derived quantity is the effective monthly rate. If P is the amount financed, A the installment, n the number of installments and i the monthly rate, the present value of the payments must equal the amount financed, which gives P equals A times the annuity factor, one minus one plus i to the power minus n, all divided by i. This equation cannot be rearranged to isolate i in elementary terms for general n, so the simulator solves it numerically. Because the annuity factor decreases strictly as i grows, the function that subtracts P from the present value of the payments changes sign exactly once, and bisection on a bracket such as zero to fifty percent a month is guaranteed to find the root. Sixty iterations shrink the bracket far below any meaningful precision; forty are already more than enough, since each iteration halves the interval, and the classical analysis of bracketing methods gives the error bound directly from the bracket width [14]. The annual effective rate follows by compounding, one plus i to the twelfth power minus one, which is the figure comparable to the total effective cost that disclosure rules require [18].\n\nThe second derived object is the amortization schedule, the table of balances. Starting from the financed amount, each month the balance accrues interest at the effective rate, the installment is subtracted, and the remainder is the new balance. The interest portion of each payment is the rate times the previous balance, and the principal portion is what is left of the installment. Early payments are mostly interest, later payments mostly principal, a pattern the rider should see because it explains why the balance falls slowly at first. The loop is trivial to program, which is precisely why it is a good teaching object: the difficulty is not the loop but the rounding discipline inside it.\n\nRounding deserves its own rule. Contracts settle in cents, so each month's interest is rounded to cents before the balance is updated, and the final installment is adjusted by the few cents needed to bring the balance exactly to zero. Computing the whole schedule in unrounded binary floating point and rounding only for display produces a table whose displayed rows do not add up, and a rider who checks with a calculator will find a one-cent contradiction and distrust everything else on the screen. The floating-point literature explains why such discrepancies are structural rather than accidental [15], and the arithmetic standard defines the rounding modes the program can rely on [16]. The safe design is to store money as integer cents inside the program, convert the rate computation to cents at each step, and let the last payment absorb the residue, declaring the adjustment openly in the table.\n\nThe third set of derived quantities prices the events the contract mentions in small print. Early settlement after k payments costs the present value of the remaining installments at the contract rate, which is less than their nominal sum; the difference is the interest the rider saves by paying early, and the simulator should show it for every month, because a good month of deliveries may make settlement possible. Late payment is priced by the contract's fine, here taken as two percent of the installment plus one percent a month pro rata for the days of delay, so a payment of 510 made twenty days late costs about 13.60 extra, before any damage to the rider's credit record. Sensitivity is also part of the approach: the simulator recomputes the rate when the installment changes by ten units, showing how sharply the hidden price moves when the workshop rounds the payment up to a friendly number.\n\nThe fourth comparison is the cost of waiting. Saving toward the cash price means accumulating the difference between 3,240 and the 900 already in hand, that is 2,340, which at a saving capacity of 450 a month takes a little over five months, during which the motorcycle earns nothing. Even one week of waiting, to assemble a larger down payment or to wait for the bank's approval, costs about 800 in lost net earnings at 160 a working day. These figures are not interest, but they belong in the same table, because the decision is between total costs, and a simulator that omits the cost of waiting silently recommends the option that looks cheapest on paper and starves the rider in practice. Scarcity research warns that the emergency itself consumes the attention needed for this comparison, which is another reason the software, not the rider, should assemble it [13].\n\nValidation closes the approach. The simulator rejects a down payment larger than the price, installments whose total is below the amount financed, which would imply a negative rate and usually signals a typing error, and any offer in which the first payment is due immediately, unless that case is modelled explicitly, since an installment paid on the spot is really a larger down payment in disguise. It also warns when the implied rate exceeds a threshold the user sets, and it prints the inputs next to the outputs so that a screenshot sent to a family member carries the whole reasoning. Spreadsheet error research shows that silent wrong inputs, not wrong formulas, cause many real losses, so the interface treats input checking as a feature, not a courtesy [17]. Financial literacy findings point the same way: the tool must be usable by someone who cannot yet compute compound interest unaided, which means plain labels, totals before rates for the first glance, and rates immediately below for the comparison [2][3]."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "Applying the method to the four offers gives the results summarised in the table. The workshop offer, six payments of 510 for 2,700 financed, hides a monthly rate of about 3.70 percent, which compounds to about 54.6 percent a year. The total paid is 900 down plus 3,060 in installments, that is 3,960, of which 360 is interest. The bank offer, six payments of 485, hides about 2.18 percent a month, about 29.6 percent a year, with 210 of interest and a grand total of 3,810. The card offer, ten payments of 315, hides about 2.91 percent a month, about 41.0 percent a year, and although each payment is the smallest on the table, the interest reaches 450 and the grand total 4,050, the highest of all. The short offer, three payments of 960, hides about 3.30 percent a month, yet because the debt lives only three months the interest is just 180 and the total 3,780, the lowest of the financed options. Rate, payment and total are three different rankings, and only the total, read together with the monthly burden the household can bear, decides well.\n\nThe first lesson is that the payment is the worst summary of a loan. Ranked by payment, the card wins and the short plan looks impossible; ranked by total cost, the order reverses. This is the framing effect measured in borrowing experiments, where the unit in which cost is disclosed changes choices [1], and the mental accounting that files the installment as a monthly expense while the interest is filed nowhere [9]. A simulator whose home screen sorts offers by payment size is therefore not neutral; it is an accomplice. Sorting by total paid, with the payment shown as a constraint to check against income, is the honest default, and making the comparison the first screen rather than an optional extra follows the evidence on defaults [11].\n\nThe second lesson concerns the down payment. The 900 paid at the counter does three kinds of work. It reduces the financed amount, so every rate applies to a smaller base. It signals reliability, which in a market with hidden quality is what separates the rider from the average risk and earns a better rate [6]. And it shortens the lender's exposure, which is one reason credit is offered at all instead of rationed away [5]. The simulator can price a larger down payment: waiting one extra week to raise the down payment from 900 to 1,400 would cut the financed amount to 2,200 and the workshop installments proportionally, saving roughly 67 of interest, while costing about 800 in lost earnings. The arithmetic is unambiguous. For a working tool, time is the most expensive input, and the down payment should be what is in hand, not what could be assembled by standing still.\n\nThat conclusion generalises into the third lesson, the cost of waiting. The cash price of 3,240 is 570 cheaper than the bank-financed total and 720 cheaper than the workshop total, and a naive comparison stops there. But the rider does not have 3,240; reaching it by saving 450 a month takes over five months with no motorcycle and therefore, in the realistic version of the story, with no income from which to save. The cash price is a price for other people, those with reserves. Even the modest delay of waiting for the bank's slower approval must be priced: if approval takes a week longer than the workshop's signature, the 150 saved in interest against the workshop offer is bought with about 800 of lost earnings, and the apparently expensive workshop loan becomes the cheaper decision. If the bank approves the same day, it wins by 150. The simulator's job is to put the approval delay, in days, next to the interest saving, in currency, so the rider compares like with like. Present bias makes the immediate relief of riding tomorrow loom large and the monthly costs shrink [8]; the table corrects the bias without denying the real urgency underneath it, which is income, not impatience.\n\nThe amortization schedule for the workshop offer shows why early settlement is worth pricing. The balance after each payment falls from 2,700 to about 2,289.84, then 1,864.51, 1,423.46, 966.09, 491.81 and zero, with the interest portion shrinking from 99.84 in the first month to 18.19 in the last. After three payments the rider still owes about 1,423.46, not half of 2,700, because the early payments carried more interest. Settling at that point costs that balance instead of the remaining nominal 1,530, saving about 106.54. A rider who has a strong month, a holiday season of deliveries, can convert it into that saving, but only if the contract allows settlement without penalty and only if the simulator shows the figure before the money is spent elsewhere. The same schedule disciplines the opposite event: a payment twenty days late adds a fine of about 13.60 under the assumed clauses, and, more importantly, may be reported, raising the price of the next loan in a market where reputation is the borrower's main asset [5].\n\nSensitivity analysis exposes a quieter trap, the friendly rounded payment. If the workshop had quoted six payments of 500 instead of 510, the hidden rate would fall from about 3.70 to about 3.10 percent a month; at 520 it would rise to about 4.29 percent. Ten units of monthly rounding move the rate by roughly six tenths of a percentage point, because on a short loan every unit of payment is mostly price of money. Negotiating the payment down by ten is therefore worth more than it sounds, and the simulator turns that insight into a bargaining tool: the rider can ask what payment corresponds to a rate of two and a half percent, receive the answer of about 490, and negotiate toward a number with a meaning. This is disclosure working as the experiments predict, changing behaviour by changing the unit of comparison [1], and it is the household version of the total effective cost that regulators require in the contract itself [18].\n\nErrors and limits must be declared. The model assumes fixed installments, a fixed rate, no fees beyond those folded into the payment, and payments at each month's end. Real contracts may add insurance, account fees, taxes on the operation and a first payment on a different date, all of which raise the true effective cost above the rate computed from the payment alone; the simulator should therefore accept an upfront fee input and add it to the financed side of the equation, exactly as total-cost disclosure rules prescribe [18]. The earnings figure of 160 a day is an estimate, and a rider with a second income, a borrowed motorcycle or a bus route to another job faces a lower cost of waiting and may rationally choose differently. The rate recovered by bisection is exact for the numbers typed, which makes input accuracy decisive; a mistyped installment produces a precise answer to the wrong problem, the classic spreadsheet failure mode [17]. Floating-point arithmetic, handled by integer cents and a declared final adjustment, keeps the table internally consistent, but the program must still state its rounding rule, because another system rounding differently will differ by a cent and both will be, in their own terms, correct [15][16].\n\nThere is also a limit that no simulator removes. The cheapest total, three payments of 960, may simply not fit a household whose monthly surplus is 600, and choosing it would convert a repair loan into missed rent. Financial capability is not only knowing the total; it is matching the schedule to the rhythm of income, which for delivery work is weekly and volatile [2][12]. The design implication is that the simulator should ask for the maximum safe monthly payment and mark offers above it as infeasible rather than merely expensive, and should show a small reserve rule, for example keeping one installment aside, before recommending early settlement. Education research suggests such concrete, decision-time guidance outperforms general advice remembered from a classroom [3], and scarcity research explains why: the rider at the counter has little attention to spare, so the tool must spend its own [13].\n\nA worked negotiation shows the tool in use. The rider types the workshop offer at the counter and reads that six payments of 510 mean about 3.70 percent a month. The bank offer, typed next, shows about 2.18 percent and a saving of 150, but the bank asks for two days to approve, and two days without the motorcycle cost about 320 in lost earnings, so the screen marks the workshop offer as cheaper once waiting is priced, while still showing that the bank wins if approval arrives the same day. Armed with the sensitivity table, the rider asks the mechanic for six payments of 490, the payment that corresponds to roughly two and a half percent a month, and the mechanic, who would rather keep the repair than lose it to the bank, agrees to 500. That single conversation, which took less time than drinking a coffee, saves 60 in installments and about six tenths of a percentage point in the hidden rate. Nothing in the exchange required the rider to perform compound interest arithmetic under pressure; the software carried the calculation, and the rider carried the judgement about days, income and trust. That division of labour is exactly what decision-time tools are for, and it is why the interface must answer in seconds, on a telephone, with the totals readable at arm's length in a noisy workshop.\n\nFor the student of computer science, the case assembles a complete small system. Input validation guards the boundary. Bisection solves an equation with a proof of convergence and a visible error bound [14]. A loop builds the schedule. Integer-cent arithmetic respects the contract's decimal world inside a binary machine [15][16]. Sorting and highlighting encode an ethical choice about which number deserves prominence, informed by evidence on framing and defaults [1][11]. Testing can be exact: the schedule must end at zero, the present value at the recovered rate must reproduce the financed amount, and known cases, such as a zero-rate plan, must return zero. Few exercises of this size connect algorithms, numerics, interface design and a family's budget so directly, and the connection is the point. The motorcycle will break again one day; the rider who owns the simulator, and the student who built it, will meet that day with the rate, the total and the cost of waiting already on one screen."
+    },
+    {
+      "title": "Conclusion",
+      "text": "A repair financed in a few installments with a down payment is a small contract with a hidden price, and the price can be recovered exactly. In the case studied, six payments of 510 for 2,700 financed hide about 3.70 percent a month and 360 of interest; the bank's six payments of 485 hide about 2.18 percent and 210 of interest; ten payments of 315, the gentlest each month, cost the most in total; and one week with the motorcycle stopped loses more than the entire interest of the best offer. The cash price is cheapest only for those who already hold the cash.\n\nThe practical rule is to compare offers by total paid and effective rate, subject to a monthly payment the household can safely carry, and to price every day of waiting in lost earnings before preferring a slower, cheaper loan. The computational rule is that a simulator should solve the present value equation by a guaranteed method, build the amortization schedule in integer cents with a declared final adjustment, validate its inputs, and show rate, total, balance, early settlement and late fine on one screen, sorted by total cost. Built that way, a few dozen lines of code convert a sentence spoken at a workshop counter into a decision the rider actually understands, and give the student who writes them a working lesson in numerical methods, rounding and honest interface design."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "CC BY 4.0"
+  },
+  "references": [
+    {
+      "authors": "Bertrand, M.; Morse, A.",
+      "year": 2011,
+      "title": "Information Disclosure, Cognitive Biases, and Payday Borrowing",
+      "source": "Journal of Finance",
+      "doi": "10.1111/j.1540-6261.2010.01624.x",
+      "database": "wiley",
+      "source_site": "https://onlinelibrary.wiley.com/"
+    },
+    {
+      "authors": "Lusardi, A.; Mitchell, O. S.",
+      "year": 2014,
+      "title": "The Economic Importance of Financial Literacy: Theory and Evidence",
+      "source": "Journal of Economic Literature",
+      "doi": "10.1257/jel.52.1.5",
+      "database": "aea",
+      "source_site": "https://www.aeaweb.org/"
+    },
+    {
+      "authors": "Fernandes, D.; Lynch, J. G.; Netemeyer, R. G.",
+      "year": 2014,
+      "title": "Financial Literacy, Financial Education, and Downstream Financial Behaviors",
+      "source": "Management Science",
+      "doi": "10.1287/mnsc.2013.1849",
+      "source_site": "https://pubsonline.informs.org/"
+    },
+    {
+      "authors": "Fisher, I.",
+      "year": 1930,
+      "title": "The Theory of Interest",
+      "source": "Macmillan",
+      "url": "https://www.macmillan.com/",
+      "source_site": "https://www.macmillan.com/"
+    },
+    {
+      "authors": "Stiglitz, J. E.; Weiss, A.",
+      "year": 1981,
+      "title": "Credit Rationing in Markets with Imperfect Information",
+      "source": "American Economic Review",
+      "url": "https://www.aeaweb.org/",
+      "database": "aea",
+      "source_site": "https://www.aeaweb.org/"
+    },
+    {
+      "authors": "Akerlof, G. A.",
+      "year": 1970,
+      "title": "The Market for Lemons: Quality Uncertainty and the Market Mechanism",
+      "source": "Quarterly Journal of Economics",
+      "doi": "10.2307/1879431",
+      "database": "oxford academic",
+      "source_site": "https://academic.oup.com/qje"
+    },
+    {
+      "authors": "Kahneman, D.; Tversky, A.",
+      "year": 1979,
+      "title": "Prospect Theory: An Analysis of Decision under Risk",
+      "source": "Econometrica",
+      "doi": "10.2307/1914185",
+      "database": "jstor",
+      "source_site": "https://www.jstor.org/"
+    },
+    {
+      "authors": "Laibson, D.",
+      "year": 1997,
+      "title": "Golden Eggs and Hyperbolic Discounting",
+      "source": "Quarterly Journal of Economics",
+      "doi": "10.1162/003355397555253",
+      "database": "oxford academic",
+      "source_site": "https://academic.oup.com/qje"
+    },
+    {
+      "authors": "Thaler, R. H.",
+      "year": 1985,
+      "title": "Mental Accounting and Consumer Choice",
+      "source": "Marketing Science",
+      "doi": "10.1287/mksc.4.3.199",
+      "source_site": "https://pubsonline.informs.org/"
+    },
+    {
+      "authors": "Ausubel, L. M.",
+      "year": 1991,
+      "title": "The Failure of Competition in the Credit Card Market",
+      "source": "American Economic Review",
+      "url": "https://www.aeaweb.org/",
+      "database": "aea",
+      "source_site": "https://www.aeaweb.org/"
+    },
+    {
+      "authors": "Madrian, B. C.; Shea, D. F.",
+      "year": 2001,
+      "title": "The Power of Suggestion: Inertia in 401(k) Participation and Savings Behavior",
+      "source": "Quarterly Journal of Economics",
+      "doi": "10.1162/003355301753265543",
+      "database": "oxford academic",
+      "source_site": "https://academic.oup.com/qje"
+    },
+    {
+      "authors": "Organisation for Economic Co-operation and Development",
+      "year": 2020,
+      "title": "OECD/INFE 2020 International Survey of Adult Financial Literacy",
+      "source": "OECD Publishing",
+      "url": "https://www.oecd.org/",
+      "source_site": "https://www.oecd.org/"
+    },
+    {
+      "authors": "Mullainathan, S.; Shafir, E.",
+      "year": 2013,
+      "title": "Scarcity: Why Having Too Little Means So Much",
+      "source": "Times Books",
+      "url": "https://www.henryholt.com/",
+      "source_site": "https://www.henryholt.com/"
+    },
+    {
+      "authors": "Brent, R. P.",
+      "year": 1973,
+      "title": "Algorithms for Minimization without Derivatives",
+      "source": "Prentice Hall",
+      "url": "https://www.pearson.com/",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "Goldberg, D.",
+      "year": 1991,
+      "title": "What Every Computer Scientist Should Know About Floating-Point Arithmetic",
+      "source": "ACM Computing Surveys",
+      "doi": "10.1145/103162.103163",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Institute of Electrical and Electronics Engineers",
+      "year": 2019,
+      "title": "IEEE Standard for Floating-Point Arithmetic",
+      "source": "IEEE",
+      "doi": "10.1109/IEEESTD.2019.8766229",
+      "database": "ieee",
+      "source_site": "https://standards.ieee.org/"
+    },
+    {
+      "authors": "Powell, S. G.; Baker, K. R.; Lawson, B.",
+      "year": 2009,
+      "title": "A Critical Review of the Literature on Spreadsheet Errors",
+      "source": "Decision Support Systems",
+      "doi": "10.1016/j.dss.2009.06.004",
+      "database": "elsevier",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Banco Central do Brasil",
+      "year": 2007,
+      "title": "Resolucao 3.517: Custo Efetivo Total nas Operacoes de Credito",
+      "source": "Banco Central do Brasil",
+      "url": "https://www.bcb.gov.br/",
+      "source_site": "https://www.bcb.gov.br/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Four ways to finance a 3,600 motorcycle repair with 900 down and 2,700 financed, against a cash price of 3,240 and a waiting cost of about 800 a week in lost net earnings.",
+      "source": "Worked example developed in this article; a real rider substitutes the quote, down payment, installments and daily earnings of the actual case.",
+      "rows": [
+        [
+          "Offer",
+          "Installments",
+          "Hidden monthly rate",
+          "Interest",
+          "Grand total paid"
+        ],
+        [
+          "Workshop",
+          "6 of 510",
+          "about 3.70 percent",
+          "360",
+          "3,960"
+        ],
+        [
+          "Bank",
+          "6 of 485",
+          "about 2.18 percent",
+          "210",
+          "3,810"
+        ],
+        [
+          "Card",
+          "10 of 315",
+          "about 2.91 percent",
+          "450",
+          "4,050"
+        ],
+        [
+          "Short plan",
+          "3 of 960",
+          "about 3.30 percent",
+          "180",
+          "3,780"
+        ],
+        [
+          "Cash today",
+          "none",
+          "none",
+          "none",
+          "3,240, if the cash existed"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "2700=A\\frac{1-(1+i)^{-n}}{i}",
+    "i_{\\text{year}}=(1+i)^{12}-1",
+    "\\text{settlement after }k\\text{ payments}=A\\frac{1-(1+i)^{-(n-k)}}{i}"
+  ]
+}
