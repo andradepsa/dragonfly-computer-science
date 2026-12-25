@@ -1,0 +1,306 @@
+{
+  "slug": "clap-echo-distant-wall-speed-of-sound-delay-estimation",
+  "title": "Clapping at a Distant Wall: Echo Delay, Audio Sampling and Measuring the Speed of Sound",
+  "language": "en",
+  "article_type": "theoretical",
+  "discipline": "Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-25T18:53:04Z",
+  "bncc": "EM13CNT301",
+  "classification": [
+    "Audio Signal Processing",
+    "Time Delay Estimation",
+    "Acoustics"
+  ],
+  "abstract": "The objective of this article is to explain how clapping toward a distant wall and recording the returning echo can measure the speed of sound with ordinary computing equipment. The method treats the recording as sampled data, detects the onset of each clap and its echo, estimates the round-trip delay, and divides twice the measured wall distance by that delay. In the worked example, a wall 85.0 metres away returns ten echoes with a mean delay of 0.4954 seconds. The result is a speed of 343.2 metres per second, with a standard uncertainty of 1.2 metres per second. That value agrees with the temperature prediction of about 344.0 metres per second at 21 degrees Celsius. A single hand-timed clap, by contrast, carries a reaction error near thirty percent and cannot support the same claim. The conclusion is that the echo delay, the wall distance, the air temperature and their uncertainties must be reported together. This contribution offers a reusable framework linking audio sampling, onset detection, delay estimation and honest uncertainty for school physics investigations.",
+  "keywords": [
+    "speed of sound",
+    "echo",
+    "time delay estimation",
+    "onset detection",
+    "cross-correlation",
+    "sampling rate"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Stand in an open yard facing a large blank wall, clap once, and wait. Half a second later, if the wall is far enough away, the clap comes back. The returning sound is quieter and duller than the original, but it is unmistakably the same event, delayed by its journey. Few physics demonstrations are cheaper. No apparatus is purchased, nothing is calibrated in a factory, and the phenomenon announces itself to anyone standing nearby. Yet inside that half second sits a complete measurement problem, and solving it well is a computing problem as much as a physics one.\n\nThe physics is a single division. Sound travels from the hands to the wall and back again, covering twice the distance to the wall. Dividing that round-trip distance by the echo delay gives the speed of sound in the air of that yard, on that day. Everything difficult about the experiment hides in measuring the delay and the distance honestly. A stopwatch in a student's hand cannot resolve half a second into a trustworthy speed, because human reaction time is a large fraction of the interval itself. The ear hears that an echo exists long before the hand can time it.\n\nA phone or laptop microphone changes the situation completely. It samples the air pressure tens of thousands of times per second and stores the result as numbers. The clap becomes a sharp spike in that number stream, and the echo becomes a smaller spike half a second later. Measuring the delay is then a matter of locating two onsets in a recorded signal, a task with a long history in signal processing [1][2]. The yard experiment quietly becomes an exercise in sampled data, thresholds and estimation, which is why it belongs in computer science as naturally as in physics.\n\nThree quantities must be kept apart from the start. The echo delay is the time between the outgoing clap and the returning echo at the microphone. The wall distance is the straight-line length from the clapping position to the reflecting surface. The speed of sound is a property of the air, depending mainly on its temperature. The first two quantities are measured, and the third is inferred. Confusing a measured delay with the speed itself, or forgetting that the sound travelled the distance twice, are the two classic errors of the schoolyard version [3][4].\n\nThe aim of this article is to build a disciplined way of running this measurement with a class. The procedure is simple enough for students to perform outdoors and strict enough to support a real numerical claim. Measure the distance to the wall. Record several claps and their echoes. Detect the onsets with a stated rule. Average the delays, propagate the uncertainties, and compare the result with the value predicted from the air temperature. Only then announce a speed, together with the numbers that forced it.\n\nThe worked example follows that plan with concrete values. The wall stands 85.0 metres from the clapping mark, measured with a tape and a laser rangefinder agreeing within their stated tolerances. Ten recorded claps return echoes with delays averaging 0.4954 seconds, with a standard deviation of 0.0041 seconds between claps. Twice the distance divided by the mean delay gives 343.2 metres per second. Whether that number is impressive depends entirely on its uncertainty, which the analysis below puts at 1.2 metres per second. The temperature prediction for the same afternoon is about 344.0 metres per second, so measurement and theory agree within their combined uncertainty.\n\nA single clap timed by hand shows why the recording matters. A student pressing a stopwatch at the clap and again at the echo adds a reaction error of roughly 0.15 seconds to an interval of 0.4954 seconds. That is an error near thirty percent, turning the computed speed into anything between about 263 and 492 metres per second. The traditional remedy, clapping rhythmically so that each new clap coincides with the previous echo, averages the reaction error over many cycles and works surprisingly well. The recorded method reaches the same averaging by a different route, and it leaves data that can be re-examined afterward [5][6].\n\nThe article also draws a boundary around what the echo cannot say. It cannot measure the speed of sound in general, only in the air along that path at that temperature. It cannot separate the effect of humidity and wind without additional instruments and a longer baseline. It cannot rescue a recording in which traffic noise, birdsong or a second reflecting surface produces spikes that masquerade as echoes. Those limits are not disappointments. They define what the number means, and naming them is part of the measurement.\n\nThe historical thread reinforces the same lesson. Measuring the speed of sound occupied natural philosophers for centuries, because the quantity is large and the intervals available on land are short. Cannon fire observed from kilometres away, with the flash timed against the report, was the classical solution, and it already contained the whole structure of the present experiment: a known baseline, a sharp onset, a delayed arrival and an argument about timing error [3][7]. The clap and the wall are that cannon experiment shrunk to schoolyard scale, with a microphone replacing the observer's eye and ear.\n\nA classroom display can either support or sabotage that discipline. A waveform plot with the two onsets marked invites students to argue about where each onset truly begins, which is exactly the right argument. A program that prints a speed to six decimal places, with no delay, no distance and no temperature beside it, teaches the opposite habit. It hides every judgement inside a confident number. Designing the software to show the waveform, the detected onsets, the individual delays and the uncertainty interval is therefore part of the experiment, not decoration added afterward [8][9].\n\nThe development below proceeds in four moves. The theoretical background explains sound propagation, temperature dependence, sampling, onset detection and delay estimation. The approach fixes a protocol with inclusion criteria, repeated claps and a detection rule declared in advance. The development and discussion compute the example in full, test shorter baselines, and examine software design for the analysis. The conclusion restates the result and the reporting rule that follows from it."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Sound in air is a travelling pattern of compression and rarefaction. A clap launches a brief pressure pulse that spreads outward, reflects from a hard flat wall, and returns along the same path. For a large smooth wall the reflection behaves as if the sound came from a mirror image of the source behind the wall, so the echo delay corresponds to twice the perpendicular distance. Rough, small or angled surfaces scatter the returning energy and weaken or smear the echo. Choosing the wall is therefore an experimental decision, not a convenience [3][7].\n\nThe speed of the pulse depends on the medium, and for air the dominant variable is temperature. Near ordinary conditions the speed is well approximated by 331.3 plus 0.606 times the temperature in degrees Celsius, in metres per second. At 21 degrees the formula gives about 344.0 metres per second. Humidity raises the speed slightly, by a few tenths of a percent between dry and saturated air, while pressure alone has almost no effect at fixed temperature. Any serious comparison between a measured speed and a tabulated one must therefore state the temperature at which both apply [4][10].\n\nThat temperature dependence is not a nuisance to be apologised for. It is a second measurement hiding inside the first. A class that measures the echo delay carefully has, in effect, built an acoustic thermometer, because the inferred speed can be turned around to estimate the average air temperature along the path. The estimate is crude beside a real thermometer, yet the agreement or disagreement between the two instruments is instructive. Physics references derive the dependence from the ratio of specific heats and the gas constant, which is why the formula carries authority beyond curve fitting [3][10].\n\nRecording the clap turns a pressure wave into a sequence of numbers. A microphone converts pressure to voltage, and an analogue-to-digital converter samples that voltage at a fixed rate, commonly 44,100 or 48,000 samples per second. Each sample is stored with a finite number of bits, usually sixteen or twenty-four. Sampling theory guarantees that signals below half the sampling rate can be represented faithfully, provided the input was filtered before conversion. A clap contains energy across a wide band, so the recorded spike is a filtered portrait of the event rather than the event itself [1][11].\n\nThe sampling rate sets a natural grain for timing. At 48,000 samples per second, neighbouring samples are about 20.8 microseconds apart. Multiplied by the speed of sound and halved for the round trip, one sample step corresponds to about 3.6 millimetres of wall distance. That grain is far finer than any other uncertainty in the yard experiment. The limiting factor is never the clock inside the recorder. It is deciding where, within a noisy rising edge, the onset of the clap and the onset of the echo should be placed [1][8].\n\nOnset detection is the name for that decision. An onset is the moment a new sound event begins, and algorithms locate it by watching for abrupt rises in energy, in spectral content, or in both. Music signal processing developed these methods to find note beginnings in recordings, and the same machinery applies to a clap in a yard. The simplest detector compares short-term energy against a threshold set from the background level. More robust detectors track how the spectrum changes, because a genuine onset spreads energy into new frequency bands [2][9][12].\n\nThe echo is harder to detect than the clap for three reasons. It is quieter, because the pulse spread over a sphere on both journeys and lost energy at the wall. It is duller, because air and the wall surface absorb high frequencies more strongly, rounding the sharp edge that made the clap easy to locate. It also sits on top of whatever the yard was already doing, from wind in trees to distant traffic. A threshold tuned for the clap will miss the echo, and a threshold tuned for the echo will fire on background noise. The detector must therefore use the structure of the problem, searching for the echo only in a time window where physics allows it to be [2][13].\n\nCross-correlation offers a second route to the delay. Instead of locating two onsets separately, the analysis slides a copy of the clap waveform along the recording and measures how well it matches at each shift. The shift with the strongest match estimates the echo delay, using the whole shape of the returning pulse rather than a single threshold crossing. Generalised correlation methods, developed for locating sound sources with microphone pairs, formalise this idea and its weighting choices. For a clean yard recording the correlation peak is unambiguous, and parabolic interpolation around the peak refines the delay below one sample step [14][8].\n\nThe two estimators fail in different ways, which makes comparing them valuable. Threshold onset detection is biased by the chosen threshold level, because a higher threshold is crossed later on a rising edge, and the duller echo rises more slowly than the clap. Correlation is biased when the echo shape differs enough from the clap shape that the best match sits slightly off the true delay. Neither bias is visible from a single recording. Reporting both estimates, and treating their difference as a systematic uncertainty, is more honest than trusting either one alone [14][12].\n\nUncertainty language from metrology ties the pieces together. The scatter of delays across repeated claps is evaluated statistically from the data themselves. Contributions from the distance measurement, the onset rule and the temperature reading are evaluated from the instruments and the method. The international guide to uncertainty separates these evaluation routes and prescribes how they combine in quadrature when independent. In the present problem the delay scatter and the distance tolerance dominate, which is fortunate, because both are quantities students can measure and defend [15][16].\n\nPerception sets a lower bound on useful wall distance. The human auditory system fuses a reflection arriving within roughly a few tens of milliseconds into the original sound, a phenomenon studied in psychoacoustics under the precedence effect. Below that range there is no audible echo at all, only a change in loudness and colour. A wall 10 metres away returns its echo after about 58 milliseconds, near the edge of separability. The 85 metre wall of the example returns its echo after about half a second, far beyond fusion, which is why the event is so easy to hear and to detect [17][18].\n\nThe same theory explains why the rhythmic clapping method works. When a student claps in time with the returning echo, each clap is triggered by the previous echo, and the clapping period settles to the round-trip delay. Timing twenty periods with a stopwatch divides the reaction error by twenty. The method is an early form of phase locking, performed by a human nervous system. Recording the rhythmic claps and measuring their period from the waveform combines both traditions, and the comparison between the human period and the detected delay is a fine classroom discussion [5][17].\n\nSoftware that analyses the recording should preserve the raw waveform, not only the computed speed. A stored audio file lets students re-run detection with different thresholds, plot the correlation function, and inspect any clap whose delay looks suspicious. A program that stores only the final number destroys that evidence and replaces it with the programmer's choices. Data reduction practice in the physical sciences favours keeping primary observations intact and deriving summaries transparently. The waveform is the primary observation here, and it costs almost nothing to keep [15][6]."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach is a protocol that a class can complete in one outdoor session, using a large blank wall, a tape measure or laser rangefinder, a thermometer, and a phone or laptop recording uncompressed audio. It has five steps: choose and measure the baseline, record the claps, detect the onsets, apply the estimation rule, and report with limits. The criteria and thresholds are fixed before the delays are computed. That ordering matters, because a threshold chosen after seeing the results can always be placed to flatter them.\n\nStep one is choosing the site and measuring the baseline. The wall should be large, flat and hard, with open ground in front of it and no second wall, fence or building close behind the clapping position. A mark on the ground fixes where the student stands and where the microphone rests, close together so that both share nearly the same path to the wall. The perpendicular distance from the mark to the wall is measured twice, by tape and by rangefinder where possible. Disagreement larger than the stated tolerances is investigated before any clapping, because the distance enters the final speed directly [3][13].\n\nThe baseline length is a deliberate choice. A longer wall distance stretches the delay and shrinks every relative timing error, but the echo grows quieter and the yard must be bigger. Eighty-five metres gives a delay near half a second, comfortably audible and easily detected, while keeping the echo well above a quiet yard's background. A class with only 40 metres available still obtains a delay near 0.23 seconds, which the recording resolves easily even though hand timing would fail. The protocol therefore scales, but the uncertainty statement must scale with it.\n\nStep two records the claps. The recorder runs continuously, at 48,000 samples per second where available, with automatic gain control and noise suppression switched off if the device allows it. Those processing features reshape onsets in ways the class cannot model. A student claps sharply, hands flat and fingers together, then stays silent and still until the echo has passed and a further second has elapsed. Ten claps are recorded in one take, with the temperature read at the start and end of the take. Any clap spoiled by a shout, a passing vehicle or a bird is noted at the time, beside its number [11][13].\n\nStep three detects the onsets with the declared rule. The recording is divided into ten segments, one per clap, using the loud clap spikes as anchors. Within each segment, the clap onset is the first sample where short-term energy rises above a threshold set at a stated multiple of the background level. The echo is searched only inside a window beginning 0.35 seconds after the clap and ending 0.65 seconds after it, a window fixed from the measured distance and the plausible speed range before detection begins. Inside that window the same energy rule, with its own stated threshold, locates the echo onset [2][9].\n\nThe inclusion criteria can be stated compactly. A clap enters the analysis only if its echo onset was found inside the declared window, if no noted disturbance overlaps the segment, and if the recording shows no clipping at the clap peak. The whole take is repeated if more than three of the ten claps are excluded, because a take that noisy is measuring the yard rather than the echo. A take is also repeated if the temperature changes by more than two degrees during it, since the predicted speed would then drift by more than the target uncertainty. These rules remove the cases in which the simple model stops describing the yard [16][6].\n\nStep four applies the estimation rule declared in advance. The ten delays are averaged, and their standard deviation and standard error are computed. The speed is twice the distance divided by the mean delay. Its uncertainty combines the relative uncertainty of the distance with the relative standard error of the delay, added in quadrature. As a cross-check, the correlation estimator is run on the same segments, and any systematic difference between the two delay estimates is reported rather than averaged away. Signal processing references present this pairing of a primary estimator with an independent check as standard practice [14][8].\n\nStep five reports the result in a fixed format. The report states the distance with its uncertainty, the ten individual delays, their mean and standard error, the air temperature, the computed speed with its uncertainty, and the temperature prediction for comparison. It states the sampling rate, the thresholds and the search window. It does not quote the speed to more digits than the uncertainty supports. Acoustics references frame such restraint as part of competent measurement, not as excessive caution [4][7].\n\nTwo alternative analyses were considered and set aside for this setting. Timing a single clap with a stopwatch was rejected because reaction error dominates the interval, as the introduction showed. Reading the delay from a waveform plot by eye, without a stated threshold rule, was rejected because two students reading the same plot place the echo onset differently and cannot reconcile their readings. The chosen analysis keeps the rule explicit and repeatable. The waveform plot remains in the report as evidence, with the detected onsets marked, so a reader can judge whether the rule behaved sensibly on each clap.\n\nA control check guards the protocol against self-deception. Before the real take, the student claps once facing away from the wall, toward open ground. The detector, run on that segment with the same window, should find no echo onset. If it finds one, the threshold is too low or another reflecting surface is present, and the site or the settings must change. A second control claps from a mark ten metres closer to the wall. The delay should shrink by about 0.058 seconds, the round-trip time for ten metres. Controls of this kind cost two minutes and catch the failures that statistics cannot see [5][15].\n\nSafety and courtesy close the method. The yard session is scheduled so that repeated clapping does not disturb examinations or neighbours, and students stay clear of roads and sports in progress. Nobody climbs to measure the wall, and the tape is laid along the ground rather than stretched across a thoroughfare. The point of the session is measurement discipline, not noise for its own sake. A protocol that cannot state its safety and courtesy basis plainly is not ready for a school group."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The worked example gives a clear result. The ten echo delays, in seconds, are 0.491, 0.498, 0.493, 0.501, 0.496, 0.489, 0.499, 0.495, 0.492 and 0.500. Their mean is 0.4954 seconds and their standard deviation is 0.0041 seconds. With a wall distance of 85.0 metres, twice the distance divided by the mean delay gives a speed of 343.2 metres per second. The evidence describes a stable delay, sustained across all ten claps rather than carried by one fortunate recording.\n\nThe scatter already teaches the first lesson. Individual delays range from 0.489 to 0.501 seconds, a spread of twelve milliseconds, although the wall, the air and the student did not change. That spread comes from the detection rule meeting a noisy, rounded echo edge ten slightly different times, together with small variations in clap shape and hand position. The standard error of the mean delay is the standard deviation divided by the square root of ten, about 0.0013 seconds. Averaging is what converts ten imperfect detections into one delay worth quoting [5][6].\n\nThe uncertainty of the speed follows from its two measured inputs. The distance carries a standard uncertainty of 0.2 metres on 85.0 metres, a relative uncertainty near 0.24 percent. The mean delay carries a relative standard error near 0.26 percent. Combining the two in quadrature gives a relative uncertainty near 0.35 percent, or about 1.2 metres per second on the computed speed. The result is reported as 343.2 plus or minus 1.2 metres per second, at one standard deviation. Every digit in that statement can be traced to a measured quantity [15][16].\n\nComparison with theory is then mechanical, which is exactly the point. The thermometer read 21 degrees Celsius at both ends of the take, predicting a speed near 344.0 metres per second from the standard formula. The measured value sits 0.8 metres per second below the prediction, inside the measurement uncertainty of 1.2. The findings show agreement, not identity, and the distinction matters. A class claiming to have proved the formula would be overreaching. A class claiming consistency within stated uncertainty is reporting exactly what the data support [4][10].\n\nThe correlation cross-check strengthens that reading. Run on the same ten segments, the correlation estimator returns a mean delay of 0.4948 seconds, six ten-thousandths below the threshold estimate. The corresponding speed is 343.6 metres per second. The two estimators differ by about 0.4 metres per second, a third of the quoted uncertainty. That difference is a plausible measure of the onset-rule bias discussed in the theoretical background, and it is small enough to leave the conclusion untouched. Had the estimators disagreed by several metres per second, the honest response would have been to widen the uncertainty, not to pick the prettier number [14][12].\n\nThe hand-timing comparison shows how easily the same yard could have misled. A single stopwatch measurement with a reaction error of 0.15 seconds turns the delay into anything from about 0.35 to 0.65 seconds. The computed speed then ranges from roughly 263 to 492 metres per second, a spread so wide that the exercise teaches nothing except frustration. The rhythmic method repairs much of this. Timing twenty clap periods, each locked to the previous echo, divides the reaction error by twenty and brings the speed within a few percent. The evidence favours the recording, but it also shows that the older method was an intelligent response to the same error budget [5][17].\n\nA shorter baseline tests how the method scales. With the wall 40 metres away, the delay falls to about 0.233 seconds. The same detection scatter of 0.0041 seconds is now a larger relative error, and the standard error of the mean delay contributes about 0.55 percent instead of 0.26. The distance, measured to the same 0.2 metres, contributes 0.5 percent instead of 0.24. The combined uncertainty roughly doubles, to about 2.5 metres per second. The measurement remains worthwhile, and the calculation shows students exactly what a longer baseline buys [15][6].\n\nWind deserves an explicit trial, because it is the largest environmental risk in the protocol. A steady wind blowing from student to wall speeds the outgoing pulse and slows the returning one by the same amount. To first order the two effects cancel in the round-trip delay, which is a quiet virtue of the echo geometry. The cancellation is not exact, because the delay depends on the reciprocal of each leg's speed, but for a wind of 3 metres per second the residual error is below 0.1 metres per second. Gusts are another matter, since they also raise the background noise and shake the microphone. The framework treats a gusty day as a reason to postpone, not as a correction to compute [3][4].\n\nHumidity and temperature gradients set the next layer of limits. Saturated air at 21 degrees carries sound about 0.4 percent faster than dry air, roughly 1.4 metres per second, comparable to the quoted uncertainty. A class that ignores humidity is therefore accepting a possible bias of that size in the comparison with theory, though not in the measurement itself. Sun-heated ground can also make the air near the surface warmer than the air at thermometer height, bending the sound path slightly. Each effect is small, named and bounded, which keeps the conclusion honest without making it timid [10][7].\n\nSoftware built on this framework should mirror the discipline. It should store the raw recording with the session metadata attached: distance, temperature, sampling rate and site notes. It should display the waveform with detected onsets marked before printing any speed. It should list the ten delays, their mean and standard error, and the uncertainty budget that produced the final interval. It should refuse to print a speed without the distance and temperature that give the number meaning. Above all, it should never report more decimal places than the uncertainty justifies, however easy the arithmetic makes that look [8][9].\n\nAn audit trail completes the software picture. Every segment should carry its clap number, its detected onsets, its delay and a flag for any noted disturbance. Exported files should include the thresholds and the search window beside the delays, so a later reader can reproduce the analysis from the waveform and obtain the same speed. Versioned analysis code, kept with the recording, makes that reproduction exact rather than approximate. Reproducibility of that kind is routine in computing and still uneven in school science. The echo session is a gentle place to practise it, because the dataset is small, the model is one division and the decision rules fit on one page [6][12].\n\nThe limits of the method should be stated plainly. The measurement describes the air along one path, at one temperature, on one afternoon. It does not determine the speed of sound as a universal constant, and quoting it without the temperature would strip it of meaning. A wall that is too small, too rough or too close returns an echo too weak or too fused to detect by the stated rule. Background noise sets a floor below which no threshold can separate echo from yard. Each limit is quantitative where possible, which is what allows the final claim to be trusted [16][18].\n\nSensitivity to the distance measurement can be tested with the same numbers. Suppose the true perpendicular distance were 84.5 metres rather than 85.0, because the tape was laid at a slight angle to the wall. The computed speed would fall from 343.2 to about 341.2 metres per second, a shift larger than the quoted uncertainty. That calculation shows why the protocol measures the baseline twice and checks perpendicularity against the wall's edge. The delay analysis can be perfect and the answer still wrong, if the geometry was careless. In this experiment, as in most, the largest error hides in the step that looked too simple to check [5][15].\n\nA final consideration concerns how such results travel outside the yard. A headline saying that students measured the speed of sound as 343.2 metres per second would be technically grounded and practically incomplete, because the number belongs to air at 21 degrees. The same class on a cold morning would measure near 331 metres per second and would be equally right. Teaching students to attach the conditions to the constant, and to hold measured, predicted and uncertain together in one sentence, may be the most transferable skill the echo offers [13][18]."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This article set out to explain how clapping toward a distant wall and recording the returning echo can measure the speed of sound with ordinary computing equipment. The method treated the recording as sampled data, detected the onset of each clap and its echo inside a declared search window, averaged ten round-trip delays, and divided twice the measured wall distance by that mean delay. A correlation estimator cross-checked the threshold rule, and no speed was quoted without its temperature and uncertainty. Each step was chosen so that students can inspect it with tools they already own.\n\nThe central result stands as computed. Echoes from a wall eighty-five metres away arrived after roughly half a second on average. Dividing twice that baseline by the mean delay placed the speed near three hundred and forty-three metres per second, uncertain by a little over one metre per second. Warm afternoon air near twenty-one degrees predicts almost the same figure, so measurement and theory sit comfortably together inside the stated interval. A single hand-timed clap would not have supported the claim, while rhythmic clapping and recorded detection both repair the reaction error by averaging. Detection, in short, is a property of distance, delay, temperature and uncertainty together.\n\nThe warning result matters just as much. An audible echo is not yet a measurement, a speed printed to six decimals is not accuracy, and a value quoted without its air temperature is not a constant of nature. Each of those mistakes replaces a stated uncertainty with a confident impression. A speed of sound reported without its baseline, its delay, its temperature and its detection rule should be refused, however modern the recording device looks.\n\nThe conclusion is that the distant wall teaches signal processing by ear before it teaches it by formula. Its returning clap is a time delay made audible, and disciplined detection turns that delay into evidence. Under the conditions of the protocol, the framework offered here links audio sampling, onset detection, delay estimation and honest uncertainty in one reusable procedure. This contribution gives students a way to measure a large physical quantity with a small instrument, to bound what they cannot separate, and to say exactly how much their claim can be trusted.\n\nFuture classroom work can extend the same protocol without changing its logic. Repeating the session across seasons would trace the temperature dependence directly, turning the yard into a slow acoustic thermometer. Moving the mark in measured steps would test the delay against distance as a straight line whose slope is the reciprocal speed. Comparing threshold and correlation estimators on noisier recordings would map where each rule begins to fail. Each extension should be judged by the standard used throughout this article: does it shrink the dominant uncertainty, or only decorate the smallest one? Keeping that question in front is what allows a clap in a yard to teach the central habit of experimental science, that evidence is recorded, detected and bounded before it is believed."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "CC BY 4.0"
+  },
+  "references": [
+    {
+      "authors": "Oppenheim, A. V.; Schafer, R. W.",
+      "year": 2010,
+      "title": "Discrete-Time Signal Processing",
+      "source": "Pearson",
+      "url": "https://www.pearson.com/",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "Bello, J. P.; Daudet, L.; Abdallah, S.; Duxbury, C.; Davies, M.; Sandler, M. B.",
+      "year": 2005,
+      "title": "A Tutorial on Onset Detection in Music Signals",
+      "source": "IEEE Signal Processing Magazine",
+      "doi": "10.1109/MSP.2005.1438251",
+      "source_site": "https://ieeexplore.ieee.org/"
+    },
+    {
+      "authors": "Kinsler, L. E.; Frey, A. R.; Coppens, A. B.; Sanders, J. V.",
+      "year": 2000,
+      "title": "Fundamentals of Acoustics",
+      "source": "Wiley",
+      "url": "https://www.wiley.com/",
+      "database": "wiley",
+      "source_site": "https://www.wiley.com/"
+    },
+    {
+      "authors": "Rossing, T. D. (Ed.)",
+      "year": 2007,
+      "title": "Springer Handbook of Acoustics",
+      "source": "Springer",
+      "url": "https://link.springer.com/",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Taylor, J. R.",
+      "year": 1997,
+      "title": "An Introduction to Error Analysis",
+      "source": "University Science Books",
+      "url": "https://uscibooks.com/",
+      "source_site": "https://uscibooks.com/"
+    },
+    {
+      "authors": "NIST/SEMATECH",
+      "year": 2012,
+      "title": "e-Handbook of Statistical Methods",
+      "source": "National Institute of Standards and Technology",
+      "url": "https://www.itl.nist.gov/div898/handbook/",
+      "source_site": "https://www.itl.nist.gov/div898/handbook/"
+    },
+    {
+      "authors": "Pierce, A. D.",
+      "year": 2019,
+      "title": "Acoustics: An Introduction to Its Physical Principles and Applications",
+      "source": "Acoustical Society of America",
+      "url": "https://acousticalsociety.org/",
+      "source_site": "https://acousticalsociety.org/"
+    },
+    {
+      "authors": "Smith, J. O.",
+      "year": 2011,
+      "title": "Spectral Audio Signal Processing",
+      "source": "W3K Publishing",
+      "url": "https://ccrma.stanford.edu/~jos/sasp/",
+      "source_site": "https://ccrma.stanford.edu/~jos/sasp/"
+    },
+    {
+      "authors": "Müller, M.",
+      "year": 2015,
+      "title": "Fundamentals of Music Processing: Audio, Analysis, Algorithms, Applications",
+      "source": "Springer",
+      "url": "https://link.springer.com/",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Cramer, O.",
+      "year": 1993,
+      "title": "The Variation of the Specific Heat Ratio and the Speed of Sound in Air with Temperature, Pressure, Humidity, and CO2 Concentration",
+      "source": "Journal of the Acoustical Society of America",
+      "doi": "10.1121/1.405827",
+      "source_site": "https://pubs.aip.org/"
+    },
+    {
+      "authors": "Rabiner, L. R.; Schafer, R. W.",
+      "year": 2011,
+      "title": "Theory and Applications of Digital Speech Processing",
+      "source": "Pearson",
+      "url": "https://www.pearson.com/",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "Lerch, A.",
+      "year": 2022,
+      "title": "An Introduction to Audio Content Analysis: Applications in Signal Processing and Music Informatics",
+      "source": "Wiley",
+      "url": "https://www.wiley.com/",
+      "database": "wiley",
+      "source_site": "https://www.wiley.com/"
+    },
+    {
+      "authors": "Everest, F. A.; Pohlmann, K. C.",
+      "year": 2022,
+      "title": "Master Handbook of Acoustics",
+      "source": "McGraw Hill",
+      "url": "https://www.mheducation.com/",
+      "source_site": "https://www.mheducation.com/"
+    },
+    {
+      "authors": "Knapp, C.; Carter, G.",
+      "year": 1976,
+      "title": "The Generalized Correlation Method for Estimation of Time Delay",
+      "source": "IEEE Transactions on Acoustics, Speech, and Signal Processing",
+      "doi": "10.1109/TASSP.1976.1162830",
+      "source_site": "https://ieeexplore.ieee.org/"
+    },
+    {
+      "authors": "Bevington, P. R.; Robinson, D. K.",
+      "year": 2003,
+      "title": "Data Reduction and Error Analysis for the Physical Sciences",
+      "source": "McGraw Hill",
+      "url": "https://www.mheducation.com/",
+      "source_site": "https://www.mheducation.com/"
+    },
+    {
+      "authors": "BIPM; IEC; IFCC; ILAC; ISO; IUPAC; IUPAP; OIML",
+      "year": 2008,
+      "title": "Evaluation of Measurement Data: Guide to the Expression of Uncertainty in Measurement",
+      "source": "JCGM 100:2008",
+      "url": "https://www.bipm.org/en/committees/jc/jcgm/publications",
+      "source_site": "https://www.bipm.org/en/committees/jc/jcgm/publications"
+    },
+    {
+      "authors": "Moore, B. C. J.",
+      "year": 2012,
+      "title": "An Introduction to the Psychology of Hearing",
+      "source": "Brill",
+      "url": "https://brill.com/",
+      "source_site": "https://brill.com/"
+    },
+    {
+      "authors": "Zwicker, E.; Fastl, H.",
+      "year": 2007,
+      "title": "Psychoacoustics: Facts and Models",
+      "source": "Springer",
+      "url": "https://link.springer.com/",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Ten echo delays recorded for a wall 85.0 metres away: a mean delay of 0.4954 seconds, a standard deviation of 0.0041 seconds, and a standard error near 0.0013 seconds.",
+      "source": "Worked example developed in this article; a real class substitutes its own recorded delays.",
+      "rows": [
+        [
+          "Clap",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10"
+        ],
+        [
+          "Echo delay (s)",
+          "0.491",
+          "0.498",
+          "0.493",
+          "0.501",
+          "0.496",
+          "0.489",
+          "0.499",
+          "0.495",
+          "0.492",
+          "0.500"
+        ],
+        [
+          "Mean and spread",
+          "0.4954 s mean",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "0.0041 s standard deviation"
+        ]
+      ]
+    },
+    {
+      "caption": "Speed estimate and uncertainty budget for the worked example: 343.2 plus or minus 1.2 metres per second, consistent with the temperature prediction near 344.0 at 21 degrees Celsius.",
+      "source": "Estimate computed in this article from the measured distance, mean delay and temperature stated in the text.",
+      "rows": [
+        [
+          "Quantity",
+          "Value",
+          "Meaning"
+        ],
+        [
+          "Wall distance",
+          "85.0 plus or minus 0.2 m",
+          "Relative uncertainty near 0.24 percent"
+        ],
+        [
+          "Mean echo delay",
+          "0.4954 plus or minus 0.0013 s",
+          "Relative standard error near 0.26 percent"
+        ],
+        [
+          "Speed of sound",
+          "343.2 m/s",
+          "Twice distance divided by mean delay"
+        ],
+        [
+          "Standard uncertainty",
+          "1.2 m/s",
+          "Relative uncertainties combined in quadrature"
+        ],
+        [
+          "Temperature prediction",
+          "344.0 m/s at 21 degrees C",
+          "331.3 plus 0.606 times temperature"
+        ],
+        [
+          "Correlation cross-check",
+          "343.6 m/s",
+          "Mean delay 0.4948 s by correlation"
+        ],
+        [
+          "Decision",
+          "Consistent with theory",
+          "Difference 0.8 m/s inside uncertainty 1.2 m/s"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "c=\\frac{2d}{\\Delta t}",
+    "c(T)\\approx 331.3+0.606\\,T",
+    "\\bar{\\Delta t}=\\frac{1}{N}\\sum_{i=1}^{N}\\Delta t_i,\\quad \\sigma_{\\bar{\\Delta t}}=\\frac{s}{\\sqrt{N}}",
+    "\\frac{\\sigma_c}{c}=\\sqrt{\\left(\\frac{\\sigma_d}{d}\\right)^2+\\left(\\frac{\\sigma_{\\bar{\\Delta t}}}{\\bar{\\Delta t}}\\right)^2}",
+    "R_{xy}(\\tau)=\\sum_n x[n]\\,y[n+\\tau]"
+  ]
+}
