@@ -1,0 +1,256 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-u2ksRpJdZbn1
+% Published: 25 December 2026, 17:28 UTC (GMT) (2026-12-25T17:28:57Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Theoretical}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={Reading the Lobby: Emojis, Abbreviations, and English Phrases in Online Game Chat},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={online game chat, emoji, abbreviations, code-switching, Unicode, text normalization}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Theoretical\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}Reading the Lobby: Emojis, Abbreviations, and English Phrases in Online Game Chat\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 25 December 2026, 17:28 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}BNCC EM13LGG103 · Natural Language Processing, Computer-Mediated Communication, Unicode and Text Encoding\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+The objective of this article is to explain how online game chat mixes emojis, abbreviations, and English phrases inside messages written mainly in another language, and how software can read that mixture without flattening it. The approach combines a structured review of computer-mediated communication, emoji pragmatics, code-switching, and text normalization with a computational model covering Unicode segmentation, token classification, abbreviation expansion, language identification, and moderation signals. The central result is that a short lobby message is a layered object rather than broken text. Emojis carry stance and illocutionary force, abbreviations compress routine coordination under time pressure, and English phrases mark game roles, places, and shared identity. A worked example specifies an annotation scheme, a normalization pipeline that preserves the original message, and evaluation metrics for expansion accuracy, language identification, emoji sense agreement, and screen reader burden. The conclusion is that respectful game chat software should annotate layers, expand cautiously, and keep the player's original wording visible, because meaning in the lobby lives precisely in the mixture of emojis, abbreviations, and English phrases.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} online game chat, emoji, abbreviations, code-switching, Unicode, text normalization}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-u2ksRpJdZbn1} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/online-game-chat-emojis-abbreviations-english-phrases/})\\[3pt]
+\textbf{Published:} 25 December 2026, 17:28 UTC (GMT)\\[3pt]
+\textbf{How to cite:} Reading the Lobby: Emojis, Abbreviations, and English Phrases in Online Game Chat. Dragonfly Journal of Computer Science. Published 25 December 2026, 17:28 UTC (GMT). \texttt{Dragonfly-u2ksRpJdZbn1}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+The match ends and the lobby fills with messages faster than anyone can read aloud. One player writes a sentence in Portuguese, drops an English phrase in the middle, adds two abbreviations, and finishes with a row of emojis. A teammate understands instantly. A new player understands almost nothing. A moderation program, a search index, and a screen reader each understand something different again, and each can fail in a characteristic way that this article examines.
+
+That small scene concentrates a large computing problem. Online game chat is written language produced under time pressure, inside a shared visual world, for readers who already know the map, the roles, and the last thirty seconds of play. Because so much context is shared, messages can be extremely compressed. Abbreviations such as gg, wp, brb, and afk replace whole clauses. English phrases such as rush, push mid, low hp, and need heal name actions that every regular player recognizes. Emojis supply tone, celebration, irony, apology, or warning where plain words would be slow or ambiguous.
+
+It is tempting to describe such chat as careless writing. The research tradition on computer-mediated communication suggests the opposite. Dresner and Herring argued that emoticons and similar devices perform illocutionary work, signalling how an utterance should be taken rather than decorating it after the fact \cite{ref1}. A laughing emoji after a mistake can convert blame into shared humour. A skull emoji after a defeat can mark exaggeration rather than threat. Removing those symbols in the name of clean text removes part of the message.
+
+Three questions organize this article. First, what distinct jobs do emojis, abbreviations, and English phrases perform when they appear together in one short message? Second, how should software represent that mixture so that search, translation, accessibility tools, and moderation systems can use it without destroying the original? Third, how can developers evaluate whether their interpretation is correct, when the same abbreviation or emoji changes meaning with context, community, and timing?
+
+The topic sits where language education meets computer science. A student who reads game chat critically is practising inference about register, audience, borrowing, and tone. A student who builds a tokenizer for that chat discovers that text is not a simple string of letters. Characters have code points, bytes, grapheme clusters, and rendering rules. Words cross languages inside one sentence. Symbols carry grammar-like functions. Few everyday artifacts teach encoding, linguistics, and interface design at the same time so economically.
+
+Speed explains much of the form. During play, typing a full sentence costs attention that the game also demands. Players therefore develop a shared shorthand for frequent situations: greetings, thanks, warnings, apologies, surrender, celebration, and blame. Crystal observed that internet language adapts spelling, punctuation, and vocabulary to the constraints and social purposes of each medium \cite{ref2}. Game chat pushes that adaptation further because the medium includes a clock, a score, a map, and opponents who punish hesitation.
+
+Identity explains another part. Using the community shorthand correctly signals belonging, experience, and humour. English phrases often arrive through game interfaces, streamed matches, and international servers, then become local vocabulary even among players who speak little English elsewhere. Seargeant described emoji as part of a broader visual turn in everyday writing, where pictures and words jointly do social work \cite{ref3}. In the lobby, that joint work also marks who is inside the group and who has just arrived.
+
+The stakes are practical as well as linguistic. Automated moderation must distinguish friendly teasing from harassment, and both may contain the same abbreviation or emoji. Accessibility tools must read a message aloud without turning three emojis into a long bureaucratic announcement. Translation systems must decide whether gg should stay gg, become an explanation, or disappear. Search systems must let a player find advice written with abbreviations by typing full words. Each system needs a representation richer than raw text and humbler than forced translation.
+
+This article therefore proposes a layered reading of game chat. The original message remains untouched and visible. Software adds annotations beside it: grapheme segmentation, token type, probable language, abbreviation expansion with confidence, emoji function, and risk signals for moderation. The approach section specifies that pipeline. The development section works through invented but realistic lobby messages, an annotation table, and metrics. No real player messages were collected, and every example here is illustrative rather than evidence about a named community.
+
+Consider a newcomer reading the same lobby without help. The newcomer may know every Portuguese word and still miss the point completely. The English phrase may name a place that is not on any printed map. The abbreviation may close a social routine rather than add information. The emoji may reverse the apparent tone of the sentence before it. Reading competence here is therefore layered, and teaching it means naming each layer explicitly instead of treating confusion as a personal failure.
+
+Consider also the player who writes with a small phone keyboard during a break between rounds. Autocorrect may fight every abbreviation, capitalise the wrong word, or replace an emoji sequence with a single generic face. Predictive text trained on formal prose may suggest expansions that no teammate would ever type. Interface design thus shapes the language before any reader sees it. A chat box that respects shorthand, offers game vocabulary, and preserves emoji sequences is already a linguistic decision.
+
+A contrast clarifies the standard. In a weak system, a message is lowercased, stripped of emojis, expanded by dictionary, and translated word by word until the player's voice vanishes. In a stronger system, the same message stays on screen while annotations explain each layer and admit uncertainty where context is thin. The first system treats mixture as noise. The second treats mixture as the message, which is the position defended throughout this article.
+
+\section{Theoretical Background}
+Computer-mediated communication research provides the first frame. Early studies asked whether text without voice or face could carry emotion and social presence. Walther and D'Addario showed experimentally that emoticons influenced how readers interpreted message valence, although verbal content remained powerful \cite{ref4}. Derks, Bos, and von Grumbkow found that emoticon use depended on social context, including whether partners were friends or strangers and whether the setting was socio-emotional or task oriented \cite{ref5}. Game chat combines both settings at once, since a team must coordinate a task while managing morale, blame, and celebration in the same channel.
+
+Dresner and Herring refined that picture by treating emoticons as markers of illocutionary force \cite{ref1}. On that account, a symbol can indicate that a statement is a joke, a softened request, a complaint, or an act of solidarity. The distinction matters for software. A sentiment classifier that counts a smiling emoji as positive may miss sarcasm after a lost round. An annotation scheme should therefore record function in context, not only the dictionary name of the symbol. The same face can congratulate, mock, plead, or close a conversation politely.
+
+Emoji studies widen the frame from faces to objects, gestures, flags, food, and symbols. Novak and colleagues built an emoji sentiment lexicon from large labelled corpora and showed that many emojis carry measurable affective polarity \cite{ref6}. Miller and colleagues then demonstrated that interpretation varies across platforms and readers, so the same emoji can be read as mildly positive by one person and strongly negative by another \cite{ref7}. That variation is not a defect to be averaged away. It is a design constraint for any system that claims to explain chat to outsiders.
+
+Cross-cultural work adds a further caution. Barbieri and colleagues compared emoji use across languages with distributional semantics and found both shared patterns and language specific usage \cite{ref8}. Lu and colleagues analysed smartphone emoji use at scale and showed systematic differences by age, gender, and culture in which emojis people choose \cite{ref9}. A lobby that mixes Portuguese sentences with English phrases may also mix emoji conventions from several communities. Software trained on one population can therefore misread another while reporting high confidence, unless evaluation is separated by community and context.
+
+Kaye, Malone, and Wall argued that emojis offer affordances for expressing emotion, clarifying tone, and managing relationships, while also creating ambiguity that users actively negotiate \cite{ref10}. Dainas and Herring later organized emoji pragmatics around functions such as stance, action, and social meaning in sequence \cite{ref11}. Sequence is crucial in games. An emoji before a match can encourage, during a fight can warn or mock, and after a victory can celebrate. Position inside the message and timing inside the match are part of the sign.
+
+Code-switching research provides the second frame. Poplack showed that bilingual speakers switch languages at grammatically structured points rather than randomly \cite{ref12}. Gumperz treated conversational code-switching as a contextualization cue that signals footing, quotation, emphasis, or group membership \cite{ref13}. Game chat offers a compact version of both insights. A player may keep Portuguese grammar for the sentence frame while inserting English nouns and verbs for game objects and actions, because those terms arrived with the game and carry precise shared reference.
+
+The inserted English is often formulaic rather than fluent. Phrases such as good game, well played, behind you, and nice shot function as ready-made moves in a social routine. Abbreviations compress those routines further, until gg and wp can close a match with sportsmanship in two keystrokes. Crystal's account of internet language helps explain why such forms stabilize: communities converge on economical conventions that are recognizable, typable, and identity marking \cite{ref2}. Seargeant similarly treats emoji choice as social signalling, not merely pictorial substitution for words \cite{ref3}.
+
+Text normalization research provides the third frame, and it warns against naive cleaning. Han, Cook, and Baldwin built normalization dictionaries for microblog text by aligning informal variants with standard forms \cite{ref14}. Chrupala modelled tweet normalization with edit scripts and neural embeddings, treating correction as a sequence transformation \cite{ref15}. Those methods help search and language modelling, but game chat adds a twist. The informal form is often the socially correct form, and expanding it can change tone, length, and even meaning.
+
+Abbreviation expansion is therefore an inference problem, not a lookup table. The token gg usually means good game at match end, yet context can make it sarcastic, dismissive, or part of a username. The token dc can mean disconnected in one game and a place or item in another. A responsible system returns ranked expansions with confidence and preserves the original token. Evaluation must count a confident wrong expansion as worse than an honest unknown, because downstream moderation and translation will inherit the error.
+
+Emoji representation learning shows both power and risk. Felbo and colleagues learned representations from millions of emoji occurrences and used them for sentiment, emotion, and sarcasm detection \cite{ref16}. Such models capture distributional regularities that dictionaries miss. They also absorb community bias, platform rendering differences, and sarcasm patterns from their training data. In a school or moderation setting, model output should be presented as a signal for review, with examples and uncertainty, rather than as a verdict about a player's intent.
+
+Unicode provides the fourth frame, at the level of encoding. The Unicode emoji standard defines sequences built from code points, including skin tone modifiers, zero width joiner sequences, variation selectors, flags, and keycaps \cite{ref17}. One visible emoji may therefore be several code points and many UTF-8 bytes. Naive software that slices strings by byte or by code unit can split a family emoji, a flag, or a person with a modifier into broken pieces. Correct segmentation into grapheme clusters is a precondition for counting, searching, truncating, and reading chat aloud.
+
+Moderation research supplies the necessary sobriety. Hilvert-Bruce and Neill found that normative beliefs about aggression in online gaming help explain trolling behaviour, which means community norms shape whether hostile language is treated as normal \cite{ref18}. A chat system that only filters a word list will miss coded harassment and punish friendly shorthand. Context, repetition, target, power difference, and match events matter. Linguistic annotation can support human moderators, but it cannot replace judgement about harm.
+
+Register theory, although not always named in computing papers, ties these frames together for the classroom. A register is a way of writing fitted to situation, audience, purpose, and channel. Lobby shorthand is a register with its own spelling habits, borrowing patterns, punctuation, and symbols. Students who already switch between a message to a friend, an answer in an examination, and a formal request understand register in practice. Naming the lobby register gives them language for choices they make daily, and it prevents the false lesson that one register should colonise every situation.
+
+Genre adds a second useful distinction. A greeting, a warning, an apology, a surrender vote, and a post-match congratulation are small genres with expected moves. Each genre licenses certain abbreviations and emojis and makes others sound strange. The same laughing face that softens an apology can insult after a teammate error. Software that knows the genre, or at least the match phase, interprets symbols more safely. Students who annotate genre learn to ask what a message is doing before asking what each word means.
+
+These traditions converge on one principle. Game chat should be modelled as layered, contextual, and community specific communication. Emoji pragmatics explains stance and force \cite{ref1}\cite{ref11}. Code-switching explains structured language mixture \cite{ref12}\cite{ref13}. Normalization research explains expansion as uncertain inference \cite{ref14}\cite{ref15}. Unicode explains why visible symbols need careful segmentation \cite{ref17}. The next section turns that principle into a pipeline that a student team or a small developer group could implement and test.
+
+\section{Approach}
+This article uses a structured theoretical review and a worked computational model. It does not report collected player messages, interviews, platform records, or measurements from a named game. Sources were selected by explicit criteria. Each source must be real and verifiable through a publisher, journal, conference, or standards body. Each must bear on emoji pragmatics, code-switching, normalization, Unicode, or online gaming behaviour. Together, the sources must cover social function, language mixture, computational treatment, encoding, and moderation risk.
+
+The method has six steps. First, define the unit of analysis as one chat message with its match context. Second, segment the message into grapheme clusters and tokens without altering the original string. Third, classify each token by type and probable language. Fourth, propose abbreviation expansions and emoji functions with confidence values. Fifth, derive separate signals for search, accessibility, translation, and moderation. Sixth, evaluate every layer against human annotation and against failure cases designed to break naive rules.
+
+Inclusion and exclusion rules keep the model honest. Included are short text messages from team chat, lobby chat, and post-match chat, where emojis, abbreviations, and English phrases may mix with a main language. Excluded are voice chat, usernames treated as messages, system announcements, and private data such as addresses or account details. The exclusion matters ethically and technically. A username containing gg is an identifier, not an utterance, and expanding it would corrupt both search and identity.
+
+Segmentation follows Unicode rules before any linguistic analysis begins. The pipeline stores the original message, its UTF-8 byte length, its code point sequence, and its grapheme clusters as separate views \cite{ref17}. Emoji sequences with modifiers or joiners remain single visible units. Flags remain pairs of regional indicators rather than two letters. Keycap sequences remain one symbol. This step sounds elementary, yet it prevents a large class of display, counting, and screen reader errors.
+
+Token classification then labels each unit as word, abbreviation candidate, emoji, number, punctuation, mention, link, or unknown symbol. Language identification runs per token and per span, because a whole-message label would erase the mixture that defines the phenomenon. A Portuguese sentence frame can contain an English verb phrase and a language-neutral emoji. The classifier therefore returns a distribution over languages for each span, with unknown as an allowed answer when a token is too short or too conventional to assign.
+
+Abbreviation handling uses a community lexicon plus context rules plus a statistical ranker. The lexicon stores expansions, typical position in a message, typical match phase, and known sarcastic or hostile uses. Context features include neighbouring words, punctuation, emoji presence, match phase, and whether the token opens or closes the message. Following normalization research, expansion is treated as transformation under uncertainty rather than dictionary substitution \cite{ref14}\cite{ref15}. The output keeps the original token, the best expansion, alternatives, and a confidence score.
+
+Emoji annotation separates identity, rendering, and function. Identity records the Unicode sequence and its official name. Rendering records platform differences when they are known, because interpretation varies across designs \cite{ref7}. Function records what the emoji appears to do in this message: celebrate, soften, mock, warn, apologize, thank, intensify, or close. That functional layer follows the pragmatic tradition from illocutionary force to sequence-sensitive interpretation \cite{ref1}\cite{ref11}. Multiple functions may be annotated when a symbol genuinely does two jobs at once.
+
+Derived signals are kept apart because each consumer needs a different truth. Search receives normalized forms and expansions so that full words can find shorthand. Accessibility receives a concise spoken rendering that groups repeated emojis instead of naming each one at length. Translation receives spans marked as formulaic, so gg can remain gg with a gloss rather than becoming a literal sentence. Moderation receives risk features, repetition, target information, and uncertainty, in line with evidence that norms and context shape aggression \cite{ref18}.
+
+The protocol for human annotation is part of the approach, not an afterthought. Annotators label token type, language span, expansion, emoji function, and perceived tone, using a guide with boundary examples. Disagreements are preserved and analysed rather than forced into a single label too early. Agreement is reported with a chance-corrected coefficient, and ambiguous cases become teaching examples. That procedure respects the finding that emoji interpretation varies across readers and platforms \cite{ref7}\cite{ref8}.
+
+Two limits should be stated plainly. First, invented examples can test a pipeline but cannot prove how any real community writes. Second, a model trained or tuned on one game may fail in another, because abbreviations, roles, maps, and norms differ. The model therefore requires local lexicons, local evaluation, and visible uncertainty. Portability comes from the layered architecture, not from pretending that one dictionary fits every lobby.
+
+Implementation choices should favour inspectability over cleverness at prototype scale. A rule that expands gg at match end can be read, debated, and corrected by students. A large model that returns the same answer without reasons may be accurate and still teach nothing. The pipeline therefore logs which lexicon entry, context feature, or model score produced each annotation. Logs contain invented or consented examples only, with identifiers removed. Inspectability also helps moderation appeals, because a player can be shown the exact signal that triggered review.
+
+Data structures deserve the same care as algorithms. Each message object stores the original string once, then arrays of grapheme clusters, tokens, spans, and annotations that point back by character offsets. Offsets must be defined in code points or grapheme indices, never in bytes, or joined emoji sequences will misalign every later annotation. Tests should include flags, skin tone modifiers, keycaps, family sequences, repeated punctuation, and mixed direction text. A small test suite of hostile strings protects the whole pipeline more cheaply than later debugging in production.
+
+Evaluation compares layers, not only final labels. Segmentation is checked on modifier, flag, family, and keycap sequences. Language identification is checked on mixed spans rather than monolingual sentences. Expansion is checked for accuracy, coverage, and confident errors. Emoji function is checked against annotator agreement and against sarcasm cases. Accessibility rendering is checked by listening time and comprehension. A system that scores well overall while failing sarcasm, flags, or screen reader burden has not passed.
+
+\section{Development and Discussion}
+The worked example begins with an invented post-match message that mixes all three resources. A player writes a short Portuguese sentence meaning that the team almost won, inserts the English phrase nice try, adds gg wp, and ends with a smiling face, a fire emoji, and a handshake. The original stays visible. Annotations mark the sentence frame as Portuguese, nice try as a formulaic English span, gg and wp as closing abbreviations, and the emojis as celebration, intensity, and sportsmanship. Nothing is rewritten, yet every layer becomes available to software.
+
+A second invented message shows why timing matters. During play, a player writes push mid now, adds a warning sign, and repeats an exclamation mark. The English phrase is an instruction, the emoji is an alert, and the punctuation carries urgency. The same warning sign after the match, beside a laughing face, could mock a mistake instead. The pipeline therefore stores match phase as a feature and refuses to assign emoji function from the symbol alone, a result consistent with pragmatic accounts of stance and sequence \cite{ref11}.
+
+A third message tests abbreviation ambiguity. A player writes dc again with an eye-roll emoji after a teammate leaves. In context, dc most plausibly means disconnected, and the emoji marks frustration. In another game, the same letters could name a location, a character, or a currency. The system returns disconnected as the leading expansion with moderate confidence, lists alternatives, and shows the original token first. That ordering matters for trust. Readers see what the player wrote before they see what software guessed.
+
+The annotation table in this article summarizes the scheme. Each row gives a token type, an example form, its typical function, the processing step that handles it, and the main risk if that step is naive. The table is a design artifact rather than survey evidence. Its purpose is to force implementers to name failure modes before coding. A team that cannot fill the risk column for flags, modifiers, sarcasm, and usernames is not ready to process real chat.
+
+Numbers make the encoding layer concrete. A simple smiling face is one code point and four UTF-8 bytes. A person emoji with a skin tone modifier is two code points joined into one grapheme cluster. A family sequence joined by zero width joiners can exceed seven code points while remaining one visible symbol. A flag is two regional indicator code points. If a chat preview truncates by bytes, it can cut a sequence and display replacement characters. If it truncates by grapheme clusters, the preview stays readable.
+
+Compression can be measured without exaggerating its meaning. Suppose a closing routine written in full would need 11 words, while gg wp uses 2 tokens and 5 characters including the space. The saving is obvious, but the social signal is the larger result. The short form says that the writer knows the routine and belongs to the group. Expansion for outsiders should therefore add a gloss, not replace the badge of belonging with a school sentence. Crystal and Seargeant both support reading form as social meaning, not only as efficiency \cite{ref3}\cite{ref2}.
+
+Evaluation metrics begin with abbreviation expansion. Precision asks how often proposed expansions are correct. Recall asks how often expandable tokens receive a proposal. Coverage asks how often the system answers at all, including low confidence answers. The most informative report separates confident errors from honest unknowns, because a moderation queue can review uncertainty but will trust a confident mistake. A target for a classroom prototype could be 90 percent precision on expansions shown to users, with unknowns displayed as unknowns rather than hidden.
+
+Language identification needs span level scoring. A message with 8 Portuguese tokens, 3 English tokens, and 2 emojis should not be labelled simply Portuguese and forgotten. The evaluation counts token labels, span boundaries, and formulaic phrases treated as units. Nice try, good game, and behind you behave as chunks, so splitting them into isolated words loses their routine meaning. Code-switching research predicts such structure, since switches occur at meaningful points and carry social cues \cite{ref12}\cite{ref13}.
+
+Emoji function evaluation must expect disagreement. Two annotators may read a skull emoji as laughter, defeat, threat, or exaggeration depending on the preceding play. The scheme therefore allows a primary function, a secondary function, and an ambiguity flag. Agreement is reported before adjudication, and the confusion pairs are inspected. If mockery and celebration are often confused, the guide needs better examples. If disagreement concentrates on one platform rendering, the rendering layer needs attention, as Miller and colleagues would predict \cite{ref7}.
+
+Accessibility rendering produces a measurable burden. A screen reader that announces every emoji by full official name can turn a 6 token celebration into a long interruption. Grouping repeated emojis, shortening familiar names, and offering a verbosity setting reduce listening time. The evaluation measures seconds of speech, comprehension questions answered correctly, and whether tone survives the rendering. A rendering that is accurate but unusable has failed, just as a caption that arrives too late has failed in video.
+
+Moderation discussion must address false positives with the same energy as missed abuse. Friendly shorthand among teammates can look hostile to a word list, especially when abbreviations, emojis, and English insults are used jokingly inside a trusted group. At the same time, coded harassment can hide inside emojis and abbreviations that a filter never sees. Hilvert-Bruce and Neill show why norms matter: behaviour treated as normal inside a community still harms targets, and outside reviewers need context to judge it \cite{ref18}.
+
+Privacy and consent shape any real deployment. Chat logs contain usernames, friendships, conflicts, health disclosures, and sometimes information about minors. A school project should use invented messages or fully consented, anonymized material with retention limits. A platform system should minimize stored context, separate safety review from advertising, and give players an appeal path when automated signals affect them. Linguistic cleverness does not excuse surveillance. The layered model helps here because each consumer receives only the signal it needs.
+
+Classroom use follows naturally from the model. Students can annotate invented lobby messages, argue about emoji function, build a small lexicon, and test a tokenizer on flags and modifier sequences. They learn that English phrases in chat are borrowings with social value, not proof that Portuguese is disappearing. They also learn that abbreviation is a register choice suited to speed and audience. That lesson connects language study with computing more honestly than either a ban on shorthand or uncritical celebration of it.
+
+A worked annotation shows the layers side by side. Take an invented closing message with 9 tokens: a Portuguese clause of 4 tokens, the English chunk nice try, the abbreviations gg and wp, and 1 handshake emoji. Segmentation returns 9 visible units, although the emoji alone occupies 4 UTF-8 bytes. Language identification labels 4 tokens Portuguese, 2 tokens English as one span, 2 tokens as formulaic abbreviations, and 1 token as language neutral. Expansion proposes good game and well played with high confidence because match phase is post-match. Emoji function is sportsmanship, with celebration as a secondary label. Every number in that report can be checked by a student with a Unicode table and the annotation guide.
+
+Search behaviour improves visibly under the same scheme. A newcomer who types the full English words good game should find messages containing gg, ranked below exact matches but still present. A veteran who types gg should not be flooded with formal sentences that merely contain those words. Ranking can use layer information: exact token first, expansion second, gloss third. That ordering respects both audiences. It also demonstrates why normalization should add access paths rather than replace the community form that experienced players actually search for.
+
+Failure modes remain instructive. A lexicon goes stale when a patch renames a role or a meme changes meaning. A sentiment model learns sarcasm from one community and misreads another. A translation layer expands gg correctly and still offends by sounding formal. A preview truncates a joined emoji and displays boxes. Each failure points to a layer, an owner, and a test. That traceability is the practical result of the layered design, and it is why the original message must never be discarded.
+
+\section{Conclusion}
+This article set out to read the lobby as a designed mixture. Its objective was to show why emojis, abbreviations, and English phrases appear together inside online game chat whose sentence frame belongs to another language. The approach joined communication research, emoji pragmatics, code-switching, and normalization studies to a computational model. That model segments Unicode text, classifies tokens, expands abbreviations cautiously, identifies language spans, and derives moderation signals. Its central result reframes the short message as layered rather than broken.
+
+Each layer earns its place. Emoji choice signals stance and tells readers how an utterance should be taken. Short forms compress routine coordination when the clock is running. Borrowed English chunks name roles, places, and moves while marking shared identity. Those three jobs explain why the mixture survives. Players are not failing to write full sentences. They are coordinating quickly, signalling belonging, managing tone, and closing social routines with the smallest forms their community recognizes. A reader who removes emojis, expands every abbreviation, and translates every English phrase may obtain cleaner text and a poorer message.
+
+The worked example turned that reading into an annotation scheme and a normalization pipeline. Evaluation covered expansion accuracy, language identification at span level, emoji sense agreement among annotators, and screen reader burden measured in listening time. The practical rule is simple to state and demanding to implement. Original wording stays visible, with layers annotated beside it. Expansions arrive with confidence values and alternatives. Repeated emojis are grouped for listening. Moderation receives context and uncertainty instead of a bare score. Privacy is respected by giving each consumer only the signal it needs.
+
+Developers, teachers, and moderators can each take a different next step from the same model. Developers can build the hostile-string test suite before adding features. Teachers can turn annotation disagreements into discussion about register, borrowing, and tone. Moderators can demand context, repetition, and target information before acting on a signal. None of those steps requires collecting real player messages first. Invented examples, a local lexicon, and honest uncertainty are enough to begin, and they keep the project ethical while it is still learning.
+
+For students, the lobby becomes a laboratory for language and computing together. They can see borrowing, register, tone, and audience in messages they already understand, then discover code points, grapheme clusters, tokenization, and evaluation when they try to teach software the same reading. That double view is the educational contribution. Shorthand is neither celebrated as creativity without limits nor condemned as decay. It is analysed as a system with rules, risks, and social value.
+
+What remains unknown should be named. This article does not measure how any real community writes, how meanings drift after game updates, or how annotation quality varies across ages and languages. Those questions require consented data, local lexicons, and evaluation separated by community and platform. Until such evidence exists for a given setting, the respectful course is clear. Annotate the layers, expand with caution, preserve original wording, and admit uncertainty. Meaning in the lobby lives in the mixture itself, so software that erases emojis, abbreviations, or English phrases erases part of what players said.
+
+\begin{table}[htbp]\centering\caption{Annotation layers for online game chat mixing emojis, abbreviations, and English phrases. Source: Annotation model developed in this article.}\begin{tabular}{lllll}\toprule Layer & Example form & Typical function & Processing step & Main risk \\ Grapheme cluster & Flag or modified person emoji & One visible symbol & Unicode segmentation & Splitting code points \\ Abbreviation & gg, wp, brb, afk, dc & Routine coordination & Lexicon plus context ranker & Confident wrong expansion \\ English phrase & push mid, nice try, low hp & Role, place, routine move & Span language identification & Word by word translation \\ Emoji function & Celebration, warning, mockery & Stance and illocutionary force & Pragmatic annotation & Sarcasm read as praise \\ Sentence frame & Main language clause & Grammar and reference & Span classification & Whole message single label \\ Moderation signal & Repetition, target, timing & Risk for human review & Context features & Friendly shorthand punished \\ Accessibility rendering & Grouped repeated emojis & Listening without burden & Verbosity control & Full names interrupt play \\ \bottomrule\end{tabular}\end{table}
+\begin{equation}F_1=\frac{2PR}{P+R}\end{equation}
+\begin{equation}E=\frac{N_{\mathrm{emoji}}}{N_{\mathrm{tokens}}}\end{equation}
+\begin{equation}\kappa=\frac{p_o-p_e}{1-p_e}\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, animals or personal data were involved in this article.
+\paragraph{Funding} No external funding was received for this article.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All sources used are cited in the reference list and are publicly available.
+\paragraph{Author Contributions} The author conceived, wrote and revised the article.
+\paragraph{License} CC BY 4.0
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Dresner, E.; Herring, S. C. (2010). Functions of the Nonverbal in CMC: Emoticons and Illocutionary Force. \textit{Communication Theory}. \href{https://doi.org/10.1111/j.1468-2885.2010.01362.x}{https://doi.org/10.1111/j.1468-2885.2010.01362.x}
+\bibitem{ref2} Crystal, D. (2006). Language and the Internet. \textit{Cambridge University Press}. \href{https://doi.org/10.1017/CBO9780511487002}{https://doi.org/10.1017/CBO9780511487002}
+\bibitem{ref3} Seargeant, P. (2019). The Emoji Revolution: How Technology Is Shaping the Future of Communication. \textit{Cambridge University Press}. \href{https://doi.org/10.1017/9781108677387}{https://doi.org/10.1017/9781108677387}
+\bibitem{ref4} Walther, J. B.; D'Addario, K. P. (2001). The Impacts of Emoticons on Message Interpretation in Computer-Mediated Communication. \textit{Social Science Computer Review}. \href{https://doi.org/10.1177/089443930101900307}{https://doi.org/10.1177/089443930101900307}
+\bibitem{ref5} Derks, D.; Bos, A. E. R.; von Grumbkow, J. (2007). Emoticons and Social Interaction on the Internet: The Importance of Social Context. \textit{Computers in Human Behavior}. \href{https://doi.org/10.1016/j.chb.2004.11.013}{https://doi.org/10.1016/j.chb.2004.11.013}
+\bibitem{ref6} Novak, P. K.; Smailovic, J.; Sluban, B.; Mozetic, I. (2015). Sentiment of Emojis. \textit{PLOS ONE}. \href{https://doi.org/10.1371/journal.pone.0144296}{https://doi.org/10.1371/journal.pone.0144296}
+\bibitem{ref7} Miller, H.; Thebault-Spieker, J.; Chang, S.; Johnson, I.; Terveen, L.; Hecht, B. (2016). Blissfully Happy or Ready to Fight: Varying Interpretations of Emoji. \textit{Proceedings of the International AAAI Conference on Web and Social Media}. \url{https://ojs.aaai.org/}
+\bibitem{ref8} Barbieri, F.; Kruszewski, G.; Ronzano, F.; Saggion, H. (2016). How Cosmopolitan Are Emojis? Exploring Emojis Usage and Meaning over Different Languages with Distributional Semantics. \textit{Proceedings of the 2016 ACM on Multimedia Conference}. \href{https://doi.org/10.1145/2964284.2967278}{https://doi.org/10.1145/2964284.2967278}
+\bibitem{ref9} Lu, X.; Ai, W.; Liu, X.; Li, Q.; Mei, Q.; Huang, X. (2016). Learning from the Ubiquitous Language: An Empirical Analysis of Emoji Usage of Smartphone Users. \textit{Proceedings of the 2016 ACM International Joint Conference on Pervasive and Ubiquitous Computing}. \href{https://doi.org/10.1145/2971648.2971724}{https://doi.org/10.1145/2971648.2971724}
+\bibitem{ref10} Kaye, L. K.; Malone, S. A.; Wall, H. J. (2017). Emojis: Insights, Affordances, and Possibilities for Psychological Science. \textit{Trends in Cognitive Sciences}. \href{https://doi.org/10.1016/j.tics.2016.10.007}{https://doi.org/10.1016/j.tics.2016.10.007}
+\bibitem{ref11} Dainas, A. R.; Herring, S. C. (2021). Interpreting Emoji Pragmatics. \textit{Approaches to Internet Pragmatics}. \url{https://benjamins.com/}
+\bibitem{ref12} Poplack, S. (1980). Sometimes I'll Start a Sentence in Spanish y Termino en Espanol: Toward a Typology of Code-Switching. \textit{Linguistics}. \href{https://doi.org/10.1515/ling.1980.18.7-8.581}{https://doi.org/10.1515/ling.1980.18.7-8.581}
+\bibitem{ref13} Gumperz, J. J. (1982). Discourse Strategies. \textit{Cambridge University Press}. \href{https://doi.org/10.1017/CBO9780511611834}{https://doi.org/10.1017/CBO9780511611834}
+\bibitem{ref14} Han, B.; Cook, P.; Baldwin, T. (2012). Automatically Constructing a Normalisation Dictionary for Microblogs. \textit{Proceedings of the 2012 Joint Conference on Empirical Methods in Natural Language Processing and Computational Natural Language Learning}. \url{https://aclanthology.org/}
+\bibitem{ref15} Chrupala, G. (2014). Normalizing Tweets with Edit Scripts and Recurrent Neural Embeddings. \textit{Proceedings of the 52nd Annual Meeting of the Association for Computational Linguistics}. \href{https://doi.org/10.3115/v1/P14-2089}{https://doi.org/10.3115/v1/P14-2089}
+\bibitem{ref16} Felbo, B.; Mislove, A.; Sogaard, A.; Rahwan, I.; Lehmann, S. (2017). Using Millions of Emoji Occurrences to Learn Any-Domain Representations for Detecting Sentiment, Emotion and Sarcasm. \textit{Proceedings of the 2017 Conference on Empirical Methods in Natural Language Processing}. \href{https://doi.org/10.18653/v1/D17-1169}{https://doi.org/10.18653/v1/D17-1169}
+\bibitem{ref17} Unicode Consortium (2024). Unicode Technical Standard \#51: Unicode Emoji. \textit{Unicode Consortium}. \url{https://www.unicode.org/reports/tr51/}
+\bibitem{ref18} Hilvert-Bruce, Z.; Neill, J. T. (2020). I'm Just Trolling: The Role of Normative Beliefs in Aggressive Behaviour in Online Gaming. \textit{Computers in Human Behavior}. \href{https://doi.org/10.1016/j.chb.2019.09.003}{https://doi.org/10.1016/j.chb.2019.09.003}
+\end{thebibliography}
+\end{document}
