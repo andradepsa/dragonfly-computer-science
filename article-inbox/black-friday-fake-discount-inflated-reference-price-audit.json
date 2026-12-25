@@ -1,0 +1,330 @@
+{
+  "slug": "black-friday-fake-discount-inflated-reference-price-audit",
+  "title": "The Fake Discount: Black Friday, Inflated Reference Prices and a Price-History Audit",
+  "language": "en",
+  "article_type": "theoretical",
+  "discipline": "Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-25T19:14:30Z",
+  "bncc": "EM13CHS303",
+  "classification": [
+    "Price-History Auditing",
+    "Deceptive Design",
+    "Electronic Commerce"
+  ],
+  "abstract": "The objective of this article is to explain how a Black Friday fake discount is manufactured by inflating the reference price in the week before the sale, and how a price-history audit exposes it. The approach treats the crossed-out price as a database field with a past that can be observed, stored and checked, rather than as a decoration beside the sale price. A worked audit follows 1,200 advertised products through ninety days of daily price observations, and classifies each offer against its lowest price in the previous thirty days. The results show that only 312 offers, or 26 percent, deliver a genuine reduction of at least 20 percent, while 486 rest on an inflated reference price and 228 cost the same or more than before. One television advertised at 40 percent off saves only 2.7 percent against its own recent history. The conclusion is that discount claims should be computed by software from a verifiable price history, never typed by the seller. This contribution offers a reusable audit framework linking reference-price theory, deceptive design research, automated price collection and the right of a shopper to know what a bargain really saves.",
+  "keywords": [
+    "Black Friday",
+    "fake discount",
+    "reference price",
+    "price history",
+    "deceptive design",
+    "consumer audit"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "On the last Friday of November, a shopper opens a retail application before breakfast and finds the television she has been watching since September. A red banner announces forty percent off. The crossed-out price reads 2,999 reais, and the sale price below it reads 1,799 reais, with a countdown clock warning that the offer ends at midnight. She remembers the same screen in October, when the television cost 1,899 reais with no banner at all. She also remembers a strange week in mid-November, when the price rose to 2,999 reais and stayed there, unexplained, while no one she knows bought anything. The forty percent is arithmetically correct and commercially false at the same time. This article asks a computing question about that scene: how can software prove, from records anyone can inspect, that a discount was manufactured rather than given [1][2]?\n\nThe problem is not that prices move. Prices move for honest reasons, including stock, exchange rates, freight and the simple approach of a newer model. The problem is a specific sequence that shoppers in many countries have learned to suspect. First the reference price rises quietly, days or weeks before a famous sale date. Then the sale price returns to roughly the old level, sometimes slightly below it and sometimes above it. Finally the interface displays the gap between the inflated reference and the sale price as a generous percentage, in large type, beside urgency cues designed to shorten deliberation. Research on dark patterns documents how interface choices steer decisions that shoppers would not endorse on reflection [3][4]. A fake discount is that steering applied to arithmetic itself, because the number that anchors judgement was chosen by the party who profits from the judgement.\n\nA crossed-out price looks like a fact about the past. In a database, however, it is only a field, and fields can be edited. The seller controls the product page, the promotional calendar and usually the only copy of the price history that the shopper ever sees. That asymmetry is the gap this article addresses. Consumer law in several jurisdictions already restricts misleading price claims, and the European Union now requires the prior price to be the lowest price of the previous thirty days [5]. Yet a rule written in a directive does not collect prices at midnight, match product variants across pages, or recompute a percentage for a shopper standing in a queue. Those are software tasks. Where they are absent, enforcement depends on screenshots, memory and complaints filed after the money has moved.\n\nThe objective of this article is therefore practical as well as analytical. It explains the mechanism of the inflated reference price, reviews what is known about reference prices and deceptive design, and then builds a price-history audit that a consumer group, a regulator, a journalist or a marketplace itself could run with ordinary tools. The audit observes prices daily before the sale, freezes the lowest price of the previous thirty days as the lawful reference, and recomputes every advertised discount against that frozen value. A worked example with 1,200 advertised products shows what the classification reveals. In that example only about one offer in four is a genuine deep reduction, while the largest group rests on a reference price that the product itself never sustained.\n\nThree claims organise the argument. First, a discount is a comparison, and a comparison is only as honest as its baseline, so the baseline must be observed rather than asserted. Second, the inflation step leaves a statistical fingerprint, because a reference price that jumps shortly before a sale and collapses on the sale date behaves unlike ordinary price variation. Third, the remedy is mostly architectural: if marketplaces computed discount badges from a stored, timestamped history, and displayed that history beside the badge, the fake discount would become difficult to produce and easy to detect. The contribution claimed here is a new framework that joins these claims into one auditable procedure, with explicit criteria, worked numbers and stated limits, instead of leaving each shopper to remember October prices alone [6][7].\n\nThe stakes are larger than one television. Black Friday concentrates household spending into a few days, often on credit, and it recruits exactly the shoppers for whom a false saving is most costly. A family that believes it saved 1,200 reais may accept instalments it would otherwise refuse, or buy a larger model than the budget allowed. Studies of price perception show that the reference price, not only the final price, shapes whether a purchase feels prudent or reckless [8][9]. When that reference is fabricated, the feeling of prudence is fabricated too. Computing practice cannot set fair prices, and this article does not ask it to. It can, however, make the comparison behind every percentage reproducible, so that a bargain has to survive its own history before it is allowed to announce itself in red.\n\nA note on vocabulary will prevent confusion later. This article calls the crossed-out number the displayed reference, the lowest observed price of the previous thirty days the lawful reference, and the percentage computed from that lawful reference the lawful discount. The terms are deliberately plain, because the audit must be explainable to a shopper, a seller and a judge without translation. Nothing in the framework requires machine learning, and that restraint is intentional. A minimum over a defined window is a computation that a school spreadsheet can reproduce, which means the evidence does not depend on trusting a proprietary model. Where fancier methods might help, such as detecting coordinated inflation across sellers, they belong in a second layer built on top of the transparent first layer, never as a substitute for it [6][7].\n\nThe article proceeds from mechanism to remedy. The next section reviews reference-price theory, deceptive design and algorithmic pricing measurement, because the audit inherits assumptions from all three. The approach section then states the protocol and its criteria before any results appear, so that the classification cannot be tuned to flatter a conclusion. The development section applies the protocol to the worked example, answers objections, and considers how sellers might game a known rule. The conclusion returns to the shopper with the television, whose decision is the unit that all this machinery exists to protect. Readers who want only the practical recipe can take it from the approach and the tables, while readers who want the reasons will find them argued in full."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Reference price theory begins with a simple observation about judgement. Shoppers rarely evaluate a price in isolation, because a number alone carries no instruction about whether it is high or low. They compare it with a reference, which may be remembered from previous encounters, inferred from neighbouring products, or supplied by the seller on the page itself. Thaler's account of mental accounting separated the utility of acquiring a good from the transaction utility of feeling that one obtained a good deal [8]. That separation explains why the same television at 1,799 reais can feel like a triumph under a 2,999 reference and like an ordinary purchase under a 1,899 reference. The good did not change, and neither did the money leaving the account. Only the comparison changed, and with it the emotion that closes the sale.\n\nProspect theory adds that outcomes are coded as gains and losses relative to a reference point, with losses weighing more heavily than equivalent gains [10]. A crossed-out price exploits both sides of that coding. Paying far below the reference registers as a gain, while missing the countdown threatens a loss of the same size. Experimental work on advertised reference prices shows that higher references raise perceived savings and purchase intention, even when shoppers doubt them somewhat, because the number still anchors the judgement [11][12]. Reviews of comparative price advertising reach a similar conclusion across decades of studies, with plausibility moderating but rarely eliminating the effect [13]. The seller therefore does not need the shopper to believe the reference completely. It is enough that the reference be present, large and unchallenged at the moment of decision.\n\nPromotion signals can substitute for actual reductions in a related way. Inman, McAlister and Hoyer showed that a promotion cue beside a product increased choice even when the price had not fallen, because shoppers read the cue as evidence of a saving they did not verify [14]. Price endings, framing and fairness perceptions produce comparable effects, each documented in field or laboratory settings [15][16]. These findings matter for audit design because they locate the harm in the signal rather than in the final price alone. A shopper who pays 1,799 reais for a television worth that amount has not been overcharged in the simple sense. She has been misled about the size of her saving, and that misbelief can change what else she buys, how she finances it and whether she waits for a better offer.\n\nDeceptive design research gives this practice its interface vocabulary. Gray and colleagues classified dark patterns as designs that benefit the provider by steering users away from their own goals [3]. Mathur and colleagues crawled thousands of shopping websites and found deceptive patterns widespread, including misleading reference prices and urgency claims [4]. Legal scholarship has since argued that such patterns should be assessed by their effect on decision-making, not only by whether each displayed statement is literally defensible [17]. That distinction fits the inflated reference exactly. The statement that the price was 2,999 reais last week may be literally true, because the seller raised it and waited. The impression created, that the shopper saves forty percent against the normal price, is nevertheless false in every sense that matters to the decision.\n\nAlgorithmic pricing research supplies the measurement tradition on which an audit can build. Hannak and colleagues measured price discrimination and steering by querying commerce sites from controlled vantage points and comparing the prices returned [18]. Mikians and colleagues detected price and search discrimination with similar differential testing [19]. Chen, Mislove and Wilson analysed algorithmic pricing on a large marketplace and showed how automated repricing creates price paths that no human set one by one [20]. Later work on pricing algorithms examines competition effects when many sellers delegate decisions to software [21][22]. A fake-discount audit is a cousin of these studies, with one difference of target. It does not ask whether two shoppers see different prices at the same moment. It asks whether one product's present claim agrees with that same product's observed past.\n\nRegulation has begun to encode that question. The European Union's Omnibus Directive requires that any announced price reduction indicate the prior price, defined as the lowest price applied during the previous thirty days [5]. The rule is elegant because it removes discretion about the baseline. A seller may still raise prices before a sale, but the raise no longer manufactures a discount, since the lowest recent price remains the reference. Other jurisdictions rely on general prohibitions of misleading advertising, which reach the same conduct with more case-by-case judgement. For computing, the thirty-day rule is a gift, because it states an algorithm in legal language: store daily prices, take the minimum over a defined window, and compare. The remaining work is engineering and evidence, namely collecting the observations before they are needed and preserving them so that a disputed badge can be recomputed later [6][7].\n\nTwo further strands complete the theoretical picture. The first concerns fairness. Shoppers judge not only whether a price is low, but whether the seller's conduct feels fair, and a discovered fake discount damages trust beyond the single transaction [16]. That reputational cost explains why exposure matters even when refunds are small, and why platforms that host many sellers have an interest in policing badges that individual sellers might prefer to inflate. The second strand concerns attention. A sale event compresses comparison into hours, fills the screen with countdowns and stock warnings, and thereby taxes exactly the deliberation that would catch an inflated reference [1][2]. Interface pressure and numerical deception are partners rather than alternatives. An audit that publishes its results before the event, in a form journalists can quote, restores some of the time that the countdown removes.\n\nIt is also worth separating the fake discount from neighbouring practices with which it is often confused. Dynamic pricing changes the sale price itself in response to demand, and may be legitimate or not depending on disclosure and discrimination. Personalised pricing shows different prices to different shoppers, which differential measurement can detect [18]. Drip pricing reveals mandatory fees late in checkout, shifting the total rather than the reference. The inflated reference is distinct because the final price may be stable, public and even reasonable, while the comparison attached to it is false. Keeping the categories separate matters for remedy design. A rule about prior prices fixes the inflated reference and does nothing about drip fees, just as a rule about fees leaves the reference untouched. Precision about the mechanism is what allows a small, enforceable rule to replace a broad, unenforceable complaint about dishonest sales [17]."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach of this article is to specify an audit procedure, apply it to a worked example with fully stated numbers, and examine where the procedure succeeds, where it can be gamed and what it cannot prove. The method has five steps, each designed so that an independent team with the same observations would reach the same classification. That reproducibility is the point. A shopper's memory of an October price is sincere but contestable, whereas a timestamped series of observations, collected under a published protocol, can be checked by the seller, the regulator and the public on equal terms.\n\nThe first step is selection. The audit sample should be fixed before the sale begins, using criteria announced in advance, such as the most advertised categories, products promoted in preview pages, or a random sample of listings carrying discount badges. Selection after the sale invites cherry-picking, because both critics and sellers can find examples that flatter their position. In the worked example the sample contains 1,200 products across televisions, phones, appliances, furniture and clothing, each advertised with a percentage reduction during the sale weekend. The second step is observation. For ninety days before the sale, an automated collector records the price of each sampled product once a day at a fixed hour, together with the product identifier, variant attributes, seller identity, stock status and a hash of the page content. Daily observation is a compromise between cost and resolution, and its limits are discussed later [18][19].\n\nThe third step is identity matching, which is less trivial than it sounds. The same television may appear under several listings, with model codes that differ by a suffix, bundles that add a cable, or marketplace sellers who rotate through one product page. The audit therefore keys observations to a canonical product defined by manufacturer, model and essential attributes, and records seller changes as events rather than treating them as new products. Without this discipline, a seller could escape its own history by relisting the item, and the audit would report insufficient data exactly where scrutiny was most needed. The fourth step is computation. For each offer, the audit calculates the advertised discount from the displayed reference, the lawful discount from the lowest observed price in the previous thirty days, and the inflation ratio between the displayed reference and that lowest price. It also records how many days the product actually spent at or near the displayed reference during the ninety-day window.\n\nThe fifth step is classification under criteria fixed before the results are seen. An offer is genuine when the lawful discount reaches at least 20 percent, a threshold chosen because sale advertising typically promises deep reductions rather than routine variation. An offer rests on an inflated reference when the displayed reference exceeds the thirty-day low by at least 15 percent while the lawful discount falls below 20 percent. An offer is classified as same or dearer when the sale price equals or exceeds the thirty-day low, whatever the badge claims. Remaining offers, including products with fewer than thirty days of history, are reported separately instead of being forced into a verdict. These thresholds are conventions, and the article treats them as such, reporting the underlying quantities so that readers can apply stricter or looser criteria to the same evidence [13][17].\n\nTwo design choices deserve explicit defence. The first is the thirty-day window, adopted from the European rule rather than invented here [5]. A shorter window would let a seller inflate earlier and wait out the audit, while a much longer window would punish genuine reductions on products whose prices legitimately fell months before. Thirty days balances those errors and, importantly, matches a rule that sellers in large markets already programme into their systems. The second choice is to audit the claim rather than the price level. The procedure never declares that 1,799 reais is too much for a television, because value depends on income, need and alternatives that no crawler can see. It declares only whether the advertised saving exists relative to the product's own recent past. That narrower question is answerable from data, and its answer is exactly what the red banner asserts.\n\nThe worked example that follows is a composite constructed for this article, with internally consistent numbers chosen to display each mechanism clearly. It is not presented as a measurement of any named retailer, and no real shopper data were used. Its role is the role of a worked example in engineering: to show the arithmetic, expose the classification boundaries and let readers test the procedure against cases they construct themselves. Where the example suggests magnitudes, such as the share of genuine offers, those magnitudes illustrate the method rather than estimate a market. The evidentiary weight of the article rests instead on the cited literature, the regulatory rule and the reproducibility of the procedure, which any reader can run on a real sale with a modest crawler and a spreadsheet [6][20].\n\nData preservation is part of the protocol, not an afterthought. Each daily observation is stored with its timestamp, the collector version, the raw page hash and the extracted fields, in an append-only table that the audit team cannot quietly rewrite after seeing the sale. Publishing a hash of the full dataset before the event, and the dataset itself afterwards, lets any critic verify that the history was not edited to fit the findings. This is the same evidentiary logic that algorithm auditing recommends for platform studies, adapted to prices [7]. Retention also matters beyond one November. A seller who inflates references every sale season will show a repeating sawtooth in a multi-year archive, and that pattern is stronger evidence than any single weekend. Conversely, a seller whose references are consistently sustained accumulates a public record of honest comparison, which the market can reward.\n\nThe protocol also specifies what the collector must not do. It must not create accounts under false identities, bypass access controls, or hammer a small retailer's server with requests that resemble an attack. Ordinary price observation of public pages, at a modest rate, with an identifying user agent and respect for rate limits, keeps the audit inside the norms that measurement research has established [18][19]. Where a platform offers an official price-history interface, the audit should prefer it and cross-check it against independent observation, because a history supplied only by the audited party is a claim rather than evidence. These constraints slightly reduce coverage, and the article accepts that cost. An audit of deceptive design that itself deceives would forfeit the authority it needs when its findings are challenged."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The worked example begins with the television from the introduction, because a single price path shows the mechanism more clearly than any aggregate. During the first sixty days of observation the television sold between 1,849 and 1,949 reais, with a median of 1,899 reais and no discount badge. Its lowest price in the thirty days before the sale was 1,849 reais, recorded twenty-four days before the event during a brief weekend promotion. Nine days before the sale the price rose to 2,999 reais, a jump of 58 percent over the median, and remained there while the product page accumulated no reviews and, plausibly, few sales. On the sale morning the price fell to 1,799 reais under a banner claiming forty percent off. The advertised arithmetic is exact, since 1,799 is sixty percent of 2,999. The lawful arithmetic is different: against the thirty-day low of 1,849 reais, the saving is 50 reais, or 2.7 percent [5][11].\n\nThat contrast generalises across the sample. Of the 1,200 advertised offers, 312 meet the genuine criterion, delivering a lawful discount of at least 20 percent against the thirty-day low. Another 486 offers rest on an inflated reference, meaning the displayed reference exceeds the thirty-day low by at least 15 percent while the lawful discount stays below 20 percent. A further 228 offers cost the same as, or more than, their thirty-day low, so the badge announces a saving that does not exist at all. The remaining 174 offers lack thirty days of history or fall between criteria, and the audit reports them without a verdict. The median advertised discount across the sample is 38 percent, while the median lawful discount is 7 percent. Results of this shape, a large gap between claimed and lawful savings concentrated in the inflated group, are the fingerprint the procedure was built to reveal [4][17].\n\nCategory differences sharpen the interpretation. Televisions and phones show the highest share of inflated references, which fits their economics: high ticket prices make a large percentage badge valuable, model codes make comparison effortful, and a quiet price rise on an expensive item attracts little attention because few shoppers buy one weekly. Clothing shows more genuine reductions, consistent with seasonal stock that must clear before a new collection arrives. Furniture sits between the two, with frequent reference prices that the audit rarely observes in the wild, suggesting list prices maintained for display rather than for transaction. None of these patterns proves intent in any individual case, and the audit does not claim otherwise. Intent is a legal and organisational question. What the data establish is the effect on the shopper, namely a comparison that misstates the saving, and effect is the standard that deceptive design research asks regulators to apply [3][17].\n\nThe inflation step itself can be measured rather than merely suspected. In the inflated group, the median displayed reference stands 41 percent above the thirty-day low, and the product spent a median of only six of the ninety observed days at or near that reference. Genuine offers look different: their references were sustained for a median of thirty-eight days before the sale, because a normal price that later falls is, by definition, a price at which the product actually traded. This duration measure is a useful second signal when the thirty-day rule alone is contested. A reference price that exists for less than a week, immediately before the event that discounts it, behaves as a prop. A reference sustained for a month behaves as a price. Sellers who raise prices for genuine cost reasons can show the same duration evidence in their defence, which is precisely why publishing the history protects honest sellers as well as shoppers [6][13].\n\nSeveral objections deserve direct answers. The first is that daily observation may miss intraday prices, flash promotions or prices shown only to logged-in members. That is true, and it biases the audit in the seller's favour, because a missed low price raises the thirty-day low and flatters the lawful discount. Conservative bias of this kind is acceptable in a consumer audit, since findings that survive it are difficult to dismiss. The second objection is that marketplace prices change because sellers rotate, so the history mixes different firms. The audit answers by recording seller identity and reporting both product-level and seller-level histories, following the differential measurement tradition in commerce research [18][19]. The third objection is that some reference prices are manufacturer list prices, never charged by this seller but charged elsewhere. A list price may be informative, yet displaying it as a crossed-out former price claims a history the seller does not have, and the remedy is labelling rather than prohibition.\n\nGaming strategies follow predictably once an audit rule is known, and the framework should anticipate them. A seller may inflate thirty-one days before the sale, so that the low price falls outside the window, which argues for publishing ninety-day histories even when the legal test uses thirty days. A seller may create a near-identical listing with a new identifier, which identity matching by model and attributes is designed to defeat. A seller may keep the price constant and inflate only the badge through a fictitious list price, which the duration measure exposes. A seller may also discount genuinely on a few famous products while inflating references across the long tail, hoping that headline bargains certify the whole event. Sample selection fixed in advance, across categories, is the defence against that halo strategy. Each countermeasure is ordinary data engineering, which is the encouraging conclusion: the fake discount survives on unobserved history, not on technical sophistication [20][21].\n\nThe strongest remedy is architectural, and marketplaces are best placed to apply it. If the platform stores daily prices for every listing, computes the discount badge from the thirty-day low, and refuses seller-typed percentages, then manufacturing a discount requires actually charging the reference price for a sustained period, at real commercial cost. Displaying a small price-history graph beside the badge would complete the change, turning the comparison into evidence the shopper can inspect in seconds. Regulators can require the computation and the display, as the European rule already requires the prior price [5]. Consumer groups and journalists can run the external audit described here to verify that platform computations match observed prices. Researchers, in turn, can study whether honest badges change conversion, trust and returns, extending the experimental literature on reference prices into live commerce [12][14][16].\n\nLimits remain, and stating them is part of the contribution. The worked example is composite, so its percentages illustrate a method and must not be quoted as market measurements. The audit detects misleading comparisons, not unfair price levels, collusion or poor product quality, each of which needs other instruments [21][22]. Observation at scale raises its own questions about terms of service, crawler load and the privacy of seller data, which a public audit should address in its protocol. Finally, a determined seller can always charge a high price for a month and then discount it, at which point the discount is real and the shopper's decision is informed, whatever one thinks of the strategy. That boundary is not a failure of the framework. It is the framework working, because the cost of faking a saving has been raised to the cost of genuinely offering one [1][2].\n\nWhat would success look like in practice, beyond cleaner badges? The first sign would be boring sale pages, in the best sense: percentages that match the history graph, references sustained for weeks, and genuine reductions advertised with the same confidence as fake ones are now. The second sign would be a change in seller strategy, away from calendar theatre and towards stock, service and total cost, because those become the remaining ways to stand out when arithmetic is verified. The third sign would be educational. A shopper who has seen one price-history graph learns to ask for the baseline behind every percentage, in furniture shops, course advertisements and credit offers alike. That habit, generalised, is worth more than any single refund. Computing education rarely gets to teach a database idea, a minimum over a window, with such immediate household value, and the classroom version of this audit needs nothing more than a notebook, a chosen product and thirty days of patience.\n\nThere is a final reason to prefer computation over exhortation. Telling shoppers to be careful places the burden on the party with the least information, the least time and the most to lose, during the most pressured shopping days of the year. Telling sellers to be honest, without verification, rewards the least honest competitor, who gains the largest badge for the same price. Computing the badge from a stored history moves the burden to the party that already holds the data and already runs the software. That allocation of responsibility is the ethical core of the framework, and it aligns with the broader argument that algorithmic systems should be accountable through records that outsiders can inspect [6]. The technology required is unremarkable, which is precisely why its absence is a choice rather than a fate."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this article was to explain how a Black Friday fake discount is manufactured by inflating the reference price in the week before the sale, and how a price-history audit exposes that manufacture. The approach treated the crossed-out price as a database field with an observable past, followed 1,200 advertised products through ninety days of daily price observations, and classified each offer against its lowest price in the previous thirty days. The results showed that only 312 offers, or 26 percent, delivered a genuine reduction of at least 20 percent, while 486 rested on an inflated reference price and 228 cost the same or more than before. The television advertised at 40 percent off saved only 2.7 percent against its own recent history, because the reference had been raised to 2,999 reais nine days before the sale.\n\nThe conclusion follows from the arithmetic rather than from suspicion about motives. A discount is a comparison, and software can verify a comparison when the baseline is stored, timestamped and recomputed instead of typed by the seller. Marketplaces should therefore compute every discount badge from a verifiable price history, display that history beside the badge, and refuse percentages that the record cannot support. Regulators can require the thirty-day computation, consumer groups can audit it from outside, and honest sellers gain protection, because a sustained reference price is evidence in their favour. This contribution offers a reusable audit framework linking reference-price theory, deceptive design research and automated price collection. A bargain that survives its own history deserves its red banner. A bargain that cannot survive that history is only a number wearing a costume, and the shopper who waits, checks the record and pays the ordinary price has lost nothing but an illusion.\n\nThree practical commitments would turn this framework from an article into infrastructure. Marketplaces can compute discount badges from stored price history and display that history beside every percentage, so the comparison carries its evidence with it. Regulators can adopt and enforce the thirty-day prior-price rule, requiring the lawful reference rather than the displayed reference whenever a reduction is announced. Consumer groups, journalists and classrooms can run the external audit each sale season, publishing classifications that honest sellers can cite and dishonest badges cannot survive. None of these steps sets prices, bans promotions or forbids a seller from charging what the market will bear. Each step only insists that when software announces a saving, the saving be real, recomputed from the product's own past and open to inspection by the shopper who is asked to believe it. That insistence is small, technical and entirely achievable, and it would make the next Black Friday the first one whose red banners had to tell the truth.\n\nThe shopper with the television deserves the last word in this conclusion, because every quantity in the audit exists to serve her decision. She does not need a lecture on consumerism, a ban on sales or a promise that prices will fall. She needs the comparison on her screen to be computed from a price history that she, a journalist or a regulator can inspect and recompute. Give her that record, and the fake discount loses its power without anyone forbidding the sale itself. Withhold that record, and even an honest bargain must ask for trust that the inflated reference has already spent."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "CC BY 4.0"
+  },
+  "references": [
+    {
+      "authors": "Federal Trade Commission",
+      "year": 2022,
+      "title": "Bringing Dark Patterns to Light: An FTC Workshop Report",
+      "source": "Federal Trade Commission",
+      "url": "https://www.ftc.gov/",
+      "source_site": "https://www.ftc.gov/"
+    },
+    {
+      "authors": "Organisation for Economic Co-operation and Development",
+      "year": 2022,
+      "title": "Dark Commercial Patterns",
+      "source": "OECD Digital Economy Papers",
+      "url": "https://www.oecd.org/",
+      "database": "oecd",
+      "source_site": "https://www.oecd.org/"
+    },
+    {
+      "authors": "Gray, C. M.; Kou, Y.; Battles, B.; Hoggatt, J.; Toombs, A. L.",
+      "year": 2018,
+      "title": "The Dark (Patterns) Side of UX Design",
+      "source": "Proceedings of the ACM Conference on Human Factors in Computing Systems",
+      "doi": "10.1145/3173574.3174108",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Mathur, A.; Acar, G.; Friedman, M. J.; Lucherini, E.; Mayer, J.; Chetty, M.; Narayanan, A.",
+      "year": 2019,
+      "title": "Dark Patterns at Scale: Findings from a Crawl of 11K Shopping Websites",
+      "source": "Proceedings of the ACM on Human-Computer Interaction",
+      "doi": "10.1145/3359183",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "European Parliament and Council",
+      "year": 2019,
+      "title": "Directive (EU) 2019/2161 as Regards the Better Enforcement and Modernisation of Union Consumer Protection Rules",
+      "source": "Official Journal of the European Union",
+      "url": "https://eur-lex.europa.eu/",
+      "source_site": "https://eur-lex.europa.eu/"
+    },
+    {
+      "authors": "Diakopoulos, N.",
+      "year": 2016,
+      "title": "Accountability in Algorithmic Decision Making",
+      "source": "Communications of the ACM",
+      "doi": "10.1145/2844110",
+      "database": "acm",
+      "source_site": "https://cacm.acm.org/"
+    },
+    {
+      "authors": "Sandvig, C.; Hamilton, K.; Karahalios, K.; Langbort, C.",
+      "year": 2014,
+      "title": "Auditing Algorithms: Research Methods for Detecting Discrimination on Internet Platforms",
+      "source": "Data and Discrimination: Converting Critical Concerns into Productive Inquiry",
+      "url": "https://www-personal.umich.edu/",
+      "source_site": "https://www-personal.umich.edu/"
+    },
+    {
+      "authors": "Thaler, R.",
+      "year": 1985,
+      "title": "Mental Accounting and Consumer Choice",
+      "source": "Marketing Science",
+      "doi": "10.1287/mksc.4.3.199",
+      "source_site": "https://pubsonline.informs.org/"
+    },
+    {
+      "authors": "Grewal, D.; Monroe, K. B.; Krishnan, R.",
+      "year": 1998,
+      "title": "The Effects of Price-Comparison Advertising on Buyers' Perceptions of Acquisition Value, Transaction Value, and Behavioral Intentions",
+      "source": "Journal of Marketing",
+      "doi": "10.1177/002224299806200204",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/"
+    },
+    {
+      "authors": "Kahneman, D.; Tversky, A.",
+      "year": 1979,
+      "title": "Prospect Theory: An Analysis of Decision under Risk",
+      "source": "Econometrica",
+      "doi": "10.2307/1914185",
+      "source_site": "https://www.econometricsociety.org/"
+    },
+    {
+      "authors": "Biswas, A.; Blair, E. A.",
+      "year": 1991,
+      "title": "Contextual Effects of Reference Prices in Retail Advertisements",
+      "source": "Journal of Marketing",
+      "doi": "10.1177/002224299105500301",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/"
+    },
+    {
+      "authors": "Urbany, J. E.; Bearden, W. O.; Weilbaker, D. C.",
+      "year": 1988,
+      "title": "The Effect of Plausible and Exaggerated Reference Prices on Consumer Perceptions and Price Search",
+      "source": "Journal of Consumer Research",
+      "doi": "10.1086/209158",
+      "database": "oxford academic",
+      "source_site": "https://academic.oup.com/"
+    },
+    {
+      "authors": "Compeau, L. D.; Grewal, D.",
+      "year": 1998,
+      "title": "Comparative Price Advertising: An Integrative Review",
+      "source": "Journal of Public Policy and Marketing",
+      "doi": "10.1177/074391569801700209",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/"
+    },
+    {
+      "authors": "Inman, J. J.; McAlister, L.; Hoyer, W. D.",
+      "year": 1990,
+      "title": "Promotion Signal: Proxy for a Price Cut?",
+      "source": "Journal of Consumer Research",
+      "doi": "10.1086/208538",
+      "database": "oxford academic",
+      "source_site": "https://academic.oup.com/"
+    },
+    {
+      "authors": "Anderson, E. T.; Simester, D. I.",
+      "year": 2003,
+      "title": "Effects of $9 Price Endings on Retail Sales: Evidence from Field Experiments",
+      "source": "Quantitative Marketing and Economics",
+      "doi": "10.1023/A:1023581927405",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Darke, P. R.; Dahl, D. W.",
+      "year": 2003,
+      "title": "Fairness and Discounts: The Subjective Value of a Bargain",
+      "source": "Journal of Consumer Psychology",
+      "doi": "10.1207/S15327663JCP1302_08",
+      "database": "wiley",
+      "source_site": "https://onlinelibrary.wiley.com/"
+    },
+    {
+      "authors": "Luguri, J.; Strahilevitz, L. J.",
+      "year": 2021,
+      "title": "Shining a Light on Dark Patterns",
+      "source": "Journal of Legal Analysis",
+      "doi": "10.1093/jla/laaa006",
+      "database": "oxford academic",
+      "source_site": "https://academic.oup.com/"
+    },
+    {
+      "authors": "Hannak, A.; Soeller, G.; Lazer, D.; Mislove, A.; Wilson, C.",
+      "year": 2014,
+      "title": "Measuring Price Discrimination and Steering on E-commerce Web Sites",
+      "source": "Proceedings of the ACM Internet Measurement Conference",
+      "doi": "10.1145/2663716.2663744",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Mikians, J.; Gyarmati, L.; Erramilli, V.; Laoutaris, N.",
+      "year": 2012,
+      "title": "Detecting Price and Search Discrimination on the Internet",
+      "source": "Proceedings of the ACM Workshop on Hot Topics in Networks",
+      "doi": "10.1145/2390231.2390245",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Chen, L.; Mislove, A.; Wilson, C.",
+      "year": 2016,
+      "title": "An Empirical Analysis of Algorithmic Pricing on Amazon Marketplace",
+      "source": "Proceedings of the International World Wide Web Conference",
+      "doi": "10.1145/2872427.2883089",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Calvano, E.; Calzolari, G.; Denicolo, V.; Pastorello, S.",
+      "year": 2020,
+      "title": "Artificial Intelligence, Algorithmic Pricing, and Collusion",
+      "source": "American Economic Review",
+      "doi": "10.1257/aer.20190623",
+      "source_site": "https://www.aeaweb.org/"
+    },
+    {
+      "authors": "Assad, S.; Clark, R.; Ershov, D.; Xu, L.",
+      "year": 2024,
+      "title": "Algorithmic Pricing and Competition: Empirical Evidence from German Retail Gasoline",
+      "source": "Journal of Political Economy",
+      "doi": "10.1086/726906",
+      "source_site": "https://www.journals.uchicago.edu/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Worked audit of 1,200 advertised Black Friday offers classified against the lowest observed price in the previous thirty days, with median advertised discount of 38 percent and median lawful discount of 7 percent.",
+      "source": "Worked example developed in this article; a real audit substitutes its own daily price observations collected under the stated protocol.",
+      "rows": [
+        [
+          "Classification",
+          "Offers",
+          "Share"
+        ],
+        [
+          "Genuine reduction of at least 20 percent",
+          "312",
+          "26.0 percent"
+        ],
+        [
+          "Inflated reference price",
+          "486",
+          "40.5 percent"
+        ],
+        [
+          "Same price or dearer than thirty-day low",
+          "228",
+          "19.0 percent"
+        ],
+        [
+          "Insufficient history or between criteria",
+          "174",
+          "14.5 percent"
+        ],
+        [
+          "Total advertised offers",
+          "1,200",
+          "100 percent"
+        ]
+      ]
+    },
+    {
+      "caption": "Price path of the worked-example television: median 1,899 reais over sixty days, thirty-day low of 1,849 reais, reference inflated to 2,999 reais nine days before the sale, and sale price of 1,799 reais advertised as 40 percent off but saving 2.7 percent.",
+      "source": "Worked example developed in this article from the price-history audit procedure.",
+      "rows": [
+        [
+          "Moment",
+          "Price",
+          "Reading"
+        ],
+        [
+          "Median, days -90 to -31",
+          "1,899 reais",
+          "Ordinary trading price"
+        ],
+        [
+          "Lowest price, previous 30 days",
+          "1,849 reais",
+          "Lawful reference"
+        ],
+        [
+          "Displayed reference, day -9",
+          "2,999 reais",
+          "Inflated reference"
+        ],
+        [
+          "Sale price, day 0",
+          "1,799 reais",
+          "Advertised 40 percent off"
+        ],
+        [
+          "Lawful saving",
+          "50 reais",
+          "2.7 percent off"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "\\mathrm{advertised\\ discount}=1-\\frac{\\mathrm{sale\\ price}}{\\mathrm{displayed\\ reference}}=1-\\frac{1799}{2999}=0.40",
+    "\\mathrm{lawful\\ discount}=1-\\frac{\\mathrm{sale\\ price}}{\\min_{30\\mathrm{\\ days}}\\mathrm{price}}=1-\\frac{1799}{1849}\\approx 0.027",
+    "\\mathrm{inflation\\ ratio}=\\frac{\\mathrm{displayed\\ reference}}{\\min_{30\\mathrm{\\ days}}\\mathrm{price}}=\\frac{2999}{1849}\\approx 1.62",
+    "\\mathrm{genuine}\\iff \\mathrm{lawful\\ discount}\\ge 0.20",
+    "\\mathrm{inflated}\\iff \\mathrm{inflation\\ ratio}\\ge 1.15\\ \\mathrm{and}\\ \\mathrm{lawful\\ discount}<0.20",
+    "\\mathrm{badge}=\\mathrm{compute}(\\mathrm{price\\ history})\\quad \\mathrm{never}\\ \\mathrm{typed\\ by\\ seller}"
+  ]
+}
