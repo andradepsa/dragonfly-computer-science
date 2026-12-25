@@ -1,0 +1,449 @@
+{
+  "slug": "nitrate-well-water-corral-baby-formula-software-refusal",
+  "title": "Nitrate in Well Water near a Corral and the Risk to a Baby: Dose Accounting and the Software Refusal Rule",
+  "language": "en",
+  "article_type": "theoretical",
+  "discipline": "Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-25T22:01:05Z",
+  "bncc": "EM13CNT104",
+  "classification": [
+    "Nitrate",
+    "Well Water",
+    "Corral",
+    "Baby Formula",
+    "Methaemoglobinaemia"
+  ],
+  "abstract": "This article has a clear objective: to explain how nitrate in well water near a corral becomes a risk to a baby fed with formula, and what household water software must prove before it may label that water safe for preparing a bottle. A composite farm well 25 metres downslope from a corral, a printed result of 68 milligrams per litre as nitrate and a baby of 5 kilograms drinking 0.8 litres of formula a day supply the worked example. The approach separates the nitrogen source, the path through soil and groundwater, the sample and its units, the dose arithmetic and the permission to prepare formula, then follows one well record through versioned checks and refusal rules. Findings are concrete. The composite result equals about 15.4 milligrams per litre as nitrogen, above the printed reference values of 50 as nitrate and 10 as nitrogen, and the daily dose reaches about 10.9 milligrams per kilogram, roughly three times the printed acceptable daily intake of 3.7. Boiling makes the concentration worse, not better. Therefore the contribution is an original protocol, a new framework that normalises results to both unit conventions, hashes the sample chain, expires evidence after rain, and refuses the safe-for-formula label when proof is missing or contradictory. The conclusion is that safe bottle water is a software property as much as a chemistry property, earned by evidence and refusal rather than by clear appearance, good taste or a well that served adults for years",
+  "keywords": [
+    "nitrate",
+    "well water",
+    "corral",
+    "baby formula",
+    "methaemoglobinaemia",
+    "refusal rule"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The well behind the farmhouse has served the family for years. The water comes up cold and clear. It makes good coffee, it fills the kettle without scale, and nobody in the house has ever felt ill from drinking it. Then a baby arrives, formula powder is measured into a bottle, and the same water that suited adults for decades is asked a different question. A few metres upslope stands the corral, where cattle gather every evening and manure accumulates in the soil. Rain washes through that soil, and what rain carries downward does not announce itself by colour, smell or taste.\n\nThe attractive version of the story sounds simple. Groundwater is filtered by the earth itself, a deep well is a clean well, and boiling is the universal remedy for doubtful water. Each clause contains a fragment of truth and a dangerous conclusion. Soil and rock do slow and transform many contaminants, yet nitrate, the oxidised form of nitrogen from manure, fertiliser and septic waste, travels with groundwater almost as faithfully as the water itself. Depth helps only when the well casing, the grout seal and the geology actually separate the screen from shallow recharge. Boiling kills microbes, but nitrate does not evaporate with steam, so a boiled litre can hold more nitrate per glass than the litre that entered the pot.\n\nThe baby changes the arithmetic, not just the sentiment. An adult drinking two litres a day spreads that intake over perhaps seventy kilograms of body mass. A small baby fed entirely on reconstituted formula may take in most of a litre a day spread over five kilograms, so the dose per kilogram is many times larger from the same tap. Young infants also carry foetal haemoglobin, which is more easily oxidised, and their enzyme systems for reversing that oxidation are still immature. The classic clinical picture, recognised since the 1940s in infants fed formula made with nitrate rich well water, is a blue grey discolouration that does not respond to oxygen, because the blood pigment itself has been converted into a form that cannot carry oxygen properly [1][2].\n\nThis article treats that scene as a computing problem with a chemical core. A household application, a clinic tablet or a rural water registry may be asked a deceptively small question: may this well water be used to prepare this baby's bottle today? Answering yes from a single number typed into a form is easy and irresponsible. The number may be expressed as nitrate or as nitrogen, two conventions that differ by a factor of about 4.43. The sample may predate the rainy season. The laboratory sheet may belong to a neighbouring well. The treatment unit on the kitchen counter may remove hardness and chlorine while leaving nitrate untouched. Software that cannot detect those distinctions should not be allowed to pronounce the word safe.\n\nThe argument proceeds in four moves. First, the theoretical background explains where nitrate comes from, how it reaches a well near a corral, what it does inside a young infant, and which printed reference values a program may compare against. Second, the approach defines a record for one well, one sample chain, one baby and one permission decision, with every input named and versioned. Third, the development follows a composite farm through dose accounting, unit conversion, seasonal retesting, treatment verification and refusal, including the failures that ordinary forms accept silently. Finally, the conclusion states the contribution plainly: a refusal protocol in which the safe-for-formula label is a protected transition, granted only when evidence passes every gate, and withheld with a named reason and a route back whenever proof is absent, stale or contradictory.\n\nNothing here requires a real farm, a real baby or a real laboratory. The worked example is composite, its numbers are printed in the text, and every calculation can be repeated with pencil and paper. That restraint is deliberate. A protocol that protects infants must first protect its own reasoning from anecdote, because the family at the kitchen counter will trust the screen exactly when they have no independent way to check it. Clarity of water is not evidence. Long use by adults is not evidence. A green tick inherited from last year's test is not evidence. Evidence is a current sample, in stated units, from this well, compared with a stated reference, for this baby, today.\n\nThe stakes justify the strictness. Methaemoglobinaemia in a young infant can progress from fretfulness and poor feeding to obvious cyanosis and respiratory distress, and caregivers may first notice only that the baby looks grey in ordinary light. Emergency treatment exists, but it begins after harm has started and after a frightened journey to care. Prevention, by contrast, is mundane: a tested source, a current result, a correct unit and a bottle made with water that earned its label. Software sits exactly at that mundane point of prevention, in the kitchen, at the clinic desk and in the rural registry, where a well designed refusal can redirect a family before the first dangerous bottle rather than explain the last one. That preventive position, upstream of the clinic, is what makes a small permission rule worth an entire article."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Nitrogen is indispensable and mobile. Plants need it, animals excrete it, and microbes transform it through a cycle of chemical forms whose behaviour in soil and water differs sharply [3][4]. In a corral, urine and manure deposit urea and organic nitrogen on a small area, day after day, at concentrations far above what pasture plants can absorb. Soil microbes convert that nitrogen first to ammonium, which clings somewhat to soil particles, and then, where oxygen is present, to nitrate. Nitrate carries a negative charge, soil particles are also predominantly negative, and so nitrate is poorly retained. It moves downward with percolating rain and sideways with groundwater, a dissolved passenger rather than a filtered particle [5][6].\n\nThat mobility explains the geography of the problem. Studies of groundwater across agricultural regions repeatedly find nitrate as the most widespread chemical contaminant of rural wells, with concentrations shaped by fertiliser and manure loading, soil drainage, depth to water, well construction and distance from sources such as corrals, septic systems and fertilised fields [7][8][9]. A well downslope from a corral, screened in shallow sand or fractured rock, with a cracked apron that lets surface runoff run straight down the casing, is not protected by the mere fact of being a well. Conversely, a properly sealed well drawing from a confined aquifer may stay low in nitrate beside the same corral. The decisive variables are source, path and construction, which is precisely why software must record all three instead of storing a single reassuring adjective.\n\nInside the body, nitrate itself is comparatively benign at ordinary dietary levels, and vegetables contribute much of the normal intake. The danger begins with reduction to nitrite. Bacteria in the mouth and gut, and especially bacteria growing in a stored bottle of formula, can convert nitrate to nitrite. Nitrite oxidises the iron in haemoglobin from the ferrous state that binds oxygen to the ferric state that does not, producing methaemoglobin. When a substantial fraction of haemoglobin is converted, tissues receive less oxygen even though the lungs work normally, and the skin and lips take on the blue grey colour that gave the condition its old name of blue baby syndrome [10][11][12]. Young infants are the vulnerable group for three converging reasons: they consume more water per kilogram than anyone else in the house, their foetal haemoglobin oxidises more readily, and the enzyme that reduces methaemoglobin back to haemoglobin is present at lower activity in the first months of life. Gastrointestinal illness, which increases nitrite formation and fluid intake, can push a borderline exposure into a clinical emergency.\n\nThe historical record is unambiguous about the well water route. Cases in the 1940s linked cyanosis in formula fed infants to nitrate in well water, and later surveys of the literature confirmed the pattern while also showing that cases cluster where private wells escape the routine monitoring applied to public supplies [1][2]. Reviews since then have kept the infant endpoint at the centre of nitrate regulation, even while research continues on other possible associations at lower levels, because the methaemoglobinaemia mechanism is established, the susceptible group is identifiable, and the exposure is preventable [10][13][14]. A program does not need to settle every open research question. It needs to respect the settled one.\n\nReference values give that respect a numeric form. The World Health Organization guideline for nitrate in drinking water is 50 milligrams per litre expressed as nitrate, set to protect bottle fed infants against methaemoglobinaemia [15]. The United States Environmental Protection Agency maximum contaminant level is 10 milligrams per litre expressed as nitrogen, which converts to about 44 milligrams per litre as nitrate, because a nitrate ion weighs about 62 units of which nitrogen contributes 14 [16]. The acceptable daily intake used in food safety assessment is 3.7 milligrams per kilogram of body mass per day as nitrate [17]. Toxicological profiles and clinical reviews explain the same physiology from the treatment side, including why oxygen alone fails and why removing the exposure is the first therapy [11][18]. These numbers are not interchangeable labels for one idea. A concentration limit, a dose limit and a clinical threshold answer different questions, and honest software keeps them in separate fields with separate sources.\n\nUnits deserve a paragraph of their own, because they are where careful families and careless forms part company. A laboratory may report nitrate as NO3, nitrate as N, or occasionally nitrite in either convention. The same water can therefore appear as 68, as 15.4, or as a much smaller nitrite figure, and all three reports can be correct. A form that stores the digits without the convention stores a trap. Comparing 15.4 against a limit of 50 produces false comfort; comparing 68 against a limit of 10 produces false alarm. Neither error is a chemistry error. Both are data modelling errors, and both are preventable by a type system that refuses a bare number where a quantity with a unit and a basis is required.\n\nTreatment theory completes the background. Boiling, chlorination and ordinary carbon filtration address microbes, taste and some organic chemicals, not dissolved nitrate. Processes that do remove nitrate include ion exchange with a nitrate selective resin, reverse osmosis and distillation, each with maintenance conditions that determine whether removal continues or quietly stops [19][20]. Blending with a low nitrate source dilutes concentration arithmetically, provided both sources are measured. Moving the corral, fencing cattle away from the wellhead, repairing the apron and seal, and diverting runoff attack the source and the path, but their effect appears in later samples, not in today's bottle. Hydrogeology texts make the same point at aquifer scale: protection is a property of the whole system of source, soil, rock, well construction and pumping, never of the water's appearance [21][22].\n\nSoftware safety theory supplies the final strand. Systems thinking about safety warns against treating a component test as proof that the whole system is safe, and against allowing operational pressure to normalise deviance from a known rule [23]. The classic protection principles of complete mediation and fail safe defaults say that every access to a protected operation should be checked, and that failure should leave the system in the safer state [24]. Human error research shows how slips and mistaken assumptions, not malice, produce most field failures, so interfaces must make the dangerous entry hard and the safe entry easy [25]. Reproducible computing practice adds that inputs, code version and reference values must travel with the result, so another person can recompute the decision later [26][27]. Risk management standards frame the same discipline organisationally: identify, evaluate, treat, monitor and review, with the record kept current [28]. The protocol below is those principles applied to one bottle.\n\nOne more theoretical distinction matters before the design begins: the difference between a screening result and a decision grade result. Colour comparison strips and home kits can warn that nitrate is present and can motivate proper sampling, yet their reading depends on timing, lighting, strip age and the eye of the reader. A laboratory analysis with stated method, detection limit and uncertainty supports a permission decision in a way a strip cannot. The record therefore grades evidence by method. Screening results may trigger refusal and retesting, since caution needs little proof, but they may never by themselves grant the safe label, since permission needs strong proof. Asymmetry of that kind, easy to refuse and hard to approve, is the signature of a system that knows which error it fears."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach begins by refusing to model safe water as a property of a well. Safety for formula preparation is a relation among five things at a moment in time: this well, this sample, this baby, this preparation method and this date. Change any one of them and the previous answer expires. The record therefore contains five blocks. The well block names construction, depth, casing and seal condition, distance and elevation relative to the corral and other nitrogen sources, and the date of the last sanitary inspection. The sample block names who collected the water, from which tap, after how much flushing, in what container, on what date, with what weather in the preceding days, and which laboratory reported which analyte in which unit convention. The baby block names mass, age in weeks, daily formula volume and any current gastrointestinal illness, entered by the caregiver or clinic and never inferred. The preparation block names boiling, treatment device and its maintenance state, storage time of prepared bottles and any blending source. The decision block stores the reference values used, their sources, the software version, the computed dose and the verdict with its reasons.\n\nEvery quantity enters as a typed value. Concentration fields require a basis, as nitrate or as nitrogen, chosen from a list and displayed beside the digits wherever the digits appear. The program converts internally to both conventions using the factor 4.43, derived from molar masses 62 and 14, and prints both in the record so a human can spot a transcription slip. A result typed as 68 with basis as nitrogen is not rejected as impossible, since such water exists near heavy sources, but it triggers a confirmation screen that restates the equivalent 301 as nitrate and asks whether the laboratory sheet really says that. Confirmation is not decoration. It is the moment where the most consequential data entry error in this domain can still be caught by the person holding the paper.\n\nDose accounting follows from printed inputs only. Daily intake in milligrams equals concentration in milligrams per litre multiplied by formula volume in litres per day. Dose per kilogram equals daily intake divided by baby mass. The program computes that dose in both conventions, compares concentration against the concentration references and dose against the acceptable daily intake, and reports each comparison separately rather than merging them into one score. A water can pass a concentration guideline and still deserve caution for a very small baby drinking a large volume, and a water can fail concentration while an older, heavier infant's dose looks moderate. Separate comparisons preserve that information. Merged scores destroy it, and destroyed information cannot be recovered at the kitchen counter.\n\nEvidence carries an expiry date, because nitrate in a shallow well is a seasonal variable. Recharge after heavy rain can flush accumulated nitrate from corral soil into groundwater within days or weeks, while a dry season sample can flatter the same well. The protocol therefore expires a sample after a fixed interval, after a defined heavy rain event, after any change to corral position, well construction or treatment device, and at the turn of the season, whichever comes first. Expiry does not declare the water dangerous. It declares the evidence insufficient, which for a protected transition is enough to withhold the label and request a new sample. That distinction, between proven unsafe and not proven safe, is the moral centre of the design. Adults may choose to drink on insufficient evidence. Software may not choose that for a baby.\n\nThe permission rule is a conjunction of gates. The sample must be current, from this well, with an unbroken chain from tap to laboratory. The unit basis must be explicit and confirmed. Concentration must sit at or below the printed reference with a margin that accounts for laboratory uncertainty, rather than exactly on the line. Dose for this baby must sit at or below the acceptable intake, again with margin. Treatment, if relied upon, must be of a type that removes nitrate, with maintenance current and a post treatment sample proving performance at the tap used for bottles. Preparation must avoid prolonged storage of made up formula, since bacterial growth in a standing bottle increases nitrite formation. If every gate passes, the label safe for formula preparation may be shown, together with the sample date, both unit conventions, the dose and the expiry. If any gate fails, the program refuses, names the failing gate in plain language, and states the route back: retest, use a verified low nitrate source, install and prove treatment, or seek clinic advice.\n\nTwo further design choices protect the record itself. First, the decision is hashed together with its inputs, reference values and software version, so later editing of a concentration or a date invalidates the stored verdict instead of silently inheriting it [26][29]. Second, overrides are structurally limited. A caregiver may record that they used the water despite refusal, because honest records matter for later clinical care, but that entry is labelled as use against advice and can never rewrite the verdict into approval. The distinction mirrors fail safe design in other domains: the system may document a human decision, but it must not launder that decision into its own endorsement [23][24].\n\nFinally, the approach specifies what the program must never do. It must never diagnose methaemoglobinaemia or reassure a caregiver about a blue, lethargic or breathless baby; those symptoms demand urgent medical care, and the screen must say so without hedging. It must never recommend diluting formula powder below the manufacturer's instructions, which trades one danger for another. It must never present boiling as nitrate treatment. It must never average a high sample with older low samples to manufacture a pass. And it must never hide the reference values behind a traffic light, because a family that can see 68 against 50, and 15.4 against 10, understands the refusal in a way no coloured dot can teach.\n\nImplementation follows the same restraint. The decision function is small, deterministic and testable: typed inputs in, gate results and verdict out, with no hidden state and no learned model adjusting thresholds in the background. Unit tests cover the conversion factor in both directions, boundary values exactly on each reference, expired samples, missing basis, overdue treatment and the blend arithmetic. Property tests assert that raising concentration never turns a refusal into approval, that ageing a sample never improves a verdict, and that removing evidence never grants permission. Those monotonicity properties, stated plainly, catch whole families of coding error before a family ever sees the screen. A safety rule that cannot be tested in an afternoon is too complicated for the kitchen it claims to protect."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "Consider the composite farm in detail. The well is 18 metres deep, cased to 9 metres, with a concrete apron cracked at one corner. The corral lies 25 metres away and about 2 metres higher, holding twelve cattle overnight. The baby weighs 5 kilograms, is seven weeks old, and takes 0.8 litres of formula a day. A laboratory sample collected after the first heavy rains reports nitrate at 68 milligrams per litre as nitrate. Converted, that is 68 divided by 4.43, about 15.4 milligrams per litre as nitrogen. Against the printed references, 68 exceeds 50 as nitrate and 15.4 exceeds 10 as nitrogen, so both conventions agree once the basis is explicit, as they must. The dose arithmetic is equally plain: 68 multiplied by 0.8 gives 54.4 milligrams a day, divided by 5 kilograms gives about 10.9 milligrams per kilogram per day, roughly 2.9 times the acceptable daily intake of 3.7. Three separate comparisons, concentration in two conventions and dose against intake, all point the same way. The refusal writes itself, and the screen can show every number that produced it.\n\nNow vary the story the way real households vary it. Suppose the same laboratory sheet had reported 15.4 as nitrogen and a tired parent typed 15.4 into a form whose hidden assumption was as nitrate. A naive program compares 15.4 with 50, shows green, and the baby drinks water at 68 as nitrate under a safe label. Nothing in the chemistry changed; only the data model failed. The typed quantity design prevents exactly this, because the basis travels with the digits and the conversion is performed by the program, printed in both conventions, and confirmed when the implied value is extreme. Unit errors of this kind are a known failure mode wherever two conventions coexist, and the factor here is large enough to turn a clear exceedance into apparent comfort. Defence costs one extra field and one confirmation screen. The alternative costs the entire purpose of the test.\n\nSeasonality supplies the second variation. A dry season sample from the same composite well reports 41 as nitrate, below the guideline, with a dose of about 6.6 milligrams per kilogram, still above the acceptable intake for this small baby. Even that flattering sample therefore refuses on dose grounds, a result a concentration only program would miss. After rain, the value rises to 68, and a later sample following corral cleaning and a wet month reaches 92. The range, 41 to 92, is the honest description of this well. Any design that stores the minimum, or averages the three into about 67 and calls the average the well, misrepresents a variable exposure as a fixed property. The protocol instead stores the series, expires each sample, and decides on the current one, while showing the history so the family and the clinic can see whether source control is working over time [7][9].\n\nBoiling supplies the third variation, and the most persistent folk remedy. If 1 litre at 68 is boiled down to 0.9 litres, the nitrate mass stays while the water volume falls, giving about 76 milligrams per litre. The water is microbiologically safer and chemically worse. A program that lists boiling under treatment for nitrate commits a category error with a confident interface. The preparation block therefore separates microbial safety from chemical safety, credits boiling only in the microbial column, and warns explicitly when a caregiver selects boiled well water as the answer to a nitrate refusal. The same separation applies to chlorination, jug filters and water softeners, none of which remove nitrate, however excellent they may be at their own tasks [19][20].\n\nTreatment that does work must still be proved at the tap. Suppose the family installs a reverse osmosis unit under the sink. A post treatment sample reports 6 as nitrate, the dose falls to about 1.0 milligram per kilogram, and every gate passes, provided the sample came from the treated tap, the membrane is within its service life and the storage tank has not sat stagnant. Six months later the maintenance date passes. Nothing visible changes, the water still tastes fine, and a program without expiry would keep showing the old green label. The protocol expires the treatment gate, refuses, and names the route back: service the unit and retest at the tap. Ion exchange tells the same story with resin exhaustion and regeneration. In each case the software contribution is memory with a deadline, applied to equipment whose failure mode is silence [23][25].\n\nBlending arithmetic shows why the record must name every source. Mixing equal volumes of well water at 68 with verified rainwater or municipal water at 4 gives 36 as nitrate, below the concentration guideline, with a dose near 5.8, still above the acceptable intake for the 5 kilogram baby. A three to one blend in favour of the low source gives 20 as nitrate and a dose near 3.2, which passes both comparisons with a small margin. The program can compute those blends, but only when both concentrations are current measurements, not hopes. Rainwater itself needs microbial care and a clean catchment, so the blend that solves nitrate must not reintroduce the microbial problem boiling was meant to solve. Separate columns, again, keep separate dangers visible instead of letting one remedy mask another.\n\nSource control operates on a longer clock and deserves its place in the discussion. Moving the corral further from and below the well, fencing cattle off the wellhead, repairing the apron and grout, diverting roof and yard runoff, and managing manure storage away from drainage lines all reduce loading and short circuit paths [5][21][22]. Their effect is real but delayed and uncertain in magnitude, so the protocol records them as interventions with dates and then demands new samples across a wet season before any label changes. That patience protects against the most human of errors: doing visible work, feeling the problem solved, and feeding the baby on the feeling. Groundwater does not respond to effort. It responds to loading, flow and time, and only sampling can say whether it has responded enough.\n\nThe discussion must also face the limits of the whole approach. A household program cannot sample water, cannot verify that the bottle labelled well tap truly came from that tap, and cannot follow the baby. Laboratory quality varies, test strips are screening tools rather than proof, and a single sample cannot characterise a fractured rock aquifer with fast preferential flow. Reference values themselves embed policy judgements about uncertainty and feasibility, and local regulation may set stricter or differently expressed limits that the record must adopt where they apply [15][16][28][30]. None of those limits argues for a weaker interface. They argue for exactly the humility the refusal rule encodes: show inputs, show references, expire evidence, separate comparisons, and withhold the strongest word, safe, until the proof in hand deserves it.\n\nThere is a wider pattern here that computing education can use. The corral, the well and the bottle form a small system in which a chemical cycle, a hydrogeological path, a physiological vulnerability, a unit convention and a software decision interact. Students who model only the arithmetic learn division. Students who model the gates learn why division is not enough. The case also teaches that refusal is a designed output, not a failure of the program. A system that can say no, with reasons and a route back, is more useful and more trustworthy than a system that always finds a way to say yes [24][26]. That lesson transfers to medicine dosing, food safety, environmental monitoring and every other domain where a screen mediates between a measurement and a vulnerable person.\n\nEquity belongs in the discussion as well. Private well users, often rural and often poorer, carry a monitoring burden that municipal customers never see, because no utility tests their tap for them [8][13]. Software that demands laboratory proof without helping families obtain it could become one more barrier, so the refusal screen should connect to concrete help: clinic and public health testing programmes, agricultural extension advice on corral siting, and clear interim guidance to use a verified low nitrate source for formula while proof is gathered. Refusal without a route back is abandonment. Refusal with numbers, reasons, interim protection and a retest path is care, expressed in the only language software speaks fluently: state, evidence and transition rules.\n\nA final variation tests the registry rather than the household. Imagine a rural health team reviewing two hundred well records before the rainy season. Sorted by verdict alone, the list hides everything that matters. Sorted by failing gate, it becomes a work plan: forty wells need samples, twelve need treatment service, nine sit above reference and need interim supply for formula, and the rest pass with expiry dates the team can schedule around. Aggregated without exposing family identities, the same records show whether corral relocation programmes actually lower concentrations across a district, season after season. The individual refusal and the public health map are two views of one disciplined record, and each makes the other more honest."
+    },
+    {
+      "title": "Conclusion",
+      "text": "Nitrate in well water near a corral is not a defect of taste or clarity. In the composite farm, a current sample of 68 milligrams per litre as nitrate, equal to about 15.4 as nitrogen, exceeds both printed concentration references, and the dose for a 5 kilogram baby drinking 0.8 litres of formula reaches about 10.9 milligrams per kilogram a day, roughly three times the acceptable intake. A dry season sample flatters the well and still fails on dose. Boiling concentrates what it cannot remove. Those calculations, from printed inputs, explain why long adult use and clear appearance cannot settle the question a bottle asks.\n\nThe contribution of this article is a protocol that treats the safe-for-formula label as a protected transition. The well record names source, path and construction. The sample chain names collector, tap, date, weather and laboratory, with units typed by basis and converted openly by the factor 4.43. Dose accounting compares concentration and intake separately, in both conventions, for this baby today. Evidence expires with time, rain, season and change. Treatment counts only when its type removes nitrate, its maintenance is current and a tap sample proves performance. Refusals name the failing gate and the route back, and no override can launder use against advice into approval.\n\nSafe bottle water is therefore a software property as much as a chemistry property. Chemistry says how manure nitrogen becomes mobile nitrate. Hydrogeology says how it reaches a shallow well downslope from a corral. Physiology says why a young infant, drinking more per kilogram with immature defences, bears the risk. Software contributes memory, arithmetic, mediation and refusal at the exact moment when reassurance is most desired and least earned. When the record can show a current sample, explicit units, passing concentration and dose, and proved treatment where treatment is claimed, the label may be granted with its expiry attached. Until then, the correct output is a refusal with reasons, interim protection and a retest path.\n\nThe wider lesson reaches any household, clinic or registry that mediates between a measurement and a vulnerable person. A number without a unit basis is a trap, a sample without a date is a rumour, and a green label without expiry is a promise nobody checked. Software cannot move a corral, seal a casing or mature an infant enzyme. What it can do, reliably and without embarrassment, is remember every source, recompute every dose, mediate every permission and refuse when the proof is absent. That combination of memory and refusal is the original framework this article contributes, a new approach to household water permission that extends fail safe design from industrial control to the farmhouse kitchen. It also leaves a clear research path: field studies can measure how often unit basis errors occur in real forms, how sample expiry intervals match seasonal nitrate swings in different aquifers, and whether refusal screens with named routes back increase retesting rather than discouraging families. Each question is empirical, each answer can tighten a gate or a deadline, and none requires weakening the central rule while evidence is gathered. Until those studies report, the conservative defaults stand, because the cost of a false refusal is inconvenience and a retest, while the cost of a false approval can be a baby who cannot carry oxygen. The well may keep serving the house in many ways. For the baby's bottle, it must first earn the word safe, in evidence, in the open, and again after the rain."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article; the worked example is composite and names no real farm, well, baby, caregiver or laboratory.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "CC BY 4.0"
+  },
+  "references": [
+    {
+      "authors": "Comly, H. H.",
+      "year": 1945,
+      "title": "Cyanosis in Infants Caused by Nitrates in Well Water",
+      "source": "Journal of the American Medical Association",
+      "url": "https://jamanetwork.com/",
+      "database": "pubmed",
+      "source_site": "https://jamanetwork.com/"
+    },
+    {
+      "authors": "Walton, G.",
+      "year": 1951,
+      "title": "Survey of Literature Relating to Infant Methemoglobinemia Due to Nitrate-Contaminated Water",
+      "source": "American Journal of Public Health",
+      "url": "https://ajph.aphapublications.org/",
+      "database": "pubmed",
+      "source_site": "https://ajph.aphapublications.org/"
+    },
+    {
+      "authors": "Galloway, J. N.; Townsend, A. R.; Erisman, J. W.; et al.",
+      "year": 2008,
+      "title": "Transformation of the Nitrogen Cycle: Recent Trends, Questions, and Potential Solutions",
+      "source": "Science",
+      "url": "https://www.science.org/",
+      "database": "science",
+      "source_site": "https://www.science.org/"
+    },
+    {
+      "authors": "Erisman, J. W.; Sutton, M. A.; Galloway, J.; Klimont, Z.; Winiwarter, W.",
+      "year": 2008,
+      "title": "How a Century of Ammonia Synthesis Changed the World",
+      "source": "Nature Geoscience",
+      "url": "https://www.nature.com/",
+      "database": "nature",
+      "source_site": "https://www.nature.com/"
+    },
+    {
+      "authors": "Addiscott, T. M.",
+      "year": 2005,
+      "title": "Nitrate, Agriculture and the Environment",
+      "source": "CABI Publishing",
+      "url": "https://www.cabi.org/",
+      "source_site": "https://www.cabi.org/"
+    },
+    {
+      "authors": "Di, H. J.; Cameron, K. C.",
+      "year": 2002,
+      "title": "Nitrate Leaching in Temperate Agroecosystems: Sources, Factors and Mitigating Strategies",
+      "source": "Nutrient Cycling in Agroecosystems",
+      "url": "https://link.springer.com/",
+      "database": "springer",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Spalding, R. F.; Exner, M. E.",
+      "year": 1993,
+      "title": "Occurrence of Nitrate in Groundwater: A Review",
+      "source": "Journal of Environmental Quality",
+      "url": "https://www.wiley.com/",
+      "database": "wiley",
+      "source_site": "https://www.wiley.com/"
+    },
+    {
+      "authors": "Nolan, B. T.; Hitt, K. J.",
+      "year": 2006,
+      "title": "Vulnerability of Shallow Groundwater and Drinking-Water Wells to Nitrate in the United States",
+      "source": "Environmental Science and Technology",
+      "url": "https://pubs.acs.org/",
+      "database": "acs publications",
+      "source_site": "https://pubs.acs.org/"
+    },
+    {
+      "authors": "Burow, K. R.; Nolan, B. T.; Rupert, M. G.; Dubrovsky, N. M.",
+      "year": 2010,
+      "title": "Nitrate in Groundwater of the United States, 1991 to 2003",
+      "source": "Environmental Science and Technology",
+      "url": "https://pubs.acs.org/",
+      "database": "acs publications",
+      "source_site": "https://pubs.acs.org/"
+    },
+    {
+      "authors": "Fewtrell, L.",
+      "year": 2004,
+      "title": "Drinking-Water Nitrate, Methemoglobinemia, and Global Burden of Disease: A Discussion",
+      "source": "Environmental Health Perspectives",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/",
+      "database": "pubmed",
+      "source_site": "https://pubmed.ncbi.nlm.nih.gov/"
+    },
+    {
+      "authors": "Wright, R. O.; Lewander, W. J.; Woolf, A. D.",
+      "year": 1999,
+      "title": "Methemoglobinemia: Etiology, Pharmacology, and Clinical Management",
+      "source": "Annals of Emergency Medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/",
+      "database": "pubmed",
+      "source_site": "https://pubmed.ncbi.nlm.nih.gov/"
+    },
+    {
+      "authors": "International Agency for Research on Cancer",
+      "year": 2010,
+      "title": "Ingested Nitrate and Nitrite, and Cyanobacterial Peptide Toxins",
+      "source": "IARC Monographs on the Evaluation of Carcinogenic Risks to Humans",
+      "url": "https://www.iarc.who.int/",
+      "database": "pubmed",
+      "source_site": "https://www.iarc.who.int/"
+    },
+    {
+      "authors": "Ward, M. H.; Jones, R. R.; Brender, J. D.; et al.",
+      "year": 2018,
+      "title": "Drinking Water Nitrate and Human Health: An Updated Review",
+      "source": "International Journal of Environmental Research and Public Health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/",
+      "database": "pubmed",
+      "source_site": "https://pubmed.ncbi.nlm.nih.gov/"
+    },
+    {
+      "authors": "Manassaram, D. M.; Backer, L. C.; Moll, D. M.",
+      "year": 2006,
+      "title": "A Review of Nitrate in Drinking Water: Maternal Exposure and Adverse Reproductive and Developmental Outcomes",
+      "source": "Environmental Health Perspectives",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/",
+      "database": "pubmed",
+      "source_site": "https://pubmed.ncbi.nlm.nih.gov/"
+    },
+    {
+      "authors": "World Health Organization",
+      "year": 2022,
+      "title": "Guidelines for Drinking-Water Quality",
+      "source": "World Health Organization",
+      "url": "https://www.who.int/",
+      "database": "world health organization",
+      "source_site": "https://www.who.int/"
+    },
+    {
+      "authors": "Environmental Protection Agency",
+      "year": 2024,
+      "title": "National Primary Drinking Water Regulations",
+      "source": "Environmental Protection Agency",
+      "url": "https://www.epa.gov/",
+      "source_site": "https://www.epa.gov/"
+    },
+    {
+      "authors": "European Food Safety Authority",
+      "year": 2008,
+      "title": "Nitrate in Vegetables: Scientific Opinion of the Panel on Contaminants in the Food Chain",
+      "source": "EFSA Journal",
+      "url": "https://www.efsa.europa.eu/",
+      "source_site": "https://www.efsa.europa.eu/"
+    },
+    {
+      "authors": "Agency for Toxic Substances and Disease Registry",
+      "year": 2017,
+      "title": "Toxicological Profile for Nitrate and Nitrite",
+      "source": "Agency for Toxic Substances and Disease Registry",
+      "url": "https://www.atsdr.cdc.gov/",
+      "source_site": "https://www.atsdr.cdc.gov/"
+    },
+    {
+      "authors": "Clifford, D.; Liu, X.",
+      "year": 1993,
+      "title": "Ion Exchange for Nitrate Removal",
+      "source": "Journal of the American Water Works Association",
+      "url": "https://www.wiley.com/",
+      "database": "wiley",
+      "source_site": "https://www.wiley.com/"
+    },
+    {
+      "authors": "Powlson, D. S.; Addiscott, T. M.; Benjamin, N.; et al.",
+      "year": 2008,
+      "title": "When Does Nitrate Become a Risk for Humans?",
+      "source": "Journal of Environmental Quality",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/",
+      "database": "pubmed",
+      "source_site": "https://pubmed.ncbi.nlm.nih.gov/"
+    },
+    {
+      "authors": "Freeze, R. A.; Cherry, J. A.",
+      "year": 1979,
+      "title": "Groundwater",
+      "source": "Prentice-Hall",
+      "url": "https://www.pearson.com/",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "Fetter, C. W.",
+      "year": 2001,
+      "title": "Applied Hydrogeology",
+      "source": "Prentice-Hall",
+      "url": "https://www.pearson.com/",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "Leveson, N. G.",
+      "year": 2011,
+      "title": "Engineering a Safer World: Systems Thinking Applied to Safety",
+      "source": "MIT Press",
+      "url": "https://mitpress.mit.edu/",
+      "source_site": "https://mitpress.mit.edu/"
+    },
+    {
+      "authors": "Saltzer, J. H.; Schroeder, M. D.",
+      "year": 1975,
+      "title": "The Protection of Information in Computer Systems",
+      "source": "Proceedings of the IEEE",
+      "url": "https://ieeexplore.ieee.org/",
+      "database": "ieee xplore",
+      "source_site": "https://ieeexplore.ieee.org/"
+    },
+    {
+      "authors": "Reason, J.",
+      "year": 1990,
+      "title": "Human Error",
+      "source": "Cambridge University Press",
+      "url": "https://www.cambridge.org/",
+      "database": "cambridge university press",
+      "source_site": "https://www.cambridge.org/"
+    },
+    {
+      "authors": "Wilson, G.; Aruliah, D. A.; Brown, C. T.; et al.",
+      "year": 2014,
+      "title": "Best Practices for Scientific Computing",
+      "source": "PLOS Biology",
+      "url": "https://journals.plos.org/",
+      "database": "plos",
+      "source_site": "https://journals.plos.org/"
+    },
+    {
+      "authors": "Wilkinson, M. D.; Dumontier, M.; Aalbersberg, I. J.; et al.",
+      "year": 2016,
+      "title": "The FAIR Guiding Principles for Scientific Data Management and Stewardship",
+      "source": "Scientific Data",
+      "url": "https://www.nature.com/",
+      "database": "scientific data",
+      "source_site": "https://www.nature.com/"
+    },
+    {
+      "authors": "International Organization for Standardization",
+      "year": 2018,
+      "title": "Risk Management: Guidelines",
+      "source": "ISO 31000",
+      "url": "https://www.iso.org/",
+      "source_site": "https://www.iso.org/"
+    },
+    {
+      "authors": "Rosenthal, D. S. H.; Robertson, T.; Lipkis, T.; Reich, V.; Morabito, S.",
+      "year": 2005,
+      "title": "Requirements for Digital Preservation Systems: A Bottom-Up Approach",
+      "source": "D-Lib Magazine",
+      "url": "https://www.dlib.org/",
+      "source_site": "https://www.dlib.org/"
+    },
+    {
+      "authors": "van Grinsven, H. J. M.; Ward, M. H.; Benjamin, N.; de Kok, T. M.",
+      "year": 2006,
+      "title": "Does the Evidence About Health Risks Associated with Nitrate Ingestion Warrant an Increase of the Nitrate Standard for Drinking Water?",
+      "source": "Environmental Health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/",
+      "database": "pubmed",
+      "source_site": "https://pubmed.ncbi.nlm.nih.gov/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Composite well and baby accounting, separating concentration in both unit conventions from dose per kilogram.",
+      "source": "Composite worked example developed in this article; inputs are printed configuration and a production system substitutes laboratory reports, clinic measurements and local regulation.",
+      "rows": [
+        [
+          "Quantity",
+          "Value",
+          "Unit",
+          "Interpretation"
+        ],
+        [
+          "Nitrate result",
+          "68",
+          "mg per litre as nitrate",
+          "Above reference 50"
+        ],
+        [
+          "Same result converted",
+          "15.4",
+          "mg per litre as nitrogen",
+          "Above reference 10"
+        ],
+        [
+          "Formula volume",
+          "0.8",
+          "litres per day",
+          "Printed daily intake"
+        ],
+        [
+          "Baby mass",
+          "5",
+          "kilograms",
+          "Printed clinic mass"
+        ],
+        [
+          "Daily dose",
+          "10.9",
+          "mg per kilogram per day",
+          "About 2.9 times intake 3.7"
+        ]
+      ]
+    },
+    {
+      "caption": "Seasonal and preparation variations for the composite well, showing why evidence expires and boiling is not treatment.",
+      "source": "Protocol defined in this article; each sample prints with date, weather, unit basis and laboratory in a production record.",
+      "rows": [
+        [
+          "Situation",
+          "Concentration as nitrate",
+          "Dose per kilogram",
+          "Verdict"
+        ],
+        [
+          "Dry season sample",
+          "41",
+          "6.6",
+          "Refuse on dose"
+        ],
+        [
+          "After first heavy rain",
+          "68",
+          "10.9",
+          "Refuse on concentration and dose"
+        ],
+        [
+          "Wet month sample",
+          "92",
+          "14.7",
+          "Refuse, seek other source"
+        ],
+        [
+          "Boiled down to 0.9 litre",
+          "76",
+          "12.1",
+          "Refuse, boiling concentrates"
+        ],
+        [
+          "Reverse osmosis tap sample",
+          "6",
+          "1.0",
+          "Pass while maintenance current"
+        ]
+      ]
+    },
+    {
+      "caption": "Refusal register for the safe-for-formula label, naming the evidence shown and the route back to safety.",
+      "source": "Protocol defined in this article; use against advice may be recorded for clinical honesty and never rewrites the verdict.",
+      "rows": [
+        [
+          "Trigger",
+          "Blocked transition",
+          "Evidence shown",
+          "Route back"
+        ],
+        [
+          "Unit basis missing",
+          "Safe label",
+          "Digits without convention",
+          "Confirm basis with laboratory sheet"
+        ],
+        [
+          "Sample expired or rain event",
+          "Safe label",
+          "Sample date and weather",
+          "Collect new sample, retest"
+        ],
+        [
+          "Treatment maintenance overdue",
+          "Safe label",
+          "Service date in record",
+          "Service unit, sample treated tap"
+        ],
+        [
+          "Concentration or dose above reference",
+          "Safe label",
+          "Both conventions and dose",
+          "Verified low nitrate source for formula"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "C_{\\mathrm{as\\,N}}=\\frac{C_{\\mathrm{as\\,NO_3}}}{4.43}",
+    "I_{\\mathrm{day}}=C_{\\mathrm{as\\,NO_3}}\\,V_{\\mathrm{formula}}",
+    "D=\\frac{I_{\\mathrm{day}}}{m_{\\mathrm{baby}}}",
+    "P_{\\mathrm{safe}}=\\bigwedge_{j}\\left(G_j=\\mathrm{pass}\\right)",
+    "H_{\\mathrm{record}}=\\mathrm{hash}\\left(W\\,\\|\\,S\\,\\|\\,B\\,\\|\\,R\\,\\|\\,G\\right)"
+  ]
+}
