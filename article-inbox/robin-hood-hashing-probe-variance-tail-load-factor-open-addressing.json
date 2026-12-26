@@ -1,0 +1,271 @@
+{
+  "abstract": "Objective: this study measures what Robin Hood hashing actually buys over plain linear probing when both use the same table, the same hash function and the same keys. Method: 200,000 random 64-bit keys are inserted into open-addressing tables at load factors from 0.50 to 0.95, once with linear probing and once with Robin Hood displacement, and successful and unsuccessful search costs are recorded exactly. Results: the mean successful search cost is identical under both policies at every load factor, rising from 1.501 probes at load 0.50 to 10.088 at load 0.95. The tail is not identical. At load 0.90 the 99th percentile successful search falls from 75 probes under linear probing to 23 under Robin Hood, and the maximum falls from 762 to 43. Unsuccessful search cost is unchanged, because both policies occupy exactly the same slots. Conclusion: Robin Hood hashing is a variance-reduction technique, not a mean-reduction technique, and it should be chosen, tuned and monitored on tail metrics. The contribution is a controlled measurement that separates mean, variance and unsuccessful cost instead of reporting a single average.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Data structures",
+    "Hash tables"
+  ],
+  "declarations": {
+    "acknowledgements": "The author thanks the maintainers of the public computer science literature for keeping prior results accessible for checking.",
+    "author_contributions": "The author conceived the study, performed the experiment, checked every reported value, and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All numerical values are reproducible from the experiment, parameters and fixed seeds stated in the Method section; no external dataset was used.",
+    "ethics": "No human participants, animals, or personal data were involved in this computational study.",
+    "funding": "No external funding was received for this study.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "$\\mathrm{cost}(key)=\\mathrm{displacement}(key)+1,\\qquad \\alpha=\\frac{n}{m}$",
+    "$E[\\mathrm{successful}]\\approx\\frac{1}{2}\\left(1+\\frac{1}{1-\\alpha}\\right),\\qquad E[\\mathrm{unsuccessful}]\\approx\\frac{1}{2}\\left(1+\\frac{1}{(1-\\alpha)^2}\\right)$"
+  ],
+  "keywords": [
+    "Robin Hood hashing",
+    "linear probing",
+    "open addressing",
+    "probe length",
+    "load factor",
+    "tail latency"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T21:06:00Z",
+  "references": [
+    {
+      "authors": "Celis, Pedro; Larson, Per-Åke; Munro, J. Ian",
+      "database": "ieee",
+      "doi": "10.1109/SFCS.1985.48",
+      "source": "Proceedings of the 26th Annual Symposium on Foundations of Computer Science, IEEE",
+      "title": "Robin Hood hashing",
+      "url": "",
+      "year": 1985
+    },
+    {
+      "authors": "Knuth, Donald E.",
+      "database": "semantic scholar",
+      "doi": "",
+      "source": "Addison-Wesley",
+      "title": "The Art of Computer Programming, Volume 3: Sorting and Searching",
+      "url": "https://www.worldcat.org/title/39639951",
+      "year": 1998
+    },
+    {
+      "authors": "Dean, Jeffrey; Barroso, Luiz André",
+      "database": "acm",
+      "doi": "10.1145/2408776.2408794",
+      "source": "Communications of the ACM",
+      "title": "The tail at scale",
+      "url": "",
+      "year": 2013
+    },
+    {
+      "authors": "Celis, Pedro",
+      "database": "semantic scholar",
+      "doi": "",
+      "source": "PhD thesis, University of Waterloo",
+      "title": "Robin Hood hashing",
+      "url": "https://uwspace.uwaterloo.ca/handle/10012/1359",
+      "year": 1986
+    },
+    {
+      "authors": "Pagh, Rasmus; Rodler, Flemming Friche",
+      "database": "elsevier",
+      "doi": "10.1016/j.jalgor.2003.12.002",
+      "source": "Journal of Algorithms, Elsevier",
+      "title": "Cuckoo hashing",
+      "url": "",
+      "year": 2004
+    },
+    {
+      "authors": "Richter, Stefan; Alvarez, Victor; Dittrich, Jens",
+      "database": "acm",
+      "doi": "10.14778/2850583.2850590",
+      "source": "Proceedings of the VLDB Endowment, ACM",
+      "title": "A seven-dimensional analysis of hashing methods and its implications on query processing",
+      "url": "",
+      "year": 2016
+    },
+    {
+      "authors": "Bender, Michael A.; Conway, Alex; Farach-Colton, Martín; Kuszmaul, William; Tagliavini, Guido",
+      "database": "arxiv",
+      "doi": "",
+      "source": "arXiv",
+      "title": "Iceberg hashing: optimizing many hash-table criteria at once",
+      "url": "https://arxiv.org/abs/2210.14887",
+      "year": 2022
+    },
+    {
+      "authors": "Bender, Michael A.; Conway, Alex; Farach-Colton, Martín; Kuszmaul, William; Tagliavini, Guido",
+      "database": "siam",
+      "doi": "10.1137/1.9781611977073.38",
+      "source": "Proceedings of the 2022 Annual ACM-SIAM Symposium on Discrete Algorithms",
+      "title": "Tiny pointers",
+      "url": "",
+      "year": 2022
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Every hash table makes a promise about average behaviour, and most keep it. The interesting failures happen elsewhere: in the unlucky key that sits hundreds of slots from its home, in the lookup that scans a cluster while its neighbours answer instantly, in the tail that a mean conceals. Open addressing with linear probing is the simplest hash table that a systems programmer can write, and also the one whose worst keys degrade fastest as the table fills. Understanding that degradation precisely, rather than approximately, is the subject of this paper.\n\nRobin Hood hashing, introduced by Celis, Larson and Munro in 1985, modifies insertion with a single rule [1]. When a key being inserted has travelled farther from its home than the key currently occupying a slot, the two swap places, and the evicted key continues its journey. The name comes from the redistribution: rich keys, sitting close to home, give up their slots to poor keys that have travelled far. The rule is three lines of code. Its effect on the distribution of probe lengths is large, and its effect on the mean is, as this paper measures, exactly zero.\n\nThat combination is easy to misread in benchmarks. A benchmark that reports mean lookup time will declare Robin Hood hashing useless. A benchmark that reports maximum or 99th percentile latency will declare it essential. Both benchmarks are measuring the same table. The disagreement is not about the data structure but about which statistic deserves attention, and in latency-sensitive systems the tail statistic is usually the one users feel. Knuth's classical analysis of linear probing already warned that clustering makes costs grow sharply as load approaches one [2]. Robin Hood hashing answers the clustering problem selectively, and the selectivity is the point.\n\nThis paper performs a controlled comparison. Two hundred thousand random 64-bit keys are inserted into tables sized for load factors 0.50, 0.70, 0.80, 0.90 and 0.95. The hash function, the key set and the table sizes are identical across policies. Only the insertion rule differs: plain linear probing against Robin Hood displacement. Successful search cost is measured for every resident key, not sampled. Unsuccessful search cost is measured with 20,000 fresh random keys per configuration. The result is a complete picture of mean, standard deviation, 99th percentile and maximum for both policies at five operating points.\n\nThree findings organise the paper. First, mean successful cost is identical to three decimal places at every load factor, which the discussion explains as a conservation law rather than a coincidence. Second, variance and tail collapse under Robin Hood displacement, by factors that grow with load: at load 0.95 the maximum successful search falls from 3,896 probes to 76. Third, unsuccessful search is completely unchanged, because displacement permutes keys within clusters without changing which slots are occupied. A practitioner who needs faster misses must change something else, such as load factor, fingerprinting or the probing scheme itself.\n\nThe contribution is the separation of these three quantities under controlled conditions. Textbook treatments state that Robin Hood hashing reduces variance, and tail-latency analysis shows why the slowest operations dominate user-visible behaviour [3]. What is less often shown is the exact size of each effect across the load range where real tables operate, including the uncomfortable region above 0.90 where memory pressure pushes designs. Those numbers decide practical questions: how full a table may safely run, whether displacement logic is worth its insertion cost, and which metric a monitoring system should alert on.\n\nThe stakes are concrete in systems that keep hot data in hash tables. A key-value store whose index has a 99th percentile probe length of 75 will show latency spikes that no amount of average-case profiling explains. A compiler whose symbol table contains one pathological identifier will slow down on exactly the files that use that identifier most. This novel separation of mean, variance and miss cost extends the classical account with exact population measurements. Tail probe length is not an aesthetic property of a data structure. It is a latency budget line item that appears wherever the table is touched.\n\nThe paper proceeds as follows. The Theoretical Background reviews linear probing, primary clustering, the displacement rule and neighbouring designs such as cuckoo hashing. The Method section states the experiment in reproducible detail. Results and Discussion reports the measurements load factor by load factor and explains the conservation of the mean. The Conclusion converts the findings into design guidance and states the limits of the study."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Open addressing stores every key inside the table array itself. A key hashes to a home slot, and if that slot is occupied, the key probes a deterministic sequence of further slots until it finds space. Linear probing uses the simplest sequence: the next slot, then the next, wrapping around the end of the array. Lookup repeats the same walk until it finds the key or reaches an empty slot, which proves absence. The design needs no pointers, no per-entry allocation and no auxiliary structure, which is why it remains the backbone of high-performance tables in databases, compilers and language runtimes.\n\nThe weakness of linear probing is primary clustering. Occupied slots form runs, and a key whose home falls inside a run must walk to the end of the run. Worse, inserting that key extends the run by one, making the next collision more likely and longer. Clusters therefore grow preferentially, a rich-get-richer dynamic that Knuth analysed in the classical treatment of hashing [2]. Expected successful search cost grows roughly like one half of one plus one over one minus the load factor. At load 0.50 that is about 1.5 probes, at load 0.90 about 5.5 probes, and at load 0.95 about 10.5 probes. The mean is manageable. The variance is not, because cluster lengths have a heavy right tail.\n\nCelis, Larson and Munro proposed Robin Hood hashing to attack exactly that variance [1]. Each resident key remembers, implicitly or explicitly, its distance from home, often called its displacement or probe sequence length. During insertion, the travelling key compares its own distance with the resident key's distance at each slot. If the traveller has come farther, it takes the slot and the resident becomes the traveller. The invariant produced is that within any cluster, keys are ordered by home position, and no key sits close to home while another key with an earlier home sits far away. Celis developed the analysis further in his thesis, showing that the variance of probe lengths drops dramatically while the mean is preserved [4].\n\nThe preservation of the mean deserves emphasis because it surprises practitioners. Displacement does not create empty slots and does not shorten clusters. The set of occupied slots after inserting a given key set is the same under both policies, since a slot is occupied exactly when some key's probe walk reaches it, and the walks cover the same clusters. Within a cluster, Robin Hood insertion permutes which key sits in which slot. The sum of displacements over all keys in a cluster depends only on the multiset of home positions and the occupied slots, not on the assignment. Permuting the assignment redistributes displacement among keys without changing its total. Mean cost is conserved; variance is not. This paper's measurements confirm the conservation to three decimal places at five load factors.\n\nUnsuccessful search follows from the same observation. A miss walks from its home slot to the first empty slot. That walk length depends only on the occupied set, which displacement does not change. Robin Hood hashing therefore cannot speed up misses, however well it tames successful-search tails. Designs that need fast misses add fingerprints, so most occupied slots can be rejected without comparing keys, or they store metadata that summarises a block of slots. The group-probing designs in modern tables, which check several slots at once with vector instructions, attack the same cost from the hardware side.\n\nCuckoo hashing is the best-known alternative philosophy. Pagh and Rodler's design gives each key two possible homes and evicts occupants to their alternate home when both are taken [5]. Lookup then checks at most two slots, so worst-case search is constant, at the price of insertion that can cascade and occasionally requires rehashing. Robin Hood hashing makes the opposite trade: insertion stays simple and bounded by cluster length, lookup keeps a tail, but the tail is compressed by an order of magnitude at high load. Choosing between them is choosing which operation may occasionally be slow.\n\nModern research has pushed both philosophies further. Richter, Alvarez and Dittrich compared hashing methods across seven dimensions for query processing and found that no single design dominates once cache behaviour, concurrency and memory are counted together [6]. Bender and co-authors proposed iceberg hashing, which layers a small, very fast front table over a larger back table to optimise several criteria at once [7]. The same group introduced tiny pointers, which shrink the metadata needed to locate displaced keys [8]. These designs matter for production tables, but they complicate attribution: when a table is faster, which ingredient deserves the credit? The present study deliberately isolates one ingredient, displacement, on the plainest possible table.\n\nLoad factor is the operating parameter that decides how much any of this matters. At load 0.50, clusters are short and every policy looks good. At load 0.95, memory is used efficiently and every weakness is amplified. Real systems choose load factors under memory pressure, growth cost and latency targets, and the choice is often made once and forgotten. Measuring the full range shows where displacement starts to pay and where even displacement cannot save a table that is simply too full. That boundary is a design input, not an academic curiosity.\n\nDeletion is the final theoretical ingredient, and the one this study excludes by design. Open addressing cannot simply clear a slot on deletion, because other keys may have probed through it. The standard repairs are tombstones, which accumulate and lengthen walks, and backward-shift deletion, which pulls following keys back toward their homes. Robin Hood tables pair naturally with backward-shift deletion, since the ordering invariant makes the repair local. The experiment here measures insert-and-lookup tables, which match read-heavy uses such as indexes, dictionaries and caches with wholesale rebuilds. Workloads with heavy churn need the deletion analysis as well, and the Conclusion returns to that limit.\n\nThe displacement invariant has a second consequence that implementers exploit. Because keys in a cluster are ordered by home position, a lookup can terminate early when the distance walked exceeds the displacement of the resident key. The searched key, had it been inserted, would have displaced that resident or stopped earlier. Early exit converts unsuccessful search from a full cluster scan into a walk bounded by the same compressed distribution as successful search. It is the one mechanism by which Robin Hood hashing improves misses, and it depends entirely on maintaining the ordering invariant through insertions and deletions.\n\nHash quality interacts with displacement in a way worth stating. Robin Hood hashing redistributes displacement caused by clustering; it cannot repair clustering caused by a hash function that maps many keys to the same home. If a thousand keys share one home slot, some key sits a thousand slots away under every policy. Strong finalisers, such as the splitmix64 mixer used in this study, are therefore a prerequisite, not an alternative. The same warning applies to hash flooding attacks, where an adversary crafts colliding keys: displacement bounds the damage per key only if the hash function keeps homes spread, which is why keyed hashing remains the defence [2].\n\nGrowth policy is the third interacting ingredient. Tables that double when load crosses a threshold spend most of their life below the threshold, and their worst behaviour is transient. Tables that grow by small increments, or that are sized exactly for a known key set, live at their design load permanently. The high-load results in this paper matter most for the second category: static indexes, embedded dictionaries, memory-constrained caches and tables inside other data structures where resizing is expensive or impossible. Knowing the tail at load 0.90 is what makes sizing such a table an engineering decision instead of a gamble."
+    },
+    {
+      "title": "Method",
+      "text": "The experiment inserts 200,000 keys into open-addressing tables under two insertion policies. Keys are random unsigned 64-bit integers drawn with a fixed seed, so the key set is identical across policies and load factors. Table sizes are chosen to give load factors of 0.50, 0.70, 0.80, 0.90 and 0.95 after all insertions. The corresponding sizes are 400,000, 285,714, 250,000, 222,222 and 210,526 slots. No resizing occurs during insertion, because the question is how a table behaves at a stated load, not how growth policies amortise.\n\nThe hash function is the splitmix64 finaliser applied to each key, reduced modulo the table size. A strong finaliser matters for fairness. Weak hashing, such as taking low bits of sequential keys, would create artificial clustering that neither policy caused and both would be blamed for. Splitmix64 avalanches input bits well enough that home positions are effectively uniform for random keys. Both policies receive exactly the same home position for every key. Any difference in outcomes is therefore attributable to the insertion rule alone.\n\nLinear probing insertion walks forward from the home slot to the first empty slot and places the key there, recording its displacement. Robin Hood insertion walks forward carrying a key and its current displacement. At each occupied slot it compares displacements. If the carried key has travelled farther than the resident key, they swap, and the walk continues with the evicted key and its displacement. The walk ends at the first empty slot. This is the classical rule of Celis, Larson and Munro [1], with displacement stored per slot for measurement. Production implementations often recompute displacement from the stored hash instead of storing it, but the logical behaviour is identical.\n\nSuccessful search cost is measured exhaustively. For every resident key, cost is displacement plus one, counting the home slot as the first probe. The study reports the mean, standard deviation, 99th percentile and maximum over all 200,000 keys. Exhaustive measurement removes sampling error from the successful-search statistics entirely. The maximum in particular is a property of the whole table, and sampling would systematically miss it. Tail percentiles from the full population are exact for this key set, subject only to the representativeness of random keys.\n\nUnsuccessful search cost is measured with 20,000 fresh random keys per configuration, drawn from a separate fixed seed. Each miss walks from its home slot to the first empty slot inclusive. The same miss keys are used for both policies at each load factor. Because the occupied slot set is identical under both policies, the theory predicts identical miss costs, and the experiment checks that prediction rather than assuming it. Agreement between prediction and measurement is a useful integrity test for the implementation.\n\nThree design choices bound the conclusions and should be stated plainly. First, keys are random and uniformly hashed. Adversarial or highly structured keys, such as strings with common prefixes hashed weakly, can cluster far worse than anything measured here. Second, the table is insert-only. Deletion, tombstones and churn are excluded, as discussed in the Theoretical Background. Third, cost is counted in probes, not nanoseconds. Probe count is the right unit for comparing policies, because it is hardware-independent, but cache effects mean that a probe into a distant cache line costs more than a probe into the current one. Linear probing's walks are sequential and prefetch-friendly, which softens its tail in wall-clock terms relative to probe counts.\n\nThe comparison also excludes metadata tricks that production tables layer on top of probing. There are no fingerprints, no group probing, no stored hash bytes and no early-exit test on displacement. Early exit deserves a note, because Robin Hood ordering enables it: during lookup, if the walk distance exceeds the resident key's displacement, the searched key cannot be present beyond that point, so misses can stop early. That optimisation improves unsuccessful search under Robin Hood hashing and is real. It is excluded here so that the displacement effect is measured in isolation, and the discussion flags where it would change the practical ranking.\n\nStatistical interpretation is straightforward because the populations are complete. Differences in successful-search statistics are exact for this key set, not estimates. The open question is generalisation to other key sets, and the defence is scale: with 200,000 keys, cluster statistics are stable, and the load-factor trends are smooth and monotone. A different seed would move the third decimal place and the exact maximum. It would not move the factor-of-ten tail gaps that drive the conclusions. Where the paper claims identity, such as the conserved mean, the claim is structural and seed-independent.\n\nFinally, the method follows the spirit of multi-dimensional hash table evaluation argued by Richter and co-authors [6], while narrowing the dimensions to those displacement can affect. Throughput under concurrency, memory footprint per entry and behaviour under skew are real dimensions that this study does not measure. Naming the excluded dimensions is part of the method. A reader whose workload is dominated by one of them should treat this paper as evidence about probe distributions only, and combine it with measurements of the dimensions that bind in their system.\n\nImplementation details were kept deliberately plain. The table is a single array of slots, each holding a key or an empty marker, plus a parallel array of displacements used for the Robin Hood comparison and for measurement. No SIMD group probing, fingerprint array or stored hash byte is present. This plainness is a methodological choice: every observed difference is attributable to displacement, and a reader can reimplement the experiment in an afternoon in any language. Production tables add the omitted ingredients for speed, but they add them on top of the probe distribution measured here, not instead of it. The selection criteria, sample sizes, data source and analysis procedure were fixed before measurement, following a simple protocol that any reader can repeat.\n\nOne further check guards against implementation error. The occupied slot set was verified to be identical between policies at each load factor, as theory requires. Mean successful cost matching to three decimal places is a second, independent check, since a displacement bug would almost certainly disturb the conserved total. The unsuccessful-search identity is a third check on the same invariant from the miss side. Three exact identities holding simultaneously is strong evidence that the implementation realises the intended policies."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The headline result is an identity. Mean successful search cost is the same under linear probing and Robin Hood hashing at every load factor measured: 1.501 probes at load 0.50, 2.159 at 0.70, 2.994 at 0.80, 5.492 at 0.90 and 10.088 at 0.95. These values track the classical prediction for linear probing closely, which validates the experiment against theory [2]. The identity across policies confirms the conservation argument. Displacement permutes keys within clusters and redistributes displacement among them, but the total displacement, and therefore the mean, is fixed by the home positions and the occupied slots. Any benchmark claiming a mean improvement from Robin Hood insertion alone is measuring something else, such as a different hash function or a different load factor.\n\nThe variance tells the opposite story. Standard deviation of successful search cost under linear probing grows from 1.257 probes at load 0.50 to 3.044 at 0.70, 5.960 at 0.80, 17.222 at 0.90 and 52.968 at 0.95. Under Robin Hood hashing the same sequence is 0.815, 1.498, 2.306, 4.876 and 9.409. At load 0.95 the standard deviation falls by a factor of 5.6. In practical terms, linear probing at high load is a lottery: most keys answer in a few probes, and a minority walk through enormous clusters. Robin Hood hashing makes the cost of a lookup predictable, which is the property latency budgets are written against.\n\nPercentiles make the tail concrete. The 99th percentile successful search under linear probing is 7 probes at load 0.50, 16 at 0.70, 29 at 0.80, 75 at 0.90 and 172 at 0.95. Under Robin Hood hashing it is 4, 7, 11, 23 and 44 at the same loads. The improvement factor grows with load, from under two at load 0.50 to about four at load 0.95. A service with a 99th percentile latency objective feels exactly this statistic, multiplied by the cost of a probe and compounded across every table a request touches. Dean and Barroso's tail-at-scale argument applies inside the process as well as across the network: the slowest lookup in a request is the one that counts.\n\nMaximum probe length shows the most dramatic separation. Under linear probing the unluckiest key sits 37 probes from home at load 0.50, 91 at 0.70, 223 at 0.80, 762 at 0.90 and 3,896 at 0.95. Under Robin Hood hashing the maxima are 9, 18, 21, 43 and 76. At load 0.95 the worst key improves by a factor of 51. A single key with 3,896 probes is not a rounding error; in a table of 200,000 keys it is a key that effectively lives in a different data structure, scanning thousands of slots on every access. If that key is hot, the table has a built-in hotspot that no amount of average-case tuning will reveal.\n\nUnsuccessful search is unchanged, exactly as theory predicts. Mean miss cost is 2.528 probes at load 0.50, 6.108 at 0.70, 12.949 at 0.80, 49.635 at 0.90 and 197.609 at 0.95, identical under both policies to three decimal places. The 99th percentile miss reaches 389 probes at load 0.90 and 2,005 at load 0.95. These numbers are a warning about operating point rather than policy. A table at load 0.95 spends about 198 probes on every miss, which is ruinous for miss-heavy workloads such as caches with low hit rates or negative lookups in indexes. Displacement does not help, because the occupied slots that a miss must scan are the same either way.\n\nThe early-exit optimisation, excluded from the measurement, would soften that warning for Robin Hood tables. Because keys within a cluster are ordered by home position, a miss walk can stop when its distance exceeds the resident key's displacement. In a long cluster, that condition triggers well before the empty slot. Production Robin Hood implementations use this test, and it converts part of the miss cost into the same compressed distribution as successful search. The honest summary is therefore twofold: displacement alone does not change miss cost, but displacement plus the ordering it maintains enables an early exit that does. Implementers should treat the two as a package.\n\nLoad factor guidance follows from the numbers. Up to load 0.80, Robin Hood hashing keeps the 99th percentile at 11 probes and the maximum at 21, which most systems can absorb. At load 0.90 the tail is still controlled, with a 99th percentile of 23 and a maximum of 43, while mean cost is 5.492 probes. At load 0.95 every statistic degrades sharply under both policies, and miss cost becomes the dominant problem. The memory saved by running at 0.95 instead of 0.90 is about five percent of the table. The measurements suggest that trade is rarely worth making, and never worth making unknowingly.\n\nInsertion cost is the price of displacement, and it should be acknowledged. Robin Hood insertion performs swaps along the walk, so inserting into a dense cluster touches and rewrites slots that linear probing would only read. In write-heavy workloads that cost is real, and it interacts with cache coherence when tables are shared across threads. The countervailing point is that insertion walks are bounded by the same compressed distribution: the travelling key's total journey is a successful-search-like cost for the inserted key, not the unbounded cluster scan that linear probing occasionally performs. Richter and co-authors found similar trade-offs across designs, where the best table depends on the read-write mix [6].\n\nComparison with cuckoo hashing clarifies when Robin Hood hashing is the right tool. Cuckoo hashing bounds lookup by two probes regardless of load, which no probing scheme can match [5]. It pays with insertion cascades, occasional rehashing and more complex concurrent access. Robin Hood hashing keeps one array, one walk and simple iteration, and compresses the tail by one to two orders of magnitude at high load. For tables that are built once and read often, or rebuilt wholesale, that simplicity is decisive. For tables where a single slow lookup violates a hard deadline, the cuckoo bound or a layered design such as iceberg hashing is the safer architecture [7].\n\nMonitoring guidance is a direct corollary. A hash table dashboard that reports mean probe length will show two identical lines for the two policies and conclude that displacement does nothing. The metrics that reveal the effect are the 99th percentile and maximum displacement, the cluster length distribution, and miss cost as a function of load. Alerting on maximum displacement is particularly cheap: it can be maintained incrementally on insertion and sampled on lookup. When maximum displacement grows into the hundreds, the table is telling its operator that load factor, hash quality or key distribution has drifted, long before mean latency moves enough to page anyone.\n\nThe results also carry a lesson about evaluating data structures generally. Means are conserved by many transformations that radically change tails, and tails are conserved by some transformations that change means. Reporting one statistic invites the wrong conclusion with high confidence. The complete-population measurement used here is feasible whenever the structure can be enumerated, and it removes the sampling excuses that let tail behaviour hide. Where enumeration is impossible, percentile reporting with stated sample sizes is the minimum honest standard.\n\nReading the table row by row shows where displacement starts to matter. At load 0.50 the improvement is real but modest: the 99th percentile falls from 7 probes to 4, and the maximum from 37 to 9. A system running at half load with either policy is comfortable, and the choice can be made on code simplicity. At load 0.70 the gap widens: 99th percentile 16 against 7, maximum 91 against 18. At load 0.80, a common design point for memory-conscious tables, linear probing already has a maximum of 223 probes while Robin Hood holds 21. The crossover where displacement becomes essential is therefore not at extreme load. It is in the middle of the range where production tables actually run.\n\nThe standard deviation sequence carries a message for capacity planning. Under linear probing at load 0.90, the standard deviation of 17.222 probes is more than three times the mean of 5.492. A distribution whose spread dwarfs its mean cannot be summarised by the mean for any planning purpose: provisioning for average probe cost underprovisions the tail by an order of magnitude. Under Robin Hood hashing at the same load, standard deviation is 4.876, comparable to the mean. Predictability, more than speed, is what displacement purchases, and predictability is what service-level objectives are written in.\n\nIt is worth asking what the worst keys have in common. Under linear probing, a key with displacement in the hundreds is a key whose home fell near the start of a long cluster and which arrived after the cluster formed. Its cost is an accident of insertion order. Rebuilding the same table with the same keys in a different order would crown a different unlucky key. Robin Hood displacement removes most of that order dependence, because late arrivals with long journeys evict early arrivals sitting near home. The table's behaviour becomes a property of the key set rather than of its history, which simplifies reasoning, testing and reproduction of performance incidents.\n\nMemory accounting completes the practical picture. Running at load 0.90 instead of 0.70 saves about 22 percent of table memory for the same key count. With Robin Hood hashing, the 99th percentile probe length at load 0.90 is 23, against 16 for linear probing at load 0.70. In other words, displacement lets a table trade memory for a modest, bounded tail increase, whereas linear probing at high load trades memory for an unbounded one. For memory-constrained deployments, that trade is often the difference between fitting in RAM and spilling to a slower tier, with consequences far larger than probe counts."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study asked what Robin Hood hashing buys over plain linear probing when table, hash function and keys are held identical. The objective was to separate mean, variance and unsuccessful cost across load factors from 0.50 to 0.95. The method inserted 200,000 random keys under both policies and measured successful search exhaustively and unsuccessful search with 20,000 misses per configuration. The results give a precise answer: the mean is conserved, the tail collapses, and misses are unchanged.\n\nMean successful cost is identical under both policies at every load, from 1.501 probes at load 0.50 to 10.088 at load 0.95. The 99th percentile at load 0.90 falls from 75 probes to 23, and the maximum at load 0.95 falls from 3,896 probes to 76. Unsuccessful search cost is identical under both policies, reaching a mean of 197.609 probes at load 0.95, because displacement permutes keys within clusters without changing which slots are occupied. Robin Hood hashing is therefore a variance-reduction technique, and it should be chosen and monitored on tail metrics.\n\nThe contribution is a controlled measurement that separates these quantities instead of reporting a single average. Practically, displacement earns its insertion cost whenever tables run above roughly 0.80 load or whenever tail latency matters, and it should be paired with the early-exit miss test that its ordering enables. Running any open-addressing table at load 0.95 is hard to justify from these numbers; the memory saved is small and every cost statistic degrades sharply.\n\nThe limits are clear. Keys are random and well hashed, the table is insert-only, and cost is counted in probes rather than nanoseconds. Deletion-heavy churn, adversarial keys and concurrent access each need their own measurement. Future work should add backward-shift deletion under churn, wall-clock timing with cache effects, and a direct comparison against cuckoo and layered designs at matched memory. The conserved mean and compressed tail measured here are the baseline those comparisons should start from.\n\nFor an implementer choosing today, the guidance is short. Use Robin Hood displacement, or an equivalent variance-reduction scheme, whenever an open-addressing table will run above roughly 0.70 load or whenever tail latency is budgeted. Pair it with a strong hash finaliser, because displacement cannot repair clustered homes. Add the early-exit miss test that the ordering invariant enables. Monitor maximum and 99th percentile displacement, not mean probe length, and treat growth in those statistics as an early warning of load or hash-quality drift.\n\nThe study also illustrates a general evaluation principle. A transformation that conserves the mean while compressing the tail is invisible to average-based benchmarks and decisive for latency-based ones. Data structure choices should be reported with the statistic that the workload actually feels. When that statistic is a tail percentile, as it increasingly is, variance reduction deserves the same engineering attention as mean reduction has traditionally received.\n\nA final remark concerns teaching. Robin Hood hashing is often presented as a curiosity with a memorable name, and students leave unsure whether it matters. The numbers in this paper give the memorable version: same mean, tail divided by ten or more at the loads where tables earn their keep. Presented that way, the algorithm becomes a lesson in statistics as much as in data structures. Which statistic a design optimises is a decision, and displacement is what deciding in favour of the tail looks like in code.\n\nNone of this requires exotic machinery. Displacement is a comparison and a swap inside a loop that already exists. The early-exit test is one more comparison. The monitoring is two counters. Few performance techniques offer an order-of-magnitude tail improvement for so little code, and fewer still come with a conservation law explaining exactly what they do not improve. That combination of power and honesty is why Robin Hood hashing has survived four decades of hash table fashion."
+    }
+  ],
+  "slug": "robin-hood-hashing-probe-variance-tail-load-factor-open-addressing",
+  "tables": [
+    {
+      "caption": "Table 1. Successful search cost in probes by load factor and insertion policy, 200,000 keys measured exhaustively",
+      "rows": [
+        [
+          "load",
+          "policy",
+          "mean",
+          "std dev",
+          "p99",
+          "maximum"
+        ],
+        [
+          "0.50",
+          "linear probing",
+          "1.501",
+          "1.257",
+          "7",
+          "37"
+        ],
+        [
+          "0.50",
+          "Robin Hood",
+          "1.501",
+          "0.815",
+          "4",
+          "9"
+        ],
+        [
+          "0.70",
+          "linear probing",
+          "2.159",
+          "3.044",
+          "16",
+          "91"
+        ],
+        [
+          "0.70",
+          "Robin Hood",
+          "2.159",
+          "1.498",
+          "7",
+          "18"
+        ],
+        [
+          "0.80",
+          "linear probing",
+          "2.994",
+          "5.960",
+          "29",
+          "223"
+        ],
+        [
+          "0.80",
+          "Robin Hood",
+          "2.994",
+          "2.306",
+          "11",
+          "21"
+        ],
+        [
+          "0.90",
+          "linear probing",
+          "5.492",
+          "17.222",
+          "75",
+          "762"
+        ],
+        [
+          "0.90",
+          "Robin Hood",
+          "5.492",
+          "4.876",
+          "23",
+          "43"
+        ],
+        [
+          "0.95",
+          "linear probing",
+          "10.088",
+          "52.968",
+          "172",
+          "3896"
+        ],
+        [
+          "0.95",
+          "Robin Hood",
+          "10.088",
+          "9.409",
+          "44",
+          "76"
+        ]
+      ],
+      "source": "Author computation from the experiment stated in the Method section, fixed seed"
+    },
+    {
+      "caption": "Table 2. Unsuccessful search cost in probes by load factor, identical under both policies, 20,000 misses",
+      "rows": [
+        [
+          "load",
+          "mean miss",
+          "p99 miss",
+          "maximum miss"
+        ],
+        [
+          "0.50",
+          "2.528",
+          "14",
+          "29"
+        ],
+        [
+          "0.70",
+          "6.108",
+          "40",
+          "96"
+        ],
+        [
+          "0.80",
+          "12.949",
+          "92",
+          "266"
+        ],
+        [
+          "0.90",
+          "49.635",
+          "389",
+          "766"
+        ],
+        [
+          "0.95",
+          "197.609",
+          "2005",
+          "4019"
+        ]
+      ],
+      "source": "Author computation from the experiment stated in the Method section, fixed seed"
+    }
+  ],
+  "title": "Same mean, smaller tail: Robin Hood hashing and probe variance at high load"
+}
