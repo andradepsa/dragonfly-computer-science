@@ -1,0 +1,311 @@
+{
+  "slug": "average-function-any-grade-list-domain-contract-audit",
+  "title": "The Average Function and Any List of Grades: Auditing Domain, Weight and Rounding",
+  "abstract": "A function that averages any list of grades sounds too small to deserve suspicion. The objective of this article is to audit that promise by separating domain, weight, rounding, arithmetic and evidence. The method states one strict contract for nonempty lists of finite grades between zero and ten. Twelve declared variants, all invented for this analysis, are then judged against that contract. The result is that only three variants honour every clause. The other nine return zero for an empty list, treat absence as failure, double the final grade, truncate division, round too early, mutate the input, accept impossible marks, divide by a fixed count, or hide their reasoning. Several failures still print a plausible number, which makes them more dangerous than an honest crash. The conclusion is that the word any must be bounded before code is praised. A trustworthy average function declares its domain, preserves equal weight, postpones rounding, refuses invalid input visibly and leaves a trace that learners can inspect.",
+  "discipline": "Computer Science",
+  "bncc": "EM13MAT405",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "language": "en",
+  "article_type": "theoretical",
+  "published_at": "2026-12-26T13:16:19Z",
+  "keywords": [
+    "average function any grade list audit",
+    "domain contract equal weight rounding",
+    "empty list missing grade refusal",
+    "loop invariant mean property tests",
+    "programming education bounded claim",
+    "floating point display precision"
+  ],
+  "classification": [
+    "Average Function Contract Audit",
+    "Domain and Missing Data",
+    "Equal Weight and Rounding",
+    "Loop Invariants and Property Tests",
+    "Programming Education",
+    "Bounded Claim Reporting"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A teacher asks for a function that averages any list of grades. One learner writes a loop, adds every mark, divides by the length and smiles. The screen shows 8.5 for the marks seven, eight, nine and ten. The class moves on, because the answer looks obvious and the code looks short. Yet the small word any has quietly promised far more than that single successful run. It promises something about empty lists, missing work, impossible marks and very long lists. It also promises something about equal weight, decimal rounding and the safety of the original data.\n\nThe problem is that a plausible number can conceal a broken promise. A function may return zero when no grade exists, as if absence were the same as failure. It may count the last assessment twice because a loop boundary was copied carelessly. It may round each grade before averaging and thereby move a borderline student across a threshold. It may sort the teacher's list in place and destroy the order that linked marks to names. None of these defects necessarily produces an ugly screen. Each can survive casual testing precisely because the displayed result still resembles a grade.\n\nComputational thinking starts by formulating a problem so that a machine can carry out a solution [1]. Formulation is not decoration around code. It decides which inputs belong to the problem and which outputs count as answers. A grade average is therefore not defined by the division sign alone. The definition includes the allowed values, the treatment of missing evidence and the precision promised to the reader. Without those decisions, two programs can both divide and still solve different problems. Their disagreement will appear only at the edges, where educational consequences are often sharpest.\n\nClassical program reasoning made such promises explicit through preconditions and postconditions [2]. A precondition says what the caller must supply before a routine begins. A postcondition says what the routine guarantees when it finishes normally. Design by contract later turned that discipline into a practical style for software components [3]. The average function is an ideal beginner example because its contract fits on one line. The caller supplies a nonempty list of finite grades from zero to ten. The function returns their equally weighted arithmetic mean and leaves the list unchanged.\n\nEven arithmetic needs a stated boundary, because computers do not store most decimal fractions exactly [4]. A mark such as 7.35 has a finite decimal spelling but no finite binary spelling. Binary floating point therefore stores a close neighbour rather than the written value. That neighbour is usually harmless when the final display uses two decimal places. It becomes harmful when a program compares, truncates or rounds at the wrong moment. The audit must distinguish a tiny representation error from a policy error that changes a student's reported result.\n\nThe research question is deliberately narrow. Under what declared conditions does a short function honestly earn the sentence that it averages any list of grades? The question contains four hidden tests. First, any length cannot include the empty list, because division by zero has no mean to return. Second, any grade cannot include eleven, minus two, a word, infinity or a missing marker disguised as zero. Third, every accepted grade must carry the same weight unless a different weighting policy is announced. Fourth, rounding belongs to reporting, not to the hidden middle of the calculation.\n\nThis article makes a novel contribution by treating a beginner function as a contract with five evidence ledgers. The contribution is not a faster averaging algorithm. Adding numbers and dividing is elementary, and the mathematics is far older than programming. The new framework gives teachers a refusal procedure before praise is awarded. Domain, arithmetic, weight, rounding and evidence each receive a pass condition and a failure trigger. One broken ledger refuses the whole slogan, even when the printed mean looks reasonable. That discipline protects learners from confusing a successful example with a proved general claim.\n\nThe scope is bounded in three ways. The grades, class, variants and numerical examples are invented and declared. No real student record is used, and no school policy is inferred from the examples. The article also separates calculation from judgement. A mean can inform a decision about approval, support or recovery, but the function itself should not secretly encode that decision. Keeping those layers apart is part of the audit. A correct average can still be used badly, while a warm intention cannot rescue an incorrect average.\n\nA second classroom scene shows why the contract matters before any code is written. The teacher asks what should happen when a student was absent for one assessment. One group says the missing mark should count as zero, because deadlines must mean something. Another group says the average should use only completed work, because illness is not ignorance. Both groups are defending values, not arithmetic. The function cannot settle that dispute by choosing a default in silence. It can only refuse the mixed input and force the policy into the open, where students and families can see it."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A function is a named promise about transformation. Inputs enter under stated conditions, work happens behind a boundary, and an output returns with stated properties. Hoare's axiomatic basis gave programmers a language for proving that code preserves such promises [2]. The central device is an assertion, a claim that must hold at a chosen point. Before the loop, the running total is zero and no grade has been consumed. After each iteration, the total equals the sum of the grades consumed so far. At exit, the count equals the list length, so division can produce the mean.\n\nThat loop invariant sounds pedantic until a variant breaks it. If the counter starts at one, the denominator grows without a matching grade. If the final element is added again, the numerator and denominator describe different collections. If an absent mark is replaced by zero, the invariant remains arithmetically tidy but educationally false. The invariant must therefore mention meaning as well as numbers. It should say that every consumed item was a valid grade, that each entered once, and that no policy substitution occurred. A proof about symbols alone cannot detect a silent change in what the symbols represent.\n\nDesign by contract extends the same idea across a component boundary [3]. The caller and the function share obligations rather than exchanging vague hope. The caller must not demand a mean of nothing. The function must not accept eleven and pretend that the scale stretched. When an obligation fails, the failure should be visible and attributable. A clear refusal tells the teacher that data collection is incomplete. A silent zero tells a false story about a learner who may never have been assessed. Visibility is therefore a correctness property, not merely a courtesy in interface design.\n\nLearners often build a notional machine, an informal model of how the computer executes their commands [5]. For averaging, that model may contain a box for the total, a box for the count and an arrow moving along the list. Trouble begins when the model omits the empty list or imagines that division repairs every earlier mistake. A trace table makes the boxes public. Students can watch total, count and current grade change together. The trace also exposes double counting, because one grade appears in two rows while its neighbours appear once.\n\nEarly programming research showed that novices struggle with state, sequence and the gap between intention and notation [6]. A learner may intend equal treatment while writing a boundary that privileges the final mark. Another may intend refusal while choosing zero because zero feels like a safe default. These are not careless moral failures. They are mismatches between a mental story and executable detail. Teaching should therefore ask learners to predict edge cases before running code. Prediction turns the empty list from a surprise crash into a designed decision.\n\nComputational thinking in school is broader than coding syntax [7]. It includes abstraction, decomposition, pattern recognition and evaluation of a solution against a purpose. The average function exercises all four habits in miniature. Abstraction hides the loop behind a name, but the contract must reveal the conditions of use. Decomposition separates validation, summation, division and display. Pattern recognition notices that the same contract protects attendance rates, temperatures and survey scores. Evaluation asks whether the mean is even the right summary for the decision at hand.\n\nMathematics and science classrooms add another warning about representation [8]. A number produced by software can acquire authority simply because it appears in a clean font. Students may stop asking what was counted, what was excluded and how much precision the inputs deserved. The mean of two grades recorded to one decimal place does not deserve six decimal places. Extra digits manufacture confidence without adding evidence. A reporting rule should match the display to the assessment scale. Two decimal places are used in this audit as a declared convention, not as a law of nature.\n\nReviews of programming based computational thinking stress that tools shape what learners notice [9]. A block that returns a value can hide the denominator from view. A spreadsheet average function can ignore text and empty cells without announcing the exclusion. A hand written loop can expose every step but also invite boundary errors. No environment removes the need for a contract. The environment only changes where the hidden decision lives. Auditing means dragging that decision into language that a teacher and learner can challenge.\n\nFloating point arithmetic supplies the final theoretical caution [4]. Decimal grades are usually stored as binary approximations, and addition can accumulate tiny errors. The errors are normally far below one hundredth for classroom lists. They matter when code tests exact equality or truncates toward zero. A safer design keeps full precision during calculation and rounds once for display. An exact fraction design can avoid binary approximation for decimal inputs altogether. Either approach can pass, provided the chosen tolerance and display rule are stated before testing begins.\n\nAbstraction also has a naming duty. A function called average grades promises a different contract from one called weighted course score. The first name suggests equal treatment of every accepted mark. The second name warns that examinations, projects and quizzes may carry different weights. Names are therefore part of the specification, not cosmetic labels pasted on afterwards. When behaviour and name disagree, learners learn to distrust language instead of checking code. A precise name, paired with a short contract, prevents that corrosive lesson [3][5]."
+    },
+    {
+      "title": "Approach",
+      "text": "The method begins by translating the slogan into a strict specification. The input is a list containing at least one grade. Every grade is a finite number from zero to ten inclusive. Boolean values, words, missing markers, infinity and not-a-number values are outside the domain. The output is the sum divided by the count, with every grade weighted once. The input list must remain unchanged in content and order. Invalid input must produce an explicit refusal rather than a substitute number.\n\nFive ledgers organise the evidence. The domain ledger asks whether empty, missing and impossible inputs are refused visibly. The arithmetic ledger asks whether summation and division preserve the exact mean within a declared tolerance. The weight ledger asks whether each grade influences the result exactly once. The rounding ledger asks whether approximation happens only at display. The evidence ledger asks whether a learner can inspect count, sum, contract and test outcomes. A variant passes only when all five ledgers pass together.\n\nTwelve variants were declared before judgement. Three were designed as honest implementations using different internal strategies. Nine were designed with one principal defect each, although some defects damage more than one ledger. This separation matters because a single failing output rarely identifies its cause. A mean of 8.0 could come from truncation, a fixed denominator or an extra zero. The audit therefore records the first broken clause, not merely the wrong number. Diagnosis is the educational product, while the verdict is only its summary.\n\nThe reference test uses grades seven, eight, nine and ten. Their sum is thirty-four, their count is four and their mean is 8.5. A decimal test uses 6.25, 7.35 and 8.45. Their sum is 22.05, their count is three and their mean is 7.35. A boundary test uses zero and ten, whose mean is five. A singleton test uses 9.75, whose mean must return itself. These cases check ordinary calculation, decimal handling, scale endpoints and the smallest legal list.\n\nEdge tests then attack the word any. The empty list must be refused because no denominator exists. A list containing a missing marker must be refused or routed to a separate missing data policy. A list containing eleven must be refused because the scale was declared in advance. A list containing minus two receives the same treatment. A very long invented list checks that the denominator follows the actual count. A permutation test checks that reordering grades does not change the mean, although it may change a report that names students.\n\nProperty tests supplement fixed examples. The mean must lie between the smallest and largest accepted grades. Adding a new grade equal to the current mean must leave the mean unchanged. Doubling every grade, while staying inside a rescaled test domain, must double the mean. Repeating the whole list must preserve the mean while doubling the count. These properties catch defects that one example can miss. They also give learners mathematical reasons to trust a function beyond the comfort of a familiar answer.\n\nReading and tracing precede execution in the classroom protocol. That order follows the predict, run, investigate and modify rhythm described for programming lessons [10]. Learners first state what each variant should do with an empty list. They then trace total and count by hand for a short list. Only after prediction do they run the code and compare outcomes. A mismatch becomes a question about the contract, not a contest between student and machine. Modification is allowed after the broken ledger has been named.\n\nRecent reviews connect computational thinking with creativity, collaboration and disciplinary reasoning [11][12]. Those connections matter here because an audit is a social act as well as a technical one. Students must explain why absence is not zero and why a final grade deserves no extra weight. They must also decide how much precision a report should claim. The protocol therefore records reasons beside verdicts. A bare pass or fail would hide the very judgement the lesson is meant to cultivate. Evidence includes the sentence that explains the refusal.\n\nThree limits govern interpretation. First, the variants are invented, so their pass rate says nothing about real classrooms or real software. Second, equal weighting is a policy choice for this specification, not a universal rule for assessment. A course may legitimately weight a final examination more heavily, but then the function name and contract must say so. Third, the audit judges the function, not the fairness of the underlying grades. A perfectly computed mean can still summarise biased, narrow or unreliable assessment evidence.\n\nThe audit records harm beside each technical defect. Returning zero for emptiness harms a student with no evidence. Doubling the final grade harms every student whose last mark was weak. Truncation harms students whose fractional achievement disappears. Sorting the input harms the record keeper who must match marks to names. Naming the harmed party keeps the exercise from becoming a sterile hunt for bugs. It reminds learners that data structures hold people, even when the people are represented by small decimal numbers."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The result is stark. Three of the twelve declared variants pass every ledger. Nine fail, and most failures still produce a number that could be pasted into a report. That finding is the centre of the audit. A crash at least announces that something is wrong. A silent substitution, a doubled final grade or an early rounding step borrows the authority of arithmetic while breaking the agreement that made arithmetic meaningful. The evidence therefore separates computational success from educational honesty [1][3].\n\nThe first passing variant validates the list, sums the grades and divides by the actual count. It refuses an empty list before any division is attempted. It also refuses values outside the zero to ten scale. For seven, eight, nine and ten, it returns 8.5 with a trace showing sum thirty-four and count four. The code is not clever, and that is its virtue. Every clause of the contract has a visible counterpart in the implementation. A learner can point to the guard, the loop, the denominator and the display rule.\n\nThe second passing variant updates a running mean one grade at a time. After the first grade, the mean is that grade. Each new grade moves the mean by the difference divided by the new count. This design avoids storing a large total and suits a stream of marks arriving during marking. It still needs the same domain guard, because a stream with no grades has no mean. It also needs care with floating point tolerance. The audit accepts it because its results match the exact mean within the declared tolerance and its trace exposes each update.\n\nThe third passing variant converts decimal grades to exact fractions before averaging. The marks 6.25, 7.35 and 8.45 become fractions with denominator one hundred. Their exact mean is 7.35, with no binary neighbour involved. Display rounding happens once, after the exact value is known. This variant is heavier than a beginner needs, but it proves an important point. Precision is a design choice with costs and benefits, not a magical property of the division key. The contract can be honoured by different machinery [4].\n\nThe empty list exposes the first failure. One variant returns zero when the list has no grades. The output looks calm, and a spreadsheet may even colour it red as if a student had failed everything. Yet zero is a grade, while emptiness is the absence of evidence. Confusing those states can trigger remediation, shame or a false record of nonachievement. The honest response is a refusal that names the missing input. A teacher can then ask whether assessment has not happened, data were lost or the wrong list was selected.\n\nA related variant treats a missing marker as zero inside a nonempty list. Suppose the recorded grades are eight and nine, with one assessment still missing. The mean of the available evidence is 8.5, while the substituted calculation gives 5.67. Neither number should be reported without a policy sentence. The available evidence mean may hide incomplete coverage. The zero substituted mean may punish illness, transport failure or an administrative delay. The function must not choose that policy in secret. It should refuse the mixed list and let a named assessment rule decide what happens next.\n\nWeight failure is quieter. One variant adds the final grade twice and divides by five instead of four. For seven, eight, nine and ten, the result becomes 8.8 rather than 8.5. The extra three tenths could matter near a scholarship or approval boundary. No student agreed that the last task would count double. A deliberate weighted mean is legitimate in many courses, but legitimacy comes from announcement before assessment. Hidden weight is not a weighting policy. It is an accident wearing the clothes of judgement [2][5].\n\nInteger division creates a different distortion. The sum thirty-four divided by four becomes eight when the fractional part is discarded. A learner who earned 8.5 is reported as though half a point never existed. Truncation always pulls positive grades downward, so the error has a direction and a victim. Rounding to the nearest integer would at least be a declared reporting rule. Silent truncation is worse because the code appears to divide while quietly changing the number system. The arithmetic ledger refuses it even though the result remains inside the grade scale.\n\nEarly rounding damages borderline cases in a subtler way. Consider grades 6.66 and 6.67, whose exact mean is 6.665. A display rule using half up reports 6.67. A variant that rounds each grade first may turn both into 6.7 and report 6.70. The difference is small, but small differences decide thresholds that institutions treat as exact. The lesson is not that one rounding convention is morally pure. The lesson is that rounding must happen once, at a named stage, under a rule chosen before results are known [4][8].\n\nMutation breaks trust without changing the mean. One variant sorts the original list while preparing a median that was never requested. The average remains 8.5, so a narrow test suite applauds. Meanwhile the order linking grades to students, dates or tasks has been destroyed. A later report may attach the highest mark to the wrong name. This failure shows why postconditions must mention side effects. Returning the right number is insufficient when the function damages the evidence it was trusted to read. The evidence ledger therefore checks the input before and after every call.\n\nDomain failure also appears when eleven and minus two are accepted. Their mean is 4.5, a perfectly ordinary looking value. The calculation has laundered two impossible records into one plausible summary. Perhaps eleven came from a bonus policy, or minus two came from a penalty code. Those meanings may exist in a real system, but they were not in the declared contract. Accepting them silently prevents the data error from being found. Refusal is not pedantry. It is the moment when software asks a human to explain an anomaly instead of burying it.\n\nA fixed denominator fails when list length changes. One variant always divides by four because the first classroom example had four assessments. For grades six, nine and nine, the sum is twenty-four and the true mean is eight. The fixed denominator returns six, inventing a fourth zero that nobody earned. This defect is a fossil of the example used during development. It shows why tests must vary length, not only values. The word any refers first to count, and count must be read from the data rather than remembered from the lesson plan [6][9].\n\nThe final failing variant computes correctly but leaves no inspectable evidence. It has no contract comment, no trace, no named refusal and no test record. Its output for the reference list is exactly 8.5. Nevertheless the audit refuses the slogan, because a teacher cannot distinguish this variant from a lucky accident. Evidence is not bureaucratic decoration. It is what allows another person to challenge, reuse or repair the function. A correct answer without a checkable path asks for trust where verification was possible [10][11].\n\nThese failures cluster into three families. Domain failures invent or accept evidence that should not enter the mean. Arithmetic failures distort valid evidence through weight, truncation, denominator or rounding. Governance failures hide the decision, whether by mutation, missing trace or silent policy substitution. The families need different remedies. Domain failures need guards and data cleaning. Arithmetic failures need invariants and property tests. Governance failures need names, comments, traces and explicit policy ownership. A single instruction to test more would blur those remedies and waste classroom time.\n\nProperty tests catch several defects with elegant economy. The bounds property rejects a mean above the maximum grade or below the minimum. The permutation property exposes order dependence, although mutation still needs a before and after comparison. The repetition property exposes a fixed denominator, because doubling the list should preserve the mean. The singleton property exposes an off by one count, because one grade must return itself. The adding the mean property exposes double counting, because a grade equal to the current mean should not move it. Each property translates a contract clause into an experiment.\n\nThe audit also clarifies what a mean cannot say. Two students can share a mean of seven with utterly different histories. One may be steady, while another may swing between ten and four. A third may have missing evidence that the function rightly refused to summarise. Reporting only the mean erases spread, trend and coverage. Teachers should therefore accompany the mean with count and, where decisions matter, a note about missing work. The function remains small, but the report around it becomes honest. That division of labour protects both code and judgement [7][12].\n\nClassroom use should begin with prediction rather than repair. Learners receive the contract and the twelve variant descriptions without verdicts. They forecast the empty list behaviour, the missing marker behaviour and the effect of doubling the final grade. They then trace two variants by hand before running any code. Discussion focuses on which ledger broke first and who would be harmed by the output. Only after that discussion do learners rewrite one failing variant. The rewrite must include a guard, a trace and one property test chosen by the learner.\n\nAssessment of the lesson should reward refusal language. A strong answer says that the empty list has no mean and must not become zero. It says that absence needs a policy outside the averaging function. It distinguishes display rounding from calculation and equal weight from announced weighting. It also states a limit, such as the mean hiding spread or missing coverage. Those sentences show computational thinking more convincingly than a copied loop. They demonstrate abstraction with boundaries, which is the habit that transfers to other software [1][7][9].\n\nSeveral objections deserve direct answers. A teacher may argue that returning zero for an empty list keeps a dashboard running. The audit replies that a dashboard can display no evidence without inventing a grade. A programmer may argue that accepting eleven is flexible. The audit replies that flexibility belongs in a revised contract, not in silent disobedience. A student may argue that 8.8 is close enough to 8.5. The audit replies that closeness is meaningless beside a threshold. Each objection confuses convenience with correctness at exactly the point where a learner bears the cost.\n\nThe framework transfers beyond grades because many beginner functions hide a universal word. A temperature average must refuse an empty sensor window. A shopping total must decide whether a missing price is zero or unknown. A game score function must state whether bonus points share the same weight as ordinary points. A survey summary must separate no response from a neutral answer. In each case the ledgers ask the same disciplined questions. What enters, what counts once, when is rounding allowed, what side effects occur and what evidence remains?\n\nLimits remain important. The audit does not prove that equal weighting is fair for any real course. It does not decide how illness, late work or bonus marks should be treated. It does not measure whether students learn better with this protocol than with another lesson. Those questions need institutional policy and empirical study. The present claim is narrower and stronger for being narrow. If a function promises to average any list of grades, then domain, weight, rounding, arithmetic and evidence must be declared and checked. Without that declaration, the promise is advertising rather than specification."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to audit the average function and its promise about any list of grades. The method separated domain, weight, rounding, arithmetic and evidence into five ledgers. Twelve invented variants were judged against one strict contract for nonempty lists of finite grades. The result was that only three variants honoured every clause. The other nine produced plausible numbers, silent substitutions, distorted weights or uninspectable reasoning. That pattern is the warning. A short function can look correct while breaking the agreement that gives its number meaning.\n\nThe conclusion is that any must be bounded before code is praised. Any length still excludes the empty list, because absence is not zero. Any grade still excludes impossible marks, missing markers and hidden bonus codes. Equal weight must be preserved unless a weighting policy is announced in advance. Rounding must wait for display, and the input list must survive the calculation unchanged. A trace showing count, sum and refusal reasons turns trust into inspection.\n\nFor teaching, the audit changes the order of praise. Learners first state the domain, predict edge behaviour and name the ledger that might break. They then trace, run, compare and repair. A refusal sentence becomes a sign of understanding rather than a failure to produce output. That habit transfers to sensor averages, survey summaries, shopping totals and game scores. In every setting, the disciplined question is what entered, what counted once and what evidence remains.\n\nA trustworthy average function therefore declares its domain, preserves equal weight and postpones rounding. It refuses invalid input visibly and leaves a trace that learners can inspect. Those clauses are small enough for a beginner lesson and strong enough to protect a borderline student. The mean remains a simple calculation. Its honesty comes from the contract around it, stated before the first grade is added and checked after the last division is done.\n\nThe five ledgers give that contract a practical memory. Domain asks what may enter and what must be refused. Arithmetic asks whether sum and count still describe the same collection. Weight asks whether each grade influenced the result exactly once. Rounding asks whether approximation waited until display. Evidence asks whether another person can inspect the path from input to output. A variant that fails one ledger cannot borrow strength from the other four. That strictness is deliberate, because a borderline student experiences the failure whole, not as a partial credit exercise in software quality.\n\nNothing in this conclusion makes the mean a complete judgement of learning. Count, spread, trend and missing coverage still belong in a responsible report. Equal weight remains a policy that a course may revise openly. Rounding remains a convention that an institution must choose before thresholds are applied. The audit protects the calculation so that those larger debates can happen honestly. When the number is trustworthy, disagreement can focus on values and evidence rather than on hidden defects in a short loop.\n\nThe final recommendation is therefore modest and enforceable. Write the contract beside the function, test the empty and missing cases, vary the list length and keep a trace. Refuse impossible marks instead of laundering them into plausible summaries. Announce weighting before assessment and round only when reporting. Those habits cost little, teach much and prevent the quietest kind of educational error. The average function earns its slogan only when any has been bounded, checked and explained.\n\nThat discipline also respects the learner who wrote the code. A clear contract tells the beginner exactly which promise is being tested. A named ledger turns correction into guidance rather than vague disappointment. A property test gives the learner a way to prove improvement without waiting for teacher approval. In that sense the audit is not an extra burden placed on a tiny function. It is the bridge between writing commands that run and writing software that deserves confidence from the people whose records it summarises."
+    }
+  ],
+  "references": [
+    {
+      "authors": "Wing, J. M.",
+      "year": 2006,
+      "title": "Computational Thinking",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/1118178.1118215"
+    },
+    {
+      "authors": "Hoare, C. A. R.",
+      "year": 1969,
+      "title": "An Axiomatic Basis for Computer Programming",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/363235.363259"
+    },
+    {
+      "authors": "Meyer, B.",
+      "year": 1992,
+      "title": "Applying Design by Contract",
+      "source": "IEEE Computer, IEEE",
+      "url": "https://ieeexplore.ieee.org/",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/",
+      "doi": "10.1109/32.161279"
+    },
+    {
+      "authors": "Goldberg, D.",
+      "year": 1991,
+      "title": "What Every Computer Scientist Should Know About Floating-Point Arithmetic",
+      "source": "ACM Computing Surveys, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/103162.103163"
+    },
+    {
+      "authors": "Sorva, J.",
+      "year": 2013,
+      "title": "Notional Machines and Introductory Programming Education",
+      "source": "ACM Transactions on Computing Education, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/2483710.2483713"
+    },
+    {
+      "authors": "du Boulay, B.",
+      "year": 1986,
+      "title": "Some Difficulties of Learning to Program",
+      "source": "Journal of Educational Computing Research, SAGE Journals",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/"
+    },
+    {
+      "authors": "Grover, S.; Pea, R.",
+      "year": 2013,
+      "title": "Computational Thinking in K-12: A Review of the State of the Field",
+      "source": "Educational Researcher, SAGE Journals",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/",
+      "doi": "10.3102/0013189X12463051"
+    },
+    {
+      "authors": "Weintrop, D.; Beheshti, E.; Horn, M.; Orton, K.; Jona, K.; Trouille, L.; Wilensky, U.",
+      "year": 2016,
+      "title": "Defining Computational Thinking for Mathematics and Science Classrooms",
+      "source": "Journal of Science Education and Technology, Springer",
+      "url": "https://link.springer.com/",
+      "database": "springer",
+      "source_site": "https://link.springer.com/",
+      "doi": "10.1007/s10956-015-9581-5"
+    },
+    {
+      "authors": "Lye, S. Y.; Koh, J. H. L.",
+      "year": 2014,
+      "title": "Review on Teaching and Learning of Computational Thinking through Programming: What Is Next for K-12?",
+      "source": "Computers in Human Behavior, Elsevier",
+      "url": "https://www.sciencedirect.com/",
+      "database": "elsevier",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Sentance, S.; Waite, J.; Kallia, M.",
+      "year": 2019,
+      "title": "Teaching Computer Programming with PRIMM: A Sociocultural Perspective",
+      "source": "Computer Science Education, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/"
+    },
+    {
+      "authors": "Kallia, M.; van Borkulo, S. P.; Drijvers, P.; Barendsen, E.; Tolboom, J.",
+      "year": 2021,
+      "title": "Characterising Computational Thinking in Mathematics Education: A Literature-Informed Delphi Study",
+      "source": "Research in Mathematics Education, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/"
+    },
+    {
+      "authors": "Israel-Fishelson, R.; Hershkovitz, A.",
+      "year": 2022,
+      "title": "Studying Interrelations of Computational Thinking and Creativity: A Scoping Review (2011-2020)",
+      "source": "Computers & Education, Elsevier",
+      "url": "https://www.sciencedirect.com/",
+      "database": "elsevier",
+      "source_site": "https://www.sciencedirect.com/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Five evidence ledgers for a function that averages any list of grades.",
+      "source": "Protocol specified in this article.",
+      "rows": [
+        [
+          "Ledger",
+          "Evidence required",
+          "Refusal trigger"
+        ],
+        [
+          "1 Domain",
+          "Nonempty finite grades from 0 to 10",
+          "Empty list returns zero or 11 is accepted"
+        ],
+        [
+          "2 Arithmetic",
+          "Sum divided by actual count",
+          "Truncation or fixed denominator"
+        ],
+        [
+          "3 Weight",
+          "Each grade counted exactly once",
+          "Final grade counted twice"
+        ],
+        [
+          "4 Rounding",
+          "One rounding step at display",
+          "Grades rounded before averaging"
+        ],
+        [
+          "5 Evidence",
+          "Contract, count, sum and trace shown",
+          "Correct number with no inspectable path"
+        ]
+      ]
+    },
+    {
+      "caption": "Twelve declared average function variants audited against the strict contract.",
+      "source": "Variants declared in this article.",
+      "rows": [
+        [
+          "Variant",
+          "Design choice",
+          "First broken clause",
+          "Verdict"
+        ],
+        [
+          "1 Guarded sum",
+          "Validate, sum, divide by count",
+          "None",
+          "Pass"
+        ],
+        [
+          "2 Running mean",
+          "Update mean grade by grade",
+          "None",
+          "Pass"
+        ],
+        [
+          "3 Exact fractions",
+          "Decimal grades as fractions",
+          "None",
+          "Pass"
+        ],
+        [
+          "4 Empty zero",
+          "Empty list returns 0",
+          "Domain",
+          "Fail"
+        ],
+        [
+          "5 Missing zero",
+          "Absence substituted by 0",
+          "Domain",
+          "Fail"
+        ],
+        [
+          "6 Double final",
+          "Last grade added twice",
+          "Weight",
+          "Fail"
+        ],
+        [
+          "7 Truncation",
+          "Integer division discards fraction",
+          "Arithmetic",
+          "Fail"
+        ],
+        [
+          "8 Early rounding",
+          "Each grade rounded first",
+          "Rounding",
+          "Fail"
+        ],
+        [
+          "9 Sorting input",
+          "Original order destroyed",
+          "Evidence",
+          "Fail"
+        ],
+        [
+          "10 Impossible marks",
+          "11 and -2 accepted",
+          "Domain",
+          "Fail"
+        ],
+        [
+          "11 Fixed divisor",
+          "Always divides by 4",
+          "Arithmetic",
+          "Fail"
+        ],
+        [
+          "12 No trace",
+          "Correct result, no contract",
+          "Evidence",
+          "Fail"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "(7+8+9+10)/4=8.5",
+    "(6.25+7.35+8.45)/3=7.35",
+    "(0+10)/2=5",
+    "(7+8+9+2\\times10)/5=8.8",
+    "34//4=8",
+    "(6.66+6.67)/2=6.665",
+    "(8+9+0)/3\\approx5.67",
+    "(11-2)/2=4.5",
+    "(6+9+9)/4=6",
+    "3+9=12"
+  ],
+  "declarations": {
+    "ai_use": "Artificial intelligence assistance was used in drafting and checking this article; the author reviewed the final text and takes responsibility for its content.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available; the numerical audit ledger is invented, declared and fully stated in the text.",
+    "ethics": "No human participants, animals or personal data were involved in this article; the class, teacher, learners, grades and function variants are invented and declared, and name no real class, family, school or product.",
+    "funding": "No external funding was received for this article.",
+    "license": "This article is published under a CC BY 4.0 licence."
+  }
+}
