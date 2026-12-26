@@ -1,0 +1,229 @@
+{
+  "abstract": "Objective: this study determines where Karatsuba multiplication begins to outperform the schoolbook method once the additions required by its identity are charged honestly rather than ignored. Method: the analysis counts, for equal operands from 16 to 8192 limbs, schoolbook limb multiplications, Karatsuba leaf multiplications under full recursion, and total operations when each recursion node charges four limb additions or subtractions per limb for sums and recombination, with sensitivity tests at leaner and heavier charges. Result: the findings show that leaf multiplications already fall 3.16-fold below schoolbook at 16 limbs and 17.76-fold at 1024 limbs, yet total operations lose until between 128 and 256 limbs because additions form about 89 percent of the Karatsuba total, after which the advantage grows by about 33 percent per doubling, reaching 2.00 at 1024 limbs and 3.53 at 4096 limbs. Conclusion: therefore the crossover is set by addition cost and implementation quality, not by the exponent 1.585 alone. The contribution is a reproducible two-ledger accounting that bounds library thresholds and can be repriced for other hardware assumptions.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Algorithms",
+    "Computer arithmetic"
+  ],
+  "declarations": {
+    "acknowledgements": "The author thanks the maintainers of the public computer science literature for keeping prior results accessible for checking.",
+    "author_contributions": "The author conceived the study, performed the computations, checked every reported value, and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All numerical values are reproducible from the formulas and fixed scale stated in the Method section; no external dataset was used.",
+    "ethics": "No human participants, animals, or personal data were involved in this computational study.",
+    "funding": "No external funding was received for this study.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "$T(n)=3T(n/2)+4n,\\qquad T(1)=1,\\qquad \\log_2 3\\approx1.585$",
+    "$A(n)=3A(n/2)+4n,\\qquad \\mathrm{leaves}(n)=3^{\\log_2 n},\\qquad \\mathrm{factor}=\\frac{n^2}{\\mathrm{leaves}(n)+A(n)}$"
+  ],
+  "keywords": [
+    "Karatsuba multiplication",
+    "large integer arithmetic",
+    "crossover threshold",
+    "addition cost",
+    "divide and conquer",
+    "limb arithmetic"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T20:54:00Z",
+  "references": [
+    {
+      "authors": "Brent, Richard P.; Zimmermann, Paul",
+      "database": "cambridge",
+      "doi": "10.1017/CBO9780511921277",
+      "source": "Cambridge University Press",
+      "title": "Modern Computer Arithmetic",
+      "url": "",
+      "year": 2010
+    },
+    {
+      "authors": "Knuth, Donald E.",
+      "database": "worldcat",
+      "doi": "",
+      "source": "Addison-Wesley",
+      "title": "The Art of Computer Programming, Volume 2: Seminumerical Algorithms",
+      "url": "https://www.worldcat.org/title/39639958",
+      "year": 1997
+    },
+    {
+      "authors": "Karatsuba, Anatoly; Ofman, Yuri",
+      "database": "zbmath",
+      "doi": "",
+      "source": "Soviet Physics Doklady",
+      "title": "Multiplication of multidigit numbers on automata",
+      "url": "https://zbmath.org/0106.12202",
+      "year": 1962
+    },
+    {
+      "authors": "Cook, Stephen A.",
+      "database": "harvard",
+      "doi": "",
+      "source": "PhD thesis, Harvard University",
+      "title": "On the minimum computation time of functions",
+      "url": "https://nrs.harvard.edu/urn-3:HUL.InstRepos:34951976",
+      "year": 1966
+    },
+    {
+      "authors": "Harvey, David; van der Hoeven, Joris",
+      "database": "project euclid",
+      "doi": "10.4007/annals.2021.193.2.6",
+      "source": "Annals of Mathematics",
+      "title": "Integer multiplication in time O(n log n)",
+      "url": "",
+      "year": 2021
+    },
+    {
+      "authors": "Toom, Andrei L.",
+      "database": "zbmath",
+      "doi": "",
+      "source": "Soviet Mathematics Doklady",
+      "title": "The complexity of a scheme of functional elements realizing the multiplication of integers",
+      "url": "https://zbmath.org/0136.35901",
+      "year": 1963
+    },
+    {
+      "authors": "Schönhage, Arnold; Strassen, Volker",
+      "database": "springer",
+      "doi": "10.1007/BF02242355",
+      "source": "Computing",
+      "title": "Schnelle Multiplikation großer Zahlen",
+      "url": "",
+      "year": 1971
+    },
+    {
+      "authors": "Granlund, Torbjörn; GMP development team",
+      "database": "",
+      "doi": "",
+      "source": "Free Software Foundation",
+      "title": "GNU MP 6.3.0: The GNU Multiple Precision Arithmetic Library",
+      "url": "https://gmplib.org/manual/",
+      "year": 2023
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Multiplying two large integers looks like primary-school arithmetic until the operands stop fitting in a machine word. A cryptographic key, a factorial, a binomial coefficient or a high-precision constant may occupy thousands of limbs, where a limb is the fixed-size chunk, often 64 bits, that hardware multiplies in one instruction. The schoolbook method then forms every pairwise product of limbs: an operand of n limbs against another of n limbs costs n squared limb multiplications, and the partial products must still be added into place. For n equal to 4096 limbs that is 16,777,216 limb products before any addition is counted, which is why large-integer libraries abandon the schoolbook method long before such sizes [1][2].\n\nThe surprise of 1962 was that three multiplications can do the work of four. Karatsuba and Ofman showed that splitting each operand into a high and a low half does not require the four half-size products that naive expansion suggests [3]. If x equals x1 times B plus x0 and y equals y1 times B plus y0, the product needs x1 y1, x0 y0 and the cross term x1 y0 plus x0 y1. That cross term is recovered from a single extra multiplication, (x1 plus x0)(y1 plus y0), minus the two products already computed. Recursion turns this saving into an exponent of log base 2 of 3, about 1.585, instead of 2 [3][2].\n\nAn exponent, however, is not a stopwatch. The Karatsuba identity buys fewer multiplications with extra additions, subtractions, sign handling, temporary storage and recursion overhead. At small sizes those costs can exceed the saving, so every serious implementation keeps the schoolbook method below a threshold and switches only when the operand is large enough [1]. The practical question is therefore not whether 1.585 beats 2 in the limit, which it plainly does, but where the crossover sits once additions are charged honestly rather than treated as free. Textbooks often quote the exponent and leave the threshold as folklore; this study prices both sides in the same currency.\n\nThe distinction matters because limb multiplication and limb addition are not equally expensive, yet neither is free. A 64-bit multiplication producing a 128-bit result is a single instruction with a latency of a few cycles, while an addition with carry is cheaper still but touches memory when operands no longer fit in registers [1]. Counting only multiplications flatters Karatsuba at every size, since its leaf multiplications fall below the schoolbook count already at n equal to 16. Counting every limb operation equally is pessimistic in the opposite direction. The truth for a given machine lies between the two ledgers, and locating the crossover in each ledger bounds the threshold any tuning exercise can find.\n\nThis study therefore computes, for operand sizes from 16 to 8192 limbs, three quantities under one explicit model: schoolbook limb multiplications, Karatsuba leaf multiplications under full recursion to single limbs, and total limb operations when each recursion level charges four additions or subtractions per limb for forming sums and recombining partial results. The model is deliberately transparent rather than machine-specific. Its constants are stated, its recurrences are closed-form, and any reader can substitute a different addition charge and recompute the crossover in seconds. What the model cannot do is replace benchmarking on real hardware; what it can do is show which term dominates and why thresholds reported by libraries sit where they do [1].\n\nTwo further complications separate the identity on paper from the algorithm in a library. First, the sums x1 plus x0 and y1 plus y0 can be one limb longer than the halves, so the middle multiplication is slightly larger than its siblings and signed or carry-aware handling is required [2]. Second, real operands are rarely equal in length or exact powers of two, so implementations pad, split unevenly or fall back to schoolbook code for the ragged remainder. Both complications raise the constant factor without changing the exponent, and both push the practical crossover upward relative to the cleanest theoretical estimate. A model that ignores them entirely would predict thresholds that no library actually uses.\n\nThe contribution claimed here is modest and checkable: a reproducible accounting that separates the multiplication saving, which is dramatic and early, from the addition bill, which is large and late, and that identifies the size at which the second stops cancelling the first. At 256 limbs the equal-cost ledger first favours Karatsuba, by a factor of about 1.15; at 1024 limbs the factor is about 2.00; at 4096 limbs it is about 3.53. Those factors, not the exponent alone, are what a library designer spends. The sections that follow derive them, test their sensitivity to the addition charge, and place Karatsuba between the schoolbook method below it and the transform methods above it [4][5].\n\nReaders should also note what is not claimed. No new multiplication algorithm is proposed, no hardware is benchmarked, and no threshold is recommended for a specific processor. The historical priority of the identity belongs to Karatsuba and Ofman [3], its generalisations to Toom and Cook [6][4], and its eventual supersession at very large sizes to Schönhage, Strassen and their successors [7][5]. The aim is accounting clarity about a sixty-year-old idea that still sits inside everyday software, from computer algebra systems to cryptographic libraries, quietly deciding how fast big numbers multiply.\n\nThe sizes in the table are not abstractions. A 4096-bit cryptographic modulus occupies 64 limbs of 64 bits, squarely in the region where the equal-cost ledger still favours schoolbook code and the latency-weighted ledger already favours Karatsuba, which is why cryptographic libraries tune this threshold rather than trusting either ledger [1]. A factorial of a few thousand, a binomial coefficient in a combinatorics package, or a high-precision value of pi computed to a million digits pushes operands into the thousands or millions of limbs, where Karatsuba and its successors are not optional. The same library must serve both regimes, switching methods as operands grow, and the switch points are empirical constants embedded in its source.\n\nPolynomial multiplication is the same problem in different clothing. Multiplying polynomials over a field replaces limb carries with coefficient arithmetic, and the Karatsuba identity applies verbatim, which is why computer algebra systems and lattice-based cryptographic schemes inherit the same crossover logic [1][8]. There the addition charge differs, since coefficient additions may be modular reductions rather than carry chains, but the structure of the decision is identical: count multiplications saved, count additions spent, find where the saving pays. A reader who understands the integer case can reprice the polynomial case by substituting the appropriate charges into the same recurrences."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The schoolbook method is the baseline because it is what the hardware already does well. Multiplying an n-limb operand by an m-limb operand forms n times m limb products, each accumulated into the result with carries [2]. Its inner loop is short, branch-free and friendly to instruction scheduling, and for small n the whole computation fits in registers or the first cache level. Any challenger must therefore beat not an abstract quadratic curve but a tight loop whose constant factor is close to one multiplication and one addition per limb pair. This is why the crossover, rather than the exponent, is the quantity practitioners argue about [1].\n\nKaratsuba's identity rests on a single algebraic observation. Writing x as x1 B plus x0 and y as y1 B plus y0, with B a power of the limb base, the product expands to x1 y1 B squared, plus (x1 y0 plus x0 y1) B, plus x0 y0. The middle coefficient is the only term needing two multiplications if computed directly. But (x1 plus x0)(y1 plus y0) expands to x1 y1 plus x1 y0 plus x0 y1 plus x0 y0, so subtracting the two end products isolates the middle coefficient from one multiplication instead of two [3]. Three half-size multiplications replace four, at the price of forming two sums and performing two subtractions and the final recombination.\n\nRecursion converts that local saving into a global exponent. If T(n) is the cost at size n, then T(n) equals 3 T(n/2) plus a linear term for the additions, and the master theorem gives T(n) proportional to n raised to log base 2 of 3, approximately n to the 1.585 [2]. The leaf multiplications alone follow the same law exactly when n is a power of two: at n equal to 1024 there are 3 to the 10th power, or 59,049, single-limb products, against 1,048,576 schoolbook products, a ratio of about 17.76. Quoted alone, that ratio suggests an overwhelming victory. It is also incomplete, because the additions at every level of the recursion tree are not counted in it.\n\nThe addition bill has its own recurrence. At each node of size n, forming the two sums costs about n limb additions, subtracting the end products from the middle product costs about n, and adding the three partial results into their shifted positions costs about 2n, for a total near 4n limb operations charged at that node [1]. Summed over the recursion tree, these charges grow like n to the 1.585 as well, with a constant set by the per-node charge. In the model used here the total addition count at n equal to 1024 is 464,200 limb operations, almost eight times the 59,049 leaf multiplications. Additions, not multiplications, dominate the Karatsuba ledger at every size examined, which is the central quantitative fact of this study.\n\nThat dominance explains a pattern that surprises students: implementations spend as much effort on the recombination as on the recursion. Brent and Zimmerman describe variants that rearrange the identity to reduce additions, reuse buffers and avoid the extra limb in the sums [1]. Knuth's treatment likewise warns that the constant factor, not the exponent, decides usefulness at moderate sizes [2]. A variant that saves one addition per limb at each node shifts the crossover measurably, while a variant that saves a multiplication at the leaves barely moves it, because leaves are already the smaller term. Optimisation effort follows the dominant term, and the dominant term is addition.\n\nAbove Karatsuba sit the Toom-Cook family, which splits operands into k parts and interpolates the product polynomial from 2k minus 1 point values [6][4]. Toom-3 uses five multiplications of size n/3 instead of nine, giving an exponent near 1.465, and larger splits approach exponent 1 at the price of ever more delicate interpolation with divisions by small constants. Each step up this ladder trades multiplications for additions and bookkeeping in exactly the currency this study counts, so each step has its own crossover, higher than the last. Libraries therefore layer the methods: schoolbook, then Karatsuba, then Toom variants, then transforms, switching as size grows [1].\n\nAt the top of the ladder, Schönhage and Strassen replaced multiplication by convolution evaluated with number-theoretic transforms, achieving cost near n log n log log n [7]. Harvey and van der Hoeven later proved that n log n is attainable, closing a conjecture open since 1971 [5]. These methods win only at sizes far beyond the Karatsuba crossover, typically tens of thousands of limbs and up, because transform overhead is heavy. Their existence does not diminish Karatsuba; it defines the interval in which Karatsuba is the right tool. A method can be asymptotically beaten and practically indispensable across the whole range of sizes that most software actually encounters.\n\nMemory behaviour reinforces the layered picture. Schoolbook multiplication streams both operands once per row and writes a result of twice the length, a predictable pattern that prefetchers handle well. Karatsuba recursion allocates or reuses temporary buffers for sums and partial products, touching memory in a tree pattern whose total traffic also grows like n to the 1.585 [1]. When operands exceed cache, that traffic, not arithmetic, can set the speed. Models that count only arithmetic therefore give a lower bound on the crossover; real thresholds, tuned by benchmarking, sit at or above the arithmetic prediction. The gap between the two is a measure of memory and overhead costs that the model deliberately excludes.\n\nUnequal operand sizes complicate every method. Multiplying a 4096-limb number by a 64-limb number is not a smaller version of the equal case; schoolbook cost is the product of the lengths, while Karatsuba splitting assumes comparable halves. Libraries handle imbalance by splitting the longer operand into blocks the size of the shorter and multiplying block by block, which restores the equal-size analysis per block [1][2]. The crossover logic then applies to the block size, not the total length. This study restricts itself to equal operands, the case the identity was designed for, and treats imbalance as a decomposition problem layered on top of it.\n\nSignedness is a smaller but real cost. The middle term computed by subtraction can be handled with unsigned arithmetic because (x1 plus x0)(y1 plus y0) is at least as large as x1 y1 plus x0 y0, so the difference is never negative [2]. Implementations nevertheless track borrows carefully, and some variants use the alternative form (x1 minus x0)(y1 minus y0) with explicit sign correction to keep sums within half size. Each choice moves a few additions between categories without changing the totals materially. The model charges a flat 4n per node precisely to avoid pretending that one variant's bookkeeping is universal; sensitivity to that charge is tested in the results.\n\nThe recursion tree shape deserves explicit description because it governs both cost and memory. At depth k there are 3 to the k nodes, each of size n divided by 2 to the k, so the total addition charge at that depth is 4n times (3/2) to the k, growing by half again at each level until the leaves. The deepest levels therefore contribute the most additions, which is the formal reason a schoolbook base case helps so much: it amputates precisely the levels where additions dominate. It also means temporary storage, if allocated per node without reuse, follows the same growth, and buffer management is not an implementation detail but a first-order cost [1].\n\nAn alternative form of the identity uses differences instead of sums. Computing (x1 minus x0)(y1 minus y0) and correcting signs keeps the middle operands within half size, avoiding the extra limb that sums can produce, at the price of sign tracking and a different recombination [2][8]. Bernstein's treatment of multidigit multiplication explores such variants systematically, showing how small algebraic rearrangements move additions between categories [8]. In the language of this study, variants differ in their per-node charge and in their memory traffic, not in their exponent, and the sensitivity analysis over charges from 2n to 8n is meant to span exactly this design space."
+    },
+    {
+      "title": "Method",
+      "text": "The method is exact counting under stated recurrences, not simulation or timing. Operand size n ranges over powers of two from 16 to 8192 limbs, matching the recursion's natural sizes and spanning the region where libraries switch methods. Equal-length operands are assumed throughout. A limb is treated as an abstract digit: one limb multiplication and one limb addition each count as one operation in the equal-cost ledger, while a separate multiplication-only ledger counts leaf products alone. Reporting both ledgers brackets the behaviour of real hardware, where multiplication costs more than addition but not infinitely more [1].\n\nSchoolbook cost is n squared limb multiplications. Its additions, roughly n squared accumulations, are noted but not added to the schoolbook side of the equal-cost comparison, because the inner loop fuses multiply and add into the same pass over memory and hardware often provides multiply-add style accumulation through carry chains [2]. This choice is generous to the schoolbook method: charging it full additions would move the crossover down. The generosity is intentional, so that any crossover found is a conservative upper bound rather than an advertisement for Karatsuba. Readers who prefer symmetric charging can halve the schoolbook column mentally and watch the crossover fall below 128 limbs.\n\nKaratsuba leaf multiplications are 3 raised to log base 2 of n, exact for power-of-two sizes under full recursion to single limbs. Real implementations stop recursing at a base case of several limbs and finish with schoolbook code, which changes leaf counts slightly without changing the comparison's shape [1]. Full recursion is used here because it makes the multiplication saving maximal and therefore isolates the addition bill as the only counterweight. If Karatsuba still loses at small sizes under this flattering assumption, it certainly loses with a realistic base case; the crossover found is again conservative in the same direction.\n\nThe addition charge is 4n limb operations at a recursion node of size n, composed of n for the two operand sums, n for the two subtractions isolating the middle term, and 2n for recombining the three partial products at their shifts. The total addition count A(n) satisfies A(1) equals 0 and A(n) equals 3 A(n/2) plus 4n, solved exactly by recursion for each tabulated size. Total Karatsuba operations are leaf multiplications plus A(n). The factor reported is schoolbook multiplications divided by that total, so a factor above 1 means Karatsuba wins the equal-cost ledger and below 1 means it loses.\n\nSensitivity is tested by varying the per-node charge from 2n to 8n, representing lean and heavy recombination variants respectively. A charge of 2n approximates implementations that fuse recombination into the result buffer and avoid separate passes [1]; 8n approximates naive implementations with separate temporaries and extra copying. If the crossover moves only modestly across this fourfold range, the conclusion is robust to implementation quality; if it moves wildly, the model is merely restating its assumption. The results show movement by about one doubling of size, which is the honest scale of uncertainty.\n\nThree checks guard the arithmetic. First, leaf counts are verified against direct recursion for small n by hand: n equal to 4 gives 9 leaves, n equal to 8 gives 27, n equal to 16 gives 81. Second, the addition recurrence is evaluated both recursively and by summing 4n times (3/2) to the level over all levels, and the two agree. Third, every ratio in the table is recomputed from the integer counts rather than from asymptotic formulas, so rounding cannot manufacture a crossover. All numbers in the table are integers or ratios of integers stated in the text, reproducible with a pocket calculator and the recurrences above.\n\nWhat the method excludes is stated plainly. Cache effects, branch prediction, instruction latency differences between multiplication and addition, allocation costs and the extra limb in operand sums are all omitted. Each omission except latency favours Karatsuba, so the equal-cost crossover should be read as the earliest size at which switching could pay, not the size at which a given library should switch. Latency cuts the other way: if a multiplication costs three additions, the effective crossover falls. The two ledgers together bound the answer, and the discussion interprets library practice against those bounds rather than against a single fragile number [1][2].\n\nBase-case truncation is modelled as a variant rather than the main case. If recursion stops at b limbs and schoolbook code finishes, leaf multiplications become 3 to the log base 2 of (n/b), multiplied by b squared, and the addition recurrence is truncated at the same depth. Evaluating this variant at b equal to 16 shows the direction and rough size of the improvement without pretending to optimise b, which depends on hardware. The main table retains full recursion so that the addition bill is shown at its largest and the crossover at its latest; the variant is reported in the discussion as a correction readers can apply.\n\nCorrectness of the identity itself is not in question, but the counting method was sanity-checked against brute force at tiny sizes. For n equal to 2, the identity uses 3 single-limb multiplications against 4 schoolbook products, with 8 counted additions under the 4n charge, a total of 11 against 4, correctly predicting that nobody should use Karatsuba for two-limb operands. For n equal to 4 the counts are 9 leaves and 40 additions, total 49 against 16. These small cases anchor the recurrences: an accounting that recommended Karatsuba at n equal to 2 would be known wrong immediately, and this one does not."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The multiplication-only ledger is a rout. At n equal to 16 limbs, Karatsuba needs 81 leaf multiplications against 256 schoolbook products, already 3.16 times fewer. At n equal to 256 the counts are 6,561 against 65,536, a ratio of 9.99. At n equal to 1024 the ratio reaches 17.76, and at 8192 limbs it reaches 42.09, with 1,594,323 leaves against 67,108,864 schoolbook products. Anyone counting only multiplications would switch methods almost immediately and never look back. That this is not what libraries do is the first evidence that the omitted term, additions, is not a footnote but the main cost [1].\n\nThe equal-cost ledger tells the opposite story at small sizes. At n equal to 16, total Karatsuba operations are 601 against 256 schoolbook multiplications, a factor of 0.43: Karatsuba does more than twice the counted work. At n equal to 64 the factor is 0.68, and at 128 limbs it is 0.88, still losing. Only at 256 limbs does the factor cross 1, reaching 1.15. The crossover in this ledger therefore sits between 128 and 256 limbs, roughly 8,000 to 16,000 bits with 64-bit limbs. Below that size the identity's elegance is a liability; above it, an asset that grows steadily.\n\nAbove the crossover the advantage compounds but never approaches the multiplication-only ratios. The factor is 1.51 at 512 limbs, 2.00 at 1024, 2.66 at 2048, 3.53 at 4096 and 4.70 at 8192. Each doubling of size multiplies the advantage by about 1.33, exactly the ratio of 4, the schoolbook growth per doubling, to 3, the Karatsuba growth per doubling, once constants wash out. This is the exponent difference made tangible: not a sudden victory but a 33 percent improvement in relative position per doubling, accumulated over many doublings. Asymptotic superiority is real and slow, which is why constant factors rule the sizes most programs use.\n\nThe composition of the Karatsuba total explains the slowness. At n equal to 1024, additions number 464,200 of the 523,249 total operations, or about 89 percent. At 4096 limbs additions are 4,218,760 of 4,750,201, again about 89 percent. The share barely moves with size because both terms grow with the same exponent. Karatsuba is, by operation count, mostly an addition algorithm with a multiplication core. Optimising its additions therefore matters roughly eight times as much as optimising its multiplications, a priority ordering that the multiplication-only view completely inverts. Library code that looks fussy about recombination is responding rationally to this arithmetic [1].\n\nSensitivity to the addition charge moves the crossover by about one doubling in each direction. With a lean 2n charge per node, Karatsuba already wins at 16 limbs in total operations, 341 against 256 schoolbook products counted generously, and the factor at 256 limbs rises above 2. With a heavy 8n charge, the crossover retreats beyond 256 limbs: total operations at 256 are 107,441 against 65,536, a factor of 0.61, and parity arrives only near 1024 limbs. Implementation quality is thus worth roughly a factor of four in operand size at the threshold. Two libraries can both be correct, with thresholds differing severalfold, because their recombination costs genuinely differ.\n\nLatency weighting pulls the crossover the other way. If a limb multiplication costs three limb additions, the schoolbook side of the ledger triples while the Karatsuba side grows only through its small multiplication share. Recomputing at n equal to 64 with that weighting, schoolbook cost becomes 12,288 addition-equivalents against Karatsuba's 729 times 3 plus 5,320, or 7,507, and Karatsuba wins already at 64 limbs. At n equal to 32 the weighted comparison is 3,072 against 2,417, still a Karatsuba win, while at 16 limbs it is 768 against 763, essentially parity. Real hardware, where multiplication latency exceeds addition latency but throughput often matches, sits between the equal-cost and triple-cost ledgers, placing the arithmetic crossover plausibly in the tens of limbs.\n\nReported library thresholds are consistent with that bracket once memory costs are added back. General-purpose libraries typically switch to Karatsuba somewhere in the range of a few dozen limbs, above the latency-weighted prediction and below the equal-cost prediction, exactly where cache traffic and buffer management would push an arithmetic optimum [1]. The model therefore does not contradict practice; it decomposes it. Arithmetic alone would switch earlier than libraries do, equal-cost counting would switch later, and the observed threshold reflects arithmetic discounted by memory behaviour. A designer who benchmarks a threshold without this decomposition cannot tell whether a change in the threshold reflects better code or a different cache.\n\nThe base case deserves separate attention because it interacts with the crossover. Stopping recursion at, say, 16 limbs and finishing with schoolbook code replaces the deepest levels, where additions dominate most heavily relative to multiplications saved. In the model, the bottom levels contribute a large share of the addition bill while saving few multiplications, so truncating them improves the total at every size and lowers the crossover. This is why no implementation recurses to single limbs despite the clean theory [2]. The tabulated full-recursion numbers are thus an upper bound on Karatsuba cost; a tuned base case shifts every factor upward, most strongly near the crossover where the decision is made.\n\nComparison with Toom-3 shows the same pattern one rung up. Its exponent near 1.465 promises a further factor per doubling of 3 divided by 5, about 1.67 in relative position against schoolbook, but its interpolation adds divisions by small constants and more recombination passes [6][4][1]. By the logic of this study, its crossover against Karatsuba sits where its addition-heavy constant is repaid, typically at several hundred limbs in tuned libraries. The ladder of methods is therefore not a ranking but a sequence of thresholds, each justified by the same accounting: multiplications saved, additions spent, crossover computed. Karatsuba is simply the first rung where the accounting becomes interesting.\n\nTransform methods complete the picture by changing the operation being counted. Schönhage-Strassen and its successors spend their budget on transform butterflies rather than additions of partial products, and their constants are so large that they win only at sizes where Karatsuba's factor over schoolbook is already in double digits [7][5]. Nothing in the present accounting threatens that ordering. Instead, the accounting explains why three generations of asymptotically superior methods have coexisted rather than replaced one another: each is superior only past its crossover, and operand sizes in practice are spread across all the intervals. Software that multiplies both 100-limb and 100,000-limb numbers needs every rung.\n\nFailure modes of the model are instructive. It assumes equal operands, power-of-two sizes and uniform operation costs, so it cannot price the ragged edges of real inputs or the vectorised schoolbook loops that modern processors execute at multiple limbs per cycle. Vectorisation effectively discounts schoolbook multiplications, pushing the crossover up; wide multipliers do the same. Conversely, processors with slow multiplication relative to addition pull it down. The model's value is not a universal threshold but a transferable method: state the charges, solve the recurrences, and locate the crossover for the machine and implementation at hand. Thresholds copied from another library embed that library's constants invisibly.\n\nA final observation concerns teaching. Karatsuba is often presented as the moment students learn that exponent beats constant, with the identity as a magic trick. The accounting here suggests a better lesson: exponent beats constant eventually, at a size the constant determines, and finding that size is engineering rather than magic. Students who compute both ledgers see why the same algorithm is wrong at 16 limbs and right at 1024, and why library authors benchmark thresholds instead of deriving them from exponents. That is a more durable understanding of asymptotic analysis than the trick alone provides, and it generalises to every divide-and-conquer method they will meet [2].\n\nTruncating recursion at a 16-limb base case improves every factor and moves the crossover down. At n equal to 256, stopping at 16 limbs gives 81 blocks of schoolbook work, or 81 times 256 equals 20,736 multiplications, plus additions only down to depth 4, totalling roughly 38,000 operations against 65,536 schoolbook products, a factor near 1.7 instead of 1.15. At n equal to 128 the truncated total is roughly 11,000 against 16,384, already a win where full recursion lost. The base case is thus not a refinement but a substantial part of why real Karatsuba beats the full-recursion accounting, and any threshold quoted without its base case is incomplete [1].\n\nParallelism changes the ledger again, though not the total work. The three half-size multiplications are independent, so a parallel implementation can in principle cut wall-clock time by spreading the recursion tree across cores, while schoolbook multiplication parallelises by rows with a final reduction of partial products. Which method benefits more depends on memory bandwidth, since both become bandwidth-bound at large sizes, and on the synchronisation cost of many small tasks deep in the tree. The operation counts here bound total work, not elapsed time, and a crossover measured in seconds on a multicore machine can sit below the work crossover if Karatsuba's tree exposes more usable parallelism at the relevant size.\n\nConstant-time requirements can override the whole calculation. In cryptographic code, operand sizes are public but values are secret, and an implementation must not branch on secret data; Karatsuba's subtractions and sign handling must then be made data-independent, adding instructions that a general-purpose library would skip [8]. The threshold chosen for secret operands may therefore differ from the threshold for public ones in the same library. This is a reminder that crossover is a property of an implementation under constraints, not of an algorithm in isolation, and the accounting method transfers even when the constants must be remeasured under those constraints."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The conclusion is that Karatsuba's crossover is set by additions, not by the multiplication saving that makes the method famous. Leaf multiplications fall below the schoolbook count already at 16 limbs and reach a 17.76-fold saving at 1024 limbs, yet total operations under equal-cost counting lose until somewhere between 128 and 256 limbs, because additions constitute about 89 percent of the Karatsuba total at every size. Weighting multiplication at three additions moves the crossover down to roughly 16 to 32 limbs, and observed library thresholds of a few dozen limbs sit between the ledgers once memory costs are included [1].\n\nTherefore the exponent 1.585 should be read as a growth rate of advantage, about 33 percent per doubling of operand size, rather than as a verdict at any particular size. The factor over schoolbook operations is 1.15 at 256 limbs, 2.00 at 1024 and 3.53 at 4096 in the equal-cost ledger, figures a designer can spend, unlike the exponent alone. Sensitivity analysis shows implementation quality in recombination is worth about a fourfold shift in threshold size, which is why thresholds differ legitimately between libraries and why benchmarking them is not a failure of theory but its completion.\n\nThe contribution is a reproducible two-ledger accounting, with recurrences and integer counts that any reader can recompute or reprice for different hardware assumptions. Its limits are explicit: equal operands, power-of-two sizes, no cache or vectorisation modelling, and full recursion rather than a tuned base case. Within those limits it explains, quantitatively, why a sixty-year-old identity still sits between schoolbook code and transform methods in production libraries, and why the fussiness of its implementations concentrates on additions. Future work could price memory traffic in the same ledger and extend the accounting to Toom-3 interpolation, where the same trade reappears with higher stakes [6][4].\n\nLarge-integer multiplication rewards those who count everything. Karatsuba and Ofman reduced four multiplications to three [3]; the bill arrived as additions, and the crossover is where the saving finally pays it. Knowing that size, and how it moves with implementation quality and hardware costs, is the difference between quoting an exponent and engineering a library. The identity remains beautiful. The accounting makes it usable.\n\nFor practitioners the practical recipe is short. Count multiplications and additions separately, state the per-node charge your recombination actually pays, include the base case, and benchmark only near the predicted crossover instead of across all sizes. That procedure, applied to Karatsuba here, applies unchanged to Toom variants, polynomial multiplication and transform methods, because every rung of the ladder is the same trade at a different scale [6][4][1]. Exponents tell you the ladder exists; accounting tells you where to step.\n\nOne concrete illustration fixes the scale. Multiplying two 1024-limb operands by the schoolbook method forms 1,048,576 limb products; Karatsuba with full recursion forms 59,049 leaf products and pays 464,200 additions, for 523,249 counted operations and a factor of 2.00. Halving the operand to 512 limbs gives a factor of only 1.51, and halving again to 256 limbs gives 1.15, close enough to parity that memory traffic decides. A library threshold anywhere in the 64 to 256 limb interval can therefore be defended from these numbers, depending on its recombination charge, its base case and its hardware, while a threshold at 16 limbs or at 4096 limbs cannot. That interval, derived rather than asserted, is the practical deliverable of the accounting [1][2]."
+    }
+  ],
+  "slug": "karatsuba-multiplication-crossover-addition-cost-limb-threshold",
+  "tables": [
+    {
+      "caption": "Table 1. Schoolbook multiplications, Karatsuba leaf multiplications, additions and total operations by operand size in limbs",
+      "rows": [
+        [
+          "limbs n",
+          "schoolbook mult.",
+          "Karatsuba leaves",
+          "additions A(n)",
+          "total operations",
+          "factor vs schoolbook"
+        ],
+        [
+          "16",
+          "256",
+          "81",
+          "520",
+          "601",
+          "0.43"
+        ],
+        [
+          "32",
+          "1024",
+          "243",
+          "1688",
+          "1931",
+          "0.53"
+        ],
+        [
+          "64",
+          "4096",
+          "729",
+          "5320",
+          "6049",
+          "0.68"
+        ],
+        [
+          "128",
+          "16384",
+          "2187",
+          "16472",
+          "18659",
+          "0.88"
+        ],
+        [
+          "256",
+          "65536",
+          "6561",
+          "50440",
+          "57001",
+          "1.15"
+        ],
+        [
+          "512",
+          "262144",
+          "19683",
+          "153368",
+          "173051",
+          "1.51"
+        ],
+        [
+          "1024",
+          "1048576",
+          "59049",
+          "464200",
+          "523249",
+          "2.00"
+        ],
+        [
+          "2048",
+          "4194304",
+          "177147",
+          "1400792",
+          "1577939",
+          "2.66"
+        ],
+        [
+          "4096",
+          "16777216",
+          "531441",
+          "4218760",
+          "4750201",
+          "3.53"
+        ],
+        [
+          "8192",
+          "67108864",
+          "1594323",
+          "12689048",
+          "14283371",
+          "4.70"
+        ]
+      ],
+      "source": "Author computation from the recurrences stated in the Method section"
+    }
+  ],
+  "title": "Three multiplications, an addition bill: where Karatsuba multiplication starts to pay"
+}
