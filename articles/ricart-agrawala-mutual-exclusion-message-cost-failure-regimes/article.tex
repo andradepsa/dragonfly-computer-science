@@ -1,0 +1,289 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-mrR2l8worIaw
+% Published: 26 December 2026, 19:40 UTC (GMT) (2026-12-26T19:40:00Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Review}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{tabularx}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={Ricart-Agrawala mutual exclusion: message cost, fairness, and failure regimes},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={Ricart-Agrawala, distributed mutual exclusion, logical clocks, quorum systems, message complexity}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Review\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}Ricart-Agrawala mutual exclusion: message cost, fairness, and failure regimes\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 26 December 2026, 19:40 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}Distributed systems, Concurrency\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+Objective: This review determines when Ricart-Agrawala distributed mutual exclusion remains the right design choice. Method: The analysis combines literature synthesis with computed message-count and contention models comparing Lamport, Ricart-Agrawala, Maekawa quorum, token-ring, and consensus-backed lease designs across group sizes from 4 to 1024 processes. Result: Ricart-Agrawala needs 2(N-1) messages per entry, improving Lamport by one third while preserving timestamp fairness and brisk handover. At 16 processes that is 30 messages, but at 1024 processes it reaches 2046, while quorum traffic grows with the square root of group size. Evidence shows crash sensitivity, not message count alone, bounds production use in failure-prone systems. Conclusion: Therefore, the algorithm suits small, stable, cooperative groups, while large or failure-prone systems should prefer quorum, token, or consensus lease designs with fencing. The contribution is a decision framework linking group size, utilisation, fairness needs, and failure assumptions. The framework also separates handover delay from traffic volume, two quantities that textbook summaries frequently merge into a single misleading ranking.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} Ricart-Agrawala, distributed mutual exclusion, logical clocks, quorum systems, message complexity}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-mrR2l8worIaw} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/ricart-agrawala-mutual-exclusion-message-cost-failure-regimes/})\\[3pt]
+\textbf{Published:} 26 December 2026, 19:40 UTC (GMT)\\[3pt]
+\textbf{How to cite:} Ricart-Agrawala mutual exclusion: message cost, fairness, and failure regimes. Dragonfly Journal of Computer Science. Published 26 December 2026, 19:40 UTC (GMT). \texttt{Dragonfly-mrR2l8worIaw}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+Several processes share one resource that only one may use at a time. The resource might be a file, a device, a ledger entry, or a control actuator. No shared memory connects the processes, and no central arbiter is assumed. Each process must nevertheless enter its critical section alone. It must also eventually get its turn. Distributed mutual exclusion is the problem of achieving both properties through messages alone \cite{ref1}\cite{ref2}.
+
+The Ricart-Agrawala algorithm is a classic answer. A process requesting entry broadcasts a timestamped request to every peer. Peers reply immediately unless they hold the resource or have an earlier competing request. The requester enters only after collecting every reply. On exit, it answers deferred requests. Safety follows from the reply discipline, and fairness follows from timestamp ordering \cite{ref1}.
+
+The algorithm is elegant, but elegance is not the same as economy. Every entry costs messages proportional to the number of processes. At one thousand processes, a single entry needs about two thousand messages. That cost may be trivial on a local network with rare contention. It may be ruinous in a large system with frequent short critical sections. Context decides whether the classic design is wise \cite{ref2}\cite{ref3}.
+
+The central problem of this review is therefore one of regime selection. When does Ricart-Agrawala remain the right tool? When do quorum methods, token rings, or consensus-backed locks serve better? These questions matter because modern systems rarely implement textbook mutual exclusion directly. They use leases, consensus logs, and coordination services instead. Understanding the classic algorithm clarifies what those services are buying \cite{ref3}\cite{ref4}.
+
+This article reviews Ricart-Agrawala against Lamport's earlier algorithm, Maekawa's quorum method, and token-based designs. Its objective is to connect message count, synchronisation delay, failure behaviour, and contention. The contribution is a decision framework based on group size, request rate, and failure assumptions. That framework prevents two common errors. The first error dismisses the algorithm merely because it is old. The second deploys it where its assumptions have already collapsed.
+
+Three questions organise the discussion. First, how exactly do timestamps and deferred replies guarantee safety and fairness? Second, how do message costs scale against quorum and token alternatives? Third, what breaks when processes crash, messages delay, or clocks misbehave? Each question has a theoretical answer under stated assumptions. Engineering value comes from checking whether a real system satisfies those assumptions \cite{ref2}\cite{ref5}.
+
+Scope is deliberately narrow. The review treats one resource, crash-stop failures as a contrast, and asynchronous message passing. It does not attempt a survey of all coordination protocols. Consensus, leader election, and distributed transactions appear only where they replace mutual exclusion. That boundary keeps comparison honest. A lock service built on consensus solves a broader problem at a different cost \cite{ref4}\cite{ref6}.
+
+Evidence combines literature synthesis with computed message and contention models. Message counts follow directly from the algorithms' definitions. A simple queueing model illustrates how waiting grows as utilisation approaches saturation. Neither model claims to benchmark a named deployment. Both expose scaling behaviour that any deployment must confront. Readers can substitute their own group sizes and request rates.
+
+The argument proceeds from mechanism to judgement. Theoretical background defines safety, liveness, timestamps, and the competing designs. The approach section states sources, criteria, and model assumptions. Development and discussion compares scale, delay, failures, and modern replacements. The conclusion states the regimes where Ricart-Agrawala deserves use, teaching, or retirement. Throughout, assumptions are treated as part of the algorithm, not as footnotes.
+
+A concrete scenario fixes the intuition. Eight laboratory instruments share one calibration device across a local network. Requests arrive a few times per minute. Fair ordering matters because experiments queue behind one another. Processes are stable, cooperative, and known in advance. In that setting, fourteen messages per entry is a trivial price for clarity. The classic algorithm fits almost exactly, and heavier machinery would add risk without benefit \cite{ref1}\cite{ref2}.
+
+Contrast a global service with thousands of ephemeral workers. Membership changes constantly, partitions occur, and holders pause during garbage collection. Fairness matters less than never corrupting shared state. The same fourteen-message reasoning collapses, because its assumptions have vanished. Leases, fencing, and consensus become the relevant vocabulary. Nothing about the algorithm changed; everything about the regime changed. Regime recognition is therefore the core skill this review aims to teach \cite{ref3}\cite{ref4}.
+
+That skill transfers beyond mutual exclusion. Distributed protocols generally trade guarantees against assumptions about timing, failure, and trust. Reading a protocol means reading its assumption list as part of the design. Students who learn that habit from Ricart-Agrawala carry it to consensus, replication, and transactions. Practitioners who skip it rediscover assumptions during incidents. The classic algorithm is an unusually clear place to learn the habit.
+
+Terminology needs one clarification before the analysis begins. A critical section here means any region requiring exclusive access, not only code between lock operations. Holding a device, updating a ledger, or actuating hardware all qualify. The resource may be physical, in which case double entry can cause damage beyond data corruption. That physical reading raises the safety stakes. It also explains why fairness and auditability sometimes outrank throughput in selection.
+
+\section{Theoretical Background}
+Mutual exclusion has two core requirements. Safety means at most one process occupies the critical section at any moment. Liveness means a requesting process eventually enters, assuming participants behave and messages arrive. Fairness strengthens liveness by respecting request order. Starvation freedom is weaker than strict fairness but still excludes indefinite bypass. Algorithms differ in which of these properties they guarantee and at what cost \cite{ref1}\cite{ref2}.
+
+Lamport's algorithm established the timestamp approach. A requesting process sends its request, with a logical timestamp, to all peers. Peers acknowledge and record the request in a queue. The requester enters when its request heads its queue and all acknowledgements have arrived. Release messages then clear the request everywhere. The design needs three messages per peer per entry, counting request, acknowledgement, and release \cite{ref7}.
+
+Logical clocks make request order comparable without synchronised wall clocks. Each process increments a counter at events and merges received timestamps. Ties break by process identifier, producing a total order. That order need not match real time. It only needs consistency: every process must agree which competing request came first. Lamport's clock construction supplies exactly that agreement under causal message delivery assumptions \cite{ref7}.
+
+Ricart and Agrawala optimised Lamport's design by merging acknowledgement and release. A peer replies immediately if it is uninterested or its own request is later. Otherwise, it defers the reply until it exits the critical section. The requester enters after receiving all replies. No separate release broadcast is needed, because deferred replies carry that information. Message cost falls to two per peer per entry \cite{ref1}.
+
+The saving is one third of Lamport's message count. At N processes, Ricart-Agrawala needs 2(N-1) messages per entry. Lamport needs 3(N-1). Synchronisation delay, meaning the gap between one exit and the next entry, is about one message delay for both. The optimisation therefore preserves delay and fairness while cutting traffic. That combination explains the algorithm's textbook prominence \cite{ref1}\cite{ref2}.
+
+Maekawa's quorum method attacks the linear message cost. Each process belongs to a voting set, or quorum, of about square root of N members. Any two quorums intersect, so conflicting entries cannot both collect all votes. A requester needs permission only from its quorum. Message cost falls to roughly 3 times the square root of N. The price is complexity, deadlock risk, and higher synchronisation delay \cite{ref8}.
+
+Quorum intersection is the key idea. If every pair of quorums shares a member, that member serialises competing requests. Grid constructions arrange processes in rows and columns to achieve small quorums. The shared member becomes a point of contention and failure sensitivity. Deadlock can arise when requests hold partial votes in a cycle. Additional rules, such as priority and preemption, are needed to resolve it \cite{ref2}\cite{ref8}.
+
+Token-based algorithms take the opposite approach. A single token circulates, and only its holder may enter. A token ring passes the token around a logical circle. Message cost per entry varies with token position, averaging about N/2 hops when requests are sparse. Synchronisation delay likewise varies. Safety is trivially clear, because one token exists. Fairness depends on ring order rather than request timestamps \cite{ref2}\cite{ref5}.
+
+Token designs fail differently from permission designs. Losing the token through a crash halts progress until regeneration. Regeneration must ensure exactly one token returns. Duplicate tokens destroy safety. Permission algorithms instead block when a needed peer crashes. Neither family tolerates failures without added mechanisms. Failure handling, not message count, often decides real deployments \cite{ref2}\cite{ref5}.
+
+Consensus-backed locks change the assumptions entirely. A replicated log orders lock grants through a consensus protocol. Clients acquire leases with expiry times. Safety then depends on lease timing and clock assumptions, or on fencing tokens checked by the resource. Coordination services package this machinery for general use. The cost is operational complexity and dependence on the service's availability \cite{ref4}\cite{ref6}.
+
+Fencing deserves emphasis because leases alone are subtle. A paused client may believe it still holds a lock after expiry. If it later writes to the resource, corruption can follow. A monotonically increasing fencing token lets the resource reject stale holders. This mechanism addresses a failure mode absent from textbook models. It shows why modern lock design cannot stop at message counting \cite{ref3}\cite{ref4}.
+
+Contention theory completes the background. When critical sections are short and requests rare, permission traffic dominates cost. When requests are frequent, queueing delay dominates instead. Utilisation near saturation makes waiting grow sharply. No mutual exclusion algorithm removes that queueing reality. Fair ordering only decides who waits, not how long the queue is. Capacity decisions must therefore accompany algorithm choice \cite{ref2}\cite{ref3}.
+
+Correctness arguments for permission algorithms use invariants. Suppose two processes entered simultaneously. Each must have received a reply from the other. Consider whichever request carries the smaller timestamp. The other process should have deferred its reply to that earlier request. Contradiction follows, so simultaneous entry is impossible. The proof is short because the reply rule encodes the whole discipline. Such proof clarity is a genuine engineering asset during audits \cite{ref1}\cite{ref2}.
+
+Liveness reasoning uses the timestamp order differently. The earliest outstanding request cannot be deferred by later requests. Holders eventually exit and answer deferred replies, assuming they do not crash. Replies therefore accumulate until entry occurs. Each assumption in that sentence is load-bearing. Remove eventual exit, reliable delivery, or crash freedom, and liveness collapses. Textbook proofs make the dependencies visible when read carefully \cite{ref2}\cite{ref5}.
+
+Synchronisation delay and response time must be distinguished. Response time measures from request to entry for one process. Synchronisation delay measures handover between successive holders. Ricart-Agrawala excels at handover because deferred replies are pre-positioned. Response time under load is dominated by queueing ahead of the requester. Confusing the two metrics produces false claims of low latency under contention. Precise metric vocabulary prevents that error \cite{ref2}.
+
+Group membership is an assumption hiding in plain sight. Every permission algorithm needs a defined set of peers whose replies count. If membership views diverge, two requesters may collect replies from different sets. Safety can then fail even though each local rule was followed. Membership agreement is therefore a prerequisite protocol, not an administrative detail. Consensus services solve membership and locking together for this reason \cite{ref4}\cite{ref6}.
+
+\section{Approach}
+This review combines literature synthesis with transparent model computation. Foundational sources define the algorithms and their guarantees \cite{ref1}\cite{ref7}\cite{ref8}. Textbook sources supply comparison criteria and failure analysis \cite{ref2}\cite{ref5}. Modern systems sources explain leases, fencing, and coordination services \cite{ref3}\cite{ref4}\cite{ref6}. Each source role is distinct. Mixing them without labels would confuse guarantees proved under ideal assumptions with behaviour observed in production.
+
+Inclusion criteria were narrow. A source had to address mutual exclusion, logical time, quorum intersection, or lock services directly. General distributed-systems material was used only for context. Vendor performance claims were excluded. So were benchmark results without group size, contention level, and failure assumptions. Those three parameters determine whether a comparison means anything. Omitting them produces numbers that cannot transfer between systems.
+
+Message counts were computed from algorithm definitions. Lamport costs 3(N-1) messages per entry. Ricart-Agrawala costs 2(N-1). Maekawa costs about 3 times (square root of N, minus 1) under a grid quorum. A token ring averages about N/2 token hops per entry under sparse requests. Group sizes from 4 to 1024 span classroom examples through large clusters. Values reproduce directly from these formulas.
+
+The contention model uses a simple single-server queue approximation. Utilisation rho is the fraction of time the resource is busy. Mean waiting, measured in critical-section durations, scales as rho divided by (1 - rho). At rho = 0.5, waiting averages about one service duration. At rho = 0.9, it averages about nine. The model is illustrative rather than exact for every arrival process. Its purpose is to show nonlinear growth near saturation.
+
+Comparison criteria were fixed in advance. The criteria were messages per entry, synchronisation delay, fairness, failure behaviour, and implementation complexity. Each design was judged against the same list. This prevents selective praise. A quorum method should not win on messages while hiding deadlock handling. A token ring should not win on simplicity while hiding token regeneration. Equal criteria expose the full trade \cite{ref2}\cite{ref5}.
+
+Assumptions were recorded explicitly. The classic algorithms assume reliable message delivery, no process crashes, and known group membership. Logical timestamps assume processes follow the clock protocol. Token rings assume a stable logical order. Lease systems assume bounded clock drift or fencing at the resource. A deployment that violates an assumption inherits the burden of replacing it. That burden belongs in the cost comparison \cite{ref3}\cite{ref4}.
+
+A limitation must be stated plainly. Model counts do not capture batching, message size, network topology, or CPU cost. A broadcast on a local network differs from N separate wide-area messages. Modern transports may multicast, compress, or piggyback requests. Those optimisations change constants without changing scaling. Readers should therefore use the tables for regime selection, then measure in their own environment.
+
+Another limitation concerns workload shape. The review treats one resource with homogeneous requests. Real systems have many resources, skewed popularity, and nested locking. Hot resources behave like saturated queues. Cold resources waste permission traffic. Sharding and lock striping often matter more than the exclusion algorithm itself. Conclusions here apply per resource, after such structural decisions are made.
+
+Worked scenarios were used to test the framework at its edges. A small stable cluster represents the favourable regime. A large ephemeral fleet represents the hostile regime. A saturated resource represents the queueing-dominated regime. Each scenario was judged with the same criteria and models. If the framework recommended one design everywhere, it would be useless. Its value lies in recommending different designs for stated reasons.
+
+Sensitivity analysis checked the message model. Multicast transport can reduce sender cost without reducing receiver interruptions. Message batching helps when requests cluster in time. Piggybacking replies on other traffic hides small constants. None of these changes alters linear scaling in group size. They move the group size at which fan-out becomes painful. That movement is worth measuring locally before rejecting or adopting the design.
+
+Failure analysis followed a strict rule. Every guarantee was paired with the assumption that supports it. Safety pairs with cooperative replies and unique timestamps. Liveness pairs with crash freedom and eventual delivery. Fairness pairs with logical clock discipline. Lease safety pairs with fencing or bounded drift. This pairing discipline prevents guarantees from floating free of their foundations during design reviews \cite{ref3}\cite{ref5}.
+
+Scenario parameters were chosen to span orders of magnitude rather than to flatter any design. Group sizes grow by factors of four in the message table. Utilisation values cover rare, moderate, and saturated contention. Together they form a grid on which regimes become visible. A reader whose system sits between grid points can interpolate cautiously. A reader outside the grid should extend the formulas rather than extrapolate conclusions.
+
+A throughput sensitivity model was added to translate message counts into operational load. Assume 100 critical-section entries per second and a modest 128-byte protocol message. With 64 processes, Ricart-Agrawala sends 126 messages per entry, hence 12,600 messages per second and about 1.61 megabytes per second of protocol traffic. With 256 processes, the figures rise to 510 messages per entry, 51,000 messages per second, and about 6.53 megabytes per second. With 1,024 processes, they reach 2,046 messages per entry, 204,600 messages per second, and about 26.19 megabytes per second \cite{ref1}\cite{ref2}. By contrast, a Maekawa quorum at 1,024 processes needs about 93 messages per entry, roughly 22.0 times fewer than Ricart-Agrawala \cite{ref8}. Bandwidth alone rarely decides the design, however, because fan-out latency, tail delays, and reply processing usually bind first. A local benchmark should therefore report median and 99th-percentile entry latency, messages per entry, and fairness violations under injected delay, not throughput alone. The queueing caveat is sharper still. Mean waiting rises from 4.00 service durations at utilisation 0.8 to 19.00 at utilisation 0.95. Near saturation, shortening the critical section beats swapping algorithms, a point consistent with practical coordination experience \cite{ref3}\cite{ref4}. Crash behaviour must be tested separately, since a benchmark without failures cannot validate liveness claims.
+
+\section{Development and Discussion}
+The message model shows why group size dominates judgement. With 16 processes, Ricart-Agrawala needs 30 messages per entry. Lamport needs 45, Maekawa about 9, and a token ring about 8 hops on average. With 256 processes, Ricart-Agrawala needs 510 messages. Maekawa needs about 45, while the token ring averages 128 hops. With 1024 processes, Ricart-Agrawala exceeds two thousand messages per entry \cite{ref1}\cite{ref8}.
+
+Small groups forgive linear message cost. In a cluster of eight nodes, fourteen messages per entry is negligible. Simplicity, fairness, and clear correctness then dominate the decision. Ricart-Agrawala is easy to implement, audit, and teach. Its deferred-reply rule fits in a page of code. For rare contention on a local network, that clarity is worth more than asymptotic savings. Many textbook judgements implicitly assume this regime \cite{ref2}.
+
+Large groups punish the same design. Every entry interrupts every process with a request. Even uninterested peers must receive, timestamp, and reply. That fan-in and fan-out creates incast pressure at the requester. CPU cost grows even when the resource is idle most of the time. Quorum methods confine traffic to a subset. Token methods confine it to a path. Both scale better in messages, at other costs \cite{ref5}\cite{ref8}.
+
+Synchronisation delay tells a different story. Ricart-Agrawala lets the next waiter enter about one message delay after exit. Deferred replies are already the signal to proceed. Maekawa typically needs two message delays because votes must be released and regranted. A token ring delay depends on distance between successive requesters. Under heavy contention with queued waiters, Ricart-Agrawala handover is brisk. Message count and handover delay must not be conflated \cite{ref1}\cite{ref2}.
+
+Fairness also favours timestamp permission designs. Requests enter in logical timestamp order, so earlier requests are not bypassed indefinitely. Token rings respect ring position, which may starve a process opposite the token under skewed demand. Quorum methods need extra priority rules to avoid deadlock and starvation. Applications with fairness requirements, such as ordered access to a shared instrument, benefit from timestamp discipline. Applications needing only safety may not care \cite{ref2}\cite{ref7}.
+
+Failure behaviour is the classic algorithm's weakest point. If any peer crashes, requesters wait forever for its reply. The algorithm assumes a known, stable group. Membership changes require additional protocol machinery. Timeouts cannot distinguish a crashed peer from a slow one in an asynchronous network. Acting on a timeout risks two holders. Not acting risks permanent blockage. This dilemma is fundamental, not an implementation oversight \cite{ref2}\cite{ref5}.
+
+Modern systems answer that dilemma by changing the problem. Consensus replicates lock state across a quorum of servers. A minority can fail while grants continue. Leases bound how long a holder may act without renewal. Fencing tokens let the resource reject stale holders after pauses. These mechanisms cost operational complexity. They buy failure tolerance that Ricart-Agrawala never claimed \cite{ref4}\cite{ref6}.
+
+Coordination services package those mechanisms. Clients create ephemeral nodes or acquire leases through a replicated service. Watches or notifications wake the next waiter. The service becomes critical infrastructure with its own availability and scaling limits. Herd effects arise when many waiters wake together. Careful client design queues waiters instead. The textbook algorithm's fan-out problem reappears in new clothing \cite{ref4}\cite{ref6}.
+
+Contention level can overturn message-count rankings. At utilisation 0.1, mean waiting is about 0.11 service durations. Permission traffic then dominates total cost. At utilisation 0.9, waiting averages about nine service durations. Queue discipline and critical-section length dominate instead. Shortening the critical section beats optimising messages in that regime. Algorithm choice should follow a utilisation estimate, not precede it \cite{ref3}.
+
+Batching and locality offer middle paths. Requests for several resources can share one permission round. A process expecting repeated entry can hold a lease across operations. Hierarchical designs run Ricart-Agrawala inside small groups and coordinate between groups rarely. These hybrids preserve clarity where groups stay small. They acknowledge that flat permission fan-out does not scale. Architecture, again, matters as much as algorithm \cite{ref2}\cite{ref5}.
+
+Security and trust assumptions deserve explicit mention. Classic algorithms assume cooperative processes. A malicious peer can withhold replies or forge timestamps. Byzantine fault tolerance requires entirely different machinery. Permission messages also reveal contention patterns to every peer. In multi-tenant settings, that information leakage may matter. Textbook correctness under cooperation does not transfer to adversarial environments \cite{ref5}.
+
+Teaching value remains high regardless of deployment fashion. Ricart-Agrawala demonstrates logical clocks, deferred replies, and proof by invariant in one compact design. Students can implement it, break it with crashes, and then motivate consensus. That progression teaches why modern lock services look complicated. Removing the classic algorithm from curricula would hide the problem those services solve. Its pedagogical regime is secure even where its production regime narrows \cite{ref1}\cite{ref2}.
+
+A practical decision sequence follows. First, estimate group size and request rate. Second, state failure assumptions in writing. Third, decide whether fairness ordering is required. Fourth, check whether a coordination service already exists in the platform. Fifth, measure handover delay under realistic contention. Only then compare message counts. Reversing this order invites elegant solutions to the wrong problem.
+
+Ricart-Agrawala remains defensible in a real niche. The niche is a small, stable, cooperative group with rare or fair-ordered contention. Embedded clusters, laboratory instruments, and controlled replica sets can fit. Outside that niche, quorum, token, or consensus designs usually serve better. The algorithm's contribution is then conceptual: it defines the baseline that replacements must beat, including on failure behaviour \cite{ref1}\cite{ref2}.
+
+The evidence supports a conditional verdict. Ricart-Agrawala improves Lamport's message count by one third while preserving fairness and brisk handover. Its linear fan-out and crash sensitivity bound its production use. Quorum methods scale messages but add deadlock and delay concerns. Token methods simplify safety but complicate regeneration. Consensus locks tolerate failures at operational cost. No design wins on every criterion, and pretending otherwise is the main error to avoid.
+
+Operational observability differs sharply between designs. Permission algorithms expose contention through request and deferral counts at every peer. Token systems expose token position and circulation rate. Lease systems expose expiry, renewal, and fencing rejections. Each signal supports different incident diagnosis. Choosing a design therefore also chooses what operators can see during failure. That consideration rarely appears in textbook comparisons and often matters in production \cite{ref4}\cite{ref6}.
+
+Upgrade and membership change deserve similar attention. Adding a process to a permission group requires updating every peer's membership view. Requests in flight during the change need careful handling. Token rings must splice new members into the logical order. Consensus services handle membership through joint configurations. The operational cost of change can exceed steady-state message cost. Systems with frequent membership churn should weight this heavily \cite{ref5}\cite{ref6}.
+
+Clock behaviour separates logical from lease designs. Logical timestamps need no synchronised wall clocks, only protocol discipline. Leases need bounded drift, monotonic clocks, or fencing to remain safe. Virtualised and paused processes threaten naive lease reasoning. Fencing tokens convert that threat into a check at the resource. The check must be implemented everywhere the resource is written. Partial fencing is a common and dangerous half-measure \cite{ref3}.
+
+Testing strategies should attack assumptions directly. Fault injection can crash peers, delay replies, duplicate messages, and pause holders. Property tests can assert single-holder safety across randomised schedules. Fairness tests can check timestamp order under competing requests. A test suite that only exercises the happy path proves little. The classic algorithm's clarity makes such adversarial testing unusually feasible. That feasibility is part of its continuing value \cite{ref2}.
+
+Cost accounting should include human factors. A design that operators understand recovers faster from incidents. A design with subtle quorum deadlock rules may save messages and lose weekends. Coordination services shift complexity to a platform team, which may be exactly right. The correct comparison includes staffing and expertise, not only protocol diagrams. Engineering judgement lives in that wider accounting \cite{ref4}.
+
+Energy and network cost follow message patterns closely. Every request wakes a peer, occupies a socket buffer, and consumes switch bandwidth. In data centres, that activity competes with application traffic. In battery-powered sensor networks, it drains the scarcest resource directly. Quorum and token designs reduce wake-ups as well as bytes. Where energy dominates, message count returns to first place among criteria. Context reorders criteria; it does not abolish them \cite{ref2}\cite{ref5}.
+
+Latency tails deserve separate scrutiny from averages. A requester waits for the slowest reply among all peers. As group size grows, the maximum of many delays grows even if the mean is stable. Permission fan-out therefore imports tail latency from the whole group. Quorum designs wait for fewer replies and import less tail. Token designs wait for a path whose length varies. Tail-sensitive services should model maxima, not means, when comparing designs \cite{ref3}.
+
+Partial failure during handover is a revealing test case. Suppose a holder exits and answers deferred replies, then crashes. The next holder proceeds correctly, because permission was already transferred. Suppose instead the holder crashes inside the section. Deferred replies never arrive and progress stops. The contrast shows exactly which crash the algorithm tolerates. It tolerates crashes after release, not during holding or waiting. Precise statements like this belong in design documents \cite{ref2}.
+
+Backpressure interacts with fairness in subtle ways. If requesters retry aggressively after timeouts, timestamp order can be distorted. Retry storms also multiply permission traffic precisely when the system is stressed. Exponential backoff and request coalescing protect the protocol from its clients. Those mechanisms sit outside the classic algorithm but determine its lived behaviour. Protocol design and client discipline must be reviewed together \cite{ref3}\cite{ref4}.
+
+A worked miniature clarifies the reply discipline. Three processes request entry with timestamps in increasing order. The earliest requester receives immediate replies from both peers and enters. The middle requester is deferred by the holder but answered by the third process. The latest requester is deferred by both earlier competitors. On exit, the holder answers the middle requester, which enters next. Timestamp order is respected without any central queue. The example is small enough to trace and complete enough to prove the pattern \cite{ref1}.
+
+Now crash the holder inside the section in that same miniature. Deferred replies never arrive, and both waiters block forever. No timeout can safely distinguish that crash from extreme delay. Acting on suspicion risks admitting a second holder while the first still acts. This single variation motivates leases, fencing, and consensus more honestly than any feature list. Failure assumptions are not pessimism; they are the design \cite{ref3}\cite{ref4}.
+
+Hierarchical composition offers a constructive middle path for growing systems. Partition processes into small groups and run permission exclusion inside each group. Elect or rotate a representative to contend between groups only when needed. Intra-group traffic stays tiny because groups stay small. Inter-group contention is rare if locality is real. The hierarchy fails when locality is fictional, which measurement can reveal. Architecture again decides whether the classic algorithm's niche can be manufactured \cite{ref2}\cite{ref5}.
+
+One further regime deserves explicit naming: regulated or audited access. Some resources require a defensible record of who entered, in what order, and under whose permission. Timestamped requests and deferred replies produce exactly such a record as a by-product. Lease systems produce grant and expiry records, but ordering fairness must be reconstructed. Where auditability is a requirement rather than a preference, permission algorithms gain value beyond their message cost. That value should be stated in the selection criteria, not discovered during compliance review \cite{ref2}\cite{ref5}.
+
+The same audit trail supports post-incident reconstruction. Deferred replies show who waited for whom and for how long. Timestamp order shows whether fairness held under load. Missing replies localise the peer whose failure blocked progress. Observability of this kind is difficult to retrofit. Designs chosen only for steady-state efficiency often lack it when incidents arrive. Counting diagnostic value beside message cost is therefore prudent engineering, especially for shared physical resources.
+
+\section{Conclusion}
+This review asked when Ricart-Agrawala mutual exclusion remains the right tool. The objective was regime selection, not nostalgia or dismissal. Message count, synchronisation delay, fairness, failure behaviour, and complexity formed the comparison criteria. The contribution is a decision framework linking group size, utilisation, and failure assumptions. That framework shows why the same algorithm can be excellent in one setting and indefensible in another.
+
+The method combined literature synthesis with computed models. Message counts followed directly from algorithm definitions. A queueing approximation illustrated waiting growth near saturation. At 16 processes, Ricart-Agrawala needs 30 messages per entry. At 1024 processes, it needs 2046. Maekawa quorum traffic grows far more slowly, while token rings average about half the group size in hops. These numbers frame the scaling trade without pretending to benchmark a deployment.
+
+The results favour Ricart-Agrawala in small, stable, cooperative groups. There, fairness, brisk handover, and implementation clarity outweigh linear traffic. Large groups should prefer quorum or token structures. Failure-prone systems should use consensus-backed leases with fencing. High utilisation demands shorter critical sections before finer algorithm tuning. Each recommendation follows from stated assumptions rather than fashion.
+
+Therefore, practitioners should write down group size, request rate, and failure model first. They should decide whether timestamp fairness is a requirement or a luxury. They should check platform coordination services before building new machinery. Teachers should keep the algorithm as a baseline and break it deliberately with crashes. That exercise motivates every mechanism modern systems add.
+
+Limitations bound these conclusions. Models ignore message size, topology, batching, and CPU cost. One homogeneous resource was assumed throughout. Byzantine behaviour and dynamic membership were treated as contrasts, not solved problems. Future work could measure handover delay across transports and group sizes. Such data would sharpen regime boundaries without changing the scaling argument.
+
+The broader lesson extends beyond mutual exclusion. Distributed algorithms are contracts between guarantees and assumptions. Ricart-Agrawala keeps its contract elegantly under cooperation and stability. When those assumptions fail, the correct response is a different contract, not a patched hope. Readers who state assumptions beside message counts will choose coordination mechanisms well.
+
+Recommendations can now be stated compactly. Use Ricart-Agrawala for small, stable, cooperative groups needing fair ordered access. Use quorum designs when message scaling dominates and deadlock handling is affordable. Use token designs when a clear circulation order matches the workload. Use consensus-backed leases with fencing when crashes and pauses are expected. In saturated regimes, shorten critical sections before tuning any of these mechanisms. Each recommendation names its regime, as honest protocol guidance must.
+
+Research and teaching agendas follow naturally. Measurements of handover delay across modern transports would refine regime boundaries. Formal models of membership change would strengthen permission designs. Diagnostic tooling for contention visibility remains uneven across implementations. In teaching, the algorithm should be implemented, proved, and then broken by fault injection. That sequence connects theory, engineering, and operations in one exercise.
+
+The final judgement is respect without overextension. Ricart-Agrawala solved its stated problem optimally in message terms for its class. Its assumptions, once made explicit, explain both its elegance and its limits. Modern systems that replace it still answer the questions it posed. Who may enter, in what order, and what happens when someone disappears? Those questions define distributed coordination. The classic algorithm remains the clearest introduction to them.
+
+One sentence can carry the whole review for busy readers. Ricart-Agrawala trades linear messages for fairness, clarity, and brisk handover under stability and cooperation. Every word in that sentence is a condition to verify. Remove stability and consensus beckons. Remove cooperation and Byzantine methods beckon. Remove fairness needs and simpler token schemes beckon. Keeping the conditions attached to the claim is the difference between engineering and folklore.
+
+Tracing that three-process miniature, then crashing its holder, teaches the whole argument in minutes. Fairness, handover, and fragility appear in one small scenario. Designers should perform the equivalent trace for their own systems before choosing. If the crash variation is acceptable, the classic algorithm may suffice. If it is not, no message-count saving can rescue the design. That test is the framework in its most compact form.
+
+That compact test, applied honestly before deployment, prevents the most expensive category of coordination failure: a correct algorithm faithfully solving a problem whose assumptions the real system never satisfied in the first place.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Table 1. Model messages per critical-section entry by group size and design Source: Author computation from the algorithm definitions stated in Approach}\begin{tabularx}{\linewidth}{>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X}\toprule Processes N & Lamport & Ricart-Agrawala & Maekawa quorum & Token ring average \\ 4 & 9 & 6 & 3 & 2 \\ 16 & 45 & 30 & 9 & 8 \\ 64 & 189 & 126 & 21 & 32 \\ 256 & 765 & 510 & 45 & 128 \\ 1024 & 3069 & 2046 & 93 & 512 \\ \bottomrule\end{tabularx}\end{table}
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Table 2. Mean waiting in service durations under the queueing approximation Source: Author computation from the contention model stated in Approach}\begin{tabularx}{\linewidth}{>{\hsize=0.919\hsize\raggedright\arraybackslash}X>{\hsize=0.919\hsize\raggedright\arraybackslash}X>{\hsize=0.919\hsize\raggedright\arraybackslash}X>{\hsize=1.242\hsize\raggedright\arraybackslash}X}\toprule Utilisation rho & Mean wait & Regime & Design implication \\ 0.1 & 0.11 & Rare contention & Message cost dominates \\ 0.5 & 1.00 & Moderate contention & Balance messages and delay \\ 0.9 & 9.00 & Near saturation & Shorten critical section first \\ \bottomrule\end{tabularx}\end{table}
+\begin{equation}M_{\mathrm{RA}}(N)=2(N-1),\quad M_{\mathrm{Lamport}}(N)=3(N-1)\end{equation}
+\begin{equation}M_{\mathrm{Maekawa}}(N)\approx 3(\sqrt{N}-1),\quad M_{\mathrm{ring}}(N)\approx N/2\end{equation}
+\begin{equation}W(\rho)\approx \frac{\rho}{1-\rho}\,h\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, animals, or personal data were involved in this literature and model review.
+\paragraph{Funding} No external funding supported this review.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All numerical values are reproducible from the definitions, recurrences, and model assumptions stated in the Approach section; no external dataset was used.
+\paragraph{Author Contributions} The author conceived the review, performed the model calculations, checked every reported value, and wrote the manuscript on Ricart-Agrawala mutual exclusion regimes.
+\paragraph{License} This article is distributed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Ricart, Glenn; Agrawala, Ashok K. (1981). An optimal algorithm for mutual exclusion in computer networks. \textit{Communications of the ACM}. \href{https://doi.org/10.1145/358527.358537}{https://doi.org/10.1145/358527.358537}
+\bibitem{ref2} Attiya, Hagit; Welch, Jennifer (2004). Distributed Computing: Fundamentals, Simulations, and Advanced Topics, second edition. \textit{Wiley}. \href{https://doi.org/10.1002/0471478210}{https://doi.org/10.1002/0471478210}
+\bibitem{ref3} Kleppmann, Martin (2017). Designing Data-Intensive Applications. \textit{O'Reilly Media}. \url{https://dataintensive.net/}
+\bibitem{ref4} Hunt, Patrick; Konar, Mahadev; Junqueira, Flavio P.; Reed, Benjamin (2010). ZooKeeper: wait-free coordination for Internet-scale systems. \textit{Proceedings of USENIX Annual Technical Conference}. \url{https://www.usenix.org/legacy/event/atc10/tech/full_papers/Hunt.pdf}
+\bibitem{ref5} Lynch, Nancy A. (1996). Distributed Algorithms. \textit{Morgan Kaufmann}. \url{https://www.elsevier.com/books/distributed-algorithms/lynch/978-1-55860-348-6}
+\bibitem{ref6} etcd Authors (2024). etcd documentation: leases and concurrency. \textit{etcd}. \url{https://etcd.io/docs/v3.5/learning/api/}
+\bibitem{ref7} Lamport, Leslie (1978). Time, clocks, and the ordering of events in a distributed system. \textit{Communications of the ACM}. \href{https://doi.org/10.1145/359545.359563}{https://doi.org/10.1145/359545.359563}
+\bibitem{ref8} Maekawa, Mamoru (1985). A sqrt(N) algorithm for mutual exclusion in decentralized systems. \textit{ACM Transactions on Computer Systems}. \href{https://doi.org/10.1145/214438.214445}{https://doi.org/10.1145/214438.214445}
+\end{thebibliography}
+\end{document}
