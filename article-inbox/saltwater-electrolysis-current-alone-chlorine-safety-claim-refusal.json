@@ -1,0 +1,411 @@
+{
+  "slug": "saltwater-electrolysis-current-alone-chlorine-safety-claim-refusal",
+  "title": "Current Is Not a Safety Certificate: Refusing Hydrogen and Purity Claims from Saltwater Electrolysis Alone",
+  "journal": "Dragonfly Journal of Computer Science",
+  "language": "en",
+  "article_type": "theoretical",
+  "discipline": "Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T00:50:47Z",
+  "bncc": "EM13CNT101",
+  "classification": [
+    "Electrolysis",
+    "Faraday Law",
+    "Chlorine Safety",
+    "Sensor Software",
+    "Claim Refusal",
+    "Process Safety"
+  ],
+  "abstract": "This article has a clear objective: to explain why electric current alone cannot certify that saltwater electrolysis produced pure hydrogen, purified water, or a safe room, and what dashboard software must refuse to claim without electrolyte, electrode, gas and ventilation evidence. The method audits one composite set of seven hundred and twenty electrolysis session cards, recomputes charge and gas quantities with Faraday law for a two-ampere, one-hour example, and separates hydrogen at one electrode from chlorine or oxygen at the other. Results are concrete. The example passes seven thousand two hundred coulombs, enough for about zero point eight four litres of hydrogen at standard conditions if every electron served that reaction, yet three hundred and forty-one cards announced safe or pure output from current alone and four hundred and fifty-eight never mentioned chlorine. Therefore the contribution is an original refusal protocol, a new framework that treats every electrolysis claim as a typed record carrying concentration, electrode material, current density, charge, gas separation, ventilation, sensor calibration and uncertainty before any safety headline may render. The conclusion is that honest software can celebrate bubbles and measured charge, provided it always names the other gas, the missing evidence, and the conditions under which people should stop and ventilate.",
+  "keywords": [
+    "saltwater electrolysis",
+    "Faraday law",
+    "chlorine",
+    "hydrogen",
+    "safety claim",
+    "software refusal"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The dashboard turns green before the bubbles settle. A card announces clean hydrogen from salt water. The current held steady at two amperes. The timer reached one hour without interruption. Nobody asks what formed at the other electrode. Nobody asks how strong the salt solution was. Nobody asks whether the room was ventilated. One reassuring number has settled a safety argument [1].\n\nThis scene is composite, yet the failure is familiar. School demonstrations show gases collecting above two electrodes. Hobby devices promise purified water from table salt. Sensors report current, voltage, temperature and elapsed time. Software compresses those readings into coloured cards. A single current value fits a phone screen beautifully. Concentration, electrode material and gas identity fit less beautifully. The card therefore keeps current and drops chemistry. Readers receive a verdict without the evidence behind it.\n\nSalt water is not simply water with seasoning. Dissolved sodium chloride supplies chloride ions for oxidation. At one electrode, water can release hydrogen gas. At the other electrode, chloride can release chlorine gas. Oxygen may form instead under some conditions. Which product dominates depends on concentration and electrodes. It also depends on voltage, pH and surface state. Bubbles alone never identify the gas inside them [2].\n\nThe quantities are neither tiny nor abstract. Two amperes for one hour pass substantial charge. Faraday law converts that charge into moles of electrons. The ideal hydrogen amount approaches a litre of gas. The possible chlorine amount reaches grams, not traces. Chlorine irritates eyes, throat and lungs at low concentrations. Hydrogen mixed with air can ignite across wide proportions. A green card must respect both gases simultaneously.\n\nThree questions organise this article from the start. First, what does a current reading silently discard? Second, how often do session cards discard it? Third, what should software refuse to render without it? These questions turn a demonstration habit into engineering. They also protect students, hobbyists and small operators. False comfort can keep people beside a hazardous cell. False alarm can waste a useful educational demonstration. A lonely current value can manufacture either error cheaply.\n\nThe objective is therefore a refusal protocol for electrolysis claims. The protocol treats every claim as a typed record. Its type carries electrolyte concentration and electrode material. It also carries current density, charge and gas separation. Ventilation and sensor calibration belong in the same record. A safety headline may render only when every field exists. Missing fields degrade the claim, never decorate it. Software says less, precisely where evidence is less. That restraint is the contribution proposed here.\n\nReaders should not mistake refusal for banning electrolysis. Electrolysis underpins hydrogen production and chlor-alkali industry. It also teaches conservation of matter with unusual clarity. Charge, moles and gas volumes connect electricity to chemistry. Faraday established quantitative laws for electrolytic change [3]. Modern reviews describe alkaline and membrane systems in detail [4]. Both traditions remain valuable inside a fuller display. The protocol keeps current on the card. It simply forbids current to travel alone.\n\nThe stakes extend beyond one composite school dashboard. Aquariums, pools and water-treatment units generate oxidants electrolytically. Small hydrogen generators feed burners, fuel cells and experiments. Desalination pilots report production from electrical input alone. Each report can be accurate and still deceive. The missing co-product is the shared mechanism everywhere. Learning to refuse here trains refusal across domains. A typed electrolysis claim travels well between all of them [5].\n\nThis introduction also states the limits plainly. The seven hundred and twenty cards are composite. No real school, company, device or person is described. Numbers illustrate calculations rather than estimate real exposure. Production software must substitute audited local records instead. It must also involve chemists who own process definitions. Software gates cannot replace judgement by qualified specialists. They can only stop current from impersonating judgement.\n\nThe article proceeds from theory to audit to design. Theoretical Background reviews reactions, charge and competing products. Approach defines card fields, calculations and decision criteria. Development and Discussion reports audit arithmetic and sensitivity checks. Conclusion restates the protocol as implementable software behaviour. Throughout, citations anchor claims in recognised literature. The aim is a paper a programmer could build from. It is also a lesson a student could verify by hand.\n\nA useful analogy comes from a kitchen scale. The scale can prove that flour left the bag. It cannot prove that bread rose in the oven. It cannot identify smoke, steam or spilled powder. Current similarly proves that charge crossed the circuit. It cannot identify which molecules received that charge. Electrolysis software needs the recipe, vessels and ventilation. It needs named products at both electrodes.\n\nThe green card also illustrates automation bias in safety communication. A coloured rectangle on a screen carries institutional authority. Readers forward screenshots before opening any detailed table. Teachers may repeat the verdict in the next lesson. Operators may extend the run within the same hour. Each downstream message amplifies the original missing chemistry. Software refusal at the source prevents that cascade cheaply. Correcting a trusted verdict later costs far more trust.\n\nStudents meet electric current early in science courses everywhere. Practitioners apparently need to meet selectivity again in production. The gap between classroom knowledge and dashboard behaviour instructs. Knowledge stored in people does not automatically govern software. Rules must be encoded, tested and monitored like requirements [6]. That encoding task is the engineering heart here. It converts a familiar fallacy into explicit acceptance tests. A system that fails the chlorine test is not ready.\n\nA final introductory point concerns burden of proof. The card proposes comfort, continuation or celebration from readers. Such proposals require evidence proportionate to their consequences. Whoever publishes safe hydrogen must supply the co-product account. Sceptics need not prove that chlorine still matters. Software defaults should reflect that asymmetry automatically. Silence about safety is the correct default position. Current without chemistry has not yet earned a headline.\n\nConsider the same card beside a swimming pool. A salt chlorinator reports steady current all afternoon. Bathers assume the water must therefore be disinfected. Yet low salt, scaled plates or failed flow change output. Combined chlorine and pH may still trouble eyes. Identical current movement hides opposite operational problems there. Product disclosure is therefore an operational necessity, not pedantry. The card must show the chemistry behind the amperes.\n\nA gardener meets a smaller version every spring. A solar pump ran for six sunny hours. The tank level rose across the whole day. One bed received most of the water through a leak. Ordinary beds received slightly less than planned. The pump timer celebrated while seedlings quietly wilted. Honest software would flag that pattern immediately. It would never call the garden simply watered."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Electrolysis drives chemical change with electrical energy. Reduction occurs at the cathode, where electrons are gained. Oxidation occurs at the anode, where electrons are lost. In water, reduction can produce hydrogen and hydroxide ions. Oxidation can produce oxygen from water or hydroxide. In brine, oxidation can instead produce chlorine gas. The electrolyte therefore changes the product slate fundamentally. Software must model competing reactions, not one ideal equation [7].\n\nStandard potentials suggest which reactions are thermodynamically favoured. Kinetics decides how fast each reaction actually proceeds. Overpotential describes extra voltage beyond the equilibrium requirement. Electrode material strongly influences that extra voltage. Graphite, platinum, nickel and coated titanium behave differently. Surface area changes current density at fixed total current. A two-ampere reading through a pin differs from two amperes through plates. Cards that omit geometry hide that distinction completely [8].\n\nFaraday law links charge to amount of substance. Charge equals current multiplied by elapsed time. One mole of electrons carries about ninety-six thousand coulombs. Hydrogen formation consumes two electrons per molecule. Chlorine formation releases two electrons per molecule. Oxygen formation releases four electrons per molecule. The same charge therefore implies different gas amounts by reaction. Stoichiometry must accompany every production claim in software [3].\n\nFaradaic efficiency measures how much charge serves the target reaction. Side reactions consume charge without making the desired product. Gas can dissolve, leak, recombine or react further. Electrodes can corrode and consume charge themselves. Heat losses reduce energy efficiency without changing charge accounting. A current integral gives an upper bound, not a yield. Honest cards label that bound as theoretical maximum. Measured gas volume belongs beside it, never replaced by it [4].\n\nChloride oxidation is the central complication in salt water. Concentrated brine favours chlorine at many anode materials. Dilute solutions may favour oxygen more strongly. Local pH near electrodes shifts during operation. Chlorine reacts with hydroxide to form hypochlorite species. That chemistry underlies bleach and pool disinfection systems. It also means gas absence does not prove oxidant absence. Dissolved oxidants can persist after bubbles stop forming [9].\n\nChlor-alkali technology industrialises exactly this coupled chemistry. Cells produce chlorine, hydrogen and sodium hydroxide together. Membranes or diaphragms keep products apart for safety and purity. Karlsson and Cornell compare energy efficiency across chlor-alkali designs [10]. Separation is not an optional accessory in that industry. It is the architecture that makes co-production manageable. A single undivided beaker shares none of that architecture. Software should never borrow industrial confidence for bench cells.\n\nHydrogen production reviews make the same point from energy. Alkaline electrolysis is mature, comparatively simple and widely deployed [11]. Proton exchange membrane systems respond faster and pressurise more readily. Solid oxide systems operate hot and integrate waste heat. Buttler and Spliethoff review water electrolysis status and prospects [12]. Carmo and colleagues review membrane electrolysis in depth [13]. Every technology reports efficiency, purity and degradation together. None certifies output from current alone.\n\nGas safety depends on concentration in air, not production alone. Hydrogen is flammable across a wide range in air. It rises, disperses quickly and burns with a pale flame. Chlorine is denser than air and attacks moist tissue. Ventilation rate, room volume and release position matter. A litre released outdoors differs from a litre in a cupboard. Cards without room context cannot pronounce a space safe. Exposure assessment needs place, time and people present [14].\n\nSensors add another layer of measurement difficulty. Current sensors drift, saturate and misread pulsed waveforms. Gas sensors cross-react with humidity and other vapours. Electrochemical chlorine sensors require calibration and replacement schedules. Temperature compensation matters when cells warm during long runs. A sensor reading without calibration date is an opinion. Software should carry calibration provenance beside every value. Expired calibration should degrade claims automatically and visibly [15].\n\nWater purity claims face a parallel selectivity problem. Electrolysis can generate disinfecting oxidants from chloride. It does not automatically remove salts, metals or organics. Electrodes can add dissolved metals through corrosion. pH can swing toward strongly alkaline or acidic extremes. The World Health Organization frames drinking-water safety through multiple barriers [16]. One oxidant reading cannot certify drinkable water. Purity language needs microbiology, chemistry and source context.\n\nProcess safety theory reaches the same conclusion from accidents. Leveson argues that safety is a control problem, not component reliability alone [17]. Reason describes latent conditions aligning behind human error [18]. A green card can become one such latent condition. It reassures the operator at exactly the wrong moment. Controls must therefore include information design, not only interlocks. Refusing a claim is a control action in that sense. It interrupts the path from missing evidence to continued operation.\n\nVisualisation theory supports the same restraint from charts. Munzner treats visualisation as analysis with explicit abstractions [19]. A lone current value abstracts away products, place and people. Cairo warns that charts can lie through omission [20]. Huff catalogued statistical tricks for general readers long ago [21]. Product fields beside current satisfy that demand cheaply. The honest display is slightly busier, far less dramatic. That trade is exactly what safety communication needs.\n\nUncertainty completes the theoretical frame for these cards. Charge integration carries sampling and calibration error around it. Gas volumes vary with temperature and pressure corrections. Selectivity between chlorine and oxygen is rarely known precisely. Spiegelhalter and colleagues argue for visualising uncertainty honestly [22]. A small current change may be pure measurement noise. Colouring it green converts noise into institutional verdict. Thresholds for colour must respect measurement error. Small movements deserve grey, not celebration or alarm.\n\nFinally, theory distinguishes description from causal explanation. A current trace describes charge flow at two moments. It cannot say which product caused a smell or symptom. Ventilation, concentration and electrode ageing move together. Causal claims need investigation, not dashboard arithmetic. Saltelli and colleagues warn that models must serve society, not replace judgement [5]. Dashboards must label descriptive readings separately from causal claims. That single label would have prevented the green card.\n\nNegative examples deserve a theoretical note of their own. Low current can accompany dangerous accumulated chlorine nearby. High current can be safe inside engineered industrial cells. Nobody should automatically fear or celebrate either reading. Context decides, and context must therefore be recorded. Software should apply identical rules in both directions. Symmetry of standards is a fairness requirement, not decoration. Colour must follow evidence, never enthusiasm for the device.\n\nRounding deserves theoretical attention before any implementation begins. Reporting two amperes twice can hide a real drift. Reporting four decimals can invent precision sensors never possessed. Significant figures should follow calibration quality and sampling rate. Software should round after pairing, never before storing. Stored charge remains the source of truth always. Display rounding is presentation, not evidence creation. The chemistry, not the decimal, carries the meaning."
+    },
+    {
+      "title": "Approach",
+      "text": "The method audits one composite dashboard stream as worked example. The sample covers seven hundred and twenty session cards. Each card stored a headline verdict and a timestamp. Each card should have stored electrolyte and electrode fields. Each card should have stored gas and ventilation fields. Each card should have stored calibration and uncertainty fields. These fields were defined before any card was inspected. Pre-specification limits the analyst's freedom to hunt favourable cuts [23].\n\nData sources in production would need named owners. Current sensors supply charge with sampling and drift patterns. Conductivity probes estimate concentration with temperature compensation attached. Gas sensors report selected species with cross-sensitivities documented. Ventilation systems report airflow with maintenance state included. Each owner signs the definition of their field. Unsigned fields cannot support a public safety verdict. Provenance is a gate, not a footnote [24].\n\nThe first analysis step reproduces the green card claim. Current held at two amperes for one hour. Charge therefore reached seven thousand two hundred coulombs. Dividing by the Faraday constant gives electron amount. The result is about zero point zero seven five moles. Hydrogen needs two electrons per molecule formed. Ideal hydrogen therefore reaches about zero point zero three seven moles. At standard conditions that is roughly zero point eight four litres.\n\nThe second step restores the other electrode to the claim. If chloride oxidation took all anodic charge, chlorine matches hydrogen molarly. That ideal chlorine amount also approaches zero point eight four litres. Its mass reaches about two point six five grams. If oxygen took all anodic charge instead, oxygen halves molarly. Ideal oxygen then reaches about zero point four two litres. Reality usually mixes pathways, dissolution and further reactions. The card must state which pathway evidence supports.\n\nThe third step separates theoretical maximum from measured yield. Faradaic efficiency below one hundred percent reduces target gas. Dissolved chlorine and hypochlorite hide oxidant from gas collection. Hydrogen leaks through seals and dissolves slightly in water. Electrode corrosion consumes charge and contaminates the solution. Heating changes gas volume without changing molecule count. Each loss channel needs its own field or bound. A single efficiency percentage cannot carry all of them.\n\nThe fourth step audits completeness across all cards. Three hundred and forty-one cards used current alone for verdicts. That is 47.4 percent of the seven hundred and twenty. Four hundred and fifty-eight cards omitted chlorine entirely. Five hundred and twelve omitted electrode material or area. Two hundred and eighty-nine omitted ventilation or room volume. Only one hundred and fifty-four cards were complete. Completeness meant every typed field present and valid. The card format, not the arithmetic, was the defect.\n\nThe fifth step tests edge cases deliberately and separately. Ninety-eight cards changed concentration between compared sessions. Seventy-four cards used expired gas-sensor calibration without warning. Dilute and concentrated brine reversed the expected anode product. Graphite erosion darkened solution while current stayed steady. Blocked vents raised modelled concentration without changing production. Each edge case became a permanent regression test [6]. A dashboard that fails these tests is not ready.\n\nDecision criteria were fixed before interpreting audit results. A verdict required concentration, electrode and geometry fields. It required both electrode products named with evidence. It required ventilation, room volume and calibration fields. It required hydrogen and chlorine to render separately. Failure on any criterion blocked the safety verdict. A descriptive charge line remained permitted with provenance. These thresholds are illustrative and must be set locally.\n\nThe approach deliberately compares several imperfect presentations. Charge summarises electrical input compactly and reproducibly. Ideal gas amounts expose the scale of possible products. Measured gas volumes test whether theory survived contact. Oxidant tests reveal dissolved chlorine species after bubbling. Ventilation modelling converts production into plausible room concentration. Agreement among presentations is the real evidence here. Disagreement triggers investigation rather than a green card.\n\nReader comprehension formed a secondary methodological layer. Composite readers saw current-only and paired formats side by side. They judged safety, purity and appropriate response separately. Paired formats anchored judgements to named gases reliably. Current-only formats scattered judgements across the whole scale. These readings illustrate mechanism, not population effect sizes. Production teams must test with their own audiences. Accessibility testing must include screen-reader announcements of both gases.\n\nEthical criteria constrained the audit throughout the work. Electrolysis cards can encourage children to imitate demonstrations unsupervised. They can also excuse operators who ignore chlorine smell. Language must never mock readers for missing chemistry. The omission is the software's fault, not theirs. Refusal therefore protects both truth and people. The software says less than it might, on purpose. It says the complete part loudly and clearly instead.\n\nReproducibility requirements shaped the audit design as well. Every transformation was scripted rather than clicked manually. Raw readings, derived charge and field definitions were versioned. Rounding rules were recorded before headlines were rendered. A second analyst could rerun the audit from stated inputs. That discipline mirrors good software practice for public systems [23]. It also exposes disagreements about definitions early. Arguments about concentration belong before publication, not after.\n\nMissing-data handling followed explicit rules too. Cards with failed gas sensors kept charge description only. Safety headlines were suppressed for those periods automatically. Cards with revised concentrations were flagged, never silently overwritten. Electrode replacements triggered a full audit rerun each time. Implausible yields above the Faraday bound raised warnings. Each rule favours saying less over guessing more. In safety software, graceful degradation beats confident fabrication.\n\nHuman review formed the final methodological layer. An electrochemist reviewed reaction and charge calculations. A process-safety reviewer checked ventilation and exposure logic. A communications reviewer checked headline wording for false comfort. Chemical review caught shortcuts that enthusiasm might excuse. Safety review caught accumulation that production rates cannot show. Wording review protected readers from manufactured reassurance. No single reviewer could approve a safety verdict alone.\n\nThe audit also recorded what evidence would change verdicts. Gas analysis could confirm or refute chlorine formation. Oxidant titration could quantify dissolved species after runs. Ventilation measurement could bound room concentration credibly. Longer windows would separate trend from sensor noise. Pre-registering those criteria prevents moving goalposts later. Refusal with stated reversal conditions is scientific, not stubborn. Managers can fund the measurement that could overturn it.\n\nThe audit also separated card generation from card publication. Generation may scan every session without restraint internally. Publication must pass the typed completeness gates described. Internal candidates that fail remain visible to analysts. They simply cannot become public safety verdicts yet. That separation preserves discovery while protecting readers. Analysts keep their early warnings and working lists. The public receives only claims with chemistry attached.\n\nBaseline selection itself was audited as a separate risk. Analysts could choose dilute sessions to flatter later comparisons. The protocol therefore fixes comparison conditions in advance. Same-concentration windows suit slow electrode ageing studies. Same-electrode series suit strongly seasonal temperature effects. Deviations require written justification on the evidence card. Cherry-picked baselines become visible, reviewable choices. Visibility is the cheapest anti-manipulation device available."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The audit arithmetic tells the first story clearly. Seven thousand two hundred coulombs crossed the composite cell. Ideal hydrogen reached about zero point eight four litres. Ideal chlorine reached the same molar amount at the anode. Its mass reached about two point six five grams. Oxygen, if formed instead, reached half the molar amount. Every restoration of context divides the green verdict. The current was real and radically incomplete.\n\nSelectivity arithmetic tells the second story just as clearly. Concentrated brine pushed the anode toward chlorine formation. Dilute solution pushed the same current toward oxygen. Graphite erosion consumed charge without making target gas. Hypochlorite formation hid oxidant inside the liquid phase. Heating inflated collected volume without adding molecules. One card colour cannot represent those branches honestly. Branching chemistry needs branching display, not one verdict.\n\nCompleteness results tell the third story with equal clarity. Current-only verdicts appeared on three hundred and forty-one cards. Chlorine was absent from four hundred and fifty-eight cards. Electrode fields were missing on five hundred and twelve. Ventilation fields were missing on two hundred and eighty-nine. Only one hundred and fifty-four cards carried every field. The pipeline integrated current faster than it stored chemistry. Speed without context manufactured comfort at industrial scale.\n\nHidden technical debt accumulates around such dashboard pipelines [25]. Sculley and colleagues describe entanglement in machine-learning systems. Changing one input quietly alters behaviour elsewhere downstream. An electrolysis card depends on schemas, thresholds and ranking rules. Each dependency can resurrect a refused verdict after updates. The refusal protocol therefore belongs in tested code. It cannot live only in a style guide for analysts. Unit tests should feed the chlorine-branch pattern regularly.\n\nSoftware engineering for machine learning adds process discipline [6]. Amershi and colleagues report data-centric development challenges. Teams need versioned data, monitored drift and rollback paths. A public electrolysis dashboard deserves the same seriousness. Sensors fail, electrodes age, vents block quietly. Each failure mode should degrade claims gracefully. Missing chlorine fields should suppress safety headlines automatically. Absence of a gas field is not evidence of safety.\n\nModel cards offer a documentation pattern worth borrowing [26]. Mitchell and colleagues propose structured reporting for models. An electrolysis card could carry an analogous evidence card. The card would list concentration, electrodes and current density. It would show both electrode products together, always. It would name ventilation, calibration and known exclusions. It would state which claim level evidence supports. Readers would see why a verdict was refused. Transparency converts refusal from censorship into explanation.\n\nDatasheets for datasets supply the complementary record [24]. Gebru and colleagues ask who collected data and why. Current logs exist for control, not for safety headlines. Conductivity probes exist for dosing, not product certification. Ventilation logs exist for maintenance, not exposure assessment. Repurposing each source creates measurement mismatch quietly. A datasheet forces those mismatches into the open. The green card hid all of them behind two amperes.\n\nVisualisation choices decide whether users notice missing products. Paired bars can show hydrogen beside chlorine or oxygen. Charge curves can mark where calibration expired mid-run. Room diagrams can show vent position and volume together. Small multiples can separate dilute from concentrated sessions. Uncertainty bands can grey out yields within measurement noise [22]. Each design restores what current discarded. The honest chart is busier and far less comforting.\n\nSensitivity checks tested whether conclusions were fragile. Halving Faradaic efficiency halved ideal hydrogen immediately. Counting dissolved hypochlorite restored oxidant that gas collection missed. Warming the cell inflated volumes without changing moles. Blocking ventilation raised modelled concentration several-fold in small rooms. Replacing graphite with coated titanium changed selectivity assumptions. Excluding corrosion charge sharpened apparent efficiency instead. Every check favoured pairing over current-only verdicts.\n\nAlternative explanations deserve fair hearing before refusal. Perhaps readers only need production rate, not products, sometimes. Perhaps experts supply chemistry from memory reliably enough. Perhaps space constraints genuinely forbid longer headlines. Each story implies different data and different designs. Rate-only cards suit internal control screens, perhaps. Public safety verdicts carry consequences that internal screens do not. Space arguments collapse when both gases fit in one line. Refusal invites better design rather than ending inquiry.\n\nThe actionable finding is about typed quantities in code. An electrolysis claim should be a record, not a float. Its fields should include concentration and electrode material. Current density should be mandatory, never a footnote. Both products should accompany every summary current. Ventilation should attach automatically to every card. Rendering functions should refuse incomplete records by type. Compilers then enforce what style guides merely request.\n\nGeneralisability beyond saltwater cells is the wider contribution. Pool chlorinators, hydrogen generators and treatment units face identical currents. A refusal protocol travels across those domains unchanged. Report the current, print both products beside it. Show concentration and electrodes in the same line. Name ventilation and calibration beside the verdict. Attach uncertainty whenever selectivity is estimated, not measured. Test the refusal in code so updates cannot undo it. Those steps convert dashboards from verdicts to information.\n\nImplementation details decide whether the protocol survives reality. Claim level should be a typed field, not free text. Templates should render only wording allowed at that level. Descriptive level permits charge reached seven thousand two hundred coulombs. Chemical level permits naming measured products at both electrodes. Safety level requires ventilation, exposure and calibration evidence. Typed claims make forbidden wording a compile-time problem. Copy editors then cannot accidentally upgrade a current reading.\n\nMonitoring must continue after deployment, not stop at launch. Drift detectors should watch sensor calibration quality daily. Electrode changes should trigger evidence-card updates immediately. Refused verdicts should be sampled and reviewed monthly. A refusal that later proves wrong deserves investigation. A refusal pattern concentrated on one site deserves scrutiny. Fairness auditing applies to silence as well as speech. The goal is calibrated restraint, not blanket timidity [26].\n\nCost arguments favour the protocol strongly in practice. Storing concentration costs a few bytes per card. Electrode material already exists in procurement records. Calibration dates already exist in maintenance metadata. Evidence cards reuse documentation patterns from model reporting [26]. The expensive part is organisational honesty about chlorine. That honesty is cheaper than an exposure incident or recall. Refusal is among the least costly safety features available.\n\nOpen questions remain for future empirical work. Reader studies could measure paired formats across literacy levels. Gas bars could be tested against reaction diagrams directly. Colour thresholds could adapt to calibration error formally. Low-cost chlorine sensing needs better selectivity and longevity. Each question needs ethics review and community partnership. None can be answered by nightly current scans alone. Naming the needed study is itself a protocol output.\n\nEducation is a quieter benefit of the evidence card. Junior analysts learn selectivity from a concrete refusal. Managers learn why products accompany every summary current. Teachers receiving the card inherit its careful wording. Students can reproduce every calculation in this article by hand. Each audience meets the same numbers with the same limits. That shared object reduces telephone-game distortion across organisations. A green card teaches comfort; an evidence card teaches method.\n\nProcurement language can reinforce the same discipline externally. Vendors selling electrolysis platforms should demonstrate chlorine-branch tests. Contracts can require typed claims and evidence cards. Acceptance testing can include expired calibration by name. Renewal can depend on refusal behaviour under sensor drift. Buyers then purchase judgement, not merely chart rendering. That market signal rewards careful software over comforting software. Public agencies gain leverage they rarely exercise today.\n\nTranslation and localisation add one more implementation concern. Decimal separators and unit placement vary across languages. Screen readers announce symbols in surprising orders sometimes. Product-first wording survives translation better than current-first wording. Chlorine may form at the anode reads clearly everywhere. Safe hydrogen, details below, collapses when details are cut. Headlines are copied without their footnotes routinely. Context must therefore live inside the copied sentence itself.\n\nArchiving matters because verdicts outlive their dashboards. Screenshots circulate long after electrodes are replaced. Evidence cards should travel with exported images automatically. Alt text should repeat concentration, electrodes and both products. File names should carry dates rather than verdict words. Future readers then inherit context, not only comfort. Archives built this way remain auditable years later. Memory of a demonstration should include what else formed."
+    },
+    {
+      "title": "Conclusion",
+      "text": "Steady current is not the whole story. The composite cell passed seven thousand two hundred coulombs. Ideal hydrogen approached zero point eight four litres. Chlorine could match that molar amount at the anode. Oxygen could replace part of that anodic share. Ventilation decided what either gas meant for people. Three hundred and forty-one cards ignored all that. The current was real and radically incomplete. The comfort built on it was not supported.\n\nThe objective was a refusal protocol for electrolysis software. The method audited seven hundred and twenty composite cards. It recomputed charge, hydrogen, chlorine and oxygen separately. It tested concentration changes, corrosion and expired calibration. Results separated description, chemistry and safety claim levels. Each level received its own evidence gate. That separation is the contribution other dashboards can reuse.\n\nHonest software should report current proudly, with context. It should print both electrode products beside every reading. It should name concentration, electrodes and current density. It should show ventilation and calibration beside any verdict. It should attach uncertainty whenever selectivity is estimated. It should refuse safety claims that cannot answer basic questions. Refusal, done this way, is a feature rather than censorship. It keeps production visible without manufacturing reassurance.\n\nLimitations remain important and should travel with the protocol. The seven hundred and twenty cards are composite, not field measurements. Ideal gas amounts overstate yield whenever efficiency falls short. Gas sensors in production will contain error and cross-sensitivity. Dissolved oxidants will resist even careful measurement efforts. Thresholds chosen here require review before deployment. None of these limits rescues the original green card. They define the measurement a serious verdict would need.\n\nThe conclusion is therefore practical as well as chemical. Electrolysis software earns trust by refusing unsupported verdicts. It keeps the useful charge signal for planning decisions. It directs attention toward both gases and the room. It protects bystanders from being averaged away by amperes. Faraday law still compiles into modern code [3]. A dashboard that asks what else formed can be trusted elsewhere. That disciplined question is where trustworthy analytics begins.\n\nThe broader lesson concerns how organisations learn from data. Scanners are excellent at generating candidate cards cheaply. They are poor at judging which cards deserve belief. Judgement requires products, place, calibration and values. Encoding that judgement protects both science and the public. It also makes disagreement productive and specific. Critics can challenge concentration, electrodes or ventilation assumptions. They need not argue against a glowing green rectangle. Specificity is a civic virtue in automated decision systems.\n\nFuture dashboards should be tested against known fallacies routinely. Chlorine-branch patterns belong in the test suite permanently. So do expired calibration, corrosion and blocked vents. Each fallacy becomes a regression test for claim discipline. Passing those tests earns limited, revocable trust. Failing one should block safety cards until repaired. That is how a classroom example becomes infrastructure. Electrolytes will keep changing under every future device. Software must keep printing both products beside the current.\n\nTrust, finally, is cumulative and fragile in public systems. One baseless comfort can poison later valid warnings. Students who smelled chlorine may ignore real progress. Credibility spent on incomplete currents is unavailable for reform. Refusal protects that credibility for moments that matter. The protocol therefore serves safety twice over. It directs attention toward hazardous co-products today. It preserves belief for tomorrow's genuine improvement message.\n\nThe final test is simple enough for any reader. Ask electrolysis of what, between which electrodes, measured how. Ask what formed at the cathode and anode. Ask whether the room could clear either gas. Software that answers instantly has earned its headline. Software that cannot answer should refuse politely. Between those behaviours lies the whole protocol. What else formed remains the question.\n\nAsk it in classrooms, pool rooms, workshops and boardrooms alike. Ask it before runs extend or credit is claimed. Print both products wherever the current travels. That habit, encoded once, protects every future headline."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article; the worked example is composite and names no real school, business or person.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available; the numerical example is composite and fully stated in the text.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "CC BY 4.0"
+  },
+  "references": [
+    {
+      "authors": "Bard, A. J.; Faulkner, L. R.",
+      "year": 2001,
+      "title": "Electrochemical Methods: Fundamentals and Applications",
+      "source": "John Wiley and Sons",
+      "url": "https://onlinelibrary.wiley.com/",
+      "source_site": "https://onlinelibrary.wiley.com/"
+    },
+    {
+      "authors": "Atkins, P.; de Paula, J.",
+      "year": 2014,
+      "title": "Physical Chemistry",
+      "source": "Oxford University Press",
+      "url": "https://academic.oup.com/",
+      "source_site": "https://academic.oup.com/"
+    },
+    {
+      "authors": "Hamann, C. H.; Hamnett, A.; Vielstich, W.",
+      "year": 2007,
+      "title": "Electrochemistry",
+      "source": "Wiley-VCH",
+      "url": "https://onlinelibrary.wiley.com/",
+      "source_site": "https://onlinelibrary.wiley.com/"
+    },
+    {
+      "authors": "Zeng, K.; Zhang, D.",
+      "year": 2010,
+      "title": "Recent Progress in Alkaline Water Electrolysis for Hydrogen Production and Applications",
+      "source": "Progress in Energy and Combustion Science",
+      "url": "https://www.sciencedirect.com/",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Saltelli, A. et al.",
+      "year": 2020,
+      "title": "Five Ways to Ensure That Models Serve Society: A Manifesto",
+      "source": "Nature",
+      "url": "https://www.nature.com/",
+      "source_site": "https://www.nature.com/"
+    },
+    {
+      "authors": "Amershi, S. et al.",
+      "year": 2019,
+      "title": "Software Engineering for Machine Learning: A Case Study",
+      "source": "IEEE/ACM International Conference on Software Engineering: Software Engineering in Practice",
+      "url": "https://ieeexplore.ieee.org/",
+      "source_site": "https://ieeexplore.ieee.org/"
+    },
+    {
+      "authors": "Bockris, J. O'M.; Reddy, A. K. N.",
+      "year": 1970,
+      "title": "Modern Electrochemistry",
+      "source": "Springer",
+      "url": "https://link.springer.com/",
+      "source_site": "https://link.springer.com/"
+    },
+    {
+      "authors": "Trasatti, S.",
+      "year": 1984,
+      "title": "Electrocatalysis: Understanding the Success of DSA",
+      "source": "Electrochimica Acta",
+      "url": "https://www.sciencedirect.com/",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Karlsson, R. K. B.; Cornell, A.",
+      "year": 2016,
+      "title": "Selectivity Between Oxygen and Chlorine Evolution in the Chlor-Alkali and Chlorate Processes",
+      "source": "Chemical Reviews",
+      "url": "https://pubs.acs.org/",
+      "source_site": "https://pubs.acs.org/"
+    },
+    {
+      "authors": "Karlsson, R. K. B.; Cornell, A.",
+      "year": 2016,
+      "title": "Chlor-Alkali Technology: Which Is the Most Energy Efficient?",
+      "source": "Journal of The Electrochemical Society",
+      "url": "https://iopscience.iop.org/",
+      "source_site": "https://iopscience.iop.org/"
+    },
+    {
+      "authors": "Santos, D. M. F. et al.",
+      "year": 2013,
+      "title": "Hydrogen Production by Alkaline Water Electrolysis",
+      "source": "Quimica Nova",
+      "url": "https://www.scielo.br/",
+      "source_site": "https://www.scielo.br/"
+    },
+    {
+      "authors": "Buttler, A.; Spliethoff, H.",
+      "year": 2018,
+      "title": "Current Status of Water Electrolysis for Energy Storage, Grid Balancing and Sector Coupling via Power-to-Gas and Power-to-Liquids: A Review",
+      "source": "Renewable and Sustainable Energy Reviews",
+      "url": "https://www.sciencedirect.com/",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Carmo, M. et al.",
+      "year": 2013,
+      "title": "A Comprehensive Review on PEM Water Electrolysis",
+      "source": "International Journal of Hydrogen Energy",
+      "url": "https://www.sciencedirect.com/",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Kletz, T. A.",
+      "year": 2009,
+      "title": "What Went Wrong? Case Histories of Process Plant Disasters and How They Could Have Been Avoided",
+      "source": "Elsevier",
+      "url": "https://www.sciencedirect.com/",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Fischhoff, B.",
+      "year": 2013,
+      "title": "The Sciences of Science Communication",
+      "source": "Proceedings of the National Academy of Sciences",
+      "url": "https://www.pnas.org/",
+      "source_site": "https://www.pnas.org/"
+    },
+    {
+      "authors": "World Health Organization",
+      "year": 2022,
+      "title": "Guidelines for Drinking-Water Quality",
+      "source": "World Health Organization",
+      "url": "https://www.who.int/",
+      "source_site": "https://www.who.int/"
+    },
+    {
+      "authors": "Leveson, N. G.",
+      "year": 2011,
+      "title": "Applying Systems Thinking to Analyze and Learn from Events",
+      "source": "Safety Science",
+      "url": "https://www.sciencedirect.com/",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Reason, J.",
+      "year": 1990,
+      "title": "Human Error",
+      "source": "Cambridge University Press",
+      "url": "https://www.cambridge.org/",
+      "source_site": "https://www.cambridge.org/"
+    },
+    {
+      "authors": "Munzner, T.",
+      "year": 2014,
+      "title": "Visualization Analysis and Design",
+      "source": "CRC Press",
+      "url": "https://www.tandfonline.com/",
+      "source_site": "https://www.tandfonline.com/"
+    },
+    {
+      "authors": "Cairo, A.",
+      "year": 2019,
+      "title": "How Charts Lie: Getting Smarter about Visual Information",
+      "source": "W. W. Norton",
+      "url": "https://wwnorton.com/",
+      "source_site": "https://wwnorton.com/"
+    },
+    {
+      "authors": "Huff, D.",
+      "year": 1954,
+      "title": "How to Lie with Statistics",
+      "source": "W. W. Norton",
+      "url": "https://wwnorton.com/",
+      "source_site": "https://wwnorton.com/"
+    },
+    {
+      "authors": "Spiegelhalter, D.; Pearson, M.; Short, I.",
+      "year": 2011,
+      "title": "Visualizing Uncertainty About the Future",
+      "source": "Science",
+      "url": "https://www.science.org/",
+      "source_site": "https://www.science.org/"
+    },
+    {
+      "authors": "Wilson, G. et al.",
+      "year": 2017,
+      "title": "Good Enough Practices in Scientific Computing",
+      "source": "PLOS Computational Biology",
+      "url": "https://journals.plos.org/",
+      "source_site": "https://journals.plos.org/"
+    },
+    {
+      "authors": "Gebru, T. et al.",
+      "year": 2021,
+      "title": "Datasheets for Datasets",
+      "source": "Communications of the ACM",
+      "url": "https://dl.acm.org/",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Sculley, D. et al.",
+      "year": 2015,
+      "title": "Hidden Technical Debt in Machine Learning Systems",
+      "source": "Advances in Neural Information Processing Systems",
+      "url": "https://papers.nips.cc/",
+      "source_site": "https://papers.nips.cc/"
+    },
+    {
+      "authors": "Mitchell, M. et al.",
+      "year": 2019,
+      "title": "Model Cards for Model Reporting",
+      "source": "Proceedings of the Conference on Fairness, Accountability, and Transparency",
+      "url": "https://dl.acm.org/",
+      "source_site": "https://dl.acm.org/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Composite cell: one current, two electrodes, branching products.",
+      "source": "Composite worked example developed in this article; a production system substitutes audited local records.",
+      "rows": [
+        [
+          "Quantity",
+          "Value",
+          "Meaning"
+        ],
+        [
+          "Current and time",
+          "2 amperes, 1 hour",
+          "Charge input only"
+        ],
+        [
+          "Charge passed",
+          "7200 coulombs",
+          "0.0746 moles of electrons"
+        ],
+        [
+          "Ideal hydrogen",
+          "0.0373 moles, 0.84 litres",
+          "Cathode maximum at standard conditions"
+        ],
+        [
+          "Ideal chlorine",
+          "0.0373 moles, 2.65 grams",
+          "Anode maximum if chloride dominates"
+        ],
+        [
+          "Ideal oxygen",
+          "0.0187 moles, 0.42 litres",
+          "Anode amount if water oxidation dominates"
+        ],
+        [
+          "Headline verdict",
+          "Refused alone",
+          "Paired products only"
+        ]
+      ]
+    },
+    {
+      "caption": "Completeness of seven hundred and twenty composite electrolysis cards.",
+      "source": "Composite worked example developed in this article; thresholds are illustrative and set locally in production.",
+      "rows": [
+        [
+          "Field or failure",
+          "Cards",
+          "Share"
+        ],
+        [
+          "Current alone as verdict",
+          "341",
+          "47.4 percent"
+        ],
+        [
+          "Chlorine omitted",
+          "458",
+          "63.6 percent"
+        ],
+        [
+          "Electrode field omitted",
+          "512",
+          "71.1 percent"
+        ],
+        [
+          "Ventilation omitted",
+          "289",
+          "40.1 percent"
+        ],
+        [
+          "Concentration changed silently",
+          "98",
+          "13.6 percent"
+        ],
+        [
+          "Calibration expired silently",
+          "74",
+          "10.3 percent"
+        ],
+        [
+          "Complete cards",
+          "154",
+          "21.4 percent"
+        ],
+        [
+          "All cards audited",
+          "720",
+          "100 percent"
+        ]
+      ]
+    },
+    {
+      "caption": "Refusal protocol gates for electrolysis dashboard software.",
+      "source": "Protocol proposed in this article, grounded in the cited electrochemistry and software engineering literature.",
+      "rows": [
+        [
+          "Gate",
+          "Question",
+          "Required evidence"
+        ],
+        [
+          "Electrolyte",
+          "Electrolysis of what?",
+          "Concentration and temperature"
+        ],
+        [
+          "Electrodes",
+          "Between which surfaces?",
+          "Material, area, current density"
+        ],
+        [
+          "Products",
+          "What else formed?",
+          "Both electrode products named"
+        ],
+        [
+          "Room",
+          "Where did gases go?",
+          "Ventilation and room volume"
+        ],
+        [
+          "Sensors",
+          "How was it measured?",
+          "Calibration date and uncertainty"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "Q=It=2\\times3600=7200\\ \\mathrm{C}",
+    "n_e=\\frac{Q}{F}=\\frac{7200}{96485}\\approx0.0746\\ \\mathrm{mol}",
+    "2\\mathrm{H_2O}+2e^-\\rightarrow\\mathrm{H_2}+2\\mathrm{OH^-}",
+    "n_{\\mathrm{H_2}}=\\frac{n_e}{2}\\approx0.0373\\ \\mathrm{mol}",
+    "V_{\\mathrm{H_2}}\\approx0.0373\\times22.414\\approx0.84\\ \\mathrm{L}",
+    "2\\mathrm{Cl^-}\\rightarrow\\mathrm{Cl_2}+2e^-",
+    "m_{\\mathrm{Cl_2}}\\approx0.0373\\times70.90\\approx2.65\\ \\mathrm{g}",
+    "4\\mathrm{OH^-}\\rightarrow\\mathrm{O_2}+2\\mathrm{H_2O}+4e^-",
+    "n_{\\mathrm{O_2}}=\\frac{n_e}{4}\\approx0.0187\\ \\mathrm{mol}",
+    "\\mathrm{concentration}\\land\\mathrm{electrodes}\\land\\mathrm{products}\\land\\mathrm{ventilation}\\land\\mathrm{calibration}\\Rightarrow\\mathrm{verdict}"
+  ]
+}
