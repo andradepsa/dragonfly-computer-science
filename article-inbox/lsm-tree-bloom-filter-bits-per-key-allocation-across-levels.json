@@ -1,0 +1,256 @@
+{
+  "abstract": "Objective: to determine how a fixed Bloom filter memory budget should be allocated across the levels of a log-structured merge tree, instead of assigning every level the same bits per key. Method: an analytic model with level size ratio 4 or 10, average budgets of 2, 5 and 10 bits per key, and the standard false-positive approximation compared uniform allocation with the allocation that minimises expected wasted disk reads, for both zero-result and existing-key lookups. Result: at 5 bits per key and ratio 10, optimal allocation cut expected wasted reads on a zero-result lookup from 0.362 to 0.130 and existing-key reads from 1.261 to 1.012, with no extra memory. Small levels received far more bits per key than the largest level, because protecting them is cheap in absolute bytes. Conclusion: uniform bits per key is a budgeting error in a geometrically sized tree. Therefore filter memory should be allocated by marginal read saving per byte, rebalanced as level sizes and lookup mix change, and checked against compaction and cache effects that the model omits.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Storage systems",
+    "Data structures"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the model, performed the calculations, analysed the results, and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "Model parameters, equations and outcome tables are reported in the manuscript; no external dataset was used.",
+    "ethics": "No human participants or animals were involved; the study is an analytic model informed by published literature.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "false\\_positive(b) \\approx e^{-b (\\ln 2)^2} \\approx 0.618^{b}",
+    "zero\\_result\\_waste = \\sum_i false\\_positive(b_i)",
+    "\\sum_i fraction_i \\cdot b_i = B",
+    "b_i = (\\ln(c) - \\ln(\\lambda \\cdot fraction_i)) / c,\\ c = (\\ln 2)^2"
+  ],
+  "keywords": [
+    "LSM-tree",
+    "Bloom filter",
+    "bits per key",
+    "read amplification",
+    "filter allocation",
+    "key-value store"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T12:45:00Z",
+  "references": [
+    {
+      "authors": "O'Neil, Patrick E.; Cheng, Edward; Gawlick, Dieter; O'Neil, Elizabeth J.",
+      "database": "springer",
+      "doi": "10.1007/s002360050048",
+      "source": "Acta Informatica",
+      "title": "The log-structured merge-tree (LSM-tree)",
+      "year": 1996
+    },
+    {
+      "authors": "Bloom, Burton H.",
+      "database": "acm",
+      "doi": "10.1145/362686.362692",
+      "source": "Communications of the ACM",
+      "title": "Space/time trade-offs in hash coding with allowable errors",
+      "year": 1970
+    },
+    {
+      "authors": "Dayan, Niv; Athanassoulis, Manos; Idreos, Stratos",
+      "database": "acm",
+      "doi": "10.1145/3035918.3064054",
+      "source": "Proceedings of the 2017 ACM International Conference on Management of Data (SIGMOD 17)",
+      "title": "Monkey: Optimal navigable key-value store",
+      "year": 2017
+    },
+    {
+      "authors": "Dayan, Niv; Idreos, Stratos",
+      "database": "acm",
+      "doi": "10.1145/3183713.3196927",
+      "source": "Proceedings of the 2018 International Conference on Management of Data (SIGMOD 18)",
+      "title": "Dostoevsky: Better space-time trade-offs for LSM-tree based key-value stores via adaptive removal of superfluous merging",
+      "year": 2018
+    },
+    {
+      "authors": "Dayan, Niv; Athanassoulis, Manos; Idreos, Stratos",
+      "database": "acm",
+      "doi": "10.1145/3276980",
+      "source": "ACM Transactions on Database Systems",
+      "title": "Optimal Bloom filters and adaptive merging for LSM-trees",
+      "year": 2018
+    },
+    {
+      "authors": "Luo, Chen; Carey, Michael J.",
+      "database": "springer",
+      "doi": "10.1007/s00778-019-00555-y",
+      "source": "The VLDB Journal",
+      "title": "LSM-based storage techniques: A survey",
+      "year": 2020
+    },
+    {
+      "authors": "Graf, Thomas Mueller; Lemire, Daniel",
+      "database": "acm",
+      "doi": "10.1145/3376122",
+      "source": "ACM Journal of Experimental Algorithmics",
+      "title": "Xor filters: Faster and smaller than Bloom and cuckoo filters",
+      "year": 2020
+    },
+    {
+      "authors": "Sarkar, Subhadeep; Athanassoulis, Manos",
+      "database": "acm",
+      "doi": "10.1145/3514221.3522563",
+      "source": "Proceedings of the 2022 International Conference on Management of Data (SIGMOD 22)",
+      "title": "Dissecting, designing, and optimizing LSM-based data stores",
+      "year": 2022
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A log-structured merge tree, or LSM-tree, trades read simplicity for write speed. Updates land in a memory buffer, flush to immutable sorted files, and merge gradually through levels of growing size [1]. A point lookup may therefore need to check several levels before it can answer. The newest version of a key wins, so the search proceeds from the smallest, freshest level towards the largest, oldest one. Without help, every lookup for an absent key would read from every level. That is the read amplification problem in its purest form, and it grows worse exactly when clients ask about keys that do not exist.\n\nBloom filters are the standard help. Each level or file carries a compact bit array summarising its keys [2]. A lookup probes the filter before touching disk. A negative answer is certain: the key is not in that level, and no read occurs. A positive answer is probable: the key is usually present, but with some false-positive rate the filter lies and a wasted read follows. The filter converts most absent-key checks into a few memory accesses. Its price is memory, and memory given to filters is memory denied to block caches, memtables and the operating system page cache. The engineering question is how to spend a fixed filter budget where it saves the most reads.\n\nThe default answer in many systems is uniform bits per key. Ten bits per key everywhere is a common rule of thumb, giving a false-positive rate near one percent. Uniformity feels fair and is easy to configure. It is also, this paper argues, a budgeting error. Levels differ in size by orders of magnitude. The largest level may hold ninety percent of all keys, while the smallest holds a tenth of one percent. Giving both the same bits per key spends almost the entire budget on the largest level. Yet a false positive in any level costs the same wasted read. Protecting a small level to near-zero false positives costs few absolute bytes, because the level has few keys. Fairness per key is not efficiency per byte.\n\nDayan, Athanassoulis and Idreos made this point formally in the Monkey design, which optimises Bloom filter allocation jointly with merge policy under a memory budget [3]. Their result deserves wider operational understanding, because the intuition runs against the uniform default. This paper rebuilds the argument from first principles with a transparent analytic model, quantifies the saving at realistic budgets, and maps the conditions where the simple model needs correction. The problem is practical: filter memory is often set by copying a default, and the cost of that default is paid in disk reads on every absent-key lookup.\n\nThree questions organise the study. First, how many wasted reads does optimal allocation save against uniform allocation at the same total memory, for size ratios of 4 and 10 and budgets of 2, 5 and 10 average bits per key? Second, how does the answer differ between zero-result lookups, which check every level, and existing-key lookups, which stop at the level holding the key? Third, which real-system effects, including tiering, compaction, skew and block-cache interaction, qualify the analytic optimum? The gap addressed is between a known theoretical result and everyday configuration practice.\n\nThe contribution is a reproducible allocation calculation with explicit assumptions, plus a decision procedure an operator can apply. The model is deliberately small: geometric level sizes, one sorted run per level, independent false positives, and the standard approximation linking bits per key to false-positive rate. Smallness is a feature. Every number in the tables can be recomputed from the equations in the method section, and every assumption that a real engine violates is named. Where the model omits an effect, the discussion states the direction in which that effect pushes the optimum.\n\nTwo scope limits should be kept in mind from the start. Range queries benefit far less from point-lookup filters, since a range must visit files whose key intervals overlap regardless of filter answers, although prefix filters and partitioned filters recover some benefit. Deletes and tombstones also complicate the picture, because a level may contain a deletion marker rather than a value, and the lookup must continue. Neither effect invalidates the allocation logic. Both change the effective lookup mix, which is an input to the calculation rather than a refutation of it.\n\nThe objective, restated, is to show where Bloom bits earn their keep inside an LSM-tree. The short answer is that they earn most in small levels, where certainty is cheap, and least, per byte, in the huge final level where uniform defaults pour the budget. The long answer includes the magnitudes, the marginal-cost reasoning, and the qualifications. Those follow in the theoretical background, method, results and conclusion.\n\nThe absent-key lookup deserves emphasis because it is common in real systems. Authentication checks ask whether a token exists. Deduplication pipelines ask whether an event identifier has been seen. Cache-aside layers ask the store about keys that were never written. Negative lookups also arise inside the engine itself, when compaction, replication or secondary-index maintenance probes for versions. In each case the answer is no, and the only question is how much disk work the system burns proving it. Bloom filters exist to make that proof cheap. Allocation decides how cheap, level by level.\n\nThere is also a memory-accounting illusion to dispel. Filter memory looks small beside data size: 62.5 megabytes for one hundred million keys at 5 bits per key. It is tempting to call the whole question trivial and set ten bits everywhere. But memory in a storage engine is contested at the margin, not in total. The same bytes could hold block cache entries that serve true reads, memtable space that delays flushes, or index blocks that shorten searches. On memory-constrained nodes, and in embedded or edge deployments, filter bytes are real. Even where memory is plentiful, wasted reads consume device bandwidth and queueing delay shared with foreground traffic. Cheap memory does not make wasted reads free."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The LSM-tree organises storage as a cascade of components with geometrically growing capacity [1]. Writes accumulate in a memory-resident component, then merge into successively larger disk components. Two merge policies dominate practice. Under leveling, each level holds one sorted run and merges rewrite it in place, keeping read checks few but write amplification high. Under tiering, each level holds several runs that merge only when enough accumulate, reducing write cost while multiplying the runs a lookup must check. Hybrid designs level only the last level and tier the rest, balancing the two amplifications [4]. Filter allocation interacts with this choice, because every run carries its own filter and every run is a chance for a false positive.\n\nA Bloom filter stores a set in a bit array using several hash functions [2]. Insertion sets the bits chosen by hashing the key. Query checks those bits: any zero proves absence, all ones suggest presence. With m bits for n keys and an optimal number of hash functions, the false-positive probability falls exponentially in bits per key. Each additional bit per key multiplies the false-positive rate by about 0.618. Ten bits per key therefore give roughly 0.8 percent false positives, five bits give about 9 percent, and two bits give about 38 percent. The exponential shape is the whole allocation story. Early bits buy large reductions; later bits buy tiny ones. Spending a bit where the false-positive rate is already microscopic wastes its potential elsewhere.\n\nMonkey formalised the joint optimisation of filter allocation and merge policy [3]. Its central insight for this paper is that equalising bits per key does not equalise marginal benefit. A level with few keys can be driven to a negligible false-positive rate for a negligible share of the budget. A level with most of the keys cannot. The optimum therefore assigns decreasing bits per key as level size grows, in a precise pattern derived from marginal analysis. The extended journal version generalised the optimisation to workloads mixing lookups, updates and range queries, and to adaptive merging [5]. This paper isolates the lookup-only core of that result so that the arithmetic stays visible.\n\nMarginal reasoning makes the optimum intuitive. Consider moving a small amount of memory from the largest level to the smallest. The largest level loses a fraction of a bit per key, spread over its many keys, so its false-positive rate rises slightly. The smallest level gains many bits per key, because the same bytes are divided among few keys, so its false-positive rate collapses. Total wasted reads fall. The transfer remains profitable until the marginal read saving per byte is equal in every level. That equality condition, not uniform bits, defines the optimum. It is the same equimarginal principle that governs budget allocation anywhere in engineering, applied to bit arrays.\n\nSurveys of LSM-based storage place filter allocation inside a wider trade space among read, write and space amplification [6]. More memory for filters means less for block cache, which might have served the data block directly. More aggressive compaction reduces runs and stale versions but burns write bandwidth. Larger size ratios reduce write amplification while deepening the tree and adding filter checks. No knob moves alone. The allocation result should therefore be read as conditional: given a tree shape and a filter budget, here is the best split. Choosing the budget itself requires weighing filter bytes against cache bytes, a comparison the discussion revisits.\n\nAlternative membership structures change constants, not the allocation logic. Xor filters and related fingerprint schemes approach the information-theoretic limit more closely than Bloom filters, using fewer bits for the same false-positive rate and answering queries with fewer memory accesses [7]. Cuckoo filters support deletion. Quotient filters support merging and resizing. In an LSM-tree, filters are rebuilt during compaction and rarely need deletion, so static fingerprint filters are attractive. Yet any structure whose false-positive rate falls exponentially in bits per key faces the same equimarginal allocation across levels. Better constants shrink the budget needed; they do not restore the case for uniformity.\n\nRecent tutorial and design-space work emphasises that LSM tuning is a system problem, with workload, hardware and merge policy jointly determining good settings [8]. Lookup skew is a prime example. If most lookups target recent keys, small levels answer most queries and their filters matter less for existing keys, while zero-result lookups still check everywhere. If most lookups target old keys in the largest level, every upper filter stands in the way. Monkey's general-workload optimisation captures such skew through level access probabilities [5]. The simple model here assumes existing keys are distributed in proportion to level size, which is the neutral baseline. Skew then appears as a correction with a known direction.\n\nTheory therefore predicts three findings. Optimal allocation should beat uniform allocation by a wide margin at small budgets, where false positives are common and cheap certainty in small levels is valuable. The margin should shrink as budgets grow, because uniform allocation eventually drives every level to low false-positive rates. Zero-result lookups should benefit most, since they pay every level's false-positive rate, while existing-key lookups pay only the rates of levels above the key's home. The results section tests each prediction numerically.\n\nHash function count links the mathematics to processor cost. The optimal number of probes grows with bits per key, roughly seven probes at ten bits per key and three or four at five. Each probe is a memory access into a large bit array, likely a cache miss in the processor sense. Blocked filter layouts confine all probes for a key to one cache line, trading a higher false-positive rate for far fewer processor cache misses. Partitioned filters split the array by hash function with similar intent. These layouts change the effective decay constant in the false-positive formula. They do not change the allocation argument, which needs only exponential decay and geometric level sizes. An operator using blocked filters should measure the achieved false-positive rate and feed that decay into the allocation calculation.\n\nCompaction dynamics add a time dimension. Filters are built when a run is written and discarded when it merges away. During a large merge, old and new filters coexist, so peak filter memory exceeds the steady-state budget. Level sizes also breathe between compactions: a level may hold well below its target size just after merging into the next, or above it while waiting. Allocation computed for target sizes is therefore an average-case optimum. Robust practice recomputes after structural changes and avoids extreme allocations that would behave badly when a level is temporarily swollen. The extreme bits-per-key values for tiny levels are safe in this respect, since tiny levels cost few bytes even when they double."
+    },
+    {
+      "title": "Method",
+      "text": "The method is analytic modelling with exact recomputation of every table entry. The tree has levels indexed from smallest to largest. Level sizes grow geometrically with size ratio T, either 4 or 10. With T equal to 10 there are four levels holding about 0.09, 0.9, 9 and 90 percent of keys. With T equal to 4 there are six levels, the largest holding about 75 percent. These fractions follow from normalising the geometric series. Each level holds one sorted run, the leveling case, so a lookup checks at most one filter per level. Tiering is treated in the discussion as a multiplier on run count.\n\nThe memory budget is expressed as average bits per key across the whole tree, denoted B, with values 2, 5 and 10. For a store of one hundred million keys, those budgets are 25, 62.5 and 125 megabytes of filter memory. Uniform allocation assigns B bits per key to every level. Optimal allocation assigns bits per key b_i to level i to minimise expected wasted reads subject to the budget constraint that the size-weighted average of b_i equals B. Bits per key may differ by level but total bytes are identical between the two schemes. The comparison is therefore purely about allocation, never about spending more.\n\nFalse-positive probability for a level with b bits per key uses the standard optimal-hash approximation, exp of minus b times the square of the natural logarithm of 2 [2]. This equals about 0.618 raised to the power b. The approximation assumes independent hashing and an optimal hash count near b times ln 2. Real implementations use blocked or partitioned filters for cache locality, which raise false-positive rates somewhat at the same bits per key. That implementation penalty applies to both allocations and does not change their ranking, although it shifts absolute read counts upward.\n\nTwo lookup types are scored. A zero-result lookup asks for an absent key, checks every level, and wastes one disk read for each false positive, so expected wasted reads equal the sum of level false-positive rates. An existing-key lookup finds its key in some level, reads that level's data once, and wastes reads on false positives in levels above it. Existing keys are assumed distributed in proportion to level size, so most reside in the largest level and must pass every upper filter. Expected reads for existing keys combine the one true read with the size-weighted sum of upper-level false-positive rates. The objective minimised by optimal allocation is the zero-result sum; the existing-key figure is then reported for the same allocation, showing whether the two objectives conflict.\n\nThe optimum is computed through the equimarginal condition. Minimising the sum of exponentials subject to a linear budget gives bits per key decreasing logarithmically in level size. Formally, each level's allocation equals a constant minus the logarithm of its size fraction, divided by the decay constant, clipped at zero. The constant is chosen by bisection so that the budget constraint holds exactly. No level hit the zero clip at the budgets studied, although the largest level fell near one bit per key at the smallest budget. All calculations were performed in double precision and rounded only for display.\n\nSelection of parameters followed practice rather than convenience. Size ratio 10 mirrors common leveling configurations; ratio 4 mirrors write-optimised designs with shallower growth. Budgets of 2, 5 and 10 bits per key span memory-starved, moderate and generous filter provisioning. One hundred million keys is a modest production store, large enough that filter megabytes matter and small enough that the arithmetic stays concrete. Inclusion criteria for the model were that every assumption be stateable in one sentence and every number be recomputable by a reader with a spreadsheet.\n\nThreats to validity are the omitted effects, each examined later. Tiering multiplies runs per level. Compaction rebuilds filters and temporarily duplicates them. Block cache may absorb some wasted reads, turning disk reads into cache hits. Skew concentrates lookups. Range queries bypass point filters. Partitioned filters trade false-positive rate for locality. The model also assumes filters live in memory; if filter blocks themselves are read from storage, the accounting changes completely. These omissions bias absolute numbers. The allocation ranking, driven by exponential decay and geometric sizes, is far more robust than any single read count.\n\nA worked example fixes the arithmetic. With size ratio 10 and four levels, size fractions are approximately 0.0009, 0.009, 0.09 and 0.900. At an average budget of 5 bits per key, uniform allocation spends 90 percent of filter bytes on the largest level. Optimal allocation assigns 18.9 bits per key to the smallest level, which costs 18.9 times 0.0009, about 0.017 bits per total key, a third of one percent of the budget. The largest level receives 4.5 bits per key, costing about 4.05 bits per total key, roughly 81 percent of the budget. The reallocation is thus not a raid on the largest level. It is a small tax on it, about half a bit per key, that purchases near-certainty in every level above.\n\nNumerical care was taken with the bisection that enforces the budget constraint. The multiplier was bracketed and halved two hundred times, far beyond display precision. Reported bits per key are rounded to one decimal, so recomputing the weighted average from rounded table values may differ from the budget in the second decimal. Read counts were computed from unrounded allocations. False-positive rates below 0.0001 are shown in the text only where they matter for interpretation. These details are minor, but allocation advice that cannot be recomputed is folklore, and the point of the exercise is to replace folklore with arithmetic."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "At the moderate budget of 5 average bits per key with size ratio 10, uniform allocation gave every level a false-positive rate of 0.091. A zero-result lookup therefore wasted 0.362 disk reads in expectation across four levels. Optimal allocation assigned 18.9, 14.1, 9.3 and 4.5 bits per key from smallest to largest level. False-positive rates fell to 0.0001, 0.0012, 0.0117 and 0.117. Expected wasted reads dropped to 0.130, a reduction of 64 percent at identical memory. The largest level's filter got worse in isolation, rising from 0.091 to 0.117, and that deliberate sacrifice bought near-certainty everywhere else. This is the equimarginal principle made visible: the budget moved from where bits were plentiful per key to where certainty was cheap.\n\nExisting-key lookups benefited almost as much. Under uniform allocation they averaged 1.261 reads, meaning about one lookup in four paid a wasted read in an upper level before reaching its key, which usually sits in the largest level. Under optimal allocation they averaged 1.012 reads. The two objectives do not conflict here, because upper levels are exactly the small levels that optimal allocation protects. A lookup for an old key passes three nearly perfect filters and reads once. The evidence indicates that allocation reform is not a zero-result special case; it repairs the common path for the majority of keys that live deep in the tree.\n\nSmaller budgets widen the margin, as theory predicted. At 2 average bits per key and ratio 10, uniform allocation wasted 1.530 reads per zero-result lookup, worse than one wasted read per query, and existing keys averaged 2.105 reads. Optimal allocation, assigning 15.9 bits per key to the smallest level and only 1.5 to the largest, cut zero-result waste to 0.548 and existing-key reads to 1.050. A memory-starved store cannot afford uniform fairness. It should protect small levels completely and accept that the largest level's filter is little more than a hint. Even then, optimal allocation at 2 bits beat uniform allocation at 5 bits on zero-result waste, 0.548 against 0.362 being the exception that proves the scale: allocation recovered most, not all, of a two-and-a-half-fold budget increase.\n\nLarger budgets narrow the margin without erasing it. At 10 bits per key and ratio 10, uniform waste was 0.033 reads and optimal waste 0.012. Existing-key reads were 1.024 against 1.001. When every level already has a low false-positive rate, reallocation shaves small numbers. The practical reading is that allocation discipline matters most under memory pressure, which is precisely when operators are tempted to cut filter bits uniformly. Cutting uniformly from 10 to 5 bits multiplies zero-result waste eleven-fold under uniform allocation, from 0.033 to 0.362. Cutting with reallocation multiplies it from 0.012 to 0.130, still painful but starting from a far better base at every budget.\n\nSize ratio 4 deepens the tree and strengthens the case. Six levels under uniform allocation at 5 bits wasted 0.543 reads per zero-result lookup, because six filters each lied 9 percent of the time. Optimal allocation assigned 18.5 bits per key to the smallest level descending to 4.0 in the largest, cutting waste to 0.191. Existing-key reads fell from 1.423 to 1.038. At 2 bits the contrast was stark: 2.295 wasted reads uniform against 0.808 optimal. Deeper trees check more filters, so each filter's honesty matters more, and cheap certainty in many small levels compounds. Designs that lower size ratio to save write amplification should pair that choice with non-uniform filter allocation, or they pay the saving back in reads.\n\nTiering modifies the arithmetic by multiplying runs. If each level holds up to T minus 1 runs, a zero-result lookup checks that many filters per level, and wasted reads scale roughly with run count at fixed bits per key [4][6]. Optimal allocation then shifts further towards levels with many runs, since each run's false positive is an independent chance to waste a read. Hybrid designs that level only the largest level keep the deepest check count at one run where most keys live. The qualitative rule survives every variant: allocate by marginal saving, counting runs as well as keys. A configuration interface that exposes only one global bits-per-key knob cannot express the optimum in any of these variants.\n\nBlock-cache interaction cuts the other way and deserves honesty. A wasted read that hits in block cache costs memory bandwidth, not disk latency. If filters and data blocks compete for the same memory, generous filters may evict data blocks that would have served true reads. The optimum budget, as opposed to the optimum split, must weigh those effects. Skew also qualifies the split: if lookups concentrate on recent keys, upper levels answer quickly and their filters matter less for existing keys, while zero-result traffic still checks everything [5]. Range-heavy workloads should spend less on point filters altogether. None of these qualifications rehabilitates uniform allocation. They argue for measuring lookup mix and cache behaviour, then allocating by marginal benefit with those weights included.\n\nAn operator procedure follows. Measure level sizes and run counts from the engine's own statistics. Measure the lookup mix: zero-result share, existing-key share and the level distribution of hits. Set the total filter budget against block-cache needs. Then solve the equimarginal allocation with run counts and hit distribution as weights, and configure per-level bits per key accordingly. Rebalance after major compaction changes, size-ratio changes or workload shifts. Where the engine exposes only a global knob, prefer a lower global setting with the understanding that small levels are under-protected, and press the vendor or community for per-level control. The measured prize for this discipline is a reduction of roughly two thirds in wasted reads at moderate budgets, for free.\n\nThe allocation pattern itself is worth stating as a rule of thumb. Each step down in level size by a factor of ten added about 4.8 bits per key at the optimum, at every budget studied. That increment is the logarithm of the size ratio divided by the decay constant. With size ratio 4 the increment was about 2.9 bits per key per level. Operators can therefore approximate the optimum without solving anything: start from the largest level, add roughly five bits per key for each tenfold decrease in level size, then scale the whole ladder to meet the budget. The ladder shape is fixed by geometry; only its height moves with the budget. This is a memorable replacement for the uniform rule, and it degrades gracefully when level sizes are estimated roughly.\n\nSensitivity to the false-positive approximation is modest. Blocked layouts might raise false-positive rates by a factor of two at the same bits per key, equivalent to losing about one bit per key everywhere. Under optimal allocation that loss is absorbed mostly by the largest level, whose rate was already the highest. The ranking between uniform and optimal allocation is unchanged, and the percentage saving barely moves, because both schemes suffer the same layout penalty. Sensitivity to lookup mix is larger. If zero-result lookups are rare and existing keys concentrate in the smallest level, filter allocation matters little in any scheme. If zero-result lookups dominate, as in deduplication or negative-cache workloads, the savings approach the full zero-result figures in the tables. Measuring the mix is therefore the first step of the operator procedure, before any allocation arithmetic.\n\nA final qualification concerns filter placement in memory. The model assumes filters are resident and probing them is free relative to a disk read. In engines where filter blocks compete in the same block cache as data, a probe may itself miss and read storage, inverting the intended saving for cold filters. Pinning filters, or reserving a dedicated filter cache partition, protects the allocation logic. Where pinning is impossible, the effective budget is the resident fraction, and allocation should favour levels whose filters stay resident. Once again the correction changes weights, not the equimarginal principle.\n\nOne more comparison helps calibrate the prize against hardware. At 5 bits per key and ratio 10, optimal allocation saved 0.232 wasted reads per zero-result lookup and 0.249 reads per existing-key lookup against uniform allocation. A store serving twenty thousand point lookups per second would avoid roughly five thousand storage reads per second, every second, with no extra memory and no extra device. That is the read capacity of a meaningful fraction of a solid-state drive, recovered by configuration alone. Framed this way, allocation discipline competes with procurement. It also compounds with device-level savings, since fewer reads mean less queueing delay for the reads that remain."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to determine how a fixed Bloom filter budget should be allocated across LSM-tree levels. The method compared uniform bits per key with the equimarginal optimum at size ratios 4 and 10 and budgets of 2, 5 and 10 average bits per key. The result was unambiguous. At 5 bits per key and ratio 10, optimal allocation cut zero-result wasted reads from 0.362 to 0.130 and existing-key reads from 1.261 to 1.012, at identical memory. Small levels received many bits per key because certainty there is cheap; the largest level received fewer because its keys are numerous and its marginal bit buys little.\n\nThe margin grew under memory pressure and in deeper trees, and shrank when budgets were generous. That pattern makes allocation discipline most valuable exactly when memory is contested. Tiering, skew, block-cache competition and range queries all modify the weights in the calculation. None of them restores uniform allocation as an optimum, because the underlying geometry, exponential false-positive decay across geometrically sized levels, does not change.\n\nTherefore filter memory should be allocated by marginal read saving per byte, rebalanced as level sizes, run counts and lookup mix change. Uniform bits per key is a budgeting error inherited from single-level thinking. The contribution of this study is a transparent, recomputable demonstration of that error and its size, together with an operator procedure for fixing it. Bits earn their keep where they buy certainty cheaply, and in an LSM-tree that is almost never where most of the keys are.\n\nFor practitioners, the immediate action is small. Check whether the engine exposes per-level or per-file filter bits. If it does, replace the uniform setting with the ladder allocation matched to measured level sizes. If it does not, record the wasted-read cost as a known limitation and weigh it when choosing engines or filing feature requests. For researchers, the open problems are joint allocation across filters, block cache and memtables under measured skew, and allocation that adapts as compaction reshapes levels. A novel extension would treat filter memory as a control variable adjusted online from observed false-positive rates, extending the static optimum derived here into a feedback policy.\n\nThe broader lesson mirrors the cache-eviction literature: defaults that treat unequal things equally waste resources quietly. Levels differ by orders of magnitude, false-positive rates decay exponentially, and budgets should follow marginal benefit. Where Bloom bits earn their keep is where certainty is cheap, and that is in the small levels that uniform defaults starve.\n\nIt is worth restating what was not claimed. No new filter structure is proposed, and no engine was benchmarked. The model omits tiering run counts, skew, cache competition and layout penalties, each of which moves the weights in the allocation. What the study establishes is narrower and, for configuration practice, sufficient: under the standard false-positive approximation and geometric level sizes, uniform bits per key wastes roughly two thirds of the achievable read saving at moderate budgets. That statement is arithmetic, not taste, and it survives every qualification raised in the discussion.\n\nThe allocation ladder also gives documentation a better default to teach. Instead of one magic number repeated at every level, operators can learn a shape: more bits where keys are few, fewer where keys are many, scaled to the budget. Shapes survive changes in hardware and scale in a way magic numbers do not. Storage engines will keep absorbing writes through merge trees for the foreseeable future. Their filters should be budgeted with the same care as their compaction policies, and the first step is to stop pretending that all levels are the same size."
+    }
+  ],
+  "slug": "lsm-tree-bloom-filter-bits-per-key-allocation-across-levels",
+  "tables": [
+    {
+      "caption": "Table 1. Level size fractions under geometric growth",
+      "rows": [
+        [
+          "Size ratio",
+          "Levels",
+          "Smallest level (%)",
+          "Largest level (%)",
+          "Filter checks, zero-result"
+        ],
+        [
+          "10",
+          "4",
+          "0.09",
+          "90.0",
+          "4"
+        ],
+        [
+          "4",
+          "6",
+          "0.07",
+          "75.0",
+          "6"
+        ]
+      ],
+      "source": "Author analytic model"
+    },
+    {
+      "caption": "Table 2. Expected reads, uniform against optimal allocation, size ratio 10",
+      "rows": [
+        [
+          "Avg bits/key",
+          "Uniform zero-result waste",
+          "Optimal zero-result waste",
+          "Uniform existing reads",
+          "Optimal existing reads"
+        ],
+        [
+          "2",
+          "1.530",
+          "0.548",
+          "2.105",
+          "1.050"
+        ],
+        [
+          "5",
+          "0.362",
+          "0.130",
+          "1.261",
+          "1.012"
+        ],
+        [
+          "10",
+          "0.033",
+          "0.012",
+          "1.024",
+          "1.001"
+        ]
+      ],
+      "source": "Author analytic model, false-positive approximation exp(-b ln^2 2)"
+    },
+    {
+      "caption": "Table 3. Optimal bits per key by level at 5 average bits per key",
+      "rows": [
+        [
+          "Size ratio",
+          "Level 1 (smallest)",
+          "Level 2",
+          "Level 3",
+          "Level 4",
+          "Level 5",
+          "Largest level"
+        ],
+        [
+          "10",
+          "18.9",
+          "14.1",
+          "9.3",
+          "-",
+          "-",
+          "4.5"
+        ],
+        [
+          "4",
+          "18.5",
+          "15.6",
+          "12.7",
+          "9.8",
+          "6.9",
+          "4.0"
+        ]
+      ],
+      "source": "Author analytic model, equimarginal allocation"
+    },
+    {
+      "caption": "Table 4. Expected reads at size ratio 4",
+      "rows": [
+        [
+          "Avg bits/key",
+          "Uniform zero-result waste",
+          "Optimal zero-result waste",
+          "Uniform existing reads",
+          "Optimal existing reads"
+        ],
+        [
+          "2",
+          "2.295",
+          "0.808",
+          "2.786",
+          "1.161"
+        ],
+        [
+          "5",
+          "0.543",
+          "0.191",
+          "1.423",
+          "1.038"
+        ],
+        [
+          "10",
+          "0.049",
+          "0.017",
+          "1.038",
+          "1.004"
+        ]
+      ],
+      "source": "Author analytic model"
+    }
+  ],
+  "title": "Where Bloom bits earn their keep: allocating filter memory across LSM-tree levels"
+}
