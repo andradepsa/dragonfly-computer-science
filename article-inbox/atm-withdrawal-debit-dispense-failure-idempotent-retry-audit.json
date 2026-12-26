@@ -1,0 +1,345 @@
+{
+  "title": "Debited but No Cash: Auditing Failure, Timeout and Idempotent Retry Between Debit and Dispense at a Cash Machine",
+  "slug": "atm-withdrawal-debit-dispense-failure-idempotent-retry-audit",
+  "discipline": "Computer Science",
+  "bncc": "EM13MAT315",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "language": "en",
+  "published_at": "2026-12-26T16:22:38Z",
+  "article_type": "theoretical",
+  "abstract": "An automated teller machine can debit an account and then fail before any cash appears. The objective of this article is to audit that gap between debit and dispense in a withdrawal program. The method fixes a declared invented scenario with a balance of one thousand units and a withdrawal of two hundred. Twelve failure cases are run through four policies: debit first, dispense first, hold then capture, and hold with idempotent retry. The results show that debit first can leave the customer two hundred units poorer with no cash. Dispense first merely moves the same two hundred units of risk onto the bank. A retry without an idempotency key can debit four hundred units for two hundred in cash. Hold, capture only what was dispensed, and replay-safe retry remove every final loss in the scenario. The conclusion is that a withdrawal is a transaction with an unknown-outcome state, never a simple sequence of commands. This novel audit gives flowchart teaching a checkable failure ledger for the familiar balance and password machine.",
+  "keywords": [
+    "cash machine withdrawal",
+    "debit and dispense",
+    "idempotent retry",
+    "hold and capture",
+    "timeout",
+    "transaction audit"
+  ],
+  "classification": [
+    "Computer Science Education",
+    "Distributed Transactions and Failure"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The screen says the withdrawal was approved. The account balance has already fallen by two hundred units. Then the cash slot stays shut and silent. No notes appear, and no receipt explains the missing money. The customer must decide whether to wait, retry or walk away. Each choice can make the loss smaller or larger.\n\nA classroom flowchart usually draws this machine kindly. It checks the password, then checks the balance, then releases the cash. Every arrow points forward and every box succeeds. That drawing teaches sequence and selection very well. Computational thinking begins with representing such everyday processes explicitly [1]. It hides, however, the moment where sequence stops being enough. Failure can arrive between two boxes that both look correct.\n\nThe hidden moment is the gap between debit and dispense. Debiting changes a number in a distant account ledger. Dispensing moves physical notes through rollers, sensors and a shutter. These two acts cannot happen at the same instant. One must go first, or a third state must hold them together. Whoever goes first carries the risk of the second failing.\n\nIf the debit goes first, the customer carries that risk. A jam after debit leaves the balance reduced without cash. If dispensing goes first, the bank carries the risk instead. Cash may leave while the later debit fails or is refused. Reordering two steps only moves the loss between people. It never removes the loss from the system.\n\nTimeout makes the gap harder than a simple jam. The machine asks the bank to debit and hears nothing back. Silence may mean the debit never happened at all. Silence may also mean it happened and the reply was lost. The machine cannot distinguish those worlds from inside the silence. Guessing wrong in either direction creates a real loss.\n\nRetry, the natural human remedy, can double the damage. A customer who tries again may create a second withdrawal. If the first debit secretly succeeded, two debits chase one pile of cash. The program sees two requests and obeys both of them. Only a shared identity for the two attempts prevents duplication. That identity is called an idempotency key.\n\nThis article audits the gap rather than the happy path. The scenario is invented and declared as such throughout. One account holds one thousand units before the withdrawal. The requested amount is two hundred units in four notes. Twelve cases cover jams, timeouts, retries, replays and retracted cash. Four policies face exactly the same twelve cases.\n\nThe first policy debits first and retries naively. The second dispenses first and debits afterwards. The third places a hold, dispenses, then captures what emerged. The fourth adds an idempotency key and a reconciliation record. Each policy is scored on customer loss and bank loss. Unresolved cases, where nobody can prove the outcome, are counted separately.\n\nThe stakes are concrete because the numbers are small. Two hundred units is one fifth of the starting balance. A double debit takes four hundred units for two hundred in cash. A partial dispense of two notes delivers only one hundred. Correct accounting must then debit one hundred, not two hundred. Every case can be checked with pencil arithmetic.\n\nPassword and balance checks still matter in this story. A wrong password must stop the machine before any hold. An insufficient balance must stop it before any dispense. Those checks are necessary but they are not sufficient. They guard the entrance to the transaction, not its middle. The middle is where money and notes can disagree.\n\nResearch on notional machines shows how imagined executors shape novice predictions [2]. Students often imagine the machine as one obedient box. In reality it coordinates a card, a network, a ledger and a dispenser. Each part can fail while the others keep working. The program is the coordinator of that unreliable committee. Fragile knowledge survives tidy demonstrations and collapses on messy input [3]. Teaching only the flowchart hides the committee entirely. Teaching the failure ledger reveals why coordination is the subject.\n\nThe research question is therefore narrow and testable. Which policy leaves nobody poorer after each stated failure? How much can each policy lose in the worst case? Which cases remain unprovable even under the best policy? What record must survive so that disputes can be settled later? The answers transfer far beyond cash machines.\n\nPayments, ticket gates and pharmacy dispensers repeat this pattern. Any system that charges and delivers faces the same gap. A concert ticket can be paid for but never issued. Medicine can be dispensed while its charge record vanishes. The cash machine is simply the clearest classroom example. Its notes make an abstract transaction visible in the hand.\n\nThis article contributes a novel audit framework for that gap. It separates authorisation, holding, dispensing, capture and reconciliation. Each stage gets its own ledger and its own failure cases. The framework extends the familiar flowchart exercise into transaction design. Students finish by defending a policy, not merely drawing arrows. That defence is the real computing lesson inside the machine.\n\nThe sections that follow build the audit step by step. Theoretical background gathers work on transactions and distributed failure. The approach fixes the invented account and the twelve cases. Development and discussion runs every policy through every case. The conclusion states the policy that survived all twelve. Readers can rerun every number without special equipment.\n\nA final caution frames the whole exercise honestly. No real bank, machine or customer was studied here. Balances, amounts and failures are teaching constructions throughout. The construction is declared so nobody mistakes it for fieldwork. Its value lies in making hidden risk countable and debatable. A class can argue about two hundred missing units productively.\n\nThat argument belongs before any code is written. Students who debate the gap first design different programs afterwards. They ask what silence means before asking how to retry. They ask who carries risk before choosing an order. Those questions transfer to every system they will ever build. The humble cash machine thus earns its place in the curriculum.\n\nConsider the queue behind the customer at the silent machine. Strangers watch the slot, then watch the customer's face. Advice arrives immediately and contradicts itself completely. One voice says try again, another says never try again. Both voices are reasoning from incomplete information. The program, unlike the queue, can be designed to know more."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Computational thinking begins with abstraction over everyday material [1]. A withdrawal abstracts an account, an amount and a promise. It may also carry a card identity and a timestamp. Which fields belong in the abstraction decides later rules. Leave out the attempt identity, and retries become new withdrawals. Leave out the dispensed amount, and partial failure becomes invisible.\n\nNotional machines explain why novices miss these choices [2]. The imagined machine resembles a clerk who always finishes tasks. Clerks do not vanish halfway through handing over notes. Students therefore expect each command to complete or refuse cleanly. Timeout, the third outcome, surprises them completely. The audit makes that third outcome the centre of design.\n\nFragile knowledge research adds a warning about partial success [3]. A withdrawal program can pass every cheerful classroom demonstration. Correct passwords withdraw, wrong passwords refuse, low balances refuse. Failure simply never appeared during the demonstration. Knowledge that works only when nothing breaks is fragile knowledge. Testing with jams and silence is therefore a teaching obligation.\n\nTransaction theory gives the gap a precise language. A transaction should appear atomic, completing wholly or not at all [4]. Debit without dispense violates that appearance for the customer. Dispense without debit violates it for the bank. Atomicity across a ledger and a physical dispenser is hard. The difficulty is the subject, not an implementation detail.\n\nRecovery principles explain how atomicity is approximated in practice [5]. Systems write intentions down before acting on them. A durable record lets a restarted process finish or undo work. Without such a record, a power cut erases the story. The machine then knows neither what it promised nor what happened. Writing first is therefore a safety rule, not bureaucracy.\n\nConcurrency control adds the problem of competing withdrawals [6]. Two machines may read the same balance at once. Both may approve two hundred against one thousand units. A hold reserves funds before notes begin moving. Reservation turns a race into an ordered queue of claims. Available balance and ledger balance then differ deliberately.\n\nDesign by contract states each stage's responsibility clearly [7]. Authorisation promises identity and sufficient available funds. The hold promises that reserved funds cannot be spent twice. Dispensing promises to count notes that actually emerged. Capture promises to debit only the counted amount. Reconciliation promises to settle whatever remains unexplained afterwards.\n\nHoare's assertions make those promises checkable [8]. Before capture, dispensed amount must not exceed held amount. After capture, debit must equal dispensed amount exactly. After release, available balance must return to its earlier value. Each assertion can be tested against the twelve cases. A policy violating an assertion has failed, whatever its intentions.\n\nDistributed systems research explains why silence is ambiguous [9]. A lost request and a lost reply look identical locally. No amount of waiting converts silence into certain knowledge. The coordinator must record enough to ask again safely. Asking again safely is exactly what idempotency provides. The same key returns the same outcome without repeating effects.\n\nLogical clocks and ordering deepen that lesson [10]. Events at the machine and events at the bank interleave. Neither side sees the whole order while it unfolds. Records with sequence numbers let both sides reconstruct history later. Reconciliation is that reconstruction performed with money attached. Order, once written down, becomes evidence in a dispute.\n\nConsistency trade-offs frame the design space honestly [11]. A machine cut off from the bank must choose its behaviour. Refusing all withdrawals protects the ledger but strands customers. Dispensing offline serves customers but risks unrecorded cash. Neither choice is correct in the abstract. The audit counts what each choice costs when it errs.\n\nFormal analysis of that trade-off warns against easy slogans [12]. Availability and consistency cannot both be maximised during partition. Classroom flowcharts rarely mention partitions at all. Yet a cut cable is an ordinary event, not an exotic one. Students should meet the trade-off with numbers attached. Two hundred units makes the abstraction impossible to ignore.\n\nLife beyond distributed transactions offers a pragmatic alternative [13]. Instead of pretending the gap does not exist, record it explicitly. Each stage becomes a durable message that can be replayed. Replay with the same identity must not repeat the effect. Compensation, such as releasing a hold, repairs partial progress. The system advances by recorded steps rather than one leap.\n\nEventual consistency describes how records converge afterwards [14]. Machine logs and bank ledgers may disagree for a while. Reconciliation compares them and posts correcting entries. The customer should see a pending state, not a final lie. Honest pending states preserve trust better than false certainty. A screen that admits uncertainty invites patience instead of panic.\n\nProtection principles govern the entrance checks as well [15]. Password verification must fail closed, never open. Balance checks must use available funds, including existing holds. Least privilege limits what a single session may attempt. These principles protect the transaction before it begins. They say nothing, however, about jams after approval.\n\nAbstract data types separate the account interface from its storage [16]. An account can offer hold, capture and release operations. Its representation may be a ledger, a table or a log. Students often confuse a single balance number with the concept. Holds reveal that balance was always several numbers in disguise. Available, held and settled amounts answer different questions.\n\nTesting craft supplies the case-design method used here [17]. Boundary cases sit exactly where behaviour changes. Zero notes dispensed and four notes dispensed are boundaries. Two notes, exactly half, tests partial capture arithmetic. A timeout after success tests knowledge, not mechanics. Boundaries are where transaction policies confess their weaknesses.\n\nRecent reviews keep computational thinking tied to assessable practice [18]. They recommend cases where learners predict, observe and explain discrepancies. Teaching reviews likewise stress guided reflection after surprising outcomes [19]. A silent cash slot is exactly such a surprising outcome. Prediction before the jam makes the ledger memorable afterwards. Reflection after it converts surprise into a design rule.\n\nTogether these sources frame the audit that follows. Abstraction decides which fields a withdrawal carries. Transaction theory decides what atomicity should promise. Recovery and idempotency decide how silence is survived. Contracts decide who may capture, release or reverse. The cash machine becomes a small, honest model of distributed money."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach is a declared scenario audit, not a banking survey. Its protocol fixes one invented account so claims stay checkable. The ledger balance starts at one thousand units exactly. The customer requests two hundred units in four fifty-unit notes. No fee is charged, so arithmetic stays transparent throughout. Every number in later sections derives from these inputs.\n\nSampling choices are deliberately modest and transparent. One account keeps hand-checking feasible for every student. Four notes make partial dispensing countable at a glance. Twelve cases cover entrance checks, mechanics, silence and replay. Four policies span naive ordering and recorded coordination. The point is countable consequences, not forecasting real failure rates.\n\nPolicy one debits first and retries without any shared identity. Approval immediately reduces the ledger balance to eight hundred. The dispenser then tries to present four notes. A jam leaves the customer debited without any cash. A manual retry starts a brand-new withdrawal request. Nothing links the second attempt to the first one.\n\nThe second policy dispenses first and debits afterwards. Approval sends notes to the slot before touching the ledger. A later debit failure leaves the bank short of cash. The customer, meanwhile, holds notes that were never paid for. This policy feels generous until its losses are counted. Generosity without records is merely unpriced risk.\n\nThe third policy places a hold before dispensing anything. Available balance falls to eight hundred while ledger stays one thousand. The dispenser counts notes that actually reach the slot. Capture then debits only the counted, dispensed amount. Failure before dispensing releases the hold completely. Partial dispensing captures one hundred and releases the rest.\n\nThe fourth policy adds identity and reconciliation to holding. Each attempt carries one idempotency key from the start. Retries and replays present the same key again. The bank returns the recorded outcome without repeating effects. Machine and ledger logs are compared after any uncertainty. Disagreements post correcting entries with the key attached.\n\nEach policy is scored on four ledgers. The customer ledger counts money lost without cash received. The bank ledger counts cash lost without money received. The knowledge ledger counts cases whose outcome stays unprovable. The recovery ledger checks whether correction needs human intervention. A policy must pass all four ledgers, not average them.\n\nTwelve audit cases drive the scoring. Cases one to three cover success, wrong password and low balance. Cases four and five cover a jam and partial dispensing. Case six cuts power after approval but before dispensing. Cases seven and eight create timeouts with opposite hidden truths.\n\nCases nine to twelve attack identity and timing. Case nine retries with the same idempotency key. Case ten retries as a completely new request instead. Case eleven replays a duplicated network message verbatim. Case twelve presents cash that the customer never takes. The machine retracts those notes after a stated timeout.\n\nCriteria are stated before any results appear. Customer loss is debit minus cash actually received. Bank loss is cash received minus debit actually posted. An unresolved case is one neither side can prove afterwards. A double debit is two debits chasing one pile of cash. These definitions prevent moving goalposts after seeing outcomes.\n\nAmounts enter only to size the consequences. Two hundred units is large enough to matter to the customer. It is small enough to check without a calculator. Four notes of fifty make partial outcomes exact. One thousand units makes percentages readable at sight. Nobody needs banking training to feel a missing fifth.\n\nThe protocol also records what each side can observe. The customer observes notes, screen messages and later balance. The machine observes sensors, shutter state and its own log. The bank observes requests, holds, captures and releases. No observer sees everything during the failure itself. Scoring respects those limits instead of assuming omniscience.\n\nPower loss receives its own case in the protocol. Volatile memory vanishes when the machine restarts cold. Only durable records survive to explain the interrupted attempt. A policy without a written intention cannot recover honestly. It must guess, refuse, or ask a human to investigate. Guessing with other people's money is the failure being audited.\n\nRetracted cash closes the protocol's concerns. Notes presented but not taken return inside the machine. The customer received nothing, so capture must not stand. Sensors must distinguish presented, taken and retracted states. A debit that survives retraction charges for undelivered cash. The case tests whether delivery means presentation or possession.\n\nLimitations are declared before results, not after them. One invented account cannot represent all banks or machines. Note denominations, fees and limits vary across real systems. Failure frequencies are not estimated anywhere in this audit. The audit claims checkability, not statistical generality. Its policies transfer; its exact counts do not.\n\nThe method follows five explicit steps in sequence. First, case selection covers entrance, mechanics, silence and replay. Second, each policy is applied to identical case data. Third, the analysis compares losses ledger by ledger. Fourth, exclusion rules remove fees, limits and regulation. Testing craft justifies this boundary-focused selection of cases [17].\n\nEthical limits also bind the protocol from the start. No real credentials, accounts or machines are involved anywhere. Passwords appear only as correct or incorrect, never as values. The scenario teaches defensive design, not how to attack machines. Every mechanism described protects customers and banks alike. That boundary is part of the method, not decoration."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The headline result is stark and countable. It matches transaction theory: atomicity fails across the gap [4]. Recovery writing, not ordering, is what repairs it [5]. Recorded steps with replay-safe identity complete the repair [13]. The numbers below use digits so every loss can be audited. A 200-unit withdrawal against 1000 units anchors each case.\n\nThe headline result is stark and countable. Ordering alone cannot make the withdrawal safe. Debit first exposes the customer to a two-hundred-unit loss. Dispense first exposes the bank to the same amount. The loss changes owner, never size, under naive ordering. Only recorded coordination removes it from the scenario.\n\nCase one, the clean withdrawal, calibrates every policy. Four notes emerge and two hundred units are debited. The final balance is eight hundred under all four policies. Cash received equals debit posted, so both losses are zero. Easy cases matter because they prove the machinery works. Skipping calibration makes later disagreements impossible to locate.\n\nCase two enters a wrong password at the start. Every policy must refuse before holding or dispensing anything. Balance stays at one thousand and no notes move. Case three requests two hundred against a balance of one hundred fifty. Refusal is again the only correct outcome for everyone. Entrance checks, done properly, are completely policy-neutral.\n\nCase four jams the dispenser before any note emerges. Debit first has already taken two hundred from the account. The customer leaves with no cash and a balance of eight hundred. Customer loss is therefore the full two hundred units. Dispense first loses nothing here, because debit never happens. Hold policies release the reservation and also lose nothing.\n\nThat contrast deserves emphasis in class. Debit first feels prudent because the bank is protected. Its prudence is purchased entirely with customer risk. A jam is a machine fault, not a customer fault. Charging the customer for the machine's jam is indefensible. Policy design decides who pays for whose failures.\n\nCase five dispenses two notes and then jams solid. The customer receives one hundred of the two hundred requested. Debit first has taken the full two hundred already. Customer loss is one hundred units under that policy. Hold and capture debits only the one hundred delivered. The remaining one hundred of hold is released untouched.\n\nPartial dispensing exposes a common programming shortcut. Programs often treat success as a single boolean value. Reality here is a quantity between zero and four notes. Capture must consume the counted quantity, not the requested one. Sensors that count notes are therefore accounting instruments. A boolean success flag cannot settle a partial delivery.\n\nCase six cuts power after approval, before dispensing. Debit first restarts with a reduced balance and no explanation. The customer must dispute a debit nobody can reconstruct. Dispense first restarts owing nothing and holding its cash. Hold policies restart, find the recorded hold, and release it. Durable intention converts a mystery into a routine correction.\n\nCase seven times out after complete success. Cash emerged and the debit posted, but the reply vanished. The machine screen cannot confirm what already happened. A naive retry creates a second withdrawal request. If that retry also succeeds, debits total four hundred. The customer holds two hundred in cash and loses two hundred.\n\nCase eight times out after debit without any cash. From the screen, it looks identical to case seven. Silence carries no label distinguishing success from failure. Retrying helps here and harms in the previous case. Refusing to retry does exactly the opposite damage. No local rule based on silence alone can win both.\n\nThose twin cases are the heart of the audit. Four combinations hide behind one silent screen. Debit may or may not have posted at the bank. Cash may or may not have reached the customer's hand. Only two combinations are internally consistent and fair. The other two each leave somebody exactly two hundred poorer.\n\nIdempotency dissolves the twin-case trap elegantly. The retry carries the same key as the first attempt. The bank recognises the key and returns the recorded outcome. No second debit posts and no second dispense begins. The customer learns the truth instead of gambling on it. Identity, not patience, is what makes retry safe.\n\nCase nine performs that keyed retry explicitly. Under hold with idempotency, the outcome is simply reported again. Balance and cash each move exactly once in total. Under naive policies, the key does not exist at all. Their retry is indistinguishable from a fresh withdrawal. The case separates recorded coordination from hopeful repetition.\n\nCase ten retries as a brand-new request instead. Sometimes the customer re-enters everything from the beginning. A new key legitimately means a new withdrawal intention. If the first attempt secretly succeeded, two debits now stand. The system cannot blame the customer for its own silence. Clear pending messages must therefore precede any fresh attempt.\n\nThat last point is a design obligation, not a courtesy. After timeout, the screen must state that outcome is pending. It must give a reference the customer can quote later. It must warn against starting a second withdrawal immediately. Silence plus a cheerful invitation to retry manufactures double debits. Interface wording is part of transaction safety here.\n\nIn case eleven, the network delivers one request twice. Networks can deliver the same request twice without malice. Without a key, the bank obeys the duplicate faithfully. Two holds or two debits chase one customer intention. With a key, the duplicate returns the first outcome harmlessly. Replay safety must be designed, never assumed from transport.\n\nCase twelve presents four notes that nobody takes. The customer was distracted, or walked away too early. After the stated timeout, the machine retracts the notes. Delivery never completed, although presentation briefly succeeded. Debit first keeps two hundred for cash back inside the machine. Hold policies cancel capture because possession never transferred.\n\nRetraction refines the meaning of dispensed itself. Notes in the slot are offered, not yet delivered. Notes taken by the customer complete the delivery. Notes retracted return to the bank's own inventory. Capture should follow possession, not mere presentation. Sensor states must therefore be named with legal precision.\n\nError accounting summarises the four policies plainly. Debit first risks two hundred of customer loss repeatedly. Dispense first risks two hundred of bank loss instead. Hold and capture removes final loss in mechanical cases. Adding idempotency also removes loss in silence and replay. Reconciliation then settles the one delayed, pending case.\n\nUnresolved cases tell the knowledge story separately. Naive policies leave timeouts and power cuts unprovable afterwards. Each side holds fragments that cannot settle the dispute. Recorded holds and keys make every case reconstructable later. One case may stay pending until logs are compared. Pending with evidence is wholly different from unresolved without it.\n\nRecovery effort differs as sharply as money does. Naive losses require complaints, investigations and manual refunds. Each dispute consumes staff time and customer trust together. Hold release and keyed replay correct themselves automatically. Reconciliation posts its correcting entry without a complaint. Automation here is not convenience; it is fairness at scale.\n\nTeaching implications follow directly from the ledgers. Students should draw failure arrows beside every success arrow. They should name the unknown-outcome state explicitly in flowcharts. They should attach an identity to every attempt they design. They should capture quantities counted, never quantities requested. Each habit is small, concrete and assessable in class.\n\nTransfer beyond cash machines is immediate and honest. Ticket systems charge cards and issue entry codes. Pharmacy systems charge accounts and dispense measured medicine. Course platforms charge fees and unlock examination places. Each domain repeats authorisation, delivery and reconciliation questions. The cash machine is a safe rehearsal for all of them.\n\nLimitations temper every claim made here. One invented account cannot measure real jam frequencies. Real machines add cassettes, cameras, alarms and insurance rules. Real banks add regulation, chargeback rights and audit duties. The asking price of reconciliation infrastructure is not estimated. Counts describe the construction, not any operating network.\n\nOffline operation deserves a separate, honest paragraph. A machine cut off from its bank cannot place holds. It must refuse withdrawals or dispense on local trust. Refusal protects money and strands travellers without cash. Local trust serves travellers and risks unrecorded dispensing. The audit does not pretend this trade-off away. It insists only that the chosen risk be counted.\n\nSecurity limits also deserve explicit statement here. This audit never describes attacking a real machine. Passwords, cards and networks appear only as abstractions. Every mechanism recommended is defensive and standard practice. Holds, keys and logs protect both sides of the slot. Teaching failure honestly need not teach wrongdoing at all.\n\nThe audit therefore recommends hold, capture and idempotent retry. Authorise identity and available funds before reserving anything. Reserve two hundred, then dispense while counting notes carefully. Capture only what the customer actually took away. Release the remainder and record every transition durably. Let reconciliation, not the customer, chase remaining disagreements.\n\nDigit checks confirm the ledger without new assumptions. Clean success leaves 1000 - 200 = 800 units. Partial delivery leaves 1000 - 100 = 900 units. Naive double debit leaves 1000 - 400 = 600 units. The excess in that case is 400 - 200 = 200 units. Four timeout combinations come from 2 x 2 hidden outcomes.\n\nA final numerical summary anchors the recommendation. Worst customer loss falls from two hundred to zero. Worst bank loss falls from two hundred to zero. Double debit of four hundred for two hundred disappears. Partial delivery debits one hundred, exactly what emerged. The starting thousand ends at eight hundred after success. Every figure can be verified from the stated inputs."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to audit the debit-dispense gap honestly. A withdrawal program must decide who carries failure risk. That decision governs ordering, holding, retry and reconciliation. Debit first exports machine faults onto the customer. Dispense first exports ledger faults onto the bank. Neither ordering removes the two hundred units at stake.\n\nThe method fixed one invented account and twelve cases. Four policies faced the same failures under stated criteria. Customer, bank, knowledge and recovery ledgers scored each policy. Amounts converted abstract risk into countable units. Silence and replay were tested, not assumed away. Every number can be checked by hand.\n\nThe result favours hold, capture and idempotent retry. Mechanical jams released reservations without charging the customer. Partial dispensing captured one hundred, exactly what emerged. Keyed retry reported the recorded outcome without repeating it. Replayed messages returned harmlessly instead of debiting twice. Retracted cash cancelled capture because possession never transferred.\n\nThe conclusion is a rule students can defend. Never debit what has not been delivered and taken. Never dispense what has not been reserved and recorded. Give every attempt one durable identity from the start. Treat timeout as unknown outcome, never as failure. Reconcile logs before asking customers to prove anything.\n\nThis contribution extends the flowchart exercise into transaction design. It is a novel audit framework for a familiar beginner task. The framework separates five stages that flowcharts usually merge. Each stage yields cases a class can debate productively. Debate before code produces programs with reasons attached.\n\nCustomers gain a machine that explains itself afterwards. Pending outcomes carry references instead of false certainty. Refunds stop depending on who complains most persistently. Balances reflect cash actually received, nothing more. The machine becomes a witness rather than a suspect. That shift matters more than any single withdrawal.\n\nTeachers gain an assessment instrument with sharp edges. Jam cases test who pays for machine faults. Timeout twins test reasoning under genuine uncertainty. Replay cases test identity rather than sequence alone. Retraction cases test the precise meaning of delivery. One small machine examines a whole unit of concepts.\n\nFuture work could simulate failure frequencies with stated assumptions. Queues, cassette depletion and offline operation could join the model. Other delivery systems could reuse the same four ledgers. Classroom trials could measure whether the audit changes designs. Each extension must keep the ledgers separate and countable. Counting honestly remains the method's core promise.\n\nLimitations from the approach still bind these claims. The scenario was invented and declared throughout. Counts describe the construction, not any real banking network. Fees, limits and regulation were deliberately excluded. Offline trade-offs were named but not priced here. The recommended policy assumes durable logs and honest sensors.\n\nOne sentence can carry the whole audit into other classrooms. Charge only for what was delivered, and make every retry recognisable. That sentence fits ticket gates, pharmacies and course platforms equally. It also fits the next flowchart a student draws tomorrow. Failure arrows, pending states and identities belong on that drawing. The machine then teaches coordination, not merely sequence and selection.\n\nTwo hundred units, correctly captured, end the story. Four notes emerged, were taken, and were paid for once. A jam would have released the hold without charge. A timeout would have answered from the recorded key. The balance finally says what the customer actually received. Teaching programs to mean what they charge is the lesson."
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Worst final loss by policy on the declared invented withdrawal of two hundred units.",
+      "source": "Invented teaching model stated in this article: balance 1000 units, withdrawal 200 units, twelve cases.",
+      "rows": [
+        [
+          "Policy",
+          "Worst customer loss",
+          "Worst bank loss",
+          "Double debit possible",
+          "Unresolved cases"
+        ],
+        [
+          "Debit first, naive retry",
+          "200 units",
+          "0 units",
+          "yes, 400 debited",
+          "timeout and power cases"
+        ],
+        [
+          "Dispense first",
+          "0 units",
+          "200 units",
+          "no",
+          "timeout and power cases"
+        ],
+        [
+          "Hold then capture",
+          "0 units",
+          "0 units",
+          "yes, on replay",
+          "replay case"
+        ],
+        [
+          "Hold, capture, idempotent retry",
+          "0 units",
+          "0 units",
+          "no",
+          "0 final, 1 pending"
+        ]
+      ]
+    },
+    {
+      "caption": "Money ledger for key cases in the declared invented scenario.",
+      "source": "Invented teaching model stated in this article: amounts are round teaching numbers.",
+      "rows": [
+        [
+          "Case",
+          "Cash taken",
+          "Correct debit",
+          "Final balance",
+          "Loss when correct"
+        ],
+        [
+          "Clean withdrawal",
+          "200 units",
+          "200 units",
+          "800 units",
+          "0 units"
+        ],
+        [
+          "Jam before any note",
+          "0 units",
+          "0 units",
+          "1000 units",
+          "0 units"
+        ],
+        [
+          "Partial, two of four notes",
+          "100 units",
+          "100 units",
+          "900 units",
+          "0 units"
+        ],
+        [
+          "Naive retry after success",
+          "200 units",
+          "400 units debited",
+          "600 units",
+          "200 units customer"
+        ],
+        [
+          "Cash presented, retracted",
+          "0 units",
+          "0 units",
+          "1000 units",
+          "0 units"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "Clean withdrawal: 1000 - 200 = 800 units final balance",
+    "Notes requested: 200 / 50 = 4 notes",
+    "Partial dispense: 2 x 50 = 100 units delivered, 200 - 100 = 100 units missing",
+    "Correct partial debit: 1000 - 100 = 900 units final balance",
+    "Naive double debit: 2 x 200 = 400 units debited for 200 units cash",
+    "Double-debit excess: 400 - 200 = 200 units customer loss",
+    "Triple naive retry: 3 x 200 = 600 units debited, 1000 - 600 = 400 units left",
+    "Timeout states: 2 debit outcomes x 2 cash outcomes = 4 combinations"
+  ],
+  "references": [
+    {
+      "authors": "Wing, J. M.",
+      "year": 2006,
+      "title": "Computational Thinking",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/1118178.1118215"
+    },
+    {
+      "authors": "Sorva, J.",
+      "year": 2013,
+      "title": "Notional Machines and Introductory Programming Education",
+      "source": "ACM Transactions on Computing Education, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/2483710.2483713"
+    },
+    {
+      "authors": "Robins, A.; Rountree, J.; Rountree, N.",
+      "year": 2003,
+      "title": "Learning and Teaching Programming: A Review and Discussion",
+      "source": "Computer Science Education, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/",
+      "doi": "10.1076/csed.13.2.137.14200"
+    },
+    {
+      "authors": "Gray, J.",
+      "year": 1981,
+      "title": "The Transaction Concept: Virtues and Limitations",
+      "source": "Proceedings of the International Conference on Very Large Data Bases, VLDB Endowment",
+      "url": "https://www.vldb.org/",
+      "database": "dblp",
+      "source_site": "https://dblp.org/"
+    },
+    {
+      "authors": "Haerder, T.; Reuter, A.",
+      "year": 1983,
+      "title": "Principles of Transaction-Oriented Database Recovery",
+      "source": "ACM Computing Surveys, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/289.291"
+    },
+    {
+      "authors": "Bernstein, P. A.; Hadzilacos, V.; Goodman, N.",
+      "year": 1987,
+      "title": "Concurrency Control and Recovery in Database Systems",
+      "source": "Addison-Wesley",
+      "url": "https://dblp.org/",
+      "database": "dblp",
+      "source_site": "https://dblp.org/"
+    },
+    {
+      "authors": "Meyer, B.",
+      "year": 1992,
+      "title": "Applying Design by Contract",
+      "source": "Computer, IEEE",
+      "url": "https://ieeexplore.ieee.org/",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/",
+      "doi": "10.1109/2.161279"
+    },
+    {
+      "authors": "Hoare, C. A. R.",
+      "year": 1969,
+      "title": "An Axiomatic Basis for Computer Programming",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/363235.363259"
+    },
+    {
+      "authors": "Fischer, M. J.; Lynch, N. A.; Paterson, M. S.",
+      "year": 1985,
+      "title": "Impossibility of Distributed Consensus with One Faulty Process",
+      "source": "Journal of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/3149.214121"
+    },
+    {
+      "authors": "Lamport, L.",
+      "year": 1978,
+      "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/359545.359563"
+    },
+    {
+      "authors": "Brewer, E. A.",
+      "year": 2000,
+      "title": "Towards Robust Distributed Systems",
+      "source": "Proceedings of the Annual ACM Symposium on Principles of Distributed Computing, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Gilbert, S.; Lynch, N.",
+      "year": 2002,
+      "title": "Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services",
+      "source": "ACM SIGACT News, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/564585.564601"
+    },
+    {
+      "authors": "Helland, P.",
+      "year": 2007,
+      "title": "Life Beyond Distributed Transactions: An Apostate's Opinion",
+      "source": "Conference on Innovative Data Systems Research, CIDR",
+      "url": "https://dblp.org/",
+      "database": "dblp",
+      "source_site": "https://dblp.org/"
+    },
+    {
+      "authors": "Vogels, W.",
+      "year": 2009,
+      "title": "Eventually Consistent",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/1435417.1435432"
+    },
+    {
+      "authors": "Saltzer, J. H.; Schroeder, M. D.",
+      "year": 1975,
+      "title": "The Protection of Information in Computer Systems",
+      "source": "Proceedings of the IEEE, IEEE",
+      "url": "https://ieeexplore.ieee.org/",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/",
+      "doi": "10.1109/PROC.1975.9939"
+    },
+    {
+      "authors": "Liskov, B.; Zilles, S.",
+      "year": 1974,
+      "title": "Programming with Abstract Data Types",
+      "source": "ACM SIGPLAN Notices, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/942572.807045"
+    },
+    {
+      "authors": "Jorgensen, P. C.",
+      "year": 2013,
+      "title": "Software Testing: A Craftsman's Approach",
+      "source": "CRC Press, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/",
+      "doi": "10.1201/b15989"
+    },
+    {
+      "authors": "Shute, V. J.; Sun, C.; Asbell-Clarke, J.",
+      "year": 2017,
+      "title": "Demystifying Computational Thinking",
+      "source": "Educational Research Review, Elsevier",
+      "url": "https://www.elsevier.com/",
+      "database": "elsevier",
+      "source_site": "https://www.elsevier.com/",
+      "doi": "10.1016/j.edurev.2016.10.003"
+    },
+    {
+      "authors": "Hsu, T.-C.; Chang, S.-C.; Hung, Y.-T.",
+      "year": 2018,
+      "title": "How to Learn and How to Teach Computational Thinking: Suggestions Based on a Review of the Literature",
+      "source": "Computers & Education, Elsevier",
+      "url": "https://www.elsevier.com/",
+      "database": "elsevier",
+      "source_site": "https://www.elsevier.com/",
+      "doi": "10.1016/j.compedu.2018.10.004"
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article; the account, balance, withdrawal, machine failures and cases are invented teaching constructions declared as such in the text, and no real bank, cash machine or customer was studied. No attack on any real system is described.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available; the invented account, policies, cases and calculations are fully stated in the text, tables and equations.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "ai_use": "Artificial intelligence assistance was used in drafting and checking this article; the author reviewed the final text and takes responsibility for its content.",
+    "license": "This article is published under a CC BY 4.0 licence."
+  }
+}
