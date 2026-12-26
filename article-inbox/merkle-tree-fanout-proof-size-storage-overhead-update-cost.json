@@ -1,0 +1,263 @@
+{
+  "abstract": "The objective of this study is to determine how the fanout of a Merkle tree trades proof size against storage overhead, update cost and verification work. The method computes exact tree height, sibling hashes per inclusion proof, internal node counts and hash recomputations for fanouts from 2 to 256 over one million leaves, then checks how those quantities scale to one thousand and one billion leaves. The results show that binary trees minimise proof size, needing 20 sibling hashes or 640 bytes at one million leaves, while fanout 4 shortens the tree to 10 levels but raises each proof to 30 hashes. Storage overhead falls from 100 percent for binary trees to 33 percent at fanout 4 and 6.7 percent at fanout 16, whereas proof size grows to 75 hashes. The conclusion is that fanout 2 or 4 suits proof-heavy systems, while larger fanout suits storage-bound archives that rarely prove inclusion. This contribution gives designers explicit formulas and tables for choosing Merkle fanout from workload, rather than inheriting the binary default without examination.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Data structures",
+    "Cryptographic protocols"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the analysis, analysed the results and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "Scenarios, formulas and outcome tables are reported in the manuscript; no external dataset was used.",
+    "ethics": "No human participants or animals were involved; the study is a calculation informed by published literature.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "h=\\left\\lceil\\frac{\\ln n}{\\ln f}\\right\\rceil",
+    "P=(f-1)h",
+    "I\\approx\\frac{n}{f-1}"
+  ],
+  "keywords": [
+    "Merkle tree",
+    "fanout",
+    "inclusion proof",
+    "storage overhead",
+    "authenticated data structure",
+    "hash tree"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T16:53:00Z",
+  "references": [
+    {
+      "authors": "Merkle, Ralph C.",
+      "database": "springer",
+      "doi": "10.1007/3-540-48184-2_32",
+      "source": "Advances in Cryptology - CRYPTO '87, Lecture Notes in Computer Science",
+      "title": "A digital signature based on a conventional encryption function",
+      "year": 1988
+    },
+    {
+      "authors": "Laurie, Ben; Langley, Adam; Kasper, Emilia",
+      "database": "ietf",
+      "source": "RFC 6962, Internet Engineering Task Force",
+      "title": "Certificate Transparency",
+      "url": "https://www.rfc-editor.org/rfc/rfc6962",
+      "year": 2013
+    },
+    {
+      "authors": "Merkle, Ralph C.",
+      "database": "springer",
+      "doi": "10.1007/0-387-34805-0_21",
+      "source": "Advances in Cryptology - CRYPTO '89, Lecture Notes in Computer Science",
+      "title": "A certified digital signature",
+      "year": 1989
+    },
+    {
+      "authors": "Haber, Stuart; Stornetta, W. Scott",
+      "database": "springer",
+      "doi": "10.1007/BF00196791",
+      "source": "Journal of Cryptology",
+      "title": "How to time-stamp a digital document",
+      "year": 1991
+    },
+    {
+      "authors": "Bayer, Dave; Haber, Stuart; Stornetta, W. Scott",
+      "database": "springer",
+      "doi": "10.1007/978-1-4613-9323-8_24",
+      "source": "Sequences II: Methods in Communication, Security, and Computer Science",
+      "title": "Improving the efficiency and reliability of digital time-stamping",
+      "year": 1993
+    },
+    {
+      "authors": "Nakamoto, Satoshi",
+      "database": "bitcoin",
+      "source": "Bitcoin.org",
+      "title": "Bitcoin: a peer-to-peer electronic cash system",
+      "url": "https://bitcoin.org/bitcoin.pdf",
+      "year": 2008
+    },
+    {
+      "authors": "Crosby, Scott A.; Wallach, Dan S.",
+      "database": "usenix",
+      "source": "Proceedings of the 18th USENIX Security Symposium",
+      "title": "Efficient data structures for tamper-evident logging",
+      "url": "https://www.usenix.org/legacy/event/sec09/tech/full_papers/crosby.pdf",
+      "year": 2009
+    },
+    {
+      "authors": "Laurie, Ben; Messeri, Eran; Stradling, Rob",
+      "database": "ietf",
+      "source": "RFC 9162, Internet Engineering Task Force",
+      "title": "Certificate Transparency Version 2.0",
+      "url": "https://www.rfc-editor.org/rfc/rfc9162",
+      "year": 2021
+    },
+    {
+      "authors": "Papamanthou, Charalampos; Shi, Elaine; Tamassia, Roberto",
+      "database": "springer",
+      "doi": "10.1007/978-3-642-38348-9_20",
+      "source": "Advances in Cryptology - EUROCRYPT 2013, Lecture Notes in Computer Science",
+      "title": "Streaming authenticated data structures",
+      "year": 2013
+    },
+    {
+      "authors": "Papamanthou, Charalampos; Tamassia, Roberto; Triandopoulos, Nikos",
+      "database": "springer",
+      "doi": "10.1007/978-3-642-22792-9_6",
+      "source": "Advances in Cryptology - CRYPTO 2011, Lecture Notes in Computer Science",
+      "title": "Optimal verification of operations on dynamic sets",
+      "year": 2011
+    },
+    {
+      "authors": "Bonneau, Joseph; Miller, Andrew; Clark, Jeremy; Narayanan, Arvind; Kroll, Joshua A.; Felten, Edward W.",
+      "database": "ieee",
+      "doi": "10.1109/SP.2015.14",
+      "source": "2015 IEEE Symposium on Security and Privacy",
+      "title": "SoK: research perspectives and challenges for Bitcoin and cryptocurrencies",
+      "year": 2015
+    },
+    {
+      "authors": "Buterin, Vitalik",
+      "database": "ethereum",
+      "source": "Ethereum Research",
+      "title": "Verkle trees",
+      "url": "https://vitalik.eth.limo/general/2021/06/18/verkle.html",
+      "year": 2021
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A Merkle tree lets a verifier trust one small root hash and still check that a particular record belongs to a large committed set. The record travels with a short inclusion proof, the verifier recomputes hashes up the tree, and agreement with the root settles the question. This construction underpins certificate transparency logs, cryptocurrency transaction commitments, software update systems, replicated storage and tamper-evident audit trails. Its original setting was digital signatures, where hashing many messages into one tree reduced the number of expensive signature operations [1]. The same compression of trust into one digest explains its modern reach.\n\nAlmost every textbook drawing shows a binary tree, and almost every implementation discussion begins there. Binary fanout is simple, proofs are short, and the mathematics is clean. Yet binary is a choice, not a law. A node may hash four, sixteen or two hundred fifty-six children at once, producing a shallower tree with fewer internal nodes. Shallowness sounds attractive until proof size is examined, because a verifier needs every sibling hash at each level, and wide nodes have many siblings. The design problem is a genuine trade-off among proof bytes, stored internal nodes, update recomputation and hashing work per level.\n\nThat trade-off is often decided by inheritance. A team copies a binary implementation because a reference system used one, or picks a wide fanout because a storage engine page holds many hashes. Neither reason engages with the workload. A transparency log serving millions of inclusion proofs cares intensely about proof bytes and verifier time. An archive committing a billion records and proving inclusion rarely cares more about internal node storage and rebuild cost. A database updating leaves constantly cares about how many hashes each update recomputes and how much data each level must read. The research question of this paper is how fanout moves each of those costs, in numbers a designer can compare.\n\nThe question has a clean analytical core. For n leaves and fanout f, tree height is the ceiling of the logarithm of n base f. An inclusion proof carries f minus one sibling hashes per level. Internal storage is the sum of node counts at each level, approaching n divided by f minus one. Update and verification recompute one hash per level, but each recomputation consumes f child hashes as input. These four formulas, evaluated across realistic scales, already reveal the shape of the trade-off. Implementation details such as batching, caching and proof sharing then modify constants without reversing the main ordering.\n\nThe gap addressed here is the absence of a compact sizing discipline. Literature on authenticated data structures proves bounds and describes sophisticated variants, while system papers report measurements for one chosen configuration. A practitioner choosing fanout for a new system needs the intermediate artefact: formulas, tables at several scales, and rules connecting workload ratios to a defensible choice. This paper supplies that artefact. The contribution is not a new tree, but a decision procedure that makes the binary default earn its place against wider alternatives, and identifies the regimes where wider fanout genuinely wins.\n\nSecurity assumptions frame the analysis. Hash functions are treated as collision resistant, so an inclusion proof is sound when the root is authentic and the verifier recomputes correctly. Domain separation between leaf and internal hashing, second-preimage resistance and root distribution are essential in deployment but orthogonal to fanout arithmetic. Certificate transparency, for example, specifies a binary Merkle tree with precise leaf and node hashing rules, because interoperability matters more than local optimisation [2]. Where a standard fixes fanout, this analysis explains the cost of that fix. Where designers are free, it helps them choose.\n\nThe paper proceeds as follows. The theoretical background traces Merkle trees from signatures and timestamping to transparency logs and blockchains, and defines proof, storage and update costs precisely. The method section states scenarios, formulas and comparison criteria. The results section quantifies proof size, overhead and recomputation across fanouts and scales, then discusses batch proofs, caching, page alignment and failure modes. The conclusion condenses the findings into workload-based selection rules.\n\nExamples make the workload contrast vivid. A certificate log answering inclusion queries from browsers all day is a proof factory; every extra sibling hash is multiplied by query volume and paid in bandwidth, latency and client energy [2]. A backup archive committing nightly snapshots is almost the opposite; proofs are requested during rare audits, while internal nodes sit on disk for years. A replicated database sits between them, updating leaves constantly and proving state to replicas or clients at moderate rates. One fanout cannot be optimal for all three, yet all three are routinely described with the same binary diagram.\n\nThere is also a historical accident to acknowledge. Binary trees arrived first, specifications standardised them, and libraries implemented them well [1][2]. Wide fanout therefore competes not only against binary arithmetic but against mature code, test vectors and reviewer familiarity. That incumbency is a real cost, and this paper counts it qualitatively in the discussion. But incumbency should not be confused with optimality. When storage overhead falls from 100 percent to 33 percent by moving to fanout 4, an archive designer deserves to see that number beside the proof increase from 20 to 30 hashes, and to decide with both in view.\n\nThe analysis deliberately stays at the level of tree geometry. Hash function choice, encoding format and transport protocol all matter in deployment, but they multiply or add constants that are common across fanouts. Geometry determines the exponents and multipliers that no encoding can remove. A proof with 75 sibling hashes cannot be compressed below the entropy of those hashes when they are effectively random. Internal storage of one node per leaf cannot be wished away while every internal hash is retained. Starting from geometry therefore gives lower bounds that implementation work can approach but not repeal.\n\nThe stakes grow with scale. At one billion leaves, the difference between binary and fanout 16 proofs is 90 sibling hashes on every verification, while the storage difference is hundreds of millions of internal hashes. Small per-operation choices become infrastructure budgets at that size. Deciding fanout from workload arithmetic is therefore cheapest at design time, before formats freeze and clients multiply."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The Merkle tree was introduced to make one-time signatures practical for many messages. Hashing messages pairwise into a tree let a single signed root authenticate every leaf, with a logarithmic proof for each message [1]. A certified signature scheme developed the idea further, chaining trees so that authentication paths also carried the next verification key [3]. Two design elements from that origin survive everywhere. Leaves commit to data, internal nodes commit to children, and the root alone needs a trusted channel. Everything else, including fanout, is engineering around that kernel of committed hashing.\n\nTimestamping gave the construction a second life. Linking documents into hash chains and trees let a service prove that a document existed before a published digest, without seeing the document itself [4]. Efficiency improvements aggregated many timestamp requests into one tree, so each client received a short proof against a widely witnessed root [5]. Aggregation is the recurring economic theme. One expensive act of trust, such as publishing or signing a root, is amortised over many leaves. Fanout controls how that amortisation is structured: narrow trees spread trust through many levels, wide trees concentrate many leaves under each internal node.\n\nBlockchains popularised Merkle proofs for a mass audience. Bitcoin commits each block's transactions under a binary Merkle root in the block header, allowing lightweight clients to verify inclusion without storing every transaction [6]. The choice of binary fanout there is now frozen by consensus rules, and its proof size grows with the logarithm of transactions per block. Later systems explored wider trees, sparse trees and vector commitments, each revisiting the same tension between proof size and update or storage cost. The persistence of the question across decades suggests that no single fanout dominates; workloads keep pulling the optimum in different directions.\n\nTamper-evident logging research refined the data structure for append-only histories. Efficient logging structures maintain Merkle-like commitments over growing sequences, supporting consistency proofs that an old root is a prefix of a newer one [7]. Certificate transparency standardised a binary Merkle tree for certificate logs, defining leaf hashing, node hashing, inclusion proofs and consistency proofs in interoperable detail [2]. Its successor specification retained the binary structure while clarifying tree mechanics and proof formats [8]. These systems show why proof size dominates some designs: proofs cross networks, are checked by constrained clients, and must remain valid for years.\n\nAuthenticated data structures generalise the idea beyond static sets. Streaming authenticated structures maintain commitments over data that arrives over time, with verification costs analysed against stream length [9]. Optimal verification work for dynamic sets asks how few hashes a proof can contain when updates interleave with queries [10]. Perspectives on cryptocurrency research place Merkle commitments inside a broader landscape of authenticated dictionaries and accumulators [11]. Verkle trees replace hash-based internal nodes with polynomial commitments, shrinking proofs dramatically at the price of heavier cryptography and different assumptions [12]. Against that backdrop, plain fanout tuning looks modest, but it is available today with only a hash function.\n\nCost definitions must be exact before numbers mean anything. Proof size counts sibling hashes transmitted or stored per inclusion proof, excluding the leaf data itself and the root. Storage overhead counts internal nodes relative to leaves, assuming every internal hash is retained; systems that recompute internal nodes on demand trade that storage for time. Update cost counts hash recomputations along the path from changed leaf to root, and also the child hashes that must be read at each level. Verification cost mirrors update cost for a single proof. These definitions expose the central asymmetry: height falls slowly as fanout grows, while siblings per level grow linearly.\n\nThe asymmetry can be stated as a small optimisation. Ignoring ceilings, proof hashes equal f minus one times the natural logarithm of n divided by the natural logarithm of f. For fixed n, this expression is minimised near the smallest fanouts and grows thereafter, because the numerator is linear in f while the denominator is logarithmic. Storage overhead, by contrast, behaves like one over f minus one and falls steadily. Update recomputations equal the height and also fall, but bytes hashed per recomputation grow with f. No fanout minimises everything, which is precisely why workload ratios, not taste, should decide.\n\nBatch proofs and caching soften but do not erase the trade-off. Proving many leaves at once lets shared internal nodes travel once, so marginal proof cost per leaf drops, especially when leaves cluster. Caching upper tree levels in memory makes verification of the top levels nearly free after the first proof. Page-aligned fanout can make each internal node fill one storage block, turning hash reads into sequential block reads. Each optimisation favours a different fanout regime. Batching helps wide trees because siblings are shared; caching helps tall trees because upper levels are reused; page alignment rewards fanout matched to block size divided by hash size.\n\nFinally, failure and misuse modes interact with fanout. A proof format that omits leaf index or tree size can invite ambiguity between levels, particularly when incomplete final nodes are promoted or duplicated by convention. Wide fanout multiplies the conventions needed for partial nodes, because a node may hold any number of children below f. Binary trees have one partial case; a 256-ary tree has hundreds. Specifications therefore fix padding and promotion rules explicitly [2][8]. Designers choosing wide fanout must specify those rules with equal care, or interoperability and security review will cost more than the storage saved.\n\nConsistency proofs deserve separate mention because they change what a proof contains. An inclusion proof shows one leaf under one root. A consistency proof shows that a newer tree extends an older tree without rewriting history, which is the property append-only logs must guarantee [7]. In binary trees, consistency proofs contain a logarithmic set of nodes along the frontier between the two tree sizes. Wide fanout complicates that frontier, because partial nodes along the boundary hold varying numbers of children. Systems whose core promise is append-only history should weigh this complexity heavily before widening fanout for storage reasons.\n\nRoot distribution is the other half of the security story. A Merkle proof is only as trustworthy as the root it checks against, so roots are signed, gossiped, anchored in other systems or embedded in software. Timestamping services published digests widely so that backdating would require rewriting public history [4][5]. Transparency logs rely on monitors and gossip to detect split views [2][8]. Fanout does not change root size, which stays one hash, and that invariance is part of the construction's elegance. Whatever fanout is chosen, the trusted object remains tiny while the committed set grows without bound.\n\nLeaf encoding choices interact with fanout through record size. When leaves are large documents, internal hash storage is negligible beside data storage at any fanout, and proof size should dominate the decision. When leaves are small, such as 32-byte identifiers or short log entries, internal hashes can exceed the data itself in a binary tree. The overhead percentages in this paper are relative to leaf count, so designers must multiply by hash size and compare against actual leaf bytes. That simple conversion often reverses an initial intuition formed from percentages alone."
+    },
+    {
+      "title": "Method",
+      "text": "The method is analytical, using exact integer arithmetic for tree shapes rather than simulation. Fanout f takes values 2, 4, 8, 16, 32, 64 and 256, spanning the binary default through page-sized nodes. The reference scale is n equal to 1,048,576 leaves, exactly two to the twentieth power, so the binary tree is perfect and comparisons are not distorted by rounding. Hash size is fixed at 32 bytes, matching SHA-256 output, and proof bytes are sibling count multiplied by 32. Leaf data itself is excluded throughout, because it does not vary with fanout.\n\nHeight is computed as the ceiling of log base f of n. Proof hashes equal f minus one multiplied by height, under the convention that every level contributes all siblings of the node on the proof path. Internal node count is the sum over levels of the ceiling of n divided by f raised to the level index. Storage overhead is that count divided by n, expressed as a percentage. Update and verification recomputations equal height, while hashed input per recomputation is f child hashes, or 32f bytes before domain-separation prefixes. These formulas follow the standard definitions used in logging and transparency systems [7][2].\n\nScale sensitivity is checked at one thousand, one million and one billion leaves, using exact ceilings rather than the perfect-tree reference. This step matters because ceiling effects punish wide fanout at small n: a tree barely taller than one level still charges full sibling sets at each level. It also shows how slowly proof size grows with n for binary trees compared with wide ones. Selection criteria for scenarios were coverage of deployed defaults, page-alignment relevance, and separation between proof-heavy, storage-bound and update-heavy workloads. No external dataset is required, because tree shape is determined by n and f alone.\n\nWorkload interpretation uses three ratios. The first is proofs served per leaf stored, which weights proof bytes against internal storage. The second is updates per proof, which weights recomputation and child-hash reads. The third is verifier constraint, capturing whether proofs are checked by servers with fast hashing or by constrained clients where bytes and hash invocations both matter. Literature anchors each workload: transparency logs for proof-heavy service [2][8], timestamp aggregation for many leaves under one root [4][5], blockchains for lightweight verification [6], and dynamic authenticated structures for update-heavy settings [9][10].\n\nAssumptions and exclusions are stated plainly. Hash collisions are assumed infeasible, roots are assumed authentic, and leaf hashing is assumed domain-separated from node hashing. Compression of proofs, multiproof sharing and caching are discussed qualitatively rather than folded into the base tables, so the tables remain a clean upper bound on per-proof cost. Sparse trees over huge key spaces, polynomial commitments and accumulators are excluded from the arithmetic, though the discussion contrasts their proof sizes [11][12]. Within scope, every number is an exact consequence of tree geometry. Outside scope, the formulas still bound what any implementation of the same shape can achieve.\n\nTwo derived quantities support the workload discussion. Total proof traffic equals proofs served multiplied by proof bytes, which converts Table 1 into bandwidth over a system's life. Storage saving equals the difference in internal node counts multiplied by hash size, which converts overhead percentages into disk bytes. Comparing those two derived quantities at a stated proof-to-leaf ratio is the core decision test proposed here. It prevents the common error of comparing a percentage saving on one resource with an absolute increase on another, without ever stating how often each resource is consumed.\n\nRounding conventions are conservative. Heights and node counts use exact ceilings, so partial levels charge their true cost. Proof bytes assume full 32-byte hashes with no truncation, because truncated hashes change security margins and deserve separate analysis. Percentages are rounded to one decimal place, and node counts are exact integers at the reference scale. Where asymptotic approximations appear, such as internal nodes near n over f minus one, they are labelled as approximations and checked against the exact sums. These conventions keep every table entry reproducible from n, f and hash size alone.\n\nComparison criteria were fixed before results were examined. A fanout is preferred for a workload only if it improves the scarce resource without degrading another resource beyond a stated tolerance. Proof-heavy service tolerates storage overhead but not proof growth. Storage-bound archives tolerate proof growth but not internal node bloat. Update-heavy systems tolerate either within limits but penalise scattered reads and long recomputation chains. Fixing criteria in advance prevents the analysis from crowning whichever fanout wins on the metric noticed last.\n\nA worked reproducibility check illustrates the arithmetic. For fanout 4 at the reference scale, height is the ceiling of log base 4 of 1,048,576, which equals 10 because 4 to the tenth power equals that leaf count. Proof hashes equal three siblings multiplied by ten levels, giving 30. Internal nodes sum the geometric series of level sizes and total 349,525. Every other table entry follows the same three steps, so readers can verify the results with a hand calculator and the stated formulas.\n\nThresholds for calling a workload proof-heavy or storage-bound are intentionally left to each deployment, because bandwidth and disk prices vary by orders of magnitude across environments. The formulas accept local prices directly: multiply proof bytes by price per byte transferred, internal hashes by price per byte stored over the retention period, and recomputations by measured hash cost. The cheapest fanout under local prices is the recommendation, and it can change when prices change."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The first result is proof size at the reference scale, reported in Table 1. With about one million leaves, a binary tree has height 20 and each inclusion proof carries 20 sibling hashes, or 640 bytes. Fanout 4 halves height to 10 levels, yet proof size rises to 30 hashes or 960 bytes, because each level contributes three siblings. Fanout 8 needs 7 levels and 49 hashes. Fanout 16 needs 5 levels and 75 hashes, or 2,400 bytes. Fanout 256 collapses the tree to 3 levels but charges 765 hashes, about 24.5 kilobytes per proof. Height is a misleading headline; sibling count is what crosses the network.\n\nThis ordering surprises designers who equate shallower with cheaper. The mathematics explains it without appeal to implementation. Halving height by squaring fanout from 2 to 4 triples siblings per level, so total proof hashes grow by half. Each further widening trades a small height reduction for a large sibling increase. Only when proofs are rare, shared in batches, or checked where bandwidth is free does that trade make sense. For transparency-style service, where inclusion proofs are the product, the binary tree's minimal proof is decisive, and standardised binary designs reflect that priority [2][8].\n\nThe second result is storage overhead, also in Table 1. A perfect binary tree stores almost one internal node per leaf, an overhead of 100 percent in hash storage. Fanout 4 stores about 349,525 internal nodes for the reference tree, an overhead of 33.3 percent. Fanout 8 falls to 14.3 percent, fanout 16 to 6.7 percent, and fanout 256 to 0.39 percent. If leaves are small records and hashes are 32 bytes, internal storage can rival data storage in a binary tree. Wide fanout nearly eliminates that overhead. Archives that commit once and prove rarely should weigh this result heavily.\n\nUpdate and verification work split into two opposing measures. Hash recomputations per update equal height, falling from 20 at fanout 2 to 10 at fanout 4 and 5 at fanout 16. Fewer recomputations mean fewer sequential dependencies and shorter critical paths. But each recomputation hashes f child digests, so bytes hashed per update rise from 640 bytes of child hashes in the binary case to 1,280 at fanout 4 and 2,560 at fanout 16. Reading those child hashes also touches wider nodes, which helps if a node is one storage page and hurts if siblings must be gathered from scattered locations. Update-heavy systems must therefore measure their storage layout, not just count hash calls [9][10].\n\nScale sensitivity, summarised in Table 2, shows that the ordering is stable but magnitudes shift. At one thousand leaves, binary proofs carry 10 hashes, fanout 4 carries 15, fanout 8 carries 28 and fanout 16 carries 45. At one billion leaves the figures are 30, 45, 70 and 120. Proof size grows logarithmically for every fanout, yet the multiplier between binary and wide proofs persists across scales. Ceiling effects are visible at one thousand leaves, where fanout 8 needs four levels because 8 cubed is only 512. Small trees should not adopt wide fanout for elegance; the sibling charge arrives before the height saving does.\n\nA workload calculation makes the choice concrete. Suppose a log stores one million leaves and serves ten million inclusion proofs over its life. Binary proofs transmit 6.4 gigabytes of sibling hashes in total. Fanout 4 transmits 9.6 gigabytes, and fanout 16 transmits 24 gigabytes. Against that, fanout 4 saves about 699,050 internal hashes, roughly 22 megabytes, compared with binary storage. Saving megabytes of disk by spending gigabytes of bandwidth is poor economics for a proof-heavy service. Reverse the workload, with one thousand proofs over the archive's life, and the same arithmetic favours wide fanout immediately. The ratio of proofs to leaves, stated before design, settles the argument.\n\nBatch proofs modify the calculation when many leaves are proved together. A multiproof shares internal nodes among leaves, so clustered leaves cost far less than independent proofs. Wide fanout benefits more from sharing, because sibling sets overlap heavily when leaves sit under common parents. Systems proving whole ranges, such as consistency checks between log snapshots, already exploit related sharing [7][2]. Designers should therefore ask whether proofs arrive singly or in batches before applying Table 1 literally. Single-leaf proofs to untrusted verifiers remain the conservative assumption, and the one under which binary fanout is hardest to beat.\n\nCaching and page alignment push in other directions. Keeping the top ten levels of a binary tree in memory costs about one thousand hashes and removes half the recomputation from every verification, though proof bytes still travel. Aligning fanout so one node fills a 4-kilobyte page gives fanout 128 with 32-byte hashes, making internal node reads sequential and rebuilds streaming-friendly. Such alignment suits storage engines that already think in pages. It does not suit proof-serving logs. The evidence supports matching fanout to the scarcest resource in the actual system, whether that resource is bandwidth, disk, verifier cycles or implementation simplicity [6][11].\n\nSecurity review cost also scales with fanout, qualitatively but really. Partial-node conventions, proof encoding of child positions, and domain separation must all be specified and tested. Binary specifications have decades of scrutiny behind them [2][8]. A novel wide-fanout format restarts that scrutiny for a storage saving that Table 1 quantifies exactly. Sometimes the saving justifies it, particularly in closed systems where one implementation controls both prover and verifier. In open protocols, where independent implementations must agree byte for byte, the conservative binary choice buys interoperability that no table captures. Verkle-style commitments change this calculus only by changing the cryptography itself [12].\n\nLimitations bound these conclusions. Real trees are rarely perfect, append-only growth creates unbalanced shapes, and deletion or key-ordered sparse trees follow different geometry. Hash function speed, hardware acceleration and batch verification can reorder verifier costs. Proof compression and sibling deduplication across proofs are excluded from base tables. None of these caveats reverses the central asymmetry: siblings per level grow linearly with fanout while height falls logarithmically. Any proposal for wide fanout should therefore name the resource it saves, quantify that saving with the formulas here, and show that proof cost is genuinely secondary in its workload.\n\nFanout 4 emerges as the interesting middle case. It cuts height in half, reduces storage overhead by two thirds, and raises proof size by only half, from 20 to 30 hashes at the reference scale. For systems with mixed workloads, that exchange can be rational, especially when proofs travel over fast internal networks rather than to constrained clients. Fanout 8 is harder to justify on proof grounds, since proofs jump to 49 hashes while overhead falls only from 33 to 14 percent. Beyond fanout 8, each widening buys rapidly diminishing storage relief at rapidly increasing proof cost, unless page alignment or batch sharing dominates.\n\nVerifier energy follows proof size more than height. Each sibling hash must be received, stored briefly and hashed into its parent, so total hashed bytes per verification grow with sibling count even as hash invocations fall. On battery-powered clients or in browser contexts, that byte growth is the cost that matters. On servers with hardware hash acceleration, invocation count and memory access patterns may matter more. The same table therefore supports different choices for different verifier populations, which is why the method section insisted on naming the verifier constraint explicitly [6][11].\n\nRebuild cost is a further storage-side consideration. Constructing the tree from leaves hashes every internal node once, so total build work scales with internal node count and with child bytes per node. Wide trees build with fewer, larger hash inputs, which suits streaming and vectorised implementations. Disaster recovery that rebuilds commitments from raw leaves benefits accordingly. Conversely, incremental append in a binary tree touches a logarithmic path with small nodes, a pattern that logging structures optimise carefully [7]. Build-once archives and append-forever logs thus pull fanout in opposite directions once again.\n\nProof caching at intermediaries changes effective traffic without changing geometry. A content delivery layer or log mirror can cache popular inclusion proofs, so origin bandwidth falls while client bandwidth stays constant. Designers should be clear about whose bandwidth the fanout choice is optimising. If clients are constrained, caching does not rescue wide fanout. If origin egress is the billed resource and proofs are cacheable, it might. The arithmetic in this paper applies to whichever link carries uncached proofs, and the workload ratio should be measured on that link.\n\nInteroperability deserves a final emphasis. Binary Merkle proofs have standard encodings, test vectors and multiple independent implementations in transparency and blockchain ecosystems [2][6][8]. A wide-fanout design inside one organisation can define its own format safely. The same design in an open protocol must persuade other implementers, auditors and client libraries to follow. That persuasion cost is not in any table, yet it has decided real standardisation debates. The rational response is not to forbid wide fanout, but to require its quantified benefit to exceed a higher bar when the format must cross organisational boundaries.\n\nA sensitivity check on hash size confirms robustness. With 16-byte truncated hashes, every proof byte figure halves and internal storage halves, but all ratios between fanouts remain identical. With 64-byte hashes, absolutes double and ratios again persist. Fanout choice is therefore separable from hash size choice, except through page alignment, where their product determines node size. Designers can settle fanout from workload ratios first, then choose hash size from security margin, revisiting only the page-alignment question afterwards.\n\nNone of this makes wide fanout exotic. Storage engines, file systems and database indexes have used wide nodes for decades because pages, not proofs, were their scarce resource. Merkle trees simply add a proof term that those structures never had to pay. Recognising which tradition a given system belongs to, proof-serving or page-serving, predicts the right fanout region before any arithmetic begins."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this study was to determine how Merkle tree fanout trades proof size against storage overhead, update cost and verification work. The method computed exact height, sibling hashes, internal node counts and recomputations across fanouts from 2 to 256 and scales from one thousand to one billion leaves. The results show that binary trees minimise proof size at 20 hashes for one million leaves, fanout 4 raises proofs to 30 hashes while cutting storage overhead from 100 percent to 33 percent, and fanout 16 reduces overhead to 6.7 percent at the price of 75-hash proofs. Height falls slowly, siblings grow linearly, and that asymmetry governs every workload.\n\nThe conclusion is a selection rule rather than a universal fanout. Proof-heavy systems, including transparency logs and lightweight blockchain clients, should stay binary or move only to fanout 4 with eyes open. Storage-bound archives that prove inclusion rarely should adopt wider fanout and bank the internal-node savings. Update-heavy systems should measure page layout and child-hash reads before choosing, because fewer recomputations can still mean more bytes hashed. This contribution replaces an inherited default with explicit formulas and tables, so fanout becomes a computed response to workload instead of a copied shape.\n\nThe selection rules can be applied in minutes. Count leaves, estimate proofs served over the system's life, and compute proof traffic and internal storage for fanouts 2, 4 and 16 from the formulas given. If proof traffic dominates, stay binary. If internal storage dominates and proofs are rare or batched, widen fanout until overhead is negligible. If updates dominate, prototype node layout at fanout 4 and 16 and measure child-hash read patterns on real storage. Record the workload ratio that justified the choice, so future operators can revisit it when traffic patterns change.\n\nFuture work could extend the geometry to multiproofs with realistic leaf clustering, to append-only shapes at arbitrary sizes, and to sparse trees over key spaces. It could also measure verifier energy directly across fanouts on constrained hardware. Each extension refines constants around the same asymmetry between linear sibling growth and logarithmic height reduction. That asymmetry is the durable lesson. Wide trees are not cheaper trees; they are trees that spend proof size to save storage and height. Spending deliberately, with workload numbers in hand, is the difference between design and inheritance.\n\nIn short, Merkle fanout should be chosen from proof volume, storage pressure and update patterns, not copied from the binary diagram that introduced the construction. The formulas and tables here make that choice explicit and auditable. Systems that perform the calculation will sometimes keep the binary default, sometimes widen to fanout 4 or beyond, and in every case will know which resource they spent and which they saved.\n\nThe practical message is deliberately unspectacular. Compute height, sibling hashes, internal nodes and recomputations for a handful of fanouts. Multiply proof size by expected proof volume and internal nodes by hash size. Choose the fanout that spends the abundant resource to protect the scarce one, and write down the workload ratio behind the decision. That small discipline converts Merkle fanout from folklore into engineering, which is the contribution this study set out to make.\n\nWide trees and long proofs are two sides of one exchange, and neither side is free. Binary fanout protects verifiers and bandwidth, wide fanout protects storage and height, and fanout 4 offers a measured compromise for mixed workloads. Choosing among them from explicit proof, storage and update arithmetic is the durable practice this paper recommends."
+    }
+  ],
+  "slug": "merkle-tree-fanout-proof-size-storage-overhead-update-cost",
+  "tables": [
+    {
+      "caption": "Table 1. Merkle tree costs by fanout for 1,048,576 leaves and 32-byte hashes",
+      "rows": [
+        [
+          "Fanout",
+          "Height",
+          "Proof hashes",
+          "Proof bytes",
+          "Internal nodes",
+          "Overhead"
+        ],
+        [
+          "2",
+          "20",
+          "20",
+          "640",
+          "1048575",
+          "100.0%"
+        ],
+        [
+          "4",
+          "10",
+          "30",
+          "960",
+          "349525",
+          "33.3%"
+        ],
+        [
+          "8",
+          "7",
+          "49",
+          "1568",
+          "149797",
+          "14.3%"
+        ],
+        [
+          "16",
+          "5",
+          "75",
+          "2400",
+          "69905",
+          "6.7%"
+        ],
+        [
+          "32",
+          "4",
+          "124",
+          "3968",
+          "33825",
+          "3.2%"
+        ],
+        [
+          "64",
+          "4",
+          "252",
+          "8064",
+          "16645",
+          "1.6%"
+        ],
+        [
+          "256",
+          "3",
+          "765",
+          "24480",
+          "4113",
+          "0.4%"
+        ]
+      ],
+      "source": "Author calculation from exact tree geometry"
+    },
+    {
+      "caption": "Table 2. Inclusion proof hashes by leaf count and fanout",
+      "rows": [
+        [
+          "Leaves",
+          "Fanout 2",
+          "Fanout 4",
+          "Fanout 8",
+          "Fanout 16"
+        ],
+        [
+          "1000",
+          "10",
+          "15",
+          "28",
+          "45"
+        ],
+        [
+          "1000000",
+          "20",
+          "30",
+          "49",
+          "75"
+        ],
+        [
+          "1000000000",
+          "30",
+          "45",
+          "70",
+          "120"
+        ]
+      ],
+      "source": "Author calculation, exact ceilings"
+    }
+  ],
+  "title": "Wide trees, long proofs: Merkle fanout, proof size, storage overhead and update cost"
+}
