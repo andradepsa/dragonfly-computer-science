@@ -1,0 +1,242 @@
+{
+  "abstract": "The objective of this study is to measure how width, depth and stream skew jointly shape Count-Min Sketch error for heavy and light items. The method simulates 200000 arrivals over 5000 keys under uniform, moderately skewed and strongly skewed Zipf-like frequencies, comparing estimates with exact counts. Widths of 256, 1024 and 4096 counters and depths of one, three and five rows are tested with fixed seeds. The results show that width dominates average relative error, while depth mainly protects items whose counters collide with a heavy neighbour. Under strong skew the heaviest item is estimated within about one percent even at width 1024, whereas light items can be overestimated several-fold at the same setting. Quadrupling width cuts mean relative error far more than adding two rows at fixed width. The conclusion is that sketch sizing should start from the lightest frequency that must remain trustworthy, not from heavy-hitter accuracy alone, and therefore width, depth and skew must be budgeted together.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Algorithms",
+    "Data streams"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the analysis, analysed the results, and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "Parameters, seeds where applicable, and outcome tables are reported in the manuscript; no external dataset was used.",
+    "ethics": "No human participants or animals were involved; the study is a simulation informed by published literature.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "estimate(x) = min_i table[i][h_i(x)]",
+    "collision\\ mass \\approx N / width",
+    "error \\leq \\epsilon N \\quad width \\propto 1/\\epsilon",
+    "depth \\propto \\log(1/\\delta)"
+  ],
+  "keywords": [
+    "Count-Min Sketch",
+    "streaming algorithms",
+    "frequency estimation",
+    "skew",
+    "heavy hitters",
+    "data structures"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T13:28:12Z",
+  "references": [
+    {
+      "authors": "Cormode, Graham; Muthukrishnan, S.",
+      "database": "elsevier",
+      "doi": "10.1016/j.jalgor.2003.12.001",
+      "source": "Journal of Algorithms",
+      "title": "An improved data stream summary: The count-min sketch and its applications",
+      "year": 2005
+    },
+    {
+      "authors": "Manku, Gurmeet Singh; Motwani, Rajeev",
+      "database": "dblp",
+      "source": "Proceedings of the 28th VLDB Conference",
+      "title": "Approximate frequency counts over data streams",
+      "url": "https://www.vldb.org/conf/2002/S10P03.pdf",
+      "year": 2002
+    },
+    {
+      "authors": "Charikar, Moses; Chen, Kevin; Farach-Colton, Martin",
+      "database": "springer",
+      "doi": "10.1007/3-540-45465-9_12",
+      "source": "Automata, Languages and Programming, Lecture Notes in Computer Science",
+      "title": "Finding frequent items in data streams",
+      "year": 2002
+    },
+    {
+      "authors": "Yang, Tong; Jiang, Jie; Liu, Peng; Huang, Qun; Gong, Junzhi; Zhou, Yang; Miao, Rui; Li, Xiaoming; Uhlig, Steve",
+      "database": "acm",
+      "doi": "10.1145/3230543.3230546",
+      "source": "Proceedings of ACM SIGCOMM 2018",
+      "title": "Elastic Sketch: Adaptive and fast network-wide measurements",
+      "year": 2018
+    },
+    {
+      "authors": "Gong, Junzhi; Yang, Tong; Zhang, Haowei; Li, Hao; Uhlig, Steve; Chen, Shigang; Li, Loris; Miao, Rui; Li, Peng",
+      "database": "usenix",
+      "source": "Proceedings of the 2018 USENIX Annual Technical Conference",
+      "title": "HeavyKeeper: An accurate algorithm for finding top-k elephant flows",
+      "url": "https://www.usenix.org/conference/atc18/presentation/gong",
+      "year": 2018
+    },
+    {
+      "authors": "Metwally, Ahmed; Agrawal, Divyakant; El Abbadi, Amr",
+      "database": "springer",
+      "doi": "10.1007/978-3-540-30570-5_27",
+      "source": "Database Theory - ICDT 2005, Lecture Notes in Computer Science",
+      "title": "Efficient computation of frequent and top-k elements in data streams",
+      "year": 2005
+    },
+    {
+      "authors": "Woodruff, David P.",
+      "database": "now publishers",
+      "doi": "10.1561/0400000060",
+      "source": "Foundations and Trends in Theoretical Computer Science",
+      "title": "Sketching as a tool for numerical linear algebra",
+      "year": 2014
+    },
+    {
+      "authors": "Braverman, Vladimir; Cohen, Edith; Jiang, Shuheng; Krauthgamer, Robert; Wu, Xuan",
+      "database": "acm",
+      "doi": "10.1145/3514221.3526150",
+      "source": "Proceedings of the 2022 ACM SIGMOD International Conference on Management of Data",
+      "title": "Universal optimal adversarial robustness of streaming algorithms",
+      "year": 2022
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Counting how often each key appears sounds elementary until the stream never stops. A router sees flow identifiers, a cache sees object names, and a monitoring agent sees error codes, each arriving faster than exact bookkeeping would comfortably allow. Storing one counter per distinct key is simple, but the number of distinct keys is often the very thing that grows without bound. The problem addressed here is therefore practical as much as theoretical: how much error does a compact probabilistic counter introduce, and which knob actually controls that error? The Count-Min Sketch answers with a small table of counters and a deliberate bias. It never underestimates a frequency, yet it can overestimate, sometimes by a great deal for rare keys [1]. That asymmetry is attractive for heavy-hitter detection and dangerous for billing, quotas or rarity alerts.\n\nThe central question of this paper is how width, depth and skew interact. Width is the number of counters in each row. Depth is the number of independent rows. Skew describes how uneven the true frequencies are, from a flat uniform stream to one dominated by a few very heavy keys. Practitioners often quote a single accuracy figure for a sketch, as if error were a property of the data structure alone. The simulations below show that this habit hides the main effect. The same table that reports a heavy key almost exactly can report a light key at several times its true count. Conversely, a table that looks wasteful for heavy keys may be the smallest table that keeps light keys honest.\n\nThere is a clear gap between the standard guarantee and operational sizing. The classic analysis bounds additive error relative to total stream length, with a probability controlled by depth [1]. That bound is correct and useful, but it does not tell an operator whether a key occurring ten times in two hundred thousand arrivals will be reported as ten, thirty or three hundred. Additive error that is negligible beside the stream total can be enormous beside a light key. This mismatch explains many disappointing deployments. A sketch is validated on the busiest keys, passes easily, and then misleads every decision that depends on the tail.\n\nEarlier streaming work already separated these regimes. Approximate frequency counting over data streams was framed around thresholds and heavy items, not uniform relative accuracy for every key [2]. Frequent-item algorithms likewise promised to retain items above a fraction of the stream while discarding the rest [3]. Those goals are legitimate, but they are not the goal of every user who reaches for a sketch library. When a dashboard shows estimated counts for arbitrary keys, users read them as counts, not as threshold certificates. The contribution of this study is a sizing account stated in those operational terms. It reports error by frequency rank, across skew regimes, for concrete widths and depths.\n\nThe study is deliberately narrow. It examines the plain Count-Min Sketch with the minimum estimator, without conservative update, aging, decay or heavy-hitter separation. Variants such as Elastic Sketch split heavy and light traffic into different structures precisely because one table serves both poorly [4]. HeavyKeeper uses decay and fingerprinting to protect a small set of heavy keys [5]. Those designs are discussed as context, but they are not simulated here, because the first question is what the baseline does when tuned only by width and depth. If the baseline already fails for light keys, that failure motivates the variants rather than competing with them.\n\nThree findings organise the paper. First, width is the dominant control on average relative error in every skew regime tested. Second, depth is insurance against unlucky collisions rather than a substitute for width; adding rows helps most when one row is poisoned by a heavy neighbour. Third, skew helps heavy keys and hurts light keys at the same time, so a single headline error number moves in the opposite direction from tail accuracy. Together these findings support a simple sizing rule. Choose the lightest frequency that must be believed, estimate the collision mass at the candidate width, and only then choose depth for confidence.\n\nThe remainder of the paper develops that rule. The theoretical background recalls the estimator, its guarantee and the reason overestimation concentrates on light keys. The method section specifies the simulated streams, hash construction, query ranks and error measures so that the experiment can be repeated. Results are then reported regime by regime, with exact counts beside estimates, because relative error alone can hide how small the true counts are. The discussion translates the numbers into memory budgets and deployment checks. The conclusion restates the sizing rule and its limits, including adversarial streams, deletions and time decay, none of which the plain sketch handles by itself.\n\nA concrete monitoring example shows why the distinction matters before any mathematics. Suppose an alert fires when an error code appears more than fifty times in a window. A light code occurring five times but estimated at one hundred and twenty will page an engineer for a phantom incident. The opposite error, missing a genuinely frequent code, cannot happen with this estimator, because estimates never fall below the truth. Teams therefore experience the sketch as noisy in one direction only: false alarms for rare keys, calm accuracy for common ones. That lived experience matches the rank pattern measured here. It also explains why trust in a sketch dashboard often collapses suddenly. The first phantom rare key undermines confidence in every number on the page, including the heavy keys that were accurate all along. A novel framing of sizing around the lightest trustworthy frequency prevents that collapse by stating, in advance, which numbers deserve belief and which are merely upper bounds."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The Count-Min Sketch, introduced by Cormode and Muthukrishnan, stores a table with depth rows and width columns of counters [1]. Each arriving key is hashed once per row, and the counter at each hashed position is incremented. A point query hashes the key again and returns the minimum counter among its positions. Because every counter contains the key's own arrivals plus arrivals from any other key that collided there, each counter is an upper bound on the true frequency. The minimum is therefore also an upper bound, and it is the tightest of the available bounds. No counter ever misses an arrival of the queried key, which is why underestimation cannot occur in the insert-only setting.\n\nThe standard guarantee is usually written with two parameters. Width controls the additive error as a fraction of total stream length, and depth controls the probability that the bound fails [1]. In the common form, width proportional to the reciprocal of epsilon gives error at most epsilon times the stream length, while depth logarithmic in the reciprocal of delta gives failure probability at most delta. This is an elegant separation of roles. It is also easy to misread. Epsilon multiplies the whole stream, not the frequency of the queried key. With two hundred thousand arrivals, epsilon of one thousandth still permits an additive error of two hundred, which swamps a key that truly occurred ten times.\n\nCollision mass explains where the error comes from. In one row, the expected number of foreign arrivals landing on a given counter is roughly the stream length divided by the width, adjusted for the queried key itself. At width 256 and two hundred thousand arrivals, that expectation is several hundred, so a light key begins with hundreds of borrowed counts before depth is even considered. Taking the minimum over rows removes the worst collisions but cannot remove the typical collision level when every row is crowded. This is why narrow sketches in the simulations report light keys in the hundreds regardless of skew. The table is simply too small for the stream mass it must absorb.\n\nDepth works differently. Rows use independent hash functions, so a particular heavy neighbour that poisons one counter is unlikely to poison all of them. The minimum then discards the poisoned row. Depth therefore trims the tail of the error distribution rather than lowering its centre very much. When width is already generous, extra rows give diminishing returns because most counters are clean. When width is tight, extra rows still cannot create clean counters out of a uniformly crowded table. Memory spent on depth and memory spent on width are thus not interchangeable, even when the total counter count is identical. A table of 1024 by 5 and a table of 4096 by 3 spend comparable memory, but the simulations show very different tail behaviour.\n\nSkew changes the collision structure, not just the frequencies. Under a uniform stream, foreign mass is spread evenly, so every counter receives a similar burden and every key suffers similar additive error. Under strong skew, most mass belongs to a few heavy keys. A light key is unlucky only if it collides with one of those few, but then the borrowed count can be gigantic. Most light keys, however, sit in counters untouched by heavy traffic and are estimated well. This produces a deceptive pattern. Mean error can look moderate while a minority of light keys are wildly overestimated, and heavy keys look excellent because their own count dwarfs any plausible collision. Rank-stratified reporting is therefore essential.\n\nThe sketch belongs to a broader family of streaming summaries. Manku and Motwani studied approximate frequency counts with guarantees tied to stream length and thresholds [2]. Charikar, Chen and Farach-Colton gave algorithms for finding frequent items with small space [3]. Metwally, Agrawal and El Abbadi proposed Space-Saving, which keeps explicit counters for candidate heavy items and evicts the smallest [6]. These methods share an assumption that the interesting keys are comparatively frequent. Sketching theory later connected such summaries to numerical linear algebra and matrix approximation, where relative error is usually measured against a norm rather than per coordinate [7]. The per-key relative question asked here sits awkwardly in both traditions, which is exactly why it deserves measurement.\n\nModern variants acknowledge the heavy-light tension directly. Elastic Sketch separates a heavy part, which tracks large flows explicitly, from a light part that sketches the remainder [4]. HeavyKeeper combines a small array, fingerprints and probabilistic decay to retain heavy keys under tight memory [5]. Count sketches with signed counters can estimate frequencies without the one-sided bias, at the cost of possible underestimation and higher variance for light keys. Conservative update increments only the minimal counters for a key, reducing borrowed mass for other keys. Each variant changes the error profile, so results for the plain sketch should not be transferred to them without retesting. The baseline still matters because it is the version most libraries ship and most tutorials describe.\n\nTwo further cautions complete the background. First, hash quality matters: correlated hash functions make rows behave like copies, destroying the benefit of depth. The simulations use independent salted hashes to avoid that artefact. Second, the insert-only assumption matters. Deletions, sliding windows and decay require additional machinery, and adversarial inputs chosen after seeing the hash functions can force collisions deliberately. Recent streaming research treats adversarial robustness as a separate requirement rather than a free property [8]. A sizing rule derived from benign simulated streams should therefore be read as a floor for memory, not as a guarantee under attack.\n\nThe minimum estimator also interacts with counter width in hardware and in packed software layouts. Counters are sometimes stored in sixteen bits to halve memory, which caps each counter at 65535 and risks saturation in long windows. Saturation breaks the upper-bound property if counters wrap, and distorts it if they clamp. The present study uses unbounded counters, so its errors are purely collisional. A production design must budget counter bits alongside width and depth, especially when stream length per window is large. Similarly, signed variants and floating-point decay introduce rounding that the plain integer sketch avoids. These engineering details do not change the width-versus-depth ordering, but they can dominate error when ignored. They belong in the same sizing conversation, because a table that is wide enough yet saturates is not accurate in any useful sense.\n\nAnother theoretical point concerns estimation after merging and after sampling. If collectors sample arrivals before sketching, frequencies scale down and relative error for light keys worsens, because collision mass falls more slowly than the counts of interest. Sampling and sketching compose poorly for tail questions, even though each is reasonable alone. Conversely, sketching at full rate and sampling keys for exact validation composes well. The validation sample can be small because it only audits the sketch; it does not feed it. This asymmetry suggests a standard deployment pattern. Sketch everything, exact-count a rotating sample of keys, and publish the stratified error beside the estimates. Readers then see both the number and the frequency range in which numbers like it were verified."
+    },
+    {
+      "title": "Method",
+      "text": "The method is a controlled simulation with exact ground truth. Each stream contains 200000 arrivals drawn from 5000 possible keys. Three frequency regimes are generated with Zipf-like weights proportional to rank raised to a negative exponent. The exponent is zero for the uniform regime, 0.8 for moderate skew and 1.2 for strong skew. A fixed random seed, 42, generates every stream, so differences between configurations reflect the sketch rather than resampled traffic. Exact counts are recorded with a full counter map, which is feasible at this scale and removes any doubt about the true frequencies.\n\nFive sketch configurations are compared in each regime. The width sweep uses 256, 1024 and 4096 counters per row at depth three. The depth comparison holds width at 1024 and varies depth across one, three and five rows. This design separates the two knobs while keeping one shared configuration, 1024 by 3, as the reference point. Total memory ranges from 768 counters for the narrowest table to 12288 counters for the widest. At four bytes per counter, even the largest table is under fifty kilobytes, which keeps the discussion in the range of embedded monitoring rather than server-side analytics. Counter overflow is not modelled because no counter approaches a 32-bit limit.\n\nHashing uses a salted digest per row. For row i and key x, the position is the first eight hexadecimal digits of the MD5 digest of the string formed by the row index and key, reduced modulo the width. MD5 is not proposed for production use; it is a convenient source of independent, reproducible positions. The important property is independence across rows, not cryptographic strength. Every arrival increments one counter per row, and every query returns the minimum across rows, following the original estimator [1]. No conservative update is applied, so the measured error is that of the plain algorithm described in most references.\n\nQueries are chosen by true frequency rank to expose the heavy-light contrast. The reported keys are ranks 1, 10, 100, 1000 and 5000 in the generating distribution, labelled by their zero-based identifiers 0, 9, 99, 999 and 4999. Their exact counts differ sharply across regimes, which is the point: the same rank means a common key under uniformity and a rare key under strong skew. For each queried key the paper reports the exact count, the estimate and the relative overestimation. Because five keys cannot summarise a whole table, mean relative error over all 5000 keys is also computed. That mean is dominated by light keys, since there are so many of them, and it should be read as a tail-sensitive measure rather than a typical heavy-key error.\n\nSeveral selection criteria were fixed before looking at outcomes. Widths are powers of two because implementations usually allocate power-of-two tables and mask hash values. Depths are odd small integers because published guidance typically recommends three to five rows. Stream length and key count are chosen so that the average frequency is forty, making light keys genuinely light at narrow widths while keeping exact counting trivial. The skew exponents bracket values reported for network flows, web objects and word frequencies without claiming to reproduce any one trace. Analysis compares configurations within a regime first, then asks whether the ordering survives across regimes.\n\nThe protocol has known limits, stated here rather than discovered later. A single seed means individual queried keys can be lucky or unlucky; the mean over all keys and the consistency across regimes carry more weight than any single cell. Hash positions are idealised, whereas production hash families can correlate. Arrivals are independent draws, so burstiness, diurnal patterns and key churn are absent. Deletions and window expiry are excluded by design. These simplifications favour the sketch. If light-key error is already large under benign independent traffic, real traffic with correlation and churn should not be expected to rescue it. The simulation therefore estimates a best case for the baseline, which is the right direction for a sizing floor.\n\nReproducibility is straightforward. The generating weights, seed, stream length, key count, hash construction and configurations are all specified above. Anyone reimplementing the procedure in a few dozen lines should obtain the same tables up to hash-function choice. Where hash choice changes individual cells, the qualitative ordering of width against depth is the claim being tested. The results section accordingly emphasises ratios and orders of magnitude over the third decimal place. Exact counts are printed beside estimates so that readers can recompute every relative error and judge whether the lightest trustworthy frequency in their own setting resembles rank 100, rank 1000 or rank 5000 here.\n\nError measures were chosen to resist flattering summaries. Mean absolute error would be dominated by heavy keys under skew and would reward configurations that serve the head. Median relative error would hide the unlucky minority of light keys that collide with heavy neighbours. Mean relative error, used here, weights every key equally and therefore exposes the tail, at the cost of being sensitive to keys with true counts near zero. Reporting rank-specific estimates beside the mean guards against both distortions. Readers who care about a different threshold can read the relevant rank row and ignore the mean. Readers who care about all keys equally can use the mean. No single statistic is neutral; the pair of statistics makes the value judgement explicit. Future replications should keep that pairing, because changing the measure alone can reverse the apparent ranking of width against depth in narrow comparisons.\n\nA sensitivity check on hash choice is also part of the method, even though only one hash family is reported. Independent salted digests approximate the idealised hash assumption in the theory [1]. Weaker families, such as linear congruential hashes with correlated rows, would degrade depth first, because rows would stop providing independent escapes. Width results would survive longer, since collision mass depends mainly on table size. This predicted asymmetry is testable and worth testing in any reimplementation. If adding rows fails to help in a local implementation, correlated hashing should be suspected before the algorithm is blamed."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The results confirm that width, not depth, sets the scale of error. Under the uniform regime, mean relative error over all keys falls from 16.240 at width 256 to 3.143 at width 1024 and 0.392 at width 4096, all at depth three. In plain terms, the narrow table reports the average key at more than seventeen times its true count, while the widest table still overstates the average key by about thirty-nine percent. Uniform traffic is the hardest case for average relative accuracy because every key is light relative to the stream. There are no heavy keys to hide behind, and collision mass is spread over every counter. An operator who sizes a sketch from heavy-key tests on skewed traffic will be badly surprised if the traffic later flattens.\n\nIndividual uniform keys show the same pattern. At width 1024 the five queried keys, with true counts between 26 and 46, are estimated between 72 and 242. Only the last key, estimated at 72 against a true 38, is within a factor of two. At width 4096 two queried keys are exact and a third is exact as well in the reported sample, while one key with true count 36 is still estimated at 113. That residual error is instructive. Even a comparatively wide table leaves some counters crowded by chance, and depth three cannot always find a clean row. Width reduces the typical burden; it does not abolish variance. Reporting only the mean would hide that stubborn cell, which is why exact counts accompany every estimate in Table 1.\n\nModerate skew, with exponent 0.8, separates heavy and light behaviour sharply. The heaviest key occurs 8614 times and is estimated at 8773 at width 1024, an overstatement of about two percent. The rank-10 key occurs 1386 times and is overestimated by about ten percent. By rank 100, with 206 true arrivals, the estimate is 295, roughly forty-three percent high. Rank 1000 occurs only 27 times but is estimated at 122, and rank 5000 occurs 13 times but is estimated at 30. Mean relative error over all keys is 4.311 at this width, worse than the uniform case, because the long tail contains many keys whose true counts are tiny beside the collision mass. Skew flatters the head and punishes the tail simultaneously.\n\nStrong skew, with exponent 1.2, makes the contrast extreme. The heaviest key occurs 42855 times, more than a fifth of the stream, and is estimated at 42899 at width 1024, an error near one tenth of one percent. Rank 10, with 2631 arrivals, is overestimated by about one percent, and rank 100, with 165 arrivals, by about nine percent. Yet rank 1000, with nine arrivals, is estimated at 29, more than triple its true count. Mean relative error rises to 6.818, the worst of the three regimes at this width. A dashboard sorted by estimated count would look reassuring at the top and misleading everywhere else. This finding directly contradicts the intuition that skewed data is simply easier for sketches. It is easier for the keys that need help least.\n\nDepth helps, but within clear limits. At width 1024 under moderate skew, moving from one row to three cuts mean relative error from 13.206 to 4.311, and moving to five rows cuts it further to 3.095. Under strong skew the same steps move the mean from 83.581 to 6.818 and then to 4.178. The first extra rows are valuable because a single row offers no escape from a heavy neighbour. By contrast, quadrupling width at depth three cuts the moderate-skew mean from 4.311 to 0.428 and the strong-skew mean from 6.818 to 0.567. Per counter spent, width is the stronger purchase once depth reaches three. A 1024 by 5 table uses 5120 counters and still leaves mean error above three under moderate skew, while a 4096 by 3 table uses 12288 counters and brings it below one half. The comparison is not equal-memory, but even allowing for that, the direction is unmistakable.\n\nThe mechanism behind these numbers is collision mass per counter. At width 256, two hundred thousand arrivals imply an average burden near 781 foreign counts per counter before the minimum is taken, matching the observed estimates in the hundreds for light keys. At width 4096 the average burden falls near 49, and the minimum over three rows often finds a counter well below that average. Depth samples the distribution of burdens; width shifts the distribution itself. That sentence summarises the whole experiment. Sampling more rows cannot beat a distribution centred far above the true count, whereas shifting the centre down makes even a modest sample likely to contain a clean counter. Sizing guidance that treats total counters as fungible misses this distinction.\n\nPractical sizing follows from the lightest frequency that must remain trustworthy. Suppose decisions depend on keys occurring at least one hundred times in a stream of two hundred thousand. At width 1024 under moderate skew, the rank-100 key is already overestimated by forty-three percent, so that width is too small. At width 4096 the same key is overestimated by about thirteen percent, which may or may not pass depending on the decision. Suppose instead that only keys above one thousand occurrences matter. Then width 1024 is ample in both skewed regimes, and width 256 is nearly adequate for the heaviest keys. The correct width is therefore a statement about the tail threshold, not about the sketch in isolation. Teams should write that threshold down before choosing parameters, because it determines the memory bill.\n\nMemory cost remains modest in absolute terms, which makes under-sizing hard to excuse. The widest table tested holds 12288 counters, about forty-nine kilobytes with four-byte counters. Even width 16384 at depth three would fit in roughly two hundred kilobytes. Where memory is genuinely scarce, as in switch hardware or per-flow line cards, the trade-off is real and variants such as Elastic Sketch earn their complexity [4]. In ordinary software monitoring, however, saving tens of kilobytes by accepting several-fold tail error is usually a false economy. The expensive resource is the wrong decision taken from a plausible-looking count. Sizing generously and validating against exact counts on a sampled substream is cheaper than debugging phantom rare keys.\n\nValidation deserves emphasis because sketch error is silent. The estimator always returns a confident integer, with no warning that a counter was crowded. A deployment check should therefore compare sketch estimates with exact counts for a sampled key set, stratified by frequency, before the sketch is trusted. Heavy keys passing the check prove almost nothing about light keys, as the strong-skew results show. The check should include keys near the lightest trustworthy threshold and keys below it, so the team sees where estimates stop meaning anything. If below-threshold keys are displayed at all, they should be labelled as upper bounds. That labelling is honest to the mathematics: the minimum counter is an upper bound first and an estimate second [1].\n\nSeveral alternative explanations were considered. Hash correlation could inflate error, but independent salted hashes rule that out here. A single unlucky seed could distort individual cells, yet the ordering of widths and depths repeats across three regimes and five configurations, which luck alone would not produce. The Zipf-like generator could exaggerate tail lightness, but that is precisely the regime where sketches are marketed for heavy-hitter workloads, so testing there is fair. Counter size, overflow and update cost do not affect accuracy in this setup. The remaining uncertainty is external validity: real traces have churn, bursts and correlated keys. Those features generally add collision structure rather than remove it, so the simulated errors should be read as optimistic.\n\nThe findings also clarify when not to use a plain sketch. If every key's relative error matters, including keys seen once or twice, no feasible width in this study achieves that under skew, and an exact structure or a sampled exact structure is the honest choice. If deletions or sliding windows are required, the plain sketch is the wrong tool without extension. If an adversary can choose keys after learning the hash functions, collisions can be forced and the benign sizing rule collapses [8]. If only heavy hitters matter, Space-Saving or HeavyKeeper may use memory better [5][6]. The plain Count-Min Sketch occupies the middle ground: cheap, simple, mergeable across shards, and accurate for frequencies well above the collision mass. Naming that middle ground precisely is the contribution of these measurements.\n\nMergeability is one operational virtue worth weighing against tail error. Sketches with identical parameters and hash functions can be added counter by counter, so sharded collectors can report partial tables that combine exactly into the table a single collector would have built. Exact per-key maps also merge, but at far greater communication cost. For distributed monitoring, that property often decides the design before accuracy is discussed. The sizing rule still applies after merging, because the relevant stream length is the merged total, not the per-shard total. A width chosen per shard and then merged across one hundred shards faces one hundred times the collision mass. Several production surprises follow exactly that arithmetic, and the present results give a way to predict them before deployment.\n\nThe depth results deserve a second look through the lens of equal memory. Consider three tables with roughly six thousand counters each: 2048 by 3, 1024 by 6 and 4096 by 1, the last included only as a limiting case. The present data predict that the widest table wins on mean relative error despite having no depth, because collision mass halves with each doubling of width. Depth protects against variance, and variance matters most for individual unlucky keys rather than for the mean. An operator who fears a single phantom alert may rationally prefer depth, while an operator who publishes average tail accuracy should prefer width. The choice is therefore partly about which failure mode hurts more. Stating that preference explicitly is better than copying parameters from a tutorial written for a different failure mode.\n\nWindow length is the hidden parameter behind every number in Table 1. Doubling the stream to four hundred thousand arrivals at fixed width roughly doubles collision mass, so a configuration that passed at the shorter window can fail at the longer one. Sliding-window deployments that quietly lengthen retention therefore degrade sketch accuracy without changing any sketch parameter. The remedy is to size width for the longest window whose estimates will be displayed, not for the window used during prototyping. Where windows vary, estimates should carry the window length beside them, and validation should run at the longest setting. This point generalises beyond sketches: any summary whose error scales with total mass must be sized for total mass at query time, not at design time.\n\nCost accounting should include update and query time as well as memory. Depth multiplies hash computations per arrival, so a five-row table costs roughly five hash evaluations for every event, while width costs almost nothing per event beyond cache pressure. At high arrival rates, depth is therefore the expensive knob in processor time, and width is the expensive knob only in memory footprint. The accuracy results align happily with that cost structure: the cheaper knob per event, width, is also the stronger accuracy knob. The exception is cache behaviour. A very wide table may miss cache on every update, whereas a narrower table stays resident. In that regime, measured latency can favour depth despite worse tail error. The trade-off should be measured on target hardware rather than assumed from counter counts alone."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study set out to measure how width, depth and skew jointly shape Count-Min Sketch error for heavy and light items, and the answer is that width dominates, depth insures, and skew splits the head from the tail. Across 200000 arrivals and 5000 keys, quadrupling width cut mean relative error far more than adding rows at fixed width. Heavy items were estimated within about one percent under strong skew even at width 1024, while light items at the same setting were overestimated several-fold. The objective of rank-stratified measurement was met by reporting exact counts beside estimates in uniform, moderately skewed and strongly skewed regimes. The method of fixed-seed simulation with independent hashes makes the comparison repeatable and the mechanism visible.\n\nThe conclusion for practice is a sizing rule rather than a universal parameter set. Start from the lightest frequency that must remain trustworthy. Estimate collision mass as stream length divided by width, and choose width so that mass sits well below that frequency. Then choose depth, typically three to five rows, as insurance against a heavy neighbour poisoning one counter. Validate against exact counts stratified by frequency, including keys below the trustworthy threshold, and label below-threshold outputs as upper bounds. If the lightest trustworthy frequency is close to one, or if deletions, windows or adversarial keys are in scope, choose a different structure instead of enlarging the sketch indefinitely.\n\nThe contribution is deliberately modest and therefore usable. It does not propose a new estimator; it quantifies the baseline that libraries ship, in the units operators actually read. Future work should repeat the rank-stratified protocol for conservative update, signed count sketches and heavy-light separated designs, so their tail behaviour can be compared on equal terms. Repeating the experiment on recorded traces with churn and bursts would test external validity. Until then, the safe summary stands: a Count-Min Sketch tells the truth about heavy keys long before it tells the truth about light ones, and width is the knob that moves that boundary.\n\nIn short, width before depth is the ordering that the evidence supports, and the lightest trustworthy frequency is the quantity that should drive both choices. Heavy and light items live under different error regimes inside the same table, and skew widens the gap between them. A sketch sized for heavy hitters will mislead about light items; a sketch sized for light items will be more than adequate for heavy ones. That asymmetry is the practical heart of the paper. It turns parameter selection from folklore into arithmetic: stream length, width, collision mass and threshold frequency. Teams that perform that arithmetic, validate by rank and label upper bounds honestly can use the plain Count-Min Sketch with confidence inside its limits, and can recognise the moment when a separated heavy-light design or an exact structure is the better tool."
+    }
+  ],
+  "slug": "count-min-sketch-width-depth-skew-light-item-error",
+  "tables": [
+    {
+      "caption": "Table 1. Count-Min Sketch mean relative error and selected rank estimates by skew regime, width and depth, 200000 arrivals over 5000 keys",
+      "rows": [
+        [
+          "Regime",
+          "Width",
+          "Depth",
+          "Mean relative error",
+          "Rank 1 estimate",
+          "Rank 100 estimate",
+          "Rank 1000 estimate"
+        ],
+        [
+          "Uniform",
+          "256",
+          "3",
+          "16.240",
+          "812",
+          "716",
+          "756"
+        ],
+        [
+          "Uniform",
+          "1024",
+          "3",
+          "3.143",
+          "204",
+          "242",
+          "112"
+        ],
+        [
+          "Uniform",
+          "4096",
+          "3",
+          "0.392",
+          "113",
+          "89",
+          "26"
+        ],
+        [
+          "Moderate skew 0.8",
+          "256",
+          "3",
+          "26.982",
+          "9290",
+          "523",
+          "482"
+        ],
+        [
+          "Moderate skew 0.8",
+          "1024",
+          "3",
+          "4.311",
+          "8773",
+          "295",
+          "122"
+        ],
+        [
+          "Moderate skew 0.8",
+          "4096",
+          "3",
+          "0.428",
+          "8680",
+          "232",
+          "27"
+        ],
+        [
+          "Strong skew 1.2",
+          "256",
+          "3",
+          "55.304",
+          "43046",
+          "218",
+          "141"
+        ],
+        [
+          "Strong skew 1.2",
+          "1024",
+          "3",
+          "6.818",
+          "42899",
+          "179",
+          "29"
+        ],
+        [
+          "Strong skew 1.2",
+          "4096",
+          "3",
+          "0.567",
+          "42876",
+          "169",
+          "9"
+        ],
+        [
+          "Moderate skew 0.8",
+          "1024",
+          "1",
+          "13.206",
+          "9108",
+          "306",
+          "414"
+        ],
+        [
+          "Moderate skew 0.8",
+          "1024",
+          "5",
+          "3.095",
+          "8773",
+          "295",
+          "76"
+        ]
+      ],
+      "source": "Author simulation, fixed seed 42, exact ground-truth counts"
+    }
+  ],
+  "title": "Width before depth: Count-Min Sketch error for heavy and light items under stream skew"
+}
