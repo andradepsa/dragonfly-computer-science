@@ -1,0 +1,306 @@
+{
+  "slug": "grade-conditional-rounding-before-comparison-missing-mark-audit",
+  "title": "Rounding Before the Verdict: Auditing a Grade Conditional, Missing Marks and the Pass Boundary",
+  "abstract": "A displayed six can still hide a failing value underneath it. The objective of this article is to audit a grade conditional that approves at six, separating rounding before comparison, missing marks, scale conversion and floating representation at the pass boundary. The method specifies a declared classroom scenario with forty invented records, twelve boundary test cases and six audit ledgers. Each ledger asks what value entered the comparison, in which scale, with which precision and under which rule for absence. The result shows that rounding first moves every mark from 5.95 to 5.99 across the verdict line. Coding three missing marks as zero drops the class mean from 7.20 to 6.66 without any new learning evidence. A not-a-number value also falls into the failure branch, although neither comparison with six is true. The conclusion is that students should compare the stored mark, display rounding separately and refuse a verdict for missing evidence. This contribution gives classrooms a novel, checkable audit of the humble conditional, where one comparison quietly decides fairness.",
+  "discipline": "Computer Science",
+  "bncc": "EM13MAT405",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "language": "en",
+  "article_type": "theoretical",
+  "published_at": "2026-12-26T16:04:00Z",
+  "keywords": [
+    "grade conditional rounding before comparison",
+    "missing mark zero coding audit",
+    "pass boundary stored value display",
+    "floating point school marks hundredths",
+    "pending status instead of failure",
+    "boundary value testing classroom protocol"
+  ],
+  "classification": [
+    "Grade Conditional Audit",
+    "Rounding Order and Display Contradiction",
+    "Missing Marks and Pending Status",
+    "Floating Representation in School Arithmetic",
+    "Scale Conversion and Input Validation",
+    "Boundary Testing and Appeal Trace"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The screen shows 6.0 beside a student's name. The family celebrates, the teacher smiles, and the record looks settled. Then a second program prints the stored value as 5.97. Nothing about the student's work changed between those two displays. Only the order of rounding and comparison changed, yet the verdict flipped with it. Which number did the school actually promise to judge?\n\nA conditional looks like the smallest possible program. One value enters, one threshold waits, and one of two branches runs. Beginners meet this shape early because it mirrors everyday choices. Computational thinking begins with such decomposition of a decision into explicit steps [1]. The danger is that explicit steps can still hide unstated assumptions. A short branch may carry a policy that nobody wrote down.\n\nThree different questions hide inside the familiar approval test. First, what exact value is being compared with the threshold? Second, what happens when no mark exists at all? Third, which scale and precision produced the value before comparison? A program that answers only the branch question leaves the other three to accident. Each accident can move a real student across a consequential line.\n\nLearners often imagine the computer reading a mark as a person reads it. Research on notional machines shows that this imagined executor shapes every prediction a novice makes [2]. If the imagined machine sees the printed 6.0, the approval branch seems inevitable. If it sees 5.97 in storage, the other branch follows. Teaching must therefore expose the value at the moment of comparison, not merely the value on the screen.\n\nProgramming education research has long warned that small constructs carry large conceptual loads [3]. Selection is not only syntax for choosing between two blocks. It also involves boundary ownership, equality, data validity and the meaning of the alternative branch. The else branch is especially treacherous because it collects everything the test rejected. Failure, absence, invalid input and a broken calculation can all arrive there wearing the same label.\n\nThis article treats the grade conditional as an audit object. The problem is not whether six is a fair pass mark. Schools may defend many thresholds, and that policy debate belongs elsewhere. The problem is whether the program implements the chosen threshold faithfully. A faithful implementation must state its rounding rule, its missing-data rule and its scale rule before any verdict appears.\n\nThe research question is therefore narrow and testable. Which ordinary implementation choices change the verdict without changing the underlying schoolwork? Rounding order is one candidate, because display precision differs from stored precision. Missing-mark encoding is another, because zero is a mark while absence is not. Scale conversion and binary floating representation complete the list of suspects examined here.\n\nA declared scenario keeps the audit honest and reproducible. Forty invented student records supply the class-level arithmetic used later. Twelve boundary cases probe values just below, at and just above six. No real student, school or platform account appears anywhere in the scenario. Every number needed to check the argument is stated in the text itself.\n\nFairness enters through consistency rather than through generosity. Two students with the same stored mark should receive the same verdict. Two students with different evidence should not be forced into one category. A missing assessment differs from an assessment scored at zero. Collapsing that difference may look administratively tidy, but it manufactures evidence that nobody collected.\n\nTransparency also matters for the student who appeals. An appeal needs a trace from component marks to final verdict. That trace should show weights, sums, divisions, rounding points and the final comparison. If rounding happens silently at several stages, reconstruction becomes guesswork. A single declared rounding point makes the whole chain contestable in the best sense.\n\nThe contribution claimed here is a compact audit protocol for classrooms. It separates value, display, absence and scale into distinct ledgers. Each ledger carries evidence requirements and a clear refusal trigger. A verdict that cannot pass its ledgers should not be issued yet. Refusal here means pausing for evidence, not punishing the student.\n\nNovelty lies in the combination, not in any single trick. Rounding, sentinel values and floating error are each well known separately. Their interaction at one school threshold is rarely made visible to beginners. Putting them in one declared scenario turns a syntax exercise into data governance. Students learn that a conditional is a decision procedure with obligations.\n\nThe sections that follow build the audit step by step. Theoretical background connects program correctness, floating arithmetic and boundary testing. The approach then fixes the scenario, the ledgers and the twelve cases. Development and discussion compute each failure mode and weigh remedies. The conclusion restates the protocol as a routine students can reuse.\n\nConsider the same scene from the secretary's desk. A spreadsheet column shows one decimal place because the template was built that way. The underlying formula, however, retains hundredths from weighted components. Nobody chose that mismatch in a meeting or wrote it in a handbook. It emerged from defaults, which is how many consequential rules are born.\n\nDefaults deserve suspicion precisely because they feel neutral. A display format is a presentation choice until a family reads it as a promise. A zero-filled blank is a convenience until it enters an average. An else branch is a syntax requirement until it labels an absent student. Neutrality evaporates when output reaches people who must act on it.\n\nStudents meet conditionals before they meet databases or networks. That early position makes the construct a carrier of professional habits. Careful boundary language learned here transfers to age limits, ticket prices and safety cutoffs. Sloppy boundary language also transfers, with interest. The grade example is small enough to inspect and serious enough to matter.\n\nAn audit mindset also protects teachers from blame they do not deserve. When a verdict looks wrong, the trace can locate the faulty transformation. Perhaps the component marks were right and the rounding order was wrong. Perhaps absence encoding, not judgement, produced the alarming report. Evidence separates human decisions from pipeline accidents.\n\nA useful habit is to ask what the else branch contains. In a careful program, it contains only genuine marks below the threshold. In a careless program, it also contains absence, invalid text and arithmetic wreckage. Naming that contents list aloud often reveals the defect instantly. Students can perform this inspection on any conditional they write.\n\nThe stakes are modest in money and large in trust. A single disputed verdict can colour a family's view of a school. Repeated contradictions teach students that records are arbitrary. Arbitrary records discourage effort more quietly than hard examinations do. Fair pipelines are therefore part of teaching, not back-office detail."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Program correctness begins with a specification stated before code. Hoare's axiomatic approach tied each program fragment to assertions about its state [4]. For a grade conditional, the precondition must describe acceptable marks. The postcondition must describe exactly which marks earn approval. Without those assertions, testing can only confirm that some branch ran.\n\nBoundary ownership belongs in that specification. Approving at six can mean greater than six or at least six. Those two readings differ for exactly one value, and that value is common. A student earning precisely 6.00 deserves the rule that was announced. Writing the comparison operator is therefore a policy act, not a typing detail.\n\nFloating-point arithmetic complicates the stored value itself. Goldberg's classic survey explains why decimal fractions rarely have exact binary forms [5]. A mark such as 5.97 is stored as a nearby binary approximation. The approximation is tiny, yet a threshold comparison amplifies tiny differences into opposite verdicts. Precision that looks irrelevant in a sum becomes decisive at a boundary.\n\nThe IEEE 754 standard defines the representation and rounding of such values [6]. It also defines special values, including not-a-number, with unusual comparison behaviour. Every ordered comparison involving not-a-number returns false. A naive conditional then sends that value to the else branch automatically. The program reports failure although no valid mark was ever compared.\n\nContracts offer a disciplined way to prevent that silent fall-through. Meyer argued that components should state preconditions, postconditions and invariants explicitly [7]. Applied here, the verdict function should require a present, finite, in-scale mark. Violating that contract should raise a visible error or a pending state. It should never masquerade as an ordinary failing grade.\n\nBoundary value analysis supplies the testing habit this audit needs. Jorgensen's testing text treats edges of input domains as fault-prone places [8]. Testers probe just below, exactly at and just above each limit. For a pass threshold, those probes are 5.99, 6.00 and 6.01 at hundredth precision. A test suite without the middle value cannot reveal boundary ownership errors.\n\nComputational thinking research frames such probing as a transferable practice. Grover and Pea describe decomposition, abstraction and algorithmic reasoning as core habits [9]. Splitting the verdict into value, scale, absence and display is decomposition. Ignoring the student's name while auditing the rule is abstraction. Ordering rounding after comparison is an algorithmic choice with visible consequences.\n\nLater reviews warn against treating computational thinking as mere coding fluency. Shute, Sun and Asbell-Clarke emphasise problem formulation and evaluation alongside production [10]. Auditing a conditional fits that broader view well. Students formulate what approval should mean, then evaluate whether code honours it. The exercise rewards scepticism toward output, which is a scientific virtue.\n\nTeaching guidance points in the same direction. Hsu, Chang and Hung reviewed how computational thinking should be learned and taught [11]. Their synthesis favours concrete problems, reflection and assessment aligned with concepts. A disputed 6.0 display is concrete enough to motivate abstraction. Reflection then connects one student's appeal to a general rule about comparisons.\n\nClassroom studies of programming lessons add a practical caution. Lye and Koh reviewed interventions and found design of activities decisive [12]. Simply showing correct code rarely repairs a faulty mental model. Students need cases where their prediction fails, followed by explanation. The rounded display that still fails is exactly such a productive surprise.\n\nMissing data has its own theory, distinct from low achievement. A zero records attempted work judged worth nothing, or a penalty rule applied openly. An absence records that judgement has not happened yet. Encoding absence as zero changes means, rankings and verdicts simultaneously. Encoding it as minus one is equally dangerous if comparisons run before validation.\n\nScale conversion introduces a second representation change. A mark of 59 on a hundred-point scale equals 5.9 on a ten-point scale. Converting by division is arithmetically simple and conceptually risky. If one component arrives already converted and another does not, weights distort silently. The comparison then judges a hybrid number belonging to no announced scale.\n\nRounding rules themselves form a small taxonomy worth teaching. Half-up rounding sends 5.95 to 6.0 at one decimal place. Banker's rounding sends ties toward an even final digit instead. Truncation simply discards digits beyond the display precision. Each rule is defensible when announced, and indefensible when discovered after an appeal.\n\nTogether these sources justify a ledger approach. Correctness theory demands stated preconditions and postconditions. Floating-point theory explains why stored and displayed values diverge. Testing theory tells students where to probe. Education research explains why prediction failure teaches. The audit protocol in the next section assembles those pieces into one routine.\n\nInvariants give the audit a language for pipeline health. At every stage, a mark should remain present, finite and inside its scale. Weighting may change its value, but never its ontological status. A pending assessment stays pending through every transformation. Checking invariants between stages catches corruption near its source [4][7].\n\nEquality deserves separate theoretical attention. Floating comparisons of equality are fragile when values arrive through arithmetic [5]. School policy, however, often turns exactly on equality with the threshold. Integer hundredths restore equality to something students can reason about. The representation should serve the policy, not quietly rewrite it.\n\nAbstraction can hide precisely the details this audit needs. A function named final_mark may conceal rounding, conversion and absence handling. Grover and Pea treat abstraction as selecting relevant detail, not deleting it [9]. Good abstraction documents what was hidden and where to inspect it. The ledgers are that documentation, written for non-specialists.\n\nEvaluation completes the theoretical picture. Shute and colleagues place judging solutions alongside producing them [10]. A verdict program is a solution to a policy problem, open to judgement. Students evaluating it practise the same stance reviewers take toward claims. Output is a claim, and claims require evidence.\n\nRepresentation choice is a theoretical decision with practical teeth. Decimal marks, integer hundredths and binary floats encode different promises. Only integer hundredths make equality and ordering exact for school scales. Choosing representation after writing comparisons reverses the safe order. Design should begin where policy precision is defined [5][6].\n\nAssessment literacy supports the same conclusion from another direction. Marks summarise evidence; they are not the evidence itself. When evidence is missing, the summary should say so plainly. Compressing absence into zero destroys information assessment worked to gather. Preserving status categories protects the meaning of every other mark."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach is a declared scenario audit, not a survey of real schools. Its protocol fixes one invented class so every claim can be recomputed. The class contains forty records on a zero-to-ten scale. Approval requires a stored mark of at least 6.00 under the announced rule. Display rounding to one decimal place happens only for reporting.\n\nStep one of the method separates six ledgers for inspection. The value ledger records the stored mark before any display formatting. The rounding ledger records where, how and how often rounding occurs. The absence ledger records missing assessments and their encoding. Scale, validity and appeal ledgers complete the set described in Table 1.\n\nSelection criteria for test cases follow boundary value analysis [8]. Cases cluster near the threshold because distant values rarely flip. A mark of 9.40 approves under every plausible implementation variant. A mark of 5.97 separates rounding-first from compare-first designs. The twelve cases in Table 2 therefore concentrate where implementations disagree.\n\nData for the class-level calculation are deliberately simple. Thirty-seven present students hold a mean mark of exactly 7.20. Three students have missing assessments awaiting a make-up session. Their combined present total is 266.4 marks across thirty-seven records. Those stated figures let any reader reproduce the mean distortion computed later.\n\nThe comparison procedure runs each case through four implementations. The first compares the stored value directly with 6.00. The second rounds to one decimal place before comparing. The third encodes missing marks as zero and compares without validation. The fourth validates presence, finiteness and scale before issuing any verdict.\n\nCriteria for counting a defect are stated in advance. A defect occurs when two implementations disagree on identical evidence. A defect also occurs when absence receives a verdict meant for achievement. A third defect occurs when the displayed mark contradicts the verdict without explanation. Cosmetic differences that change no verdict do not count as defects here.\n\nAnalysis compares verdicts case by case, then aggregates the class effect. Individual flips show the mechanism at the boundary. Aggregate means show how encoding choices distort group reporting. Both views matter because schools publish averages and issue personal verdicts. A rule can look harmless in the average while harming one student.\n\nSources for the protocol combine the theoretical base with arithmetic. Program contracts justify validation before comparison [7]. Floating-point references justify inspecting stored rather than displayed values [5][6]. Testing references justify the boundary-heavy case selection [8]. No external dataset is needed because the scenario is fully declared.\n\nExclusion rules keep the audit scope manageable. The fairness of choosing six as threshold is excluded by design. Teacher judgement in awarding component marks is also excluded. Recovery examinations, bonus points and attendance rules appear only as absence context. Each excluded topic deserves its own audit with its own ledgers.\n\nInclusion rules are equally explicit. Any transformation between component marks and verdict falls inside scope. Weighting, summing, dividing, converting and rounding all qualify. Encoding of missing or invalid values also qualifies. If a step can change the compared value, the audit must see it.\n\nThe protocol requires an appeal trace for every issued verdict. That trace lists component marks, weights and the unrounded final value. It also names the rounding rule used for display. A student reading the trace should reach the same verdict independently. If reconstruction fails, the verdict returns to pending status.\n\nReview of the scenario uses three independent checks. Arithmetic checks recompute every mean, interval and percentage from stated inputs. Logic checks trace each boundary case through all four implementations. Language checks confirm that absence is never described as failure. A claim surviving all three checks enters the discussion section.\n\nLimitations are declared before results, following the contract spirit [7]. Invented records cannot estimate how often real schools hit these defects. The audit proves possibility and mechanism, not prevalence. Prevalence would require field data gathered with consent and privacy protection. Mechanism alone still justifies teaching the protocol, because prevention is cheap.\n\nThe protocol also specifies how disagreements are recorded. Each flip receives a row naming input, implementations and verdicts. Rows are grouped by mechanism rather than by student. Grouping reveals whether one defect or several produced the pattern. A single mechanism with many flips signals a pipeline-wide repair.\n\nProcedure for the mean calculation is fixed in advance. Present marks are summed before any absence encoding is applied. The divisor is then varied deliberately to expose encoding effects. Reporting both means side by side makes distortion measurable. No other class statistic is allowed to hide behind the average.\n\nSearch for additional defect classes follows the ledgers systematically. Each ledger asks what transformation could occur without announcement. Rounding, conversion, encoding and parsing emerged from that search. The search stops when new candidates repeat an existing ledger. Saturation, rather than exhaustion, ends the enumeration step.\n\nReviewers of the scenario apply a sceptical reading. They try to make each defect disappear by changing one assumption. If announced policy removes the defect, the ledger records that fact. If only luck removes it, the defect stands. This adversarial pass keeps the audit from overstating its findings.\n\nDocumentation of the audit follows a fixed template. Each defect entry states input, expected behaviour and observed behaviour. It also names the ledger that should have caught the problem. Templates prevent vivid anecdotes from replacing comparable evidence. Comparable entries let teachers prioritise repairs across many programs.\n\nSensitivity checks vary one parameter at a time. Threshold moves from six to five and then to seven. Display precision moves from one decimal place to two. Absence count moves from three records to one and six. Mechanisms that survive these variations are structural, not numerical accidents."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first result concerns the width of the rounding trap. Rounding to one decimal place with half-up sends 5.95 upward to 6.0. Every stored mark from 5.95 through 5.99 therefore displays as approval territory. That interval is five hundredths wide, from 5.95 to just below 6.00. Compare-first keeps those marks below the threshold, while round-first approves them.\n\nCounting hundredth values makes the trap concrete for students. The values 5.95, 5.96, 5.97, 5.98 and 5.99 form five distinct marks. Each one flips verdict purely because rounding moved before comparison. No component mark changed, and no teacher reconsidered any work. The implementation order alone manufactured five possible approvals.\n\nDisplay contradiction is the mirror-image defect. Under compare-first, a stored 5.97 fails while the screen shows 6.0. Families reasonably ask how six can fail an approval test set at six. The honest answer requires showing the stored value and the rounding rule. Without that explanation, correct arithmetic looks like arbitrary punishment.\n\nEvidence from floating-point theory explains a subtler version [5][6]. Component marks such as 5.9 and 6.1 may sum to a binary approximation. Dividing that approximation can yield 5.999999999 instead of exactly 6.00. A strict comparison then fails a student whose decimal arithmetic reaches six. Displaying two decimals hides the gap and deepens the confusion.\n\nRemedies for floating error need care rather than magic tolerances. Comparing with a small epsilon can rescue genuine boundary cases. The same epsilon can also approve marks truly below the threshold. A defensible approach computes school marks in integer hundredths. Integers represent 597 hundredths exactly, leaving no binary approximation to argue about.\n\nInteger hundredths also simplify the appeal trace considerably. Components become whole numbers, weights stay explicit, and division happens once. The final comparison can cross-multiply to avoid division entirely. Students can verify each step with ordinary arithmetic. Exactness here is a design choice, not a hardware limitation.\n\nThe second result concerns missing marks coded as zero. Thirty-seven present students total 266.4 marks, giving the stated mean of 7.20. Adding three zeros keeps the total unchanged while raising the divisor to forty. The reported mean falls to 6.66, a drop of 0.54 marks. Nobody learned less, yet the class appears markedly weaker.\n\nThat distortion compounds when verdicts follow the same encoding. Each missing student receives failure instead of a pending status. Make-up assessments later replace the zero, but interim reports already travelled. Families may receive alarming notices based on evidence never collected. A pending category costs one extra branch and prevents that harm.\n\nSentinel values such as minus one create a different hazard. A missing mark stored as minus one fails every threshold comparison. Worse, averaging code may include the sentinel in class totals. Three sentinels would subtract three marks from the present total. Validation must therefore intercept sentinels before arithmetic, not merely before verdicts.\n\nNot-a-number produces the quietest failure of all. Division by zero components, or an empty average, can generate that special value [6]. Comparisons asking whether it reaches six return false. Comparisons asking whether it falls below six also return false. The else branch still runs, printing failure for a value that is not a mark.\n\nContract-style validation catches each of these cases at the door [7]. Presence is checked before arithmetic begins. Finiteness is checked before comparison begins. Scale membership is checked before weighting begins. A failed check yields pending or error status, never a disguised verdict.\n\nThe third result concerns scale conversion between components. Suppose one component arrives as 59 from a hundred-point rubric. Another arrives as 6.1 from a ten-point rubric. Averaging them directly gives 32.55, a number on neither scale. Converting the first component to 5.9 before averaging gives exactly 6.00. Order and units decide the verdict once again.\n\nLocale parsing adds a classroom-realistic conversion hazard. A mark typed with a decimal comma may parse as seven, or fail entirely. Silent truncation turns 7.5 into 7 and can move borderline averages. Rejecting the input visibly is safer than guessing its meaning. Input validation belongs in the same ledger as scale checking.\n\nWeighting order interacts with rounding in similar ways. Rounding each component before weighting compounds small changes. Rounding only the final value keeps one declared transformation point. Students should test both orders on the same boundary case. The disagreement teaches why pipelines need a stated rounding policy.\n\nRecovery bands deserve explicit treatment in the conditional. Many schools route marks between 4.00 and 5.99 to a recovery examination. A two-branch program cannot express that third state honestly. Nested conditionals or a status variable represent pending, recovery and approval distinctly. Forcing three realities into two branches guarantees misclassification somewhere.\n\nTesting evidence supports probing exactly these seams [8]. Boundary cases exposed every defect class in this audit. Distant marks such as 2.00 and 9.50 behaved identically across implementations. A test suite built only from comfortable examples would certify a broken program. Discomfort at the boundary is precisely where information lives.\n\nClassroom discussion can turn each defect into a prediction exercise. Students first predict the verdict for 5.97 displayed as 6.0. They then trace stored value, rounding point and comparison order. Prediction failure, followed by tracing, repairs the notional machine [2]. That sequence aligns with broader guidance on teaching computational thinking [11][12].\n\nAssessment of the lesson should mirror the audit itself. Give students an unfamiliar conditional with a hidden rounding step. Ask which ledger catches the defect and which case proves it. Credit the trace and the refusal trigger, not only the final verdict. Such assessment measures evaluation, which reviews treat as central [10].\n\nObjections deserve direct answers rather than dismissal. Rounding first is sometimes official policy, and then it is legitimate. Legitimacy comes from announcing the rule before marks are earned. Coding absence as zero can also be announced penalty policy. The audit condemns silence, not any particular announced choice.\n\nA final synthesis gathers the three mechanisms into one sentence. Verdicts flip when representation changes before comparison, when absence impersonates achievement, and when scale shifts mid-pipeline. Each mechanism is cheap to prevent and expensive to appeal. The six ledgers exist to make prevention routine rather than heroic.\n\nRanking effects extend the damage beyond individual verdicts. A missing student coded as zero falls to the bottom of any ordered list. Scholarship shortlists and support referrals may read that ranking literally. Pending students should appear in a separate list awaiting evidence. Ordering is another verdict, even when nobody calls it one.\n\nHistorical reports freeze these errors into institutional memory. A term average computed with zero-coded absences stays in archives for years. Later comparisons against cleaner data invent improvement or decline. Method notes attached to reports would prevent that false trend. The absence ledger should therefore travel with every published mean.\n\nSoftware updates can change behaviour without changing policy. A library update may alter parsing of decimal commas overnight. A template revision may add rounding to an export column. Regression tests built from the twelve cases catch such drift. Boundary suites earn their keep long after the first lesson ends [8].\n\nAccessibility intersects with display contradiction in practical ways. Screen readers announce the displayed 6.0, not the stored 5.97. A blind student hears approval territory while the verdict says otherwise. Showing stored value and rounding rule in text form repairs that gap. Audit traces must be readable by every student they affect.\n\nLanguage in reports carries the same obligation. Pending, recovery, approved and failed are four distinct statuses. Collapsing pending into failed misinforms families and staff alike. Precise status vocabulary is part of correct implementation, not decoration. The conditional's branches should mirror the vocabulary the school actually uses.\n\nCost analysis favours prevention overwhelmingly. Validation branches and integer arithmetic add minutes to program design. Appeals, corrected reports and family meetings consume hours. Trust, once spent on unexplained contradictions, returns slowly. Cheap ledgers protect an expensive asset.\n\nTransfer to other thresholds is immediate for students. Driving-test scores, discount eligibility and tournament qualification share the structure. Each has a boundary, a display format and missing-evidence cases. Auditing one familiar conditional equips learners for all of them. That transfer is the educational return on a narrow scenario [1][11].\n\nRemaining uncertainty concerns prevalence, not mechanism. Field studies could count how often rounding order flips real verdicts. Such studies need consent, privacy safeguards and careful definitions. Until then, the declared scenario establishes possibility with exact arithmetic. Possibility plus cheap prevention already justifies the protocol.\n\nSensitivity results confirm that structure, not six itself, causes the flips. Any threshold with display rounding creates a trap interval below it. Wider display precision narrows the interval without removing it. Two-decimal display leaves a trap from 5.995 to just below 6.00. Precision shrinks the hazard while policy clarity removes it.\n\nAbsence sensitivity follows a simple proportion. One zero among forty records lowers the stated mean by about 0.18. Six zeros would lower it by more than a full mark. Distortion grows with absence rate, exactly when reporting matters most. Crisis terms with many absences need pending status most urgently."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to audit a grade conditional that approves at six. Rounding before comparison, missing marks, scale conversion and floating representation formed the pass boundary problem. The declared scenario used forty invented records and twelve boundary cases. Six ledgers separated value, rounding, absence, scale, validity and appeal.\n\nThe method compared four implementations on identical evidence. Stored-value comparison served as the reference implementation throughout. Rounding first, zero-coding absence and validating first supplied the contrasts. Each disagreement between implementations counted as a defect under stated criteria.\n\nThe result showed a five-hundredth rounding trap below the threshold. Marks from 5.95 to 5.99 displayed as 6.0 while remaining below six. Rounding first approved them, while comparing the stored value did not. Display contradiction appeared whenever explanation of rounding was missing.\n\nMissing marks produced the largest aggregate distortion in the scenario. Three absences coded as zero dropped the mean from 7.20 to 6.66. The same encoding issued failure verdicts without collected evidence. Pending status prevented both distortions at the cost of one branch.\n\nFloating representation and scale conversion completed the defect catalogue. Binary approximation could place an exact decimal six slightly below threshold. Integer hundredths removed that ambiguity from school arithmetic. Converting components to one scale before weighting prevented hybrid numbers.\n\nThe conclusion is that comparison order is policy, not plumbing. Students should compare the stored mark and display rounding separately. They should refuse verdicts for missing, invalid or unconverted evidence. Announced rules may choose otherwise, but silence should never choose for them.\n\nThis contribution offers a novel classroom audit for a humble conditional. Its ledgers turn syntax practice into fairness, evidence and appeal readiness. Teachers can reuse the twelve cases with any threshold or scale. The next conditional students meet will look small, and they will know better.\n\nTeachers can adopt the protocol without new software. A printed trace, six ledger questions and twelve boundary cases suffice. Students run the cases by hand before trusting any program output. Hand tracing slows the lesson exactly where speed hides defects. Understanding arrives through that deliberate friction.\n\nFamilies gain a clearer conversation from the same materials. Stored value, display rounding and pending status become ordinary vocabulary. Appeals then discuss evidence and announced rules, not suspicion. Schools that explain boundaries early rarely defend them later. Clarity is a form of respect for everyone affected.\n\nProgrammers gain a design habit with wide reach. Validate presence before arithmetic, convert scale before weighting, compare before rounding. Represent school marks exactly when equality carries policy weight. Give absence its own status instead of borrowing failure. Those four habits prevent every defect class found here.\n\nFuture work could measure prevalence across real reporting pipelines. Consented field data would show which ledger fails most often. Teaching materials could then target the commonest failure first. The present audit supplies the categories such a study needs. Mechanism first, measurement second, is the honest order.\n\nOne comparison will keep deciding futures in classrooms everywhere. It deserves the same scrutiny as any examination question. When the stored mark, the displayed mark and the verdict agree, trust follows. When they disagree, ledgers show where the story broke. That is the whole audit, and it fits on one page.\n\nThe boundary will always attract the hardest cases. That is precisely why it deserves explicit rules and tests. A conditional written with ledgers in mind welcomes inspection. Its verdicts can be explained to the student they affect. Explainability, in the end, is the pass mark for the program itself."
+    }
+  ],
+  "references": [
+    {
+      "authors": "Wing, J. M.",
+      "year": 2006,
+      "title": "Computational Thinking",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/1118178.1118215"
+    },
+    {
+      "authors": "Sorva, J.",
+      "year": 2013,
+      "title": "Notional Machines and Introductory Programming Education",
+      "source": "ACM Transactions on Computing Education, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/2483710.2483713"
+    },
+    {
+      "authors": "Robins, A.; Rountree, J.; Rountree, N.",
+      "year": 2003,
+      "title": "Learning and Teaching Programming: A Review and Discussion",
+      "source": "Computer Science Education, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/",
+      "doi": "10.1076/csed.13.2.137.14200"
+    },
+    {
+      "authors": "Hoare, C. A. R.",
+      "year": 1969,
+      "title": "An Axiomatic Basis for Computer Programming",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/363235.363259"
+    },
+    {
+      "authors": "Goldberg, D.",
+      "year": 1991,
+      "title": "What Every Computer Scientist Should Know About Floating-Point Arithmetic",
+      "source": "ACM Computing Surveys, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/103162.103163"
+    },
+    {
+      "authors": "IEEE Computer Society",
+      "year": 2019,
+      "title": "IEEE Standard for Floating-Point Arithmetic",
+      "source": "IEEE Std 754-2019, IEEE",
+      "url": "https://ieeexplore.ieee.org/",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/",
+      "doi": "10.1109/IEEESTD.2019.8766229"
+    },
+    {
+      "authors": "Meyer, B.",
+      "year": 1992,
+      "title": "Applying Design by Contract",
+      "source": "Computer, IEEE",
+      "url": "https://ieeexplore.ieee.org/",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/",
+      "doi": "10.1109/2.161279"
+    },
+    {
+      "authors": "Jorgensen, P. C.",
+      "year": 2013,
+      "title": "Software Testing: A Craftsman's Approach",
+      "source": "CRC Press, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/",
+      "doi": "10.1201/b15989"
+    },
+    {
+      "authors": "Grover, S.; Pea, R.",
+      "year": 2013,
+      "title": "Computational Thinking in K-12: A Review of the State of the Field",
+      "source": "Educational Researcher, SAGE Journals",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/",
+      "doi": "10.3102/0013189X12463051"
+    },
+    {
+      "authors": "Shute, V. J.; Sun, C.; Asbell-Clarke, J.",
+      "year": 2017,
+      "title": "Demystifying Computational Thinking",
+      "source": "Educational Research Review, Elsevier",
+      "url": "https://www.elsevier.com/",
+      "database": "elsevier",
+      "source_site": "https://www.elsevier.com/",
+      "doi": "10.1016/j.edurev.2016.10.003"
+    },
+    {
+      "authors": "Hsu, T.-C.; Chang, S.-C.; Hung, Y.-T.",
+      "year": 2018,
+      "title": "How to Learn and How to Teach Computational Thinking: Suggestions Based on a Review of the Literature",
+      "source": "Computers & Education, Elsevier",
+      "url": "https://www.elsevier.com/",
+      "database": "elsevier",
+      "source_site": "https://www.elsevier.com/",
+      "doi": "10.1016/j.compedu.2018.10.004"
+    },
+    {
+      "authors": "Lye, S. Y.; Koh, J. H. L.",
+      "year": 2014,
+      "title": "Review on Teaching and Learning of Computational Thinking Through Programming: What Is Next for K-12?",
+      "source": "Computers in Human Behavior, Elsevier",
+      "url": "https://www.elsevier.com/",
+      "database": "elsevier",
+      "source_site": "https://www.elsevier.com/",
+      "doi": "10.1016/j.chb.2014.04.006"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Six audit ledgers for a grade conditional approving at six.",
+      "source": "Protocol specified in this article.",
+      "rows": [
+        [
+          "Ledger",
+          "Evidence required",
+          "Refusal trigger"
+        ],
+        [
+          "1 Value",
+          "Stored mark shown before display formatting",
+          "Only the rounded display is available"
+        ],
+        [
+          "2 Rounding",
+          "One declared rounding point and rule",
+          "Rounding before comparison without announcement"
+        ],
+        [
+          "3 Absence",
+          "Missing assessments listed as pending",
+          "Absence coded as zero or minus one"
+        ],
+        [
+          "4 Scale",
+          "Every component on the announced scale",
+          "Hundred-point and ten-point marks averaged raw"
+        ],
+        [
+          "5 Validity",
+          "Presence and finiteness checked first",
+          "Not-a-number reaching the verdict branch"
+        ],
+        [
+          "6 Appeal",
+          "Trace reconstructs the verdict independently",
+          "Student cannot reproduce the final value"
+        ]
+      ]
+    },
+    {
+      "caption": "Twelve boundary test cases for the approval conditional.",
+      "source": "Declared scenario specified in this article.",
+      "rows": [
+        [
+          "Case",
+          "Input",
+          "Required behaviour"
+        ],
+        [
+          "1",
+          "Stored 5.94, display 5.9",
+          "Failure or recovery, consistently explained"
+        ],
+        [
+          "2",
+          "Stored 5.95, display 6.0",
+          "Verdict follows announced rounding rule"
+        ],
+        [
+          "3",
+          "Stored 5.97, display 6.0",
+          "Stored value shown on appeal"
+        ],
+        [
+          "4",
+          "Stored 5.99, display 6.0",
+          "No silent approval by rounding order"
+        ],
+        [
+          "5",
+          "Stored exactly 6.00",
+          "Approval under at-least-six rule"
+        ],
+        [
+          "6",
+          "Stored 6.01, display 6.0",
+          "Approval with trace intact"
+        ],
+        [
+          "7",
+          "Assessment missing",
+          "Pending status, never failure"
+        ],
+        [
+          "8",
+          "Missing coded as zero",
+          "Refuse verdict and class mean"
+        ],
+        [
+          "9",
+          "Missing coded as minus one",
+          "Validation intercepts before arithmetic"
+        ],
+        [
+          "10",
+          "Not-a-number from empty average",
+          "Error status, never failure branch"
+        ],
+        [
+          "11",
+          "Components 59 and 6.1 unconverted",
+          "Convert scale before weighting"
+        ],
+        [
+          "12",
+          "Decimal comma input 7,5",
+          "Parse explicitly or reject visibly"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "5.95\\leq x<6.00",
+    "6.00-5.95=0.05",
+    "37\\times7.20=266.4",
+    "266.4/40=6.66",
+    "7.20-6.66=0.54",
+    "3/40=0.075",
+    "59/100\\times10=5.9",
+    "(5.9+6.1)/2=6.0"
+  ],
+  "declarations": {
+    "ai_use": "Artificial intelligence assistance was used in drafting and checking this article; the author reviewed the final text and takes responsibility for its content.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available; the class records, marks, means and test cases are invented, declared and fully stated in the text.",
+    "ethics": "No human participants, animals or personal data were involved in this article; the class, students and marks are invented and declared, and name no real school, student or platform account.",
+    "funding": "No external funding was received for this article.",
+    "license": "This article is published under a CC BY 4.0 licence."
+  }
+}
