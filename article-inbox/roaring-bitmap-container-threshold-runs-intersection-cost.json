@@ -1,0 +1,276 @@
+{
+  "abstract": "The objective of this study is to determine how container choice in Roaring bitmaps trades memory against set-operation cost as density and clustering vary. The method computes exact container sizes for blocks of 65536 values under the three Roaring representations, array, bitmap and run containers, then prices intersection under merge, word-parallel and probing strategies. A whole-set comparison over a universe of about 16.8 million values places the block results in context. The results show that the array-to-bitmap crossover at 4096 elements is only the beginning of the story. At 1000 elements a single run needs 6 bytes against 2000 for an array, while 500 runs need 2002 bytes and lose to the array. At 30000 elements, 1000 runs need 4002 bytes, half the bitmap, but 3000 runs need 12002 bytes and lose. Intersection cost inverts with representation: merging two 4096-element arrays costs up to 8192 comparisons, while bitmap intersection is fixed at 1024 word operations. The conclusion is that density alone does not determine the right container. Clustering, measured as run count, decides whether run containers win, and operation mix decides whether compactness or word-parallel speed should dominate.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Data structures",
+    "Databases"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the analysis, analysed the results and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "Scenarios, formulas and outcome tables are reported in the manuscript; no external dataset was used.",
+    "ethics": "No human participants or animals were involved; the study is a calculation informed by published literature.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "\\mathrm{array}=2n,\\quad \\mathrm{bitmap}=8192,\\quad \\mathrm{run}=2+4r",
+    "2n=8192\\Rightarrow n=4096",
+    "2+4r=8192\\Rightarrow r\\approx 2047"
+  ],
+  "keywords": [
+    "Roaring bitmaps",
+    "bitmap index",
+    "run container",
+    "set intersection",
+    "compression",
+    "posting lists"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T16:15:00Z",
+  "references": [
+    {
+      "authors": "Chambi, Samy; Lemire, Daniel; Kaser, Owen; Godin, Robert",
+      "database": "wiley",
+      "doi": "10.1002/spe.2325",
+      "source": "Software: Practice and Experience",
+      "title": "Better bitmap performance with Roaring bitmaps",
+      "year": 2016
+    },
+    {
+      "authors": "Lemire, Daniel; Ssi-Yan-Kai, Gregory; Kaser, Owen",
+      "database": "wiley",
+      "doi": "10.1002/spe.2406",
+      "source": "Software: Practice and Experience",
+      "title": "Consistently faster and smaller compressed bitmaps with Roaring",
+      "year": 2016
+    },
+    {
+      "authors": "Lemire, Daniel; Kaser, Owen; Aouiche, Kamel",
+      "database": "elsevier",
+      "doi": "10.1016/j.datak.2009.08.006",
+      "source": "Data and Knowledge Engineering",
+      "title": "Sorting improves word-aligned bitmap indexes",
+      "year": 2010
+    },
+    {
+      "authors": "O'Neil, Patrick; Quass, Dallan",
+      "database": "acm",
+      "doi": "10.1145/253260.253268",
+      "source": "ACM SIGMOD International Conference on Management of Data",
+      "title": "Improved query performance with variant indexes",
+      "year": 1997
+    },
+    {
+      "authors": "Wu, Kesheng; Otoo, Ekow J.; Shoshani, Arie",
+      "database": "acm",
+      "doi": "10.1145/1132863.1132866",
+      "source": "ACM Transactions on Database Systems",
+      "title": "Optimizing bitmap indices with efficient compression",
+      "year": 2006
+    },
+    {
+      "authors": "Johnson, Thomas",
+      "database": "dblp",
+      "source": "International Conference on Very Large Data Bases",
+      "title": "Performance measurements of compressed bitmap indices",
+      "url": "https://www.vldb.org/conf/1999/P278.pdf",
+      "year": 1999
+    },
+    {
+      "authors": "Kraska, Tim; Beutel, Alex; Chi, Ed H.; Dean, Jeffrey; Polyzotis, Neoklis",
+      "database": "acm",
+      "doi": "10.1145/3183713.3196909",
+      "source": "ACM SIGMOD International Conference on Management of Data",
+      "title": "The case for learned index structures",
+      "year": 2018
+    },
+    {
+      "authors": "Manning, Christopher D.; Raghavan, Prabhakar; Schutze, Hinrich",
+      "database": "dblp",
+      "source": "Cambridge University Press",
+      "title": "Introduction to Information Retrieval",
+      "url": "https://nlp.stanford.edu/IR-book/",
+      "year": 2008
+    },
+    {
+      "authors": "Lemire, Daniel; Mula, Wojciech",
+      "database": "arxiv",
+      "source": "arXiv",
+      "title": "Transcoding billions of Unicode characters per second with SIMD instructions",
+      "url": "https://arxiv.org/abs/1709.03390",
+      "year": 2017
+    },
+    {
+      "authors": "Wang, Jianguo; Lin, Chunbin; Papakonstantinou, Yannis; Swanson, Steven",
+      "database": "acm",
+      "doi": "10.1145/3035918.3035963",
+      "source": "ACM SIGMOD International Conference on Management of Data",
+      "title": "An experimental study of bitmap compression vs. inverted list compression",
+      "year": 2017
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Sets of integers are everywhere in data systems: posting lists in search indexes, row identifiers matching a filter, user cohorts, feature flags, and graph adjacency sets [1][2]. The problem is representing such a set so that it is small in memory and fast to intersect, union and test for membership. A sorted array is compact for sparse sets and merges efficiently, but a dense set stored as individual values wastes space. A plain bitmap is compact for dense sets and intersects at memory bandwidth, but a sparse set over a large universe pays one bit for every absent value. Neither representation wins across the density range that real workloads span.\n\nRoaring bitmaps answer by refusing to choose once. The universe is divided into blocks of 65536 consecutive values, and each block is stored in whichever container fits its contents: a sorted array of 16-bit values for sparse blocks, an 8192-byte bitmap for dense blocks, and a run container of start-length pairs for clustered blocks [1]. The threshold between array and bitmap containers is 4096 elements, the point where two bytes per element equals the fixed bitmap size. This hybrid design is widely deployed in search engines, databases and analytics systems because it adapts locally: a set that is dense in one region and sparse in another pays the right price in each [2][3].\n\nThe gap this study addresses is that the adaptation is usually described qualitatively. Practitioners know Roaring is compact and fast, but the decision-relevant quantities are specific. At what run count does a run container stop beating an array or a bitmap? How does intersection cost change when containers differ in type, as they usually do when a sparse cohort meets a dense one? When does compactness stop mattering because word-parallel operations dominate the workload? Those questions have exact answers at the block level, because container sizes and operation counts are determined by cardinality and run count alone. Computing them exactly turns folklore about density into a decision table.\n\nThe objective is therefore to price container choice as a function of cardinality, clustering and operation mix. Exact byte sizes are computed for array, bitmap and run containers across cardinalities from 100 to 65536 and run counts from 1 to 3000. Intersection is priced under three strategies: merging two sorted arrays, AND-ing two bitmaps word by word, and probing a bitmap with each element of an array. A whole-set comparison over a universe of 16777216 values contrasts Roaring-style blocks with a plain bitmap and a sorted 32-bit array at densities from 0.1 percent to 50 percent. The contribution is a set of crossover rules stated in measurable quantities. The novel element is the joint treatment, in which memory crossovers and operation crossovers are reported together, because optimising either alone misleads.\n\nThree questions organise the analysis. First, where exactly do the memory crossovers lie, and how sharply does clustering move them? Second, how does intersection cost depend on the pair of container types, and which strategy should an implementation choose for each pair? Third, what does the block-level arithmetic imply at whole-set scale, where a plain bitmap stops looking wasteful as density rises? The third question matters because Roaring is sometimes adopted, or rejected, on whole-set intuition that the block arithmetic contradicts in both directions depending on density.\n\nThe remainder of the paper proceeds in four steps. The theoretical background reviews bitmap indexes, compression schemes and the Roaring design. The method section defines the size formulas, the operation cost model and the scenario grid. Results report memory crossovers, intersection pricing and the whole-set comparison. The conclusion states the decision rules and their limits for system builders.\n\nA concrete workload makes the stakes plain. An analytics system stores, for each attribute value, the set of row identifiers carrying it. A rare attribute matches a few hundred rows scattered across millions. A common attribute matches a third of the table in long runs, because data was loaded in batches. A query intersecting the two sets must be fast, and storing both sets must fit in memory alongside hundreds of similar attributes. Sorted arrays store the rare set beautifully and the common set wastefully. Plain bitmaps do the reverse. Roaring stores each block appropriately, but the query planner still needs to know what intersection will cost for each container pairing, and the storage layer needs to know when run containers help. Those are the numbers this study supplies.\n\nClustering is the variable intuition handles worst. Two blocks can hold exactly 8000 elements each, one as a single run of consecutive identifiers and one scattered uniformly. The first needs 6 bytes as a run container. The second needs the full 8192-byte bitmap. Cardinality alone predicts nothing about that thousand-fold difference. Real identifier sets are often clustered because of how data arrives: sequential loading, time-ordered events, and partitioned ingestion all create runs. Measuring run count is therefore as important as measuring density, and a system that tracks only cardinality will misprice both memory and operations.\n\nThere is also a temporal dimension. Sets change as rows are inserted and deleted, and a block can drift across a container threshold, forcing conversion. Conversion cost is amortised when drift is slow and painful when a block oscillates around 4096 elements or around a run-count crossover. Hysteresis, converting at different thresholds in each direction, is the standard guard. The static arithmetic here identifies where those thresholds sit, which is the prerequisite for placing hysteresis bands sensibly rather than by guesswork.\n\nThe stakes are easiest to see in memory budgets. A system holding ten thousand attribute sets over a 16.8-million-row table cannot spend two megabytes per set on plain bitmaps; that is twenty gigabytes before any other data. Sorted arrays reverse the problem for common attributes. Roaring payloads, by contrast, track actual contents block by block, so the total tracks the information present rather than the universe size. That property, more than any single operation speedup, is why the format displaced both alternatives in analytics engines. Quantifying it exactly, density by density, is what lets a builder predict whether a given corpus fits."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Bitmap indexes have a long history in database systems, where representing a set as bits over a universe enables fast Boolean combinations through word-level operations [4]. Their weakness is space when sets are sparse, which motivated compressed bitmap schemes such as word-aligned hybrid coding, run-length encoding variants and byte-aligned schemes, each trading compression ratio against operation speed [5][6]. The recurring lesson of that literature is that compression which must be undone before operating can lose its advantage, while compression aligned to machine words preserves fast operations. Roaring inherits that lesson and applies it at block granularity.\n\nThe Roaring design, described by Chambi and colleagues and refined by Lemire and colleagues, partitions 32-bit values by their high 16 bits into containers keyed by block [1][2]. Within a container, values are stored as their low 16 bits. Array containers hold sorted 16-bit integers up to 4096 elements. Bitmap containers hold 65536 bits, exactly 8192 bytes, for denser blocks. Run containers hold pairs of start and length, each 16-bit, plus a two-byte count, for blocks where runs make that representation smallest. Set operations dispatch on the pair of container types, with specialised algorithms for each combination, and results are converted to whichever container fits the output [1][3].\n\nThis design sits in a broader family of adaptive representations. Learned indexes, succinct data structures and compressed posting lists all exploit local structure rather than imposing a global format [7][8]. Inverted indexes in search engines compress posting lists with delta encoding and variable-byte or frame-of-reference schemes, optimising for sequential decoding during query evaluation [8]. Roaring optimises instead for random access, membership tests and set algebra on identifier sets, which is why it appears in analytics and database engines rather than only in text search. The distinction matters for interpreting the cost model: operations here are set intersections and membership probes, not sequential scans.\n\nOperation costs follow from representation. Intersecting two sorted arrays merges them in time proportional to the sum of cardinalities. Intersecting two bitmaps ANDs 1024 64-bit words regardless of cardinality, a fixed cost that is wasteful for sparse blocks and excellent for dense ones. Intersecting an array with a bitmap probes the bitmap once per array element, costing the array cardinality. Run containers intersect by sweeping runs, with cost proportional to run counts. An implementation that chooses strategy by container pair, as Roaring does, therefore has a cost surface with distinct regimes, and the crossovers between regimes are computable exactly [2][3].\n\nMemory accounting must include what the formulas omit. Containers carry headers, the block index maps high bits to containers, and run containers in some formats carry a small overhead per container beyond the pairs themselves. Those constants matter for tiny sets and are negligible for large ones. The present study prices the payload exactly and treats headers as a stated omission, because payload differences across representations are orders of magnitude while headers are bytes. Where a decision is close, within a few percent, headers and cache behaviour will decide it, and the discussion says so rather than pretending the payload arithmetic is the whole truth.\n\nRecent work continues to refine the design space. Variants explore different block sizes and SIMD-accelerated operations, where word-parallel processing is the source of speed [3][9]. Studies of real datasets confirm that identifier sets in analytics workloads are often clustered enough for run containers to matter, and that Roaring frequently beats both plain bitmaps and sorted arrays on the same data [2][10]. Those empirical findings motivate the present exact analysis: if clustering is common, the run-count crossovers deserve the same precise treatment as the famous 4096-element threshold.\n\nThe 4096 threshold itself is worth deriving, because it illustrates the style of every crossover in this paper. An array container costs two bytes per element. A bitmap container costs 8192 bytes regardless. Equality sits at 4096 elements, which is one sixteenth of the block universe, a density of 6.25 percent. Below that density the array is smaller; above it the bitmap is smaller, and the advantage grows until a full block costs one eighth of a byte per element as a bitmap. The threshold is exact, memorable and frequently quoted. What is quoted less often is that run containers redraw the map entirely wherever clustering exists, and that operation costs cross over at different points than memory costs. A container can be the smallest and still be the slowest to intersect, or the largest and the fastest.\n\nCache behaviour complicates the operation model in a known direction. Bitmap intersection streams 16 kilobytes of input for two containers and writes up to 8 kilobytes of output, a working set that fits comfortably in cache when blocks are processed one at a time. Array merging touches memory proportional to cardinality, which for sparse blocks is far less data movement. Probing a bitmap with array elements touches scattered words of the bitmap, potentially a cache line per probe in the worst case, though in practice probes within a block reuse lines. These effects shift crossovers by constant factors rather than changing the regimes, and the study reports operation counts as the stable quantity, leaving machine-specific constants to benchmarking on target hardware [3][9].\n\nMembership testing follows the same regime logic. Array containers binary-search in logarithmic time, bitmap containers test one bit in constant time, and run containers binary-search over runs. For workloads dominated by point lookups rather than set algebra, bitmap containers are attractive even below the memory crossover, because constant-time probes at memory speed beat logarithmic search with pointer chasing. That is a further reason density alone cannot dictate representation: the operation mix is a first-class input to the decision, alongside cardinality and clustering.\n\nUnion and difference follow the same dispatch logic with different constants. Union of two bitmaps is again 1024 word operations, union of arrays merges, and union involving runs sweeps. Difference is asymmetric and often cheaper when the subtrahend is sparse, since only its elements need removal. Cardinality queries are nearly free in all containers because counts are maintained or derivable from run lengths. Iteration cost is proportional to output size for arrays and runs, but a bitmap container must scan 1024 words to enumerate few elements, another regime difference that matters for sparse iteration over dense-format blocks. A complete implementation prices each operation against each container pair, exactly as this study prices intersection."
+    },
+    {
+      "title": "Method",
+      "text": "The method is exact arithmetic under stated formulas, designed for replication without any dataset. Step one fixes the block model. A block covers 65536 consecutive values. Its cardinality is the number of values present, and its run count is the number of maximal consecutive runs among them. Array container size is two bytes per element, permitted up to 4096 elements. Bitmap container size is fixed at 8192 bytes. Run container size is two bytes plus four bytes per run, for the count and the start-length pairs. These are the payload formulas of the Roaring format as described in the literature [1][2]. Headers and the block index are excluded and the exclusion is stated wherever it could matter.\n\nStep two defines the scenario grid. Cardinalities span 100, 500, 1000, 2000, 4096, 4097, 8000, 16384, 32768 and 65536, covering sparse, threshold and dense blocks. Run counts span 1, 10, 100, 500, 1000, 2000 and 3000 at selected cardinalities, covering single-run clustering through near-scattered contents. For each combination the smallest container and its size are recorded, together with the runner-up, so that margins as well as winners are visible. Selection criteria required every scenario to be decidable from cardinality and run count alone. Exclusion criteria removed scenarios depending on value distribution within runs, because payload size does not depend on it.\n\nStep three prices intersection. Three strategies are costed in elementary operations: merging two arrays costs at most the sum of cardinalities in comparisons; AND-ing two bitmaps costs exactly 1024 word operations; probing costs the smaller array cardinality in bitmap lookups. Run-sweep intersection costs proportionally to the sum of run counts and is discussed through that proportionality. Representative cardinality pairs are evaluated, including asymmetric pairs where a sparse block meets a dense one, because mixed pairings dominate real queries. The data for each scenario are the two cardinalities, the container types and the resulting operation counts. No timing is reported, deliberately: operation counts are machine-independent, and converting them to nanoseconds requires hardware assumptions the study refuses to smuggle in.\n\nStep four scales to whole sets. A universe of 16777216 values comprises 256 blocks. At densities of 0.1, 1, 6.25, 25 and 50 percent, total cardinality and average block cardinality are computed, and Roaring payload is compared with a plain bitmap of 2097152 bytes and a sorted array of 32-bit values at four bytes per element. The whole-set model assumes uniform density across blocks, which flatters the plain bitmap and understates Roaring's advantage on skewed data; the discussion corrects for that direction explicitly. Uniformity is chosen so the comparison is a bound, not a best case dressed as typical.\n\nValidation is by boundary checks. At 4096 elements array and bitmap payloads must both equal 8192 bytes, and they do. Run container size at one run must be six bytes, and the crossover run count against the bitmap must satisfy two plus four times runs equals 8192, giving about 2047 runs, consistent with the grid where 2000 runs win narrowly and 3000 lose. Whole-set Roaring payload at 6.25 percent density must equal the plain bitmap, since every block sits at the threshold, and it does. These identities verify that the formulas implement the intended format before any conclusion is drawn from them.\n\nA worked example fixes interpretation. A block with 8000 elements in 100 runs costs 402 bytes as a run container, against 8192 as a bitmap; the array container is not permitted above 4096 elements. The same 8000 elements in 2000 runs cost 8002 bytes as runs, still narrowly beating the bitmap, while 3000 runs would cost 12002 bytes and lose. Intersecting that block, as a bitmap, with a sparse array block of 100 elements costs 100 probes under the probing strategy, against 1024 word operations for bitmap-AND and up to 8100 comparisons for a merge the format would never choose. Every number in the results is produced by this kind of substitution into the stated formulas.\n\nThe protocol excludes three effects and returns to each in discussion. Conversion cost between containers under updates is excluded from the static pricing and treated through hysteresis reasoning. Cache and SIMD constant factors are excluded from operation counts and treated as regime-preserving shifts. Skew across blocks is excluded from the whole-set model and treated as a correction in Roaring's favour. Excluding an effect from the base arithmetic while stating its direction is the honest alternative to inventing parameters for it. Readers with a specific system can insert their constants into the same formulas and obtain their own crossovers, which is the intended use of the study.\n\nReplication requires only the formulas in this section. Payload sizes, crossover run counts, operation counts and whole-set totals are each a few arithmetic operations, checkable by hand. That reproducibility is a deliberate methodological choice for a format whose folklore is strong and whose exact numbers are rarely stated together. Where the study disagrees with intuition, the reader can locate the exact substitution responsible rather than trusting a benchmark on unknown hardware with unknown data.\n\nScenario selection also guards against a subtle bias: choosing cardinalities only at powers of two would hide the threshold behaviour that the study exists to locate. The grid therefore includes 4096 and 4097 explicitly, run counts bracketing both crossovers, and asymmetric intersection pairs. Where a crossover falls between grid points, it is derived algebraically from the formulas rather than interpolated, so reported thresholds are exact. Margins are reported alongside winners for the same reason. A container winning by two bytes and a container winning by a factor of twenty call for different engineering responses, and a table of winners alone would conflate them."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The memory results begin with the familiar threshold and then complicate it. Array payload grows from 200 bytes at 100 elements to 8192 bytes at 4096, where it meets the bitmap. Beyond the threshold the bitmap's fixed 8192 bytes falls to about one byte per element at 8000 elements, half a byte at 16384, and an eighth of a byte for a full block. So far, density decides. Run containers break that rule wherever clustering exists. At 1000 elements, one run costs 6 bytes, ten runs cost 42, and one hundred runs cost 402, all far below the 2000-byte array. At 500 runs the run container costs 2002 bytes and loses to the array by two bytes. The crossover against the array at this cardinality sits near 500 runs, an average run length of two. Clustering weaker than that is not worth encoding as runs [1][2].\n\nAt higher cardinality the run container competes with the bitmap instead. At 8000 elements, 100 runs cost 402 bytes and 1000 runs cost 4002 bytes, half the bitmap, while 2000 runs cost 8002 bytes and win only narrowly. At 30000 elements, ten runs cost 42 bytes, a compression no density-based scheme approaches, and 1000 runs cost 4002 bytes. But 3000 runs at that cardinality cost 12002 bytes, losing to the 8192-byte bitmap by almost half again. The crossover against the bitmap sits near 2047 runs regardless of cardinality, because it depends only on run count. The practical reading is that average run length is the deciding statistic: runs must average at least about two elements to beat an array, and total runs must stay below roughly two thousand per block to beat a bitmap. Both conditions are measurable in any real dataset before a format decision is made [2][10].\n\nIntersection pricing inverts some memory intuitions. Merging two arrays of 100 elements costs at most 200 comparisons, far below the 1024 word operations of bitmap-AND. Merging two arrays at the 4096 threshold costs up to 8192 comparisons, eight times the bitmap cost. The operation crossover between merge and bitmap-AND therefore sits well below the memory crossover: arrays of about 512 elements each already merge in roughly 1024 comparisons. An implementation that kept blocks as arrays up to 4096 for memory reasons would pay up to eightfold intersection cost at the top of that range. Roaring's dispatch avoids the worst of this by converting dense blocks to bitmaps, but the numbers show the threshold is a memory compromise, not an operation optimum. Workloads dominated by intersection of moderately dense blocks would prefer a lower conversion threshold, paid for in memory [3][9].\n\nAsymmetric intersection is where strategy choice matters most. A sparse block of 100 elements meeting a dense block of 30000 costs 100 probes if the sparse side drives, 1024 word operations as bitmap-AND, and up to 30100 comparisons as a merge. Probing wins by an order of magnitude, and it wins precisely in the common query pattern where a selective filter meets a common attribute. Similarly, a 4096-element array meeting a 30000-element bitmap costs 4096 probes against 1024 word operations, so bitmap-AND wins there. The crossover for probing against bitmap-AND sits near 1024 array elements. An implementation must therefore dispatch on both container types and cardinalities, as Roaring does, rather than fixing one intersection algorithm. The evidence is that the cost surface has three regimes and each regime has a different winner [1][3].\n\nWhole-set arithmetic places the block results in context. Over a universe of about 16.8 million values, a plain bitmap always costs 2097152 bytes. At 0.1 percent density, about 16777 elements, Roaring payload is roughly 33554 bytes and a sorted 32-bit array costs 67108 bytes, so Roaring is about sixty times smaller than the plain bitmap. At 1 percent density Roaring costs about 335544 bytes against the same two megabytes. At 6.25 percent, the threshold density, Roaring and plain bitmap coincide at 2097152 bytes under uniform density, while the sorted array costs double. At 25 and 50 percent density Roaring remains at the plain-bitmap size, because every block is a bitmap container, while the sorted array grows to four and eight times that size. Roaring is therefore never worse than the plain bitmap in payload under this model, and dramatically better when sparse, which is the format's central promise stated in numbers [2].\n\nSkew strengthens that conclusion. Real sets are rarely uniform across blocks: some regions are dense, others empty. Empty blocks cost Roaring nothing beyond index absence, while a plain bitmap pays for them in full. Clustered blocks collapse to run containers. The uniform model is thus a lower bound on Roaring's advantage, and the empirical literature reporting large savings on real data is consistent with the arithmetic once skew and clustering are admitted [10]. The corresponding caution concerns updates and headers. A workload of tiny sets pays container and index overhead that payload arithmetic ignores, and a workload oscillating across thresholds pays conversion costs. Both effects are bounded and manageable with hysteresis and by choosing simpler representations for tiny sets. Neither overturns the crossovers, which are separated by orders of magnitude rather than percentages.\n\nA decision table for builders follows directly. Track three statistics per block or per set: cardinality, run count and the operation mix. Below 4096 elements with average run length under two, the array container is right. Below 4096 with longer runs, run containers win on memory and sweep intersection cheaply. Above 4096, bitmap containers are the default, displaced by run containers only while run count stays well under about 2000. For intersection, probe when the smaller side is an array under roughly 1024 elements, AND bitmaps when both sides are dense, and merge only when both sides are sparse arrays. Each rule is a substitution into the formulas, so a builder with different constants, such as a different block size, can re-derive rather than copy them.\n\nSensitivity to block size is worth one paragraph. Halving the block to 32768 values halves the bitmap container to 4096 bytes and the array threshold to 2048 elements, improving adaptivity for skewed data at the price of more containers and index entries. Doubling the block does the reverse. The crossovers in density terms are invariant: the array-bitmap threshold remains one sixteenth of the block. Run-count crossovers scale with block size. The qualitative findings, that clustering and operation mix decide alongside density, survive any of these choices, which is why the study's rules are stated as formulas with the standard constants substituted, not as magic numbers [1][9].\n\nFinally, the results clarify when not to use Roaring at all. A single dense set over a fixed universe, intersected repeatedly, is a plain bitmap with extra steps. A tiny set that fits in a cache line is a sorted array or even a hash set. A workload needing order statistics or range scans over values may prefer a B-tree or sorted structure regardless of set-algebra speed. Roaring earns its complexity in the broad middle: many sets, mixed densities, clustering from ingestion order, and Boolean combinations as the dominant operation. Naming that middle precisely, with numbers, is the contribution a builder can act on.\n\nUpdate cost completes the operational picture. Inserting into an array container shifts elements on average half the array length, trivial at 100 elements and noticeable near 4096. Inserting into a bitmap container sets one bit. Inserting into a run container may extend a run, merge two runs, or create a new run, with cost proportional to run count for the search. Deletion mirrors insertion. A write-heavy workload therefore prefers bitmap containers earlier than the memory threshold suggests, while a read-heavy workload can afford arrays and runs longer. This is the same lesson as intersection pricing, in another operation: the memory-optimal container and the operation-optimal container coincide only sometimes, and the workload decides which optimum matters.\n\nA final comparison guards against overclaiming. Against a well-tuned inverted index with delta and frame-of-reference compression, Roaring is not universally smaller for posting lists, because sequential decoding exploits gaps that block containers ignore [8][10]. Roaring wins where random access, membership and set algebra dominate, and where sets are maintained as first-class objects rather than scanned. Choosing between them is again a workload question, and the arithmetic here supplies the Roaring side of that comparison in exact terms.\n\nOne more regime deserves explicit mention because it surprises builders: the nearly full block. At 65000 elements a bitmap container still costs 8192 bytes, while the complement, 536 absent values, would fit an array in 1072 bytes. Some representations exploit complement encoding for such blocks, and set operations can be rewritten through complements. Standard Roaring containers do not, so a nearly full block pays full bitmap price. Where workloads contain many nearly full sets, such as all rows except a small exclusion list, storing the complement set explicitly is the pragmatic workaround. The arithmetic makes the opportunity visible: payload should track the smaller of a set and its complement, and any format that cannot express that will overpay at the dense extreme just as plain bitmaps overpay at the sparse extreme."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The conclusion restates the objective as decision rules. Container choice in Roaring bitmaps is governed jointly by cardinality, clustering and operation mix, and each crossover is computable exactly. The method, payload formulas and operation counts over a stated grid, shows the array-to-bitmap memory threshold at 4096 elements, run containers winning while average run length exceeds about two against arrays and while run count stays below roughly 2047 against bitmaps, and intersection strategy crossing over near 512-element merges and 1024-element probes. At whole-set scale Roaring payload matches a plain bitmap at threshold density and falls to about one sixtieth of it at 0.1 percent density, before skew and clustering widen the gap further.\n\nThe contribution is the joint pricing: memory and operations reported together, in measurable statistics, so that neither is optimised in ignorance of the other. Extensions include update and conversion costs under churn, cache-aware constant factors on specific hardware, and block-size tuning for skewed corpora. None changes the central finding. Density alone does not choose a container. Clustering decides whether runs win, operation mix decides whether compactness or word-parallel speed dominates, and both are measurable before the format decision is made.\n\nFor practice, three habits follow. Instrument the data before choosing: cardinality distribution, run counts and query operation mix are cheap to measure and determine every crossover in this paper. Dispatch intersection strategy on container pair and cardinality, never on a single fixed algorithm. Place hysteresis around conversion thresholds so that drifting blocks do not thrash between representations. Each habit corresponds to a measured regime boundary, which is the practical value of exact arithmetic over folklore.\n\nThe broader lesson extends beyond one format. Adaptive representations win by matching local structure, but the matching rules deserve the same quantitative scrutiny as the data structures themselves. A threshold quoted without its derivation, like 4096, invites cargo-cult copying into settings where the constants differ. Deriving the crossovers from payload and operation formulas, as done here, makes the rules portable. The numbers will change with block size and hardware. The obligation to derive them will not.\n\nThree limitations bound the claims. Payload arithmetic excludes headers, index entries and allocator overhead, which matter for many tiny sets. Operation counts exclude cache and SIMD constants, which shift crossovers by factors a builder should measure on target hardware. The whole-set model assumes uniform density, understating Roaring advantage under skew while also ignoring update churn. Each limitation names a measurement rather than undermining the method, because the formulas accept local constants directly.\n\nFuture work follows naturally. Measuring run-count distributions across real analytics corpora would show how often each regime occurs in practice. Pricing conversion under churn would turn hysteresis placement from reasoning into measurement. Comparing block sizes under controlled skew would complete the design space. Until then, the exact crossovers stand as the baseline: 4096 elements for array against bitmap, about two elements per run against arrays, about 2047 runs against bitmaps, and strategy crossovers near 512 and 1024 elements for intersection. Density starts the decision. Clustering and operation mix finish it.\n\nThe decision rules also age well. Hardware constants will move operation crossovers, and corpora will shift density and clustering, but the formulas connecting cardinality, run count and cost are properties of the format itself. Re-deriving thresholds from those formulas, with fresh measurements, is a small task. Copying thresholds from another system, another decade or another workload is how a sound format acquires a reputation for disappointing results it never promised to avoid.\n\nThat discipline, measure first and derive the threshold, is the difference between adopting a format and understanding it. Roaring rewards the second approach with exactly the compactness and speed its design promises, in the regimes where those promises hold."
+    }
+  ],
+  "slug": "roaring-bitmap-container-threshold-runs-intersection-cost",
+  "tables": [
+    {
+      "caption": "Table 1. Container payload bytes by cardinality and run count in a 65536-value block",
+      "rows": [
+        [
+          "Cardinality",
+          "Runs",
+          "Array bytes",
+          "Bitmap bytes",
+          "Run bytes",
+          "Winner"
+        ],
+        [
+          "1000",
+          "1",
+          "2000",
+          "8192",
+          "6",
+          "run"
+        ],
+        [
+          "1000",
+          "100",
+          "2000",
+          "8192",
+          "402",
+          "run"
+        ],
+        [
+          "1000",
+          "500",
+          "2000",
+          "8192",
+          "2002",
+          "array"
+        ],
+        [
+          "4096",
+          "scattered",
+          "8192",
+          "8192",
+          "over 8192",
+          "tie"
+        ],
+        [
+          "8000",
+          "100",
+          "not permitted",
+          "8192",
+          "402",
+          "run"
+        ],
+        [
+          "8000",
+          "2000",
+          "not permitted",
+          "8192",
+          "8002",
+          "run"
+        ],
+        [
+          "30000",
+          "1000",
+          "not permitted",
+          "8192",
+          "4002",
+          "run"
+        ],
+        [
+          "30000",
+          "3000",
+          "not permitted",
+          "8192",
+          "12002",
+          "bitmap"
+        ]
+      ],
+      "source": "Author calculation from Roaring payload formulas"
+    },
+    {
+      "caption": "Table 2. Intersection operation counts by strategy and cardinality pair",
+      "rows": [
+        [
+          "Pair",
+          "Merge comparisons",
+          "Bitmap AND words",
+          "Probes",
+          "Winner"
+        ],
+        [
+          "100 and 100",
+          "200",
+          "1024",
+          "100",
+          "probe or merge"
+        ],
+        [
+          "1000 and 1000",
+          "2000",
+          "1024",
+          "1000",
+          "bitmap AND"
+        ],
+        [
+          "4096 and 4096",
+          "8192",
+          "1024",
+          "4096",
+          "bitmap AND"
+        ],
+        [
+          "100 and 30000",
+          "30100",
+          "1024",
+          "100",
+          "probe"
+        ],
+        [
+          "4096 and 30000",
+          "34096",
+          "1024",
+          "4096",
+          "bitmap AND"
+        ],
+        [
+          "30000 and 30000",
+          "60000",
+          "1024",
+          "30000",
+          "bitmap AND"
+        ]
+      ],
+      "source": "Author calculation, elementary operation counts"
+    }
+  ],
+  "title": "Density is not enough: Roaring container thresholds, runs and intersection cost"
+}
