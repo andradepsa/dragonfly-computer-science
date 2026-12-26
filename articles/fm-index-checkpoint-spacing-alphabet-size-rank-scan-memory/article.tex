@@ -1,0 +1,248 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-2ky2Nx02d1QD
+% Published: 26 December 2026, 16:43 UTC (GMT) (2026-12-26T16:43:00Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Research}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{tabularx}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={Checkpoint spacing is not portable: alphabet size, rank scans and FM-index memory},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={FM-index, Burrows-Wheeler transform, rank query, checkpoint spacing, compressed index, alphabet size}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Research\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}Checkpoint spacing is not portable: alphabet size, rank scans and FM-index memory\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 26 December 2026, 16:43 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}Computer Science, Data structures, String algorithms\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+The objective of this study is to determine how checkpoint spacing in an FM-index trades memory against rank-query work as alphabet size grows. The method computes exact checkpoint storage and symbol-scan counts for a text of 100 million symbols, alphabets of 4, 20 and 256 symbols, and spacings from 128 to 4096 positions. The results show that alphabet size, not text length alone, controls the feasible spacing: at spacing 512, checkpoints occupy 3.125 megabytes for a four-symbol alphabet, 15.625 megabytes for twenty symbols and 200 megabytes for bytes. A twenty-symbol pattern needs forty rank queries, so the same spacing scans about 10240 symbols on average, while spacing 4096 cuts byte-alphabet storage to 25 megabytes but raises the average scan to 81920 symbols. The conclusion is that checkpoint spacing should be chosen from the alphabet and the query mix together, because a spacing that is cheap for DNA can be wasteful for proteins and ruinous for byte text, while very sparse checkpoints merely move the cost into repeated scanning during backward search.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} FM-index, Burrows-Wheeler transform, rank query, checkpoint spacing, compressed index, alphabet size}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-2ky2Nx02d1QD} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/fm-index-checkpoint-spacing-alphabet-size-rank-scan-memory/})\\[3pt]
+\textbf{Published:} 26 December 2026, 16:43 UTC (GMT)\\[3pt]
+\textbf{How to cite:} Checkpoint spacing is not portable: alphabet size, rank scans and FM-index memory. Dragonfly Journal of Computer Science. Published 26 December 2026, 16:43 UTC (GMT). \texttt{Dragonfly-2ky2Nx02d1QD}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+A full-text index promises an attractive bargain. It should answer where a pattern occurs without keeping the original text in an easily scanned form, and it should do so in space close to a compressed copy of that text. The Burrows-Wheeler transform made such a bargain plausible by permuting a string into runs of equal symbols while preserving enough order information to invert the permutation \cite{ref1}. Ferragina and Manzini then showed how the transformed string, together with rank information, supports counting and locating pattern occurrences through backward search \cite{ref2}. Their FM-index turned a compression device into a search structure, and it changed what practitioners expected from indexes over genomes, logs and large document collections.
+
+The mechanism is elegant, but its constant factors hide a design problem. Backward search repeatedly asks how many times a symbol occurs in a prefix of the transformed string. Answering that rank query from scratch would scan too much, while storing the answer at every position would consume far more space than the compressed text itself. Real implementations therefore store occurrence counts only at selected checkpoints and scan forward from the nearest checkpoint to the requested position. The spacing between checkpoints is a single integer, yet it governs both the memory footprint and the work performed for every character of every query pattern.
+
+That integer is often copied from a DNA setting into a different alphabet without reconsidering the arithmetic. This is the problem examined here. A checkpoint is not one number; in the classic layout it is a vector with one counter per alphabet symbol. For DNA the vector has four entries. For proteins it has about twenty. For arbitrary bytes it has 256. The same spacing therefore multiplies memory by very different factors, while the scanning cost saved by a denser layout is identical in symbols. A spacing that looks modest in a genome index can quietly become the largest component of a byte-text index.
+
+The research question is consequently quantitative rather than rhetorical: for a fixed text length, how do checkpoint memory and rank-scan work move together as alphabet size and spacing vary, and where does the sensible operating region lie for each alphabet? The question matters because index builders expose spacing, sampling or block-size parameters whose defaults invite imitation. It also matters because the alternative structures, including wavelet trees and run-length compressed indexes, are usually motivated by asymptotic bounds that conceal exactly these constants \cite{ref3}\cite{ref4}.
+
+This study answers with exact arithmetic on a transparent scenario. The text contains 100 million symbols. Checkpoint spacings of 128, 512, 1024 and 4096 positions are compared across alphabets of 4, 20 and 256 symbols, with four-byte counters. Query work is expressed as symbols scanned for one rank query and for the forty rank queries needed by a twenty-symbol pattern. No timing claim is made, because processor caches and memory bandwidth would add machine-specific noise. Counting stored bytes and scanned symbols isolates the structural tradeoff that every implementation must pay in some currency.
+
+The contribution is a compact decision model rather than a new index. It is novel in emphasis: alphabet size is treated as the primary variable, spacing as the control, and pattern length as the multiplier that converts a per-rank scan into query cost. The model extends the usual statement that checkpoints trade space for time by showing how sharply that exchange rate deteriorates as the alphabet widens. It also identifies the point at which denser checkpoints stop buying much speed, because each halving of spacing doubles storage while only halving an already small scan.
+
+Three findings preview the argument. First, checkpoint memory grows linearly with alphabet size, so byte alphabets need spacings roughly sixty-four times wider than DNA to spend the same bytes. Second, scan work grows linearly with spacing and pattern length, so long patterns punish sparse checkpoints far more than short ones. Third, neither extreme is generally right: extremely dense checkpoints waste memory that could hold sampled suffix-array entries, while extremely sparse checkpoints turn backward search into repeated linear scanning. The useful design space is the middle, and its location depends on the alphabet.
+
+The remainder of the paper develops that claim. The theoretical background explains the transform, rank queries, checkpoint vectors and the main compressed-index alternatives. The method defines the scenario, formulas and comparison criteria. The results present exact storage and scan tables, examine DNA, protein and byte regimes separately, and discuss interactions with locating occurrences, cache behaviour and run-length compression. The conclusion restates the spacing rule in operational form.
+
+A concrete comparison fixes intuition before the formalism. Consider three indexes over the same 100 million symbols, built by the same software with the same default spacing of 512. The DNA index spends about three megabytes on checkpoints and nobody notices. The protein index spends about sixteen megabytes and a careful operator might ask why. The byte index spends two hundred megabytes, more than the text, and the default has become a defect. Nothing in the software changed; the alphabet changed, and with it the meaning of the default. Parameters that silently change meaning across data types are a recurring source of production surprises, and checkpoint spacing is a clean example.
+
+The stakes are practical rather than aesthetic. Memory spent on checkpoints cannot hold sampled suffix-array entries, cannot cache query results and cannot keep a second index resident. In a memory-capped container, excess checkpoints can force swapping or termination, converting a performance parameter into an availability risk. Conversely, memory saved by sparse checkpoints is paid for on every query, so a throughput-bound service can lose more from scanning than it gains from a smaller footprint. The decision deserves arithmetic, not folklore.
+
+\section{Theoretical Background}
+The Burrows-Wheeler transform sorts the rotations, or equivalently the suffixes, of a terminated string and emits the symbol preceding each suffix \cite{ref1}. The output tends to cluster equal symbols because suffixes with similar following context are adjacent in sorted order. That clustering compresses well, yet the transform remains invertible through a last-to-first mapping. For indexing, the crucial property is that all suffixes beginning with a given pattern occupy a contiguous interval of the sorted order. Searching a pattern therefore means maintaining and narrowing an interval, not traversing a trie of explicit nodes.
+
+Backward search narrows that interval one pattern symbol at a time, proceeding from the last symbol to the first \cite{ref2}. Each step needs the number of occurrences of the current symbol before the two interval boundaries in the transformed string. Those two prefix counts are rank queries. If the interval becomes empty, the pattern is absent. If it survives all symbols, its width is the occurrence count. Locating the occurrences additionally requires sampled suffix-array values and repeated last-to-first steps, which themselves use rank queries. Rank is thus not an auxiliary operation; it is the inner loop of both counting and locating.
+
+Rank has a classical succinct-data-structure treatment. Jacobson showed that rank and select on a bitvector can be answered with sublinear auxiliary space by storing block counts and precomputed answers \cite{ref5}. Clark extended compact representations toward text indexing in his work on compact PAT trees \cite{ref6}. For a binary alphabet, a checkpoint is a single counter and dense checkpoints are cheap. For a larger alphabet, the analogous structure can store one counter per symbol at each checkpoint, decompose the string into bitvectors, or organise symbols in a wavelet tree. The choice determines how alphabet size enters the space bound.
+
+The FM-index in its original form stores occurrence checkpoints, conventionally called Occ samples, at regular intervals \cite{ref2}. Grossi and Vitter developed compressed suffix arrays with related sampling ideas and theoretical guarantees \cite{ref7}. Manzini analysed an index based on the transform and clarified space and search behaviour \cite{ref8}. In all these designs, sampling converts an unaffordable exact table into a smaller table plus local scanning. The sampling interval is therefore a deliberate compromise, not an implementation accident.
+
+Wavelet trees change the compromise. They recursively partition the alphabet and store bitvectors at each level, so rank over the original alphabet becomes a walk down a tree whose depth is logarithmic in alphabet size \cite{ref3}\cite{ref9}. This avoids storing a full counter vector at every checkpoint. The price is several bitvector rank operations per query and a layout whose cache behaviour differs from a flat checkpoint array. For byte alphabets the wavelet approach is often attractive precisely because the flat vector is so wide. For DNA, where the vector has only four counters, the flat layout can be simpler and faster.
+
+Run-length compression changes the compromise again. When the transformed string has few runs, indexes can store run boundaries and sampled information whose size depends on the number of runs rather than the text length. The r-index of Gagie, Navarro and Prezza supports counting and locating with space governed by run structure \cite{ref4}. Prefix-free parsing and related grammar or parsing-based indexes pursue a similar goal for repetitive collections \cite{ref10}. These structures are powerful for collections of similar genomes, but their advantage depends on repetitiveness. A checkpoint analysis remains relevant for the many indexes that still use sampled occurrence arrays, and it provides the baseline against which run-based savings should be judged.
+
+Navarro and Makinen surveyed compressed full-text indexes and emphasised that space, counting time and locating time form a three-way tradeoff \cite{ref9}. Sadakane presented succinct suffix-array representations that sharpened the theoretical side of that tradeoff \cite{ref11}. The survey perspective is important here because a spacing decision cannot be evaluated by memory alone. Saving ten megabytes is valuable if the index must fit in cache or in a memory-limited process. It is less valuable if the saving forces every query to scan tens of thousands of extra symbols.
+
+Alphabet size deserves separate attention because it enters twice. It widens each checkpoint vector, and it usually changes the entropy of the transformed string. DNA has low entropy per symbol, so the compressed transform is small and checkpoints can dominate unless spacing is wide. Byte text has higher entropy, so the transform itself is larger, yet the checkpoint vector is sixty-four times wider than for DNA. Proteins sit between these extremes. Comparing checkpoint bytes with the size of the transformed string therefore reveals whether sampling is a minor overhead or the main structure.
+
+Counter width is a further constant. A text of 100 million symbols needs counters up to that value, which fits in 32 bits. Larger collections may need 64-bit counters or a two-level scheme with wide superblock counts and narrow local counts. Two-level checkpointing is a standard refinement: infrequent wide counters bound the range, while frequent narrow counters store offsets within a block. That refinement reduces bytes per checkpoint but does not remove the multiplication by alphabet size. It shifts the tradeoff curve rather than abolishing it.
+
+Finally, rank scanning is not the only cost. Accessing a checkpoint vector touches memory whose location depends on the interval boundary, which changes at each backward-search step. Dense checkpoints make the vector array large, increasing cache pressure. Sparse checkpoints make the scanned segment longer, but that segment is contiguous and prefetch-friendly. Any purely arithmetic model must therefore be read as a structural bound. It identifies where costs must appear, while leaving their exact timing to hardware measurement.
+
+Sampling theory in compressed indexes usually treats the sampling interval as a variable to be optimised against a space bound. Grossi and Vitter expressed compressed suffix array size in terms of entropy and sampling choices \cite{ref7}, while Navarro and Makinen organised the design space by counting and locating costs \cite{ref9}. Those treatments correctly identify the tradeoff, yet a practitioner reading an asymptotic bound can miss the alphabet multiplier because it is absorbed into constants or into a logarithmic term. Restoring the constant is the purpose of the present calculation. Constants decide whether an index fits in a given machine.
+
+There is also an interaction with alphabet remapping. A byte text that uses only, say, forty distinct symbols can be remapped to a forty-symbol alphabet, shrinking each checkpoint vector from 256 counters to forty. Log files with structured fields, source code and natural-language text all use far fewer than 256 symbols in practice, although rare symbols still need codes. Remapping costs a translation table for queries and care with unseen symbols, but it can move a byte index from the infeasible regime into the protein-like regime. The relevant alphabet size is therefore the effective alphabet after remapping, not necessarily the storage width of the input.
+
+Symbol frequency skew offers another refinement. In natural text, a few symbols dominate, and checkpoint counters for rare symbols change slowly. Differential or variable-length encoding of counters can exploit that skew, as can storing checkpoints only for frequent symbols and handling rare symbols by other means. Such schemes complicate rank queries and risk worst-case slowdowns on adversarial or shifted data. They are best understood as moving along the same tradeoff curve with better constants, not as repealing the proportionality between vector width and alphabet size.
+
+\section{Method}
+The method is an exact calculation over a declared scenario, designed so that every number can be checked by hand. The text length is fixed at 100 million symbols. This size is large enough for checkpoint memory to matter, small enough for 32-bit counters, and representative of a bacterial genome collection, a modest protein database or a substantial log archive. Three alphabets are compared: 4 symbols for DNA, 20 for proteins and 256 for bytes. Four spacings are compared: 128, 512, 1024 and 4096 positions between checkpoints.
+
+The selection criteria are transparency and separation of effects. Text length is held constant so that alphabet and spacing effects are not confounded with scale. Counter width is held at four bytes so that memory differences come only from the number of counters. Pattern length is fixed at twenty symbols for the main query calculation, a realistic length for a DNA read fragment, a peptide tag or a short log substring. Shorter and longer patterns are discussed by linear scaling rather than by adding more tables.
+
+Checkpoint memory follows directly from the layout. The number of checkpoints is the text length divided by the spacing, ignoring a possible final partial block. Each checkpoint stores one four-byte counter per alphabet symbol. Memory in bytes is therefore text length over spacing, multiplied by alphabet size, multiplied by four. Results are reported in megabytes, where one megabyte is one million bytes, to keep the arithmetic decimal and auditable. The transformed string itself is estimated separately for context: two bits per DNA symbol, five bits per protein symbol and eight bits per byte.
+
+Scan work is counted in symbols examined. A rank query at an arbitrary position scans from the preceding checkpoint to that position. If query positions are uniform within a block, the average scan is half the spacing and the worst case is the full spacing. Backward search performs two rank queries per pattern symbol, one for each interval boundary. A twenty-symbol pattern therefore performs forty rank queries and scans on average twenty times the spacing in symbols. This count excludes the checkpoint access itself and the arithmetic of updating the interval.
+
+The analysis compares three quantities for each configuration. The first is absolute checkpoint memory. The second is checkpoint memory relative to the estimated transformed-string size, which shows whether sampling overhead dominates. The third is average scanned symbols per pattern, which shows the query-side price. A configuration is considered balanced when checkpoint memory is a modest fraction of the transformed string and the scan per pattern remains in the low thousands of symbols rather than the tens of thousands.
+
+Several assumptions are stated explicitly. Query positions are treated as uniform, although real interval boundaries concentrate in regions determined by pattern content. The transformed string is assumed to be stored in a form that allows scanning individual symbols; a run-length encoded form would change scan cost. Locating occurrences is not counted in the main table, because the number of occurrences varies by pattern, but its dependence on rank is analysed qualitatively. Cache effects are discussed as a limitation rather than modelled, since they depend on hardware and access order.
+
+The procedure has four steps. First, compute checkpoint counts and memory for every alphabet-spacing pair. Second, compute average and worst-case scans per rank and per pattern. Third, compare memory with transformed-string size to identify regimes where checkpoints dominate. Fourth, interpret the tables as design guidance, including the spacing multiplier needed to equalise memory across alphabets and the pattern-length multiplier that converts spacing into query work.
+
+This protocol deliberately avoids benchmarking a particular library. Libraries differ in encoding, sampling of suffix-array values, and use of SIMD rank operations, so a benchmark would answer a narrower question. The calculation instead supplies the invariant arithmetic that any implementation with flat checkpoint vectors must satisfy. Where alternative structures avoid that arithmetic, notably wavelet trees and run-length indexes, the discussion identifies the mechanism by which they escape it.
+
+Sensitivity checks accompany the main scenario. Halving the text length halves checkpoint memory at fixed spacing, because checkpoint count is proportional to length, while scan per pattern is unchanged. Doubling counter width to eight bytes doubles checkpoint memory, which is why collections above four billion symbols need either wider spacing or two-level counters. Changing pattern length scales scanning linearly and leaves memory untouched. These one-factor sensitivities confirm that the three variables act through separate channels: length and alphabet through memory, spacing through both, pattern length through scanning alone.
+
+The criteria for calling a configuration balanced also deserve scrutiny. The threshold of checkpoints as a modest fraction of the transformed string is a heuristic, not a theorem. A service with abundant memory and heavy query load may rationally spend checkpoints equal to the string size. A batch tool on a small machine may accept slow queries to fit at all. The tables support either preference because they report absolute megabytes and absolute scans, from which any budget rule can be applied. What the analysis rules out is only the unexamined transfer of spacing across alphabets.
+
+The formulas used here are the operational form of the checkpoint idea in the original FM-index \cite{ref2} and of the sampling analysis in compressed suffix arrays \cite{ref7}. Counting bytes and scanned symbols, rather than benchmarking one library, keeps the comparison aligned with the survey view that space, counting time and locating time must be budgeted together \cite{ref9}. Any implementation using flat occurrence vectors must satisfy the same memory identity, whatever its language or vectorisation strategy.
+
+\section{Results and Discussion}
+The results show a steep alphabet effect. Table 1 reports checkpoint memory for the declared scenario. At spacing 512, a four-symbol alphabet needs 3.125 megabytes of checkpoints. Twenty symbols need 15.625 megabytes, exactly five times as much. Bytes need 200 megabytes, sixty-four times the DNA figure and twice the size of the uncompressed byte text itself. Nothing about the text changed between those rows; only the width of each checkpoint vector changed. This finding demonstrates that spacing cannot be transferred across alphabets as a bare number.
+
+Spacing acts as a simple divisor on memory and a simple multiplier on scanning. Moving from spacing 128 to 512 quarters checkpoint memory for every alphabet. The same move raises the average scan for a twenty-symbol pattern from 2560 symbols to 10240 symbols, as Table 2 shows. Moving further to 4096 quarters memory again, reaching 0.391 megabytes for DNA, 1.953 megabytes for proteins and 25 megabytes for bytes. The corresponding average scan rises to 81920 symbols per pattern. The evidence indicates a linear exchange in both directions: there is no spacing at which memory falls faster than scanning grows, because both quantities are proportional to spacing or its reciprocal.
+
+The DNA regime is forgiving. The transformed string at two bits per symbol occupies about 25 megabytes. Checkpoints at spacing 512 add 3.125 megabytes, one eighth of that size, while a twenty-symbol pattern scans about 10240 symbols on average. At spacing 128, checkpoints add 12.5 megabytes, half the transformed string, and reduce the scan to 2560 symbols. Whether that purchase is worthwhile depends on query volume. A service answering millions of short patterns may gladly spend 12.5 megabytes. A memory-limited tool may prefer spacing 1024, where checkpoints cost 1.5625 megabytes and the average scan is 20480 symbols.
+
+The protein regime is less forgiving. At five bits per symbol the transformed string occupies about 62.5 megabytes. Spacing 512 checkpoints cost 15.625 megabytes, one quarter of the string size. Spacing 128 checkpoints cost 62.5 megabytes, equalling the string itself. That equality is a warning sign: the sampling structure has become as large as the data it samples. Spacing 1024 reduces checkpoints to 7.8125 megabytes, about one eighth of the string, at the price of scanning 20480 symbols per twenty-symbol pattern on average. For many protein indexes, the balanced region therefore sits at wider spacing than DNA intuition suggests.
+
+The byte regime is severe. The transformed string occupies about 100 megabytes at one byte per symbol before entropy coding. Spacing 512 checkpoints cost 200 megabytes, double the string. Even spacing 1024 costs 100 megabytes, equalling it. Only at spacing 4096 do checkpoints fall to 25 megabytes, one quarter of the string, and by then a twenty-symbol pattern scans 81920 symbols on average. This result explains why flat checkpoint vectors are rarely the right structure for large alphabets. Wavelet trees, blocked rank structures with shared counters, or alphabet remapping exist precisely to escape the sixty-four-fold penalty visible in Table 1 \cite{ref3}\cite{ref9}.
+
+Equalising memory across alphabets requires spacing proportional to alphabet size. To spend the same checkpoint bytes as DNA at spacing 512, proteins need spacing near 2560 and bytes need spacing near 32768. The byte spacing would make an average twenty-symbol pattern scan about 655360 symbols, which is plainly unreasonable for interactive search. The calculation therefore does more than rank spacings; it shows that the flat-vector design has a feasibility boundary. Beyond a certain alphabet size, no spacing is simultaneously memory-cheap and scan-cheap, and a different rank structure is required.
+
+Pattern length multiplies the scan side of the tradeoff. A five-symbol pattern at spacing 4096 scans about 20480 symbols on average, the same as a twenty-symbol pattern at spacing 1024. An eighty-symbol pattern at spacing 512 scans about 40960 symbols. Long patterns thus argue for denser checkpoints, while short patterns tolerate sparse ones. This interaction is easy to miss when spacing is chosen from memory alone. Workloads dominated by long reads or long substrings should budget scanning as pattern length times spacing, not as spacing alone.
+
+Locating occurrences strengthens the same conclusion. Counting needs two rank queries per pattern symbol. Locating each occurrence may need additional last-to-first steps until a sampled suffix-array position is reached, and each such step uses rank \cite{ref2}\cite{ref7}. A pattern with many occurrences therefore repeats the scan cost many times. Sparse checkpoints that look acceptable for counting can become expensive for locating, especially when occurrence counts are high. Index builders should consequently choose spacing for the locating workload if locations, rather than counts, are the product delivered to users.
+
+Cache behaviour complicates but does not overturn the arithmetic. A dense checkpoint array for bytes at spacing 128 occupies 800 megabytes, so checkpoint accesses will usually miss cache. A sparse array at spacing 4096 occupies 25 megabytes and may partly reside in a large last-level cache, but each query then scans a long contiguous segment. Contiguous scanning is prefetch-friendly and can use wide vector comparisons, so 81920 scanned symbols may cost less time than a naive per-symbol estimate suggests. Conversely, the forty checkpoint accesses for a twenty-symbol pattern are scattered, and their cache misses may dominate when spacing is small. The structural model identifies the quantities; hardware decides their exchange rate in nanoseconds.
+
+Two-level checkpointing improves constants without changing the alphabet law. If wide counters are stored every 4096 positions and narrow one-byte offsets every 128 positions, memory falls compared with four-byte counters everywhere. Yet each level still stores one entry per symbol, so the byte alphabet remains sixty-four times wider than DNA at the same spacings. Similarly, storing counters only for symbols that occur in a block helps when blocks are homogeneous, which the transform's clustering may encourage, but it adds indirection and variable layout. These refinements move the feasibility boundary; they do not remove it.
+
+Run-length indexes escape by changing the variable that governs size. When the transformed string has few runs, the r-index stores information proportional to runs rather than positions \cite{ref4}. Repetitive genome collections benefit greatly. For a non-repetitive byte text, however, runs are numerous and the advantage shrinks. The checkpoint tables therefore remain a useful baseline: they show what sampled occurrence arrays cost before repetitiveness is exploited, and they quantify the saving that a run-based structure must deliver to justify its complexity.
+
+A practical spacing rule follows. Start from a memory budget expressed as a fraction of the transformed string, not as an absolute spacing copied from another alphabet. Solve for spacing from alphabet size, counter width and text length. Then check the implied scan, pattern length times spacing, against the query workload. If the scan is unacceptable and memory cannot grow, change the rank structure instead of forcing the spacing. That sequence, budget first and structure second, prevents the common error of tuning a parameter whose feasible range has already vanished.
+
+Limitations should be kept in view. The scenario fixes text length and counter width, treats query positions as uniform, and counts scanned symbols rather than time. Entropy coding of the transformed string would shrink the denominator in relative comparisons and make checkpoints look larger. Sampled suffix-array storage, often the other major component, is excluded so that checkpoint effects are isolated. None of these simplifications affects the central proportionality: memory scales with alphabet size over spacing, and scanning scales with spacing times pattern length.
+
+A worked design example shows how the tables are used. Suppose a protein index over 100 million symbols has a checkpoint budget of eight megabytes. Table 1 shows spacing 1024 costs 7.8125 megabytes, fitting the budget, while spacing 512 costs 15.625 megabytes and does not. The implied average scan for a twenty-symbol pattern is 20480 symbols. If query volume is moderate, that scan is acceptable and the design is settled. If queries arrive at high rate, the operator must either raise the budget, accept a wavelet structure, or reduce other memory such as suffix-array sampling. The decision is explicit and priced in both currencies.
+
+The same exercise for bytes is sobering. An eight-megabyte checkpoint budget over 100 million byte symbols requires spacing near 12800, since memory equals 100 million times 256 times four divided by spacing. The average scan for a twenty-symbol pattern would then be about 256000 symbols. No tuning of the flat layout escapes that arithmetic. The correct response is structural: remap the alphabet, adopt a wavelet tree, or use a blocked rank representation whose counters are shared across symbols \cite{ref3}\cite{ref9}. Recognising infeasibility early is a valuable output of a simple model.
+
+Interaction with suffix-array sampling can shift the optimum. Locating occurrences requires sampled suffix-array values, and denser sampling reduces last-to-first steps while consuming memory. Checkpoint memory and sampling memory compete for the same budget. A designer who spends heavily on checkpoints but samples suffix-array values sparsely may locate slowly despite fast rank queries. Joint budgeting is therefore preferable: allocate memory between rank checkpoints and position samples according to whether counting or locating dominates the workload. The present tables price one side of that joint decision exactly.
+
+Query mix matters in a second way. Short patterns perform few rank queries but often have many occurrences, so locating dominates. Long patterns perform many rank queries but usually have few occurrences, so counting dominates. Checkpoint spacing affects both, yet through different multipliers: pattern length for counting, occurrence count times sampling distance for locating. Workload traces, when available, should supply those multipliers. In their absence, the twenty-symbol pattern used here is a neutral midpoint, and the linear scaling rules let readers substitute their own values.
+
+Finally, the analysis speaks to library defaults. A default spacing should be expressed relative to alphabet size, for example by targeting a checkpoint budget as a fraction of text size, rather than as a fixed integer. Software that accepts a spacing parameter should document its memory consequence with the formula given here, so users can predict the effect before building a large index. Documentation of that kind prevents the byte-alphabet surprise described in the introduction and turns a hidden constant into an informed choice.
+
+One further regime deserves explicit mention: very short patterns over huge texts. A three-symbol pattern performs six rank queries, so even spacing 4096 scans only about 12288 symbols on average, while its occurrence interval may contain millions of positions. Counting is cheap and locating is the entire cost. Checkpoint spacing then matters mainly through the last-to-first steps of locating, and suffix-array sampling density matters more. Optimising spacing for counting alone would misallocate memory in such a workload. The tables remain valid, but the multiplier applied to scanning must come from the actual operation mix.
+
+\section{Conclusion}
+The objective was to determine how checkpoint spacing in an FM-index trades memory against rank-query work as alphabet size grows. The method computed exact checkpoint storage and symbol-scan counts for 100 million symbols, alphabets of 4, 20 and 256 symbols, and spacings from 128 to 4096. The results showed that alphabet size controls the feasible spacing: at spacing 512, checkpoints occupy 3.125 megabytes for DNA, 15.625 megabytes for proteins and 200 megabytes for bytes, while a twenty-symbol pattern scans about 10240 symbols on average.
+
+The conclusion is that spacing should be chosen from alphabet, memory budget and pattern length together. DNA tolerates dense checkpoints because each vector has four counters. Proteins need wider spacing because twenty counters make sampling a substantial fraction of the transformed string. Byte alphabets reach a feasibility boundary where flat checkpoint vectors are either memory-ruinous or scan-heavy, and wavelet or run-length structures become the sensible alternative. Sparse checkpoints do not abolish cost; they move it into repeated scanning during backward search and locating.
+
+For builders of FM-indexes, the operational rule is simple. Express the checkpoint budget as a fraction of the transformed string, solve for spacing using alphabet size and counter width, then verify that pattern length times spacing keeps scanning acceptable. If both conditions cannot hold, change the rank structure rather than copying a spacing from a smaller alphabet. Checkpoint spacing is a small integer with large consequences, and its correct value is a property of the alphabet and workload, not of the text alone.
+
+The broader lesson extends beyond FM-indexes. Sampling parameters in data structures often hide multipliers: alphabet size here, fanout in trees, dimensionality in spatial indexes, or vocabulary size in inverted indexes. Whenever a sampled record contains one entry per category, the category count is part of the parameter's meaning. Transferring the parameter without the multiplier repeats the error quantified in this paper. Checkpoint spacing, alphabet size, rank scans and memory form a small system, and the system, not the integer alone, is what a designer chooses.
+
+Future work could measure the cache exchange rate between checkpoint accesses and contiguous scanning on current hardware, turning symbol counts into time predictions. It could also evaluate remapped alphabets and two-level counters on real collections. Those measurements would refine, not replace, the structural arithmetic: memory proportional to alphabet over spacing, scanning proportional to spacing times pattern length, and a feasibility boundary for flat checkpoint vectors at large alphabets.
+
+In short, alphabet size, checkpoint spacing, rank scans and memory must be decided together. A spacing copied from DNA to bytes multiplies checkpoint memory sixty-fourfold, while a spacing chosen only for memory can impose tens of thousands of scanned symbols per pattern. The formulas and tables in this study make that exchange explicit and auditable.
+
+For a designer facing a new collection, the sequence of decisions is therefore clear. Measure the effective alphabet after any remapping. Set a checkpoint budget as a fraction of the transformed string. Solve for spacing, then check pattern-length scanning and locating load against that spacing. If the checks fail, change the rank structure to a wavelet tree or a run-length index instead of forcing an infeasible spacing. That procedure turns checkpoint spacing from a copied default into a derived quantity, which is the central recommendation of this study. Alphabet size, memory, rank scans and pattern length are not separate concerns; they are one equation with four faces, and the equation should be solved before the index is built, not after it fails to fit.
+
+The numbers to remember are simple enough to carry into design reviews. At spacing 512 over 100 million symbols, checkpoints cost about 3 megabytes for DNA, 16 megabytes for proteins and 200 megabytes for bytes. At spacing 4096 they cost about 0.4, 2 and 25 megabytes, while a twenty-symbol pattern scans about 81920 symbols on average. Between those poles lies the feasible region for each alphabet, and outside it lie wasted memory or wasted scanning. An FM-index built with those figures in view will fit its machine and answer its queries at a known price, which is all that a sampling parameter should ever promise.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Table 1. Checkpoint memory in megabytes for 100 million symbols and four-byte counters Source: Author calculation from checkpoint layout formulas}\begin{tabularx}{\linewidth}{>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X}\toprule Spacing & DNA sigma 4 MB & Protein sigma 20 MB & Byte sigma 256 MB \\ 128 & 12.5 & 62.5 & 800 \\ 512 & 3.125 & 15.625 & 200 \\ 1024 & 1.5625 & 7.8125 & 100 \\ 4096 & 0.390625 & 1.95312 & 25 \\ \bottomrule\end{tabularx}\end{table}
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Table 2. Symbols scanned per rank query and per twenty-symbol pattern by checkpoint spacing Source: Author calculation, uniform query position within a block}\begin{tabularx}{\linewidth}{>{\hsize=0.902\hsize\raggedright\arraybackslash}X>{\hsize=0.950\hsize\raggedright\arraybackslash}X>{\hsize=0.902\hsize\raggedright\arraybackslash}X>{\hsize=1.247\hsize\raggedright\arraybackslash}X}\toprule Spacing & Average scan per rank & Worst scan per rank & Average scan, 20-symbol pattern \\ 128 & 64 & 128 & 2560 \\ 512 & 256 & 512 & 10240 \\ 1024 & 512 & 1024 & 20480 \\ 4096 & 2048 & 4096 & 81920 \\ \bottomrule\end{tabularx}\end{table}
+\begin{equation}M=\frac{n}{k}\sigma w\end{equation}
+\begin{equation}S_{\mathrm{pattern}}=2m\cdot\frac{k}{2}=mk\end{equation}
+\begin{equation}k=\frac{n\sigma w}{M}\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants or animals were involved; the study is a calculation informed by published literature.
+\paragraph{Funding} This research received no external funding.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} Scenarios, formulas and outcome tables are reported in the manuscript; no external dataset was used.
+\paragraph{Author Contributions} The author designed the study, implemented the analysis, analysed the results and wrote the manuscript.
+\paragraph{License} CC BY 4.0
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Burrows, Michael; Wheeler, David J. (1994). A block-sorting lossless data compression algorithm. \textit{Digital Equipment Corporation Systems Research Center}. \url{https://www.hpl.hp.com/techreports/Compaq-DEC/SRC-RR-124.pdf}
+\bibitem{ref2} Ferragina, Paolo; Manzini, Giovanni (2000). Opportunistic data structures with applications. \textit{IEEE Symposium on Foundations of Computer Science}. \href{https://doi.org/10.1109/SFCS.2000.892127}{https://doi.org/10.1109/SFCS.2000.892127}
+\bibitem{ref3} Grossi, Roberto; Gupta, Ankur; Vitter, Jeffrey Scott (2003). High-order entropy-compressed text indexes. \textit{ACM-SIAM Symposium on Discrete Algorithms}. \href{https://doi.org/10.1145/644108.644176}{https://doi.org/10.1145/644108.644176}
+\bibitem{ref4} Gagie, Travis; Navarro, Gonzalo; Prezza, Nicola (2020). Fully functional suffix trees and optimal text searching in BWT-runs bounded space. \textit{Journal of the ACM}. \href{https://doi.org/10.1145/3375890}{https://doi.org/10.1145/3375890}
+\bibitem{ref5} Jacobson, Guy J. (1989). Space-efficient static trees and graphs. \textit{IEEE Symposium on Foundations of Computer Science}. \href{https://doi.org/10.1109/SFCS.1989.63533}{https://doi.org/10.1109/SFCS.1989.63533}
+\bibitem{ref6} Clark, David R. (1996). Compact PAT trees. \textit{University of Waterloo}. \url{https://cs.uwaterloo.ca/~dclark/compact/}
+\bibitem{ref7} Grossi, Roberto; Vitter, Jeffrey Scott (2005). Compressed suffix arrays and suffix trees with applications to text indexing and string matching. \textit{SIAM Journal on Computing}. \href{https://doi.org/10.1137/S0097539702402354}{https://doi.org/10.1137/S0097539702402354}
+\bibitem{ref8} Manzini, Giovanni (2001). An analysis of the Burrows-Wheeler transform. \textit{Journal of the ACM}. \href{https://doi.org/10.1145/384234.384236}{https://doi.org/10.1145/384234.384236}
+\bibitem{ref9} Navarro, Gonzalo; Makinen, Veli (2007). Compressed full-text indexes. \textit{ACM Computing Surveys}. \href{https://doi.org/10.1145/1216370.1216372}{https://doi.org/10.1145/1216370.1216372}
+\bibitem{ref10} Boucher, Christina; Gagie, Travis; Kuhnle, Alan; Langmead, Ben; Manzini, Giovanni; Mun, Taher (2021). Prefix-free parsing for building big BWTs. \textit{Algorithms for Molecular Biology}. \href{https://doi.org/10.1186/s13015-021-00196-6}{https://doi.org/10.1186/s13015-021-00196-6}
+\bibitem{ref11} Sadakane, Kunihiko (2002). Succinct representations of lcp information and improvements in the compressed suffix arrays. \textit{ACM-SIAM Symposium on Discrete Algorithms}. \href{https://doi.org/10.1145/545394.545455}{https://doi.org/10.1145/545394.545455}
+\end{thebibliography}
+\end{document}
