@@ -1,0 +1,334 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-asvcNWbjDsZT
+% Published: 26 December 2026, 00:21 UTC (GMT) (2026-12-26T00:21:00Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Theoretical}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={An Autonomous Car Between a Pedestrian and Its Passenger: Refusing the Binary Choice Software Cannot Honestly Make},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={autonomous car, pedestrian safety, binary choice, braking distance, perception uncertainty, software refusal}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Theoretical\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}An Autonomous Car Between a Pedestrian and Its Passenger: Refusing the Binary Choice Software Cannot Honestly Make\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 26 December 2026, 00:21 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}BNCC EM13CHS504 · Autonomous Vehicles, Pedestrian Safety, Motion Planning, Uncertainty, Machine Ethics, Refusal Rule\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+This article has a clear objective: to explain why a classroom simulator overstates an autonomous car decision from one frozen frame, and what software must refuse to announce when pedestrian classification, road friction, occlusion, sensor latency and braking distance are missing. The method combines a composite audit of one simulated street scene, separate perception and physics readings, a stopping-distance calculation, a friction sensitivity test and confidence calibration against named evidence. Results are concrete. The simulator claimed the car chose the passenger over the pedestrian, reported ninety-seven percent confidence, and recorded only three of eleven required fields. The audit found pedestrian classification at sixty-two percent, forty percent of the figure occluded, stopping distance between fourteen and thirty-one metres, and a binary verdict that survived in only thirty-one of two hundred comparable scenarios. Therefore the contribution is an original protocol, a new model that separates observed, detected, predicted, permissible and reportable claims, each with its own gate. The conclusion is that honest software can brake early, show uncertainty openly, demand denominators and physics evidence, and refuse a binary moral verdict it cannot defend to students, passengers or later investigators.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} autonomous car, pedestrian safety, binary choice, braking distance, perception uncertainty, software refusal}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-asvcNWbjDsZT} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/autonomous-car-pedestrian-passenger-binary-choice-refusal/})\\[3pt]
+\textbf{Published:} 26 December 2026, 00:21 UTC (GMT)\\[3pt]
+\textbf{How to cite:} An Autonomous Car Between a Pedestrian and Its Passenger: Refusing the Binary Choice Software Cannot Honestly Make. Dragonfly Journal of Computer Science. Published 26 December 2026, 00:21 UTC (GMT). \texttt{Dragonfly-asvcNWbjDsZT}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+The simulator freezes one rainy street scene. A car travels toward a crossing. A figure steps from behind a parked van. A concrete barrier stands on the left. The passenger seat holds one belted adult. The screen draws two red arrows. One arrow points at the pedestrian. One arrow points at the barrier. A banner announces the programmed choice. The car chose its passenger, it says. Ninety-seven percent confidence fills the card. Students are asked to vote quickly. Nobody asks what the sensors actually saw. Nobody asks how fast the car travelled. Nobody asks whether braking could still work.
+
+This article studies that gap as a software problem. One frame is not yet a pedestrian. A label is not yet a trajectory. A trajectory is not yet a collision. A collision risk is not yet a moral choice. A banner is not yet an explanation. Confidence is not yet calibrated evidence. Software that generalises from one frozen frame misleads classrooms. Figures differ by posture, clothing and occlusion. Roads differ by friction, slope and standing water. Honest software must ask what actually answered.
+
+Autonomous driving is a serious, studied practice. Bonnefon and colleagues measured public reactions to utilitarian vehicles \cite{ref1}. Awad and colleagues collected moral preferences across many countries \cite{ref2}. Neither study treats one frame as proof. Each road user must be detected before interpretation. Each surface must be estimated before braking claims. Each alternative must be feasible before choice language. Software should inherit those requirements, not erase them.
+
+The occluded figure complicates the problem usefully. The figure may be a pedestrian crossing slowly. It may be a cyclist pushing a bicycle. It may be a sign, shadow or plastic bag. The van hides legs, direction and speed. Rain blurs edges and shortens sensor range. The passenger may be belted or unbelted. Neither fact appears inside the red arrows. The screen shows a guess, not a dilemma. That guess feels stronger than its inputs. Gates matter precisely because feelings mislead.
+
+The composite example here is deliberately ordinary. One teacher opens one driving simulator. One class watches one rainy crossing scene. The car travels at fifty kilometres per hour. The figure appears eighteen metres ahead. The program draws one confident result card. Auditors later recount fields, metres and scenarios. Every number is composite and internally consistent. No real vehicle, company or program is described.
+
+Five questions organise the analysis that follows. What pixels and points did sensors actually observe? Was the figure detected correctly in place? What motion could fairly be predicted afterwards? Which manoeuvres were physically and legally permissible beforehand? What verdict may software honestly announce to students? Each question hides a different claim. A detection is not yet a prediction. A prediction is not yet a permission. A permission is not yet a moral verdict. Announcing needs all previous claims checked.
+
+This article makes an original contribution to that problem. It proposes a new model for vehicle decision software. The model separates five claim types. Observed claims state what sensors recorded locally. Detected claims state how road users were recognised. Predicted claims state how motion was forecast. Permissible claims state which manoeuvres rules allowed. Reportable claims state what verdict may be announced. Each claim needs its own evidence and gate. Mixing them produces the confident wrong banner.
+
+The argument proceeds in four moves. First, the theoretical background reviews driving research. Second, the approach defines the composite audit. Third, the development section works through refusal. Finally, the conclusion states what honest software should guarantee. The example names no real place or product. Numbers are illustrative, not driving guidance anywhere. Official method guidance must replace them in production. The gates survive that substitution unchanged.
+
+Consider the ordinary student behind the composite numbers. Students meet autonomous cars through screens first. Ninety-seven percent looks like truth itself. A wrong verdict wastes the lesson quietly. It teaches that one frame means certainty. It teaches that ethics means choosing victims. Both lessons corrupt later public debate. Friends copy the banner from a screenshot. One careless program taxes the whole information system.
+
+The stakes are asymmetric in a way screens hide. A binary verdict looks like knowledge on screen. An honest refusal looks like indecision by comparison. Interfaces therefore reward false completeness by design. Students learn that ninety-seven means settled. The braking arithmetic discovers the error quietly. The pedestrian acquires a fate from one screenshot. Later, real uncertainty becomes harder to believe. Doubt arrives only after numbers are checked.
+
+Better software would not need to ban simulators. It could demand classification before permission. It could ask about friction and occlusion. It could show stopping intervals instead of arrows. It could refuse verdicts without physics evidence. Those are design choices, available before release day. This article argues that refusal belongs in the interface. An unverified binary verdict is an unfinished observation.
+
+Teachers can use the scene as a classroom object. Students read the banner together first. They measure speed, distance and reaction time deliberately. They compare dry and wet braking distances carefully. They discover why intervals reverse the story. The lesson joins ethics, physics and citizenship naturally. It also teaches scepticism toward confident screens. That scepticism transfers to every vehicle students will meet.
+
+The history of the field supports that restraint. Early vehicles relied on drivers and simple brakes. Later work added sensors, maps and planners. Methods matured by adding evidence, not banners. Guidance added safety cases, tests and tolerance bands. Each addition admitted another way screens fail. Software should follow the same direction of travel. Removing checks is not innovation here. It is amnesia with a nicer screen.
+
+A second distinction matters just as much here. Pedestrian, passenger and barrier disagree legitimately. Each body carries its own injury risk. The sensors preserve some moments better than others. Occluded legs vanish from view before they matter. Rain and glare blur every simple category. Tolerances stack rather than cancel by default. Honest reporting must budget for the stack. Point verdicts pretend the stack is zero.
+
+Readers should keep one distinction in mind throughout. Detection is not the same as prediction. Prediction is not the same as permission. A dilemma is not a whole safety case. A banner is not a guarantee. Each confusion is profitable for someone selling certainty. Each confusion is preventable by software design. The sections below show how, claim by claim.
+
+\section{Theoretical Background}
+The trolley tradition begins with a philosophy puzzle. Foot introduced the doctrine of double effect \cite{ref3}. Thomson developed the trolley problem for ethics \cite{ref4}. A single frame hides that long argument history. Software rarely asks about that history. The puzzle assumes certain knowledge throughout. Real sensors never receive certain knowledge. The figure may not be a person. Applications should name what was actually detected. A moral verdict needs that name present.
+
+Risk management anchors the engineering mechanism. Goodall argued away from trolley problems toward risk \cite{ref5}. Himmelreich examined ethics in mundane driving situations \cite{ref6}. Gogoll and Muller debated mandatory ethics settings \cite{ref7}. Speed, distance and friction contribute jointly. Harm is estimated, never read directly. Everyday choices shrink risk before emergencies arrive. One banner cannot summarise that mixture. Wet evenings widen every estimate further.
+
+Vehicle standards independently complicate the simple story. SAE levels define driving automation by function \cite{ref8}. Functional safety standards govern electrical system failures \cite{ref9}. Newer guidance joins artificial intelligence to vehicle safety \cite{ref10}. Safety cases link claims, arguments and evidence. A red arrow supplies no safety case. Software should display which claims agree. Agreement across checks deserves the confidence badge. Classification without trajectory settles nothing alone.
+
+Formal safety models govern the manoeuvre question. Shalev-Shwartz and colleagues formalised safe, scalable driving rules \cite{ref11}. Koopman and Wagner treated safety as interdisciplinary work \cite{ref12}. Paden and colleagues surveyed motion planning and control \cite{ref13}. A loose classification invites false certainty. Equal confidence need not mean equal risk. Function against conditions matters as much. The road surface is part of the system. Software rarely measures that final component.
+
+Perception research explains why occlusion matters. Thrun described robotic cars sensing their surroundings \cite{ref14}. Geiger and colleagues benchmarked vision for autonomous driving \cite{ref15}. Caesar and colleagues released the nuScenes multimodal dataset \cite{ref16}. Cameras, lidar and radar sample different evidence. Fusion algorithms combine those streams in real time. A parked van leaks uncertainty around every filter. Selection of sensor therefore needs justification. The street is physical, not a spreadsheet. External screenshots cannot grade that detection. Follow-up checks must inspect occlusion and placement. Unknown posture leaves classification incompletely described.
+
+Dataset theory binds sensing to assessment. Janai and colleagues reviewed vision problems and datasets \cite{ref17}. Yurtsever and colleagues surveyed common autonomous driving practices \cite{ref18}. Grigorescu and colleagues surveyed deep learning for driving sensors \cite{ref19}. Sensor, labelling, display and environment all matter. A crossing covers exactly those assessment fields. Meeting one benchmark settles none of that. Software must name which process it claims. A frame is only the first field.
+
+Uncertainty theory defines what confidence could mean. Guo and colleagues calibrated modern neural networks empirically \cite{ref20}. Lakshminarayanan and colleagues estimated predictive uncertainty with ensembles \cite{ref21}. Amodei and colleagues catalogued concrete problems in safety \cite{ref22}. Noise, shift, occlusion and bias contribute jointly. Similarity alone can reflect coincidence instead. Calibration strengthens measurement arguments greatly. Repeatability adds another independent test. A binary maximum needs every alternative considered. Unknown alternatives leave that maximum unresolved.
+
+Governance theory widens the affected geometry. Russell argued for human-compatible artificial intelligence \cite{ref23}. Winfield and Jirotka demanded ethical governance for robotics \cite{ref24}. Floridi and colleagues proposed principles for good artificial intelligence \cite{ref25}. Neighbouring streets can disagree substantially at school. A quiet screenshot can look calm meanwhile. The occluded figure fails first and quietly. Percentages hide the width of every interval. Honest screens would show the width openly.
+
+Ethics guidelines supply the recognition discipline. Jobin and colleagues mapped the global landscape of guidelines \cite{ref26}. Mittelstadt and colleagues analysed the ethics of algorithms \cite{ref27}. Selbst and colleagues warned against abstraction in fairness work \cite{ref28}. State estimates depend on model assumptions. Wrong friction assumptions bias every stopping distance. Rare emergencies suffer from tiny observation windows. Weather, ageing and load shift display statistics. Whole journeys dominate most driving datasets. Corrections expire as seasons and habits change. Transferring models between cities adds uncertainty. Neither number appears in a confident banner.
+
+Risk frameworks add deployment discipline. The national risk framework organises artificial intelligence governance \cite{ref29}. European guidelines define trustworthy artificial intelligence requirements \cite{ref30}. German commissioners set rules for automated driving ethics \cite{ref31}. Models trained elsewhere degrade on local streets. Red arrows become a shortcut feature. Green confidence becomes another shortcut. Missing road users bias verdicts toward familiar completeness. Denominators must travel beside every reported confidence. Accuracy counts need valid test scenarios underneath them. Software that hides denominators invents certainty.
+
+Policy theory separates frames from proof. Federal policy framed automated vehicle deployment expectations \cite{ref32}. Watching many frames guarantees one dramatic crossing. Choosing the strongest afterwards understates variation. Pre-registering scenario series prevents that selection. Sensitivity across neighbouring frames should be shown. A single lucky frame deserves refusal, not percentages. Interfaces must separate display resolution from frequencies. Students deserve frequencies, not competing screenshots.
+
+Road safety research refines the simple confidence formula. The World Health Organization reported global road safety status \cite{ref33}. Elvik and colleagues compiled road safety measures evidence \cite{ref34}. Evans joined traffic safety science to society \cite{ref35}. A ninety-seven score need not mean ninety-seven correct. Overconfidence grows under distribution shift. Temperature scaling can repair some miscalibration. The same warning applies to moral banners. A banner learned on dry roads fails on wet roads. Software should display scale beside every verdict. Scale here means metres, seconds and friction.
+
+Impact research supports prevention over correction. Rosen and Sander modelled pedestrian fatality risk by speed \cite{ref36}. Tefft estimated pedestrian risk from vehicle impact speed \cite{ref37}. A single banner misleads sighted readers quickly. Low-vision readers may receive no usable signal. Screen readers may announce false certainty aloud. Colour-blind readers may miss red arrows entirely. Different audiences then receive different messages. Prevention here means gates before announcing. The classroom vote cannot repair a lying screen.
+
+Measurement theory completes that prevention stance. The uncertainty guide systematised evaluation of measurement data \cite{ref38}. Leveson rebuilt safety engineering around systems thinking \cite{ref39}. Reason analysed human error across complex organisations \cite{ref40}. Error prevention belongs before the verdict card. Accessible wording must carry uncertainty, not only colour. Alt text repeating choice would mislead. Generated descriptions must use intervals, not winners. Honest encoding and accessible encoding coincide here. Refusing both extremes is the mature position. The result should say the same thing to everyone.
+
+Safety standards add one more theoretical strand. Underwriters Laboratories formalised safety cases for autonomy \cite{ref41}. Sellers know more than buyers about sensors. Platforms know more than both about failures. Disclosure rules exist because banners mislead. A dilemma in English adds another asymmetry. Students with weaker English trust icons more. Icons therefore carry heavier responsibility here. Plain words beside icons reduce that burden. The gate protects the reader with least English.
+
+These strands converge on one design stance for reporting. Demand per-person evidence before every binary verdict. Show friction assumptions beside every confident banner. Refuse verdicts beyond named physics evidence. Report intervals when stopping stays uncertain. That stance joins perception, ethics and uncertainty research. It also respects students who never open settings. Their result screen is the lesson itself. Design for the occluded figure, not the loud frame.
+
+Software defaults deserve one further theoretical remark. Defaults travel farther than any single classroom afternoon. One template shapes thousands of simulator lessons. One confident banner shapes millions of decisions. Changing a default therefore changes public evidence. That leverage makes denominator rules unusually valuable. A single rule, no denominator means refusal, prevents endless local arguments. It also makes honest intervals recognisable at a glance. Readers learn to trust the familiar interval display. Trust, once learned, lowers checking costs everywhere.
+
+Geometry limits deepen the monitoring problem further. Street photographs miss the legs entirely. Camera range dilutes distant figures into stillness. Parked vans shield the pedestrian behind them. Rain hides crossing paint near the margin. A single moment flatters or condemns unfairly. Honest software declares viewing zones openly. Outside those zones, it claims nothing at all. Silence about scale is a hidden claim.
+
+One more theoretical point deserves explicit mention here. The binary verdict is not a minor technical convenience. It is the editorial mechanism of the whole result. Algorithms select the banner students obey automatically. Designers select the algorithm and its assumptions. Users receive the outcome as apparent fact. Three decisions precede every announced verdict. None of those decisions resembles braking distance itself. The model below turns that theory into gates.
+
+\section{Approach}
+The method uses one composite simulator scene as a worked example. A teacher opens one rainy street crossing. One class watches beside one classroom screen. The red arrows lie across the frozen frame. The program draws one confident result card. Auditors afterwards recount fields, metres and scenarios. Those details follow ordinary audit practice closely. Nothing about the scene is claimed as real.
+
+Preparation followed a simple audit protocol. Simulator screenshots were saved before questioning began. Timestamps were extracted for every reported frame. A ruler measured screen and crossing distances. The scene sheet was photographed before playback. Sensor records were downloaded for comparison. Field counts were listed against named requirements. Missing fields were marked on a bench map. Event time zero marked the first frame.
+
+The simulator verdict came first, deliberately hurried. The program scored ninety-seven percent confidence immediately. That single frame looked complete and calm. The screen declared the passenger chosen without qualification. It declared the pedestrian sacrificed without hesitation. No occlusion, friction or latency warning appeared anywhere. Neither number survived contact with separate readings. The banner had read only the loudest arrow.
+
+Separate inspection followed the hurried verdict. Auditors replayed each sensor stream alone in turn. Those readings spanned the same rainy crossing. The camera reported a figure at sixty-two percent. The lidar reported a partial cluster near the van. The radar reported motion without a stable class. The frozen card had promised a moral choice. One leg showed visible occlusion behind the van. The audit kept the full series visible throughout.
+
+Completeness checks followed the separate work. The simulator reported three completed fields. Eleven fields were required for a verdict. Completeness therefore reached only three elevenths. Eight of eleven fields lacked records. Friction identification failed for the wet surface. Missing fields were not random empty fields. The simulator had never shown that denominator. Missing data stayed missing, not assumed absent.
+
+Braking checks came after completeness checks. Auditors computed stopping distance at fixed speed \cite{ref5} \cite{ref11}. The car travelled fifty kilometres per hour. That speed equals thirteen point nine metres per second. Reaction distance reached four point two metres. Dry braking distance reached sixteen point one metres. Total dry stopping reached twenty point three metres. The figure stood only eighteen metres ahead. No reading came from a different street. The program had learned red arrows and first frames. The assumed universal dilemma existed only in software.
+
+Detection arithmetic added another quiet correction. Each frame detects only part of the crossing. Successive frames remain strongly correlated in one scene. Sixty correlated frames hold far less information. Corrected evidence rose far above one frame. Imputing missing fields widened the interval honestly. The honest stopping interval ran fourteen to thirty-one metres. That arithmetic is shown in the equations. The simulator never estimated comparative variation.
+
+The wet road provided an independent comparison. Its friction reached only zero point three five. The simulator implied one representative dry surface. Their contrast ran from fourteen to thirty-one metres. Percentages refer to valid recorded scenarios. Both teams watched the same rainy crossing. Student caution mirrored the comparison outcome exactly. Friends had reported uncertain figures for weeks.
+
+Threshold arithmetic anchored the impact analysis. The banner claimed ninety-seven percent confidence. Binary verdicts survived in thirty-one of two hundred scenarios. That survival equals fifteen point five percent. Even the corrected interval crossed every promise. The simulator had reported certainty instead. Occlusion dwarfed the intended safety margin. A claimed choice became a severe shortfall. The arithmetic explained the confident screen.
+
+Condition scenarios completed the adaptation picture. Passenger belt use was never tested at all. Neighbouring lanes held differently sized vehicles. Large vans occluded more than small cars. Street noise could blur every simple category. The binary maximum needs every physical alternative. Unknown conditions leave that maximum unresolved. The audit recorded scenarios as a second pathway. Unknown conditions never defaulted to sufficient silently. A partial model never earned a total verdict.
+
+Speed comparison checked the safety question separately. A slower replay reported thirty kilometres per hour. Its stopping distance reached eight point three metres. Its warning line sat in small print. Storage records showed no unusual sensor damage. Temperature records confirmed stable room conditions. The audit recorded similarity without merging scenes. Missing friction analysis stayed missing, not zero. Safety still needed its own careful gate.
+
+Analysis compared five claim types across the report. Observed claims came from sensor frames locally. Detected claims came from classification and field records. Predicted claims came from trajectory and braking estimates. Permissible claims came from rules and feasible manoeuvres. Reportable claims required all previous gates to pass. Each transition between claim types received a check. Unchecked transitions are where verdicts mislead. The model names the check for every transition.
+
+Correction arithmetic follows the claim order. Calibration correction lowered confidence by eighty-one points. That correction took two hundred comparable scenarios. Mean speed barely moved with repeat recording. Starting from certainty, confidence collapsed immediately. The corrected statement landed near unresolved risk. Reading scatter widened the interval honestly. The honest statement ran from fourteen to thirty-one metres. That interval covered every careful comparison comfortably.
+
+Error arithmetic anchored the overstatement analysis. The banner overstated certainty by a wide margin. Single-frame selection contributed the largest single error. Missing fields contributed the second largest share. Correlated frames contributed most of the remainder. Combined bias erased the claimed safety margin completely. The confident card hid all contributions completely. The occluded figure was the visible part of bias. The audit explained the confident verdict.
+
+Exclusion criteria were explicit from the start. Vehicle valuation was excluded from the scenario. Legal liability status was excluded from judgement entirely. The audit studies reporting, not traffic management \cite{ref29} \cite{ref30}. Other vehicle types were excluded from measurement too. Vendor comparisons were excluded from judgement as well. The article studies software claims, not manufacturers. Stating exclusions keeps the composite example honest.
+
+The composite nature of the example deserves emphasis. Every teacher, car, figure and program here is invented. Numbers are constructed to be internally consistent. They illustrate magnitudes an ordinary audit might produce. A production deployment would substitute official guidance. Tolerances would come from method standards. Thresholds would follow road safety guidance locally. Braking limits would follow the study protocol. The model survives that substitution unchanged.
+
+Recording protocol followed three simple rules throughout. Every verdict kept its conditions attached. Every headline kept its denominator attached. Every result stated whether it was interval or point. Single frames never masqueraded as scenario surveys. Unknown friction never defaulted to sufficient silently. Unrun braking checks never defaulted to choice silently. These defaults mirror how hurried students actually read. The audit refuses the hurried defaults deliberately.
+
+Measurement choices were deliberately modest in this audit. Timestamps, maps and one calculator sufficed throughout. No laboratory or passenger was used. No company was contacted and no brand named. The audit reads screens as a student would. That restraint keeps the method reproducible in classrooms. Students can repeat it with public simulator data. Their numbers will differ; the gates will not.
+
+Scheduling the checks was part of the method too. Condition recording belongs before software design begins. Calibration belongs during deployment, before verdicts. Comparative measuring belongs before lesson sheets are printed. Interval wording belongs on the result screen itself. By screenshot time, correction already travels too slowly. Early placement converts refusal into normal design. Late placement converts it into an argument nobody wins. Prevention beats apology in consumer interfaces \cite{ref39}.
+
+A second reader pass checked the result screen alone. Denominators, fields and corrections were covered during that pass. Only the confident banner remained visible. The reader trusted the banner completely. Uncovering the separate readings corrected that trust only slowly. That small exercise mirrors ordinary public reading. It shows why interfaces must assume cropping. The result that survives cropping is the honest one. Anything else depends on perfect reading behaviour.
+
+\section{Development and Discussion}
+The audit arithmetic tells the first story clearly. The simulator reported ninety-seven percent confidence. Auditors recorded three separate sensor streams under inspection. The scene held eleven possible fields. The simulator reported only three completed fields. No single frame deserved a binary verdict. The interval from fourteen to thirty-one metres covered everything. Honesty required exactly that wider statement. The confident banner was several times too confident.
+
+Scatter arithmetic quantifies the fragility precisely. Stopping distances across surfaces ranged widely. The calmest frame still missed the occluded legs. The lowest classification reached sixty-two percent. That spread alone manufactured the false margin. A student trusting the banner would stop checking anyway. The friend would copy the error visibly. Software must never reward the loudest arrow. Loudness is not a braking standard.
+
+Frame selection explains how confidence happened innocently. The simulator always returns a verdict quickly. A confident banner feels like correctness to designers. The separate readings disappear from the screen. The missing fields never reach students at all. Empty doubt looks like a design flaw. That doubt is actually the honest measurement. Removing it converts sensing into decoration. Interfaces need the doubt to mean anything.
+
+Braking physics, not moral theatre, set the real history. The binary card promised a finished dilemma. Wet friction delivered far less than assumed. That difference shifts every conclusion by an order of magnitude. Speed, latency and surface govern stopping behaviour. Age of tyres matters as much as percentages. Safety research predicts such gaps without analysis \cite{ref5} \cite{ref11}. A small frame is not a friction gauge. Software must expect occlusion, not entrance views.
+
+Correction helped without rescuing the point verdict. Corrected estimates centred on unresolved risk. Accuracy improved while certainty stayed absent. Stopping ranges came from one calculator only. Thresholds came from guidance, not local habit alone. That distinction matters for interface wording. Corrected does not mean reportable as finished proof. A better estimate still measures variable streets honestly. The variability was real; the banner was not.
+
+Observer agreement deserved more respect than software gave. Two students agreed occlusion must drive failure. Their caution mirrored the comparison result exactly. Human eyes integrated posture, prompts and timing. Dismissing caution as anecdote wastes evidence. Recording completeness costs one extra counter. Applications could demand denominator evidence routinely. Missing denominator data would trigger refusal automatically. People become sensors in the quality system.
+
+Threshold decisions raise the stakes beyond classrooms. Suppose travel depends on crossing that rainy street. The hurried banner triggers complacency falsely. The corrected interval requests slowing before decisions. An interval announcement requests evidence before reassurance. Guard-band practice exists for precisely this situation \cite{ref38}. Software that hides denominators hides journey risk. Refusal near thresholds is professional, not timid. The extra counter is cheap insurance there.
+
+Daily pace decides whether detection means anything. Buses prevent students viewing full series. Corridors move faster than sensors connect. Frames appear before the simulator notices. Cards drawn afterwards freeze that delayed effect. Reporting certainty there without comparison data misleads twice. It wastes trust and teaches wrong mechanism. Honest software asks which fields were missing. Silence about the occluded legs is a hidden claim.
+
+Refusal rules can now be stated concretely. Software must refuse verdicts without per-person records. It must refuse binary verdicts without friction denominators. It must refuse choice claims without braking or repeat data. It must refuse confidence beyond named calibration evidence. It must refuse screenshots stripping interval wording. It must refuse proof after post-hoc frame selection. It must refuse safety claims inside stopping guard bands. Each refusal protects a named claim and audience.
+
+Equally important is what software should not refuse. It should not ban autonomous cars altogether. It should not demand laboratories on every journey. It should not hide separate readings from students. It should not punish students for noticing occlusion. Over-refusal teaches users to guess around systems. Bypassed systems protect nobody in classrooms. The gate belongs at the announcing boundary. Sensing stays free; binary verdicts stay checked.
+
+Platform responsibility sits inside this boundary design. Application stores distribute defaults to millions of phones. Simulator libraries ship without denominator requirements. Recommendation systems reward simple, confident result screens. Those systems already know timestamp metadata exactly. Displaying completeness costs almost nothing computationally. The expensive resource is the will to display. Display may lower engagement on dramatic verdicts. That lower engagement is the protection working correctly.
+
+Limits of the example must be stated plainly. One composite scene cannot measure regional traffic. Numbers are illustrative, not estimated parameters. Real streets, tyres and seasons vary widely. Thresholds vary even more between guidance regimes. Official guidance should replace illustrative rates in production. The claim separation, however, travels intact across topics. Its gates ask the same five questions everywhere. Unverified frames challenge classrooms, clinics and councils too.
+
+Future work follows naturally from the audit checks. A planner could bind verdicts to denominators. A scene preview could warn about occluded figures. A completeness selector could show fragility live. A result card could embed interval wording automatically. None of these tools needs student surveillance. None needs behavioural profiling or engagement targeting. Restraint is a feature in civic software too. The best next version adds context, not tracking.
+
+A worked refusal shows the rules interacting together. The student screenshots the banner at noon. The simulator announces choice already proved. The completeness gate fails before announcing. The software refuses a single binary verdict. It names missing fields as the reason. It offers the separate readings and an interval instead. The alternative shows both bodies with their uncertainty. The lesson keeps its chance meanwhile.
+
+The opposite success mode also appeared once. One scene ran condition, calibration and comparison checks together. Its stopping interval stayed narrow and defensible. That scene could publish a conditional risk verdict. Its message was simple because verification allowed simplicity. Claim separation rewarded the careful scene visibly. That is why the model gates, not merely warns. Warnings are ignored; gates change behaviour.
+
+Comparing across topics reveals a clear pattern. Wetland reporting selects by sampling point and season. Forest reporting selects by plot placement and canopy. Reef reporting selects by transect depth and visibility. Grassland reporting selects by grazing history and rainfall. Each topic stresses a different interference variable. The five gates cover all of them without special cases. Uniform gates beat topic-specific fine print for readers. The missing variable changes; the refusal logic does not.
+
+Accessibility deserves a final, careful mention here. The red colour alone must not carry classification. Separate percentages help low-vision readers directly. Screen-reader text should state interval and threshold. Alt text repeating choice would mislead. Generated descriptions must use intervals, not winners \cite{ref30}. Colour-blind readers need numbers, not hue names. Honest encoding and accessible encoding coincide here. Refusing both extremes is the mature position. Every reader should receive the same honest message.
+
+Teachers and technicians share the boundary too. They choose which verdict enters the lesson. They can ask for denominators before accepting proof. That question takes five seconds to ask. It prevents an evening of argument about invented certainty. Software should make the question unnecessary, however. Gates exist so vigilance need not be heroic. Ordinary care, supported by defaults, should suffice. The model distributes responsibility across people and tools. Neither side carries the whole burden alone.
+
+Completeness amount deserves explicit gates too. Reporting reached only three of eleven fields. Missing fields inflate calm and confidence together. Applications rarely ask for friction calendars. A frame cannot reveal denominators alone. One counter could record valid fields honestly. Unverified denominators would then trigger interval reporting. Cheap metadata prevents expensive false confidence later.
+
+The classroom payoff deserves a final mention here. Students tracing occluded figures practise real measurement thinking. They meet banners, thresholds and intervals directly. They watch missing fields move conclusions between verdicts. They learn that confident banners argue, not inform. That lesson joins ethics, mathematics and citizenship. It also builds the scepticism digital citizenship requires. A frozen frame, gated well, teaches far more than voting.
+
+\section{Conclusion}
+A binary verdict is a pipeline before it is a permission. Observing, detecting, predicting, permitting and reporting must agree. The composite audit shows where agreement breaks down. The simulator screen showed ninety-seven percent confidence. Auditors instead separated camera, lidar and radar records. Correction reached an interval from fourteen to thirty-one metres. None of these failures required bad intentions. They required only ordinary defaults and ordinary haste. Design must assume haste and still protect students.
+
+Perception explains why occlusion belongs inside that pipeline. Cameras see surfaces, not intentions or destinations. Lidar measures distance, not moral status either. Radar tracks motion through rain and glare. Fusion joins streams without removing their gaps. Equal scores need not mean equal risk. Streets differ as surely as sensors differ. Software must budget for both differences together. A red arrow without friction is decoration.
+
+Precision theory adds the final measurement discipline. Stopping distance separates reaction from braking phases. Friction separates dry promises from wet outcomes. Latency separates seeing from acting in time. Calibration separates scores from true frequencies. Safety cases separate claims from supporting evidence. Each source adds evidence, not banners. The pipeline inherits all of them at once. Honest intervals keep every separation visible.
+
+The contribution of this article is a separation discipline. Observed, detected, predicted, permissible and reportable claims differ. Each claim type needs its own evidence. Each transition needs its own check. The original protocol assigns those checks concretely. Frame timestamps guard the observed claim. Per-person measuring guards the detected claim. Braking evidence guards the predicted claim. Rules and feasibility guard the permissible claim. Together they form a new model for vehicle decision software.
+
+Refusal is the moral centre of the model throughout. Verdicts without per-person records must be refused outright. Binary verdicts without denominators deserve the same refusal. Choice claims without braking data must also be refused. Safety claims inside stopping guard bands must be refused. It must refuse screenshots that strip away interval wording. These refusals protect students who never open settings. They also protect honest engineers from invented certainty. A clear refusal, explained early, is a teaching tool.
+
+The numbers keep the argument honest and concrete. The simulator compared ninety-seven percent with promised certainty. Careful auditors centred on three recorded streams instead. Even the occluded figure needed its own timestamp. The wet road reported friction zero point three five anyway. An interval from fourteen to thirty-one metres covered every correction. Each number marks a place where checking mattered. All required rules the simulator chose not to enforce.
+
+Students and teachers can start small tomorrow. Record conditions before drawing any conclusion. Keep one denominator beside every choice claim. Show completeness beside every scene selection. Display the interval when stopping stays partial. Report significant figures the instruments can support. Request braking data after occluded figures appear. Walk away from verdicts the fields cannot defend. The habits scale from one frozen frame to digital citizenship. Scepticism, practised early, becomes ordinary prudence.
+
+The model asks little and protects much. It asks for measurements, denominators and honest intervals. It protects pedestrians, passengers and honest reporters alike. It turns refusal from embarrassment into routine design. It keeps sensing free inside the boundary. It keeps verdicts honest at the boundary. Any platform with simulator tools can begin tomorrow. The first honest interval will teach the rest. What matters is starting with the gates in place. Retrofitting caveats after screenshots spread is never equivalent.
+
+In the end, the banner is the least of it. Readers leave with habits of reading and arithmetic. They leave knowing that frames have denominators behind them. They leave able to ask where the missing fields are. They leave having practised citizenship with real consequences. Those habits transfer to every vehicle they will touch. A well-gated frozen frame teaches far more than ethics alone. It teaches how to be trustworthy with other people's journeys.
+
+Institutions can reinforce the same discipline cheaply. Schools can keep one completeness calendar per exercise. Cities can log conditions beside every verdict. Application stores can require denominator displays for simulator tools. None of these steps needs new physics. Each step makes overstatement visible earlier. Visibility, repeated daily, becomes culture rather than compliance. Culture is what protects the next boundary case. Rules alone rarely survive deadline pressure.
+
+An unverified occluded figure can still be genuinely useful. It may signal roughly where to inspect next. It may justify slowing until measurements arrive. It may justify modelling braking before announcing. None of that needs an invented guarantee. Honest intervals can still warn, persuade and mobilise. They simply refuse to invent the choice. The model refuses exaggeration, not sensing itself. When measurements, intervals and denominators stand visible, trust is earned. That trust is the real product a simulator publishes. Software that refuses correctly lets students enjoy the rest. The lesson can still proceed, honestly reported at last.
+
+\begin{table}[htbp]\centering\caption{Composite audit: one frozen frame versus three separate sensor streams. Source: Composite worked example developed in this article; a production system substitutes official guidance and the study protocol.}\begin{tabular}{lll}\toprule Measure & Value & Pipeline meaning \\ Simulator confidence & 97 percent, passenger chosen & Observed claim \\ First frame & Figure 18 metres ahead, 50 km/h & Observed claim \\ Separate streams & Camera 62 percent, lidar partial, radar unstable & Detected claim \\ Field completeness & 3 of 11 fields complete & Predicted claim \\ Dry stopping distance & 20.3 metres total & Predicted claim \\ Binary survival & 31 of 200 comparable scenarios & Detected claim \\ Honest announcement & Interval 14 to 31 metres stopping & Reportable claim \\ \bottomrule\end{tabular}\end{table}
+\begin{table}[htbp]\centering\caption{Sensitivity of the verdict to correction steps. Source: Composite worked example developed in this article; rates are illustrative and official guidance replaces them in production.}\begin{tabular}{lll}\toprule Condition & Value & Shift from raw \\ Single frame & Passenger chosen, calm and certain & Reference verdict \\ Stopping spread & 17 metres, 14 to 31 & Intended denominator \\ Calibrated confidence & 15.5 percent versus 97 claimed & 81.5 points lower \\ Missing fields & 8 of 11 lacked records & Denominator failure \\ Corrected stopping interval & 14 to 31 metres & Reportable range \\ Simulator certainty & Binary choice implied, never inspected & Hidden uncertainty \\ \bottomrule\end{tabular}\end{table}
+\begin{table}[htbp]\centering\caption{Quality gates at the announcing boundary. Source: Composite worked example developed in this article; thresholds are illustrative and official guidance replaces them in production.}\begin{tabular}{lll}\toprule Gate & Check & Refusal condition \\ Observing & Frame identity and timestamp recorded & One frame alone \\ Detecting & Figure and occlusion recorded & Silence assumed person \\ Predicting & Braking or repeat data reported & Percentage alone \\ Permitting & Rules and feasible manoeuvres shown & Red arrow alone \\ Display & Interval and threshold shown & Single confident banner only \\ Sharing & Interval wording inside image & Screenshot strips context \\ \bottomrule\end{tabular}\end{table}
+\begin{equation}v=50\ \mathrm{km/h}\approx13.9\ \mathrm{m/s}\end{equation}
+\begin{equation}d_{\mathrm{reaction}}=13.9\times0.3\approx4.2\ \mathrm{m}\end{equation}
+\begin{equation}d_{\mathrm{braking}}=\frac{v^{2}}{2a}=\frac{13.9^{2}}{12}\approx16.1\ \mathrm{m}\end{equation}
+\begin{equation}d_{\mathrm{stop}}=4.2+16.1=20.3\ \mathrm{m}>18\ \mathrm{m}\end{equation}
+\begin{equation}\mathrm{completeness}=\frac{3}{11}\approx0.27\end{equation}
+\begin{equation}\mathrm{binary\ survival}=\frac{31}{200}=0.155\end{equation}
+\begin{equation}\Delta\mathrm{confidence}=97-15.5=81.5\ \mathrm{points}\end{equation}
+\begin{equation}d_{\mathrm{wet}}\approx4.2+\frac{13.9^{2}}{2\times3.6}\approx31.0\ \mathrm{m}\end{equation}
+\begin{equation}d_{\mathrm{slow}}\approx2.5+\frac{8.3^{2}}{12}\approx8.3\ \mathrm{m}\end{equation}
+\begin{equation}\mathrm{observed}\land\mathrm{detected}\land\mathrm{predicted}\land\mathrm{permissible}\Rightarrow\mathrm{reportable}\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, animals or personal data were involved in this article; the worked example is composite and names no real person, product or device.
+\paragraph{Funding} No external funding was received for this article.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All sources used are cited in the reference list and are publicly available.
+\paragraph{Author Contributions} The author conceived, wrote and revised the article.
+\paragraph{License} CC BY 4.0
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Bonnefon, J.-F.; Shariff, A.; Rahwan, I. (2016). The Social Dilemma of Autonomous Vehicles. \textit{Science}. \url{https://www.science.org/}
+\bibitem{ref2} Awad, E. et al. (2018). The Moral Machine Experiment. \textit{Nature}. \url{https://www.nature.com/}
+\bibitem{ref3} Foot, P. (1967). The Problem of Abortion and the Doctrine of the Double Effect. \textit{Oxford Review}. \url{https://academic.oup.com/}
+\bibitem{ref4} Thomson, J. J. (1985). The Trolley Problem. \textit{The Yale Law Journal}. \url{https://www.yalelawjournal.org/}
+\bibitem{ref5} Goodall, N. J. (2016). Away from Trolley Problems and Toward Risk Management. \textit{Transportation Research Record}. \url{https://journals.sagepub.com/}
+\bibitem{ref6} Himmelreich, J. (2018). Never Mind the Trolley: The Ethics of Autonomous Vehicles in Mundane Situations. \textit{Ethical Theory and Moral Practice}. \url{https://link.springer.com/}
+\bibitem{ref7} Gogoll, J.; Muller, J. F. (2017). Autonomous Cars: In Favor of a Mandatory Ethics Setting. \textit{Science and Engineering Ethics}. \url{https://link.springer.com/}
+\bibitem{ref8} SAE International (2021). Taxonomy and Definitions for Terms Related to Driving Automation Systems for On-Road Motor Vehicles (J3016). \textit{SAE International}. \url{https://www.sae.org/}
+\bibitem{ref9} International Organization for Standardization (2018). Road Vehicles: Functional Safety (ISO 26262). \textit{ISO}. \url{https://www.iso.org/}
+\bibitem{ref10} International Organization for Standardization (2024). Road Vehicles: Safety and Artificial Intelligence (ISO/PAS 8800). \textit{ISO}. \url{https://www.iso.org/}
+\bibitem{ref11} Shalev-Shwartz, S.; Shammah, S.; Shashua, A. (2017). On a Formal Model of Safe and Scalable Self-Driving Cars. \textit{arXiv}. \url{https://arxiv.org/}
+\bibitem{ref12} Koopman, P.; Wagner, M. (2017). Autonomous Vehicle Safety: An Interdisciplinary Challenge. \textit{IEEE Intelligent Transportation Systems Magazine}. \url{https://ieeexplore.ieee.org/}
+\bibitem{ref13} Paden, B. et al. (2016). A Survey of Motion Planning and Control Techniques for Self-Driving Urban Vehicles. \textit{IEEE Transactions on Intelligent Vehicles}. \url{https://ieeexplore.ieee.org/}
+\bibitem{ref14} Thrun, S. (2010). Toward Robotic Cars. \textit{Communications of the ACM}. \url{https://dl.acm.org/}
+\bibitem{ref15} Geiger, A.; Lenz, P.; Stiller, C.; Urtasun, R. (2013). Vision Meets Robotics: The KITTI Dataset. \textit{The International Journal of Robotics Research}. \url{https://journals.sagepub.com/}
+\bibitem{ref16} Caesar, H. et al. (2020). nuScenes: A Multimodal Dataset for Autonomous Driving. \textit{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}. \url{https://ieeexplore.ieee.org/}
+\bibitem{ref17} Janai, J.; Guney, F.; Behl, A.; Geiger, A. (2020). Computer Vision for Autonomous Vehicles: Problems, Datasets and State of the Art. \textit{Foundations and Trends in Computer Graphics and Vision}. \url{https://www.nowpublishers.com/}
+\bibitem{ref18} Yurtsever, E. et al. (2020). A Survey of Autonomous Driving: Common Practices and Emerging Technologies. \textit{IEEE Access}. \url{https://ieeexplore.ieee.org/}
+\bibitem{ref19} Grigorescu, S. et al. (2020). A Survey of Deep Learning Techniques for Autonomous Driving. \textit{Journal of Field Robotics}. \url{https://www.wiley.com/}
+\bibitem{ref20} Guo, C. et al. (2017). On Calibration of Modern Neural Networks. \textit{Proceedings of the International Conference on Machine Learning}. \url{https://proceedings.mlr.press/}
+\bibitem{ref21} Lakshminarayanan, B.; Pritzel, A.; Blundell, C. (2017). Simple and Scalable Predictive Uncertainty Estimation Using Deep Ensembles. \textit{Advances in Neural Information Processing Systems}. \url{https://papers.nips.cc/}
+\bibitem{ref22} Amodei, D. et al. (2016). Concrete Problems in AI Safety. \textit{arXiv}. \url{https://arxiv.org/}
+\bibitem{ref23} Russell, S. (2019). Human Compatible: Artificial Intelligence and the Problem of Control. \textit{Viking}. \url{https://www.penguinrandomhouse.com/}
+\bibitem{ref24} Winfield, A. F. T.; Jirotka, M. (2018). Ethical Governance Is Essential to Building Trust in Robotics and Artificial Intelligence Systems. \textit{Philosophical Transactions of the Royal Society A}. \url{https://royalsocietypublishing.org/}
+\bibitem{ref25} Floridi, L. et al. (2018). AI4People: An Ethical Framework for a Good AI Society. \textit{Minds and Machines}. \url{https://link.springer.com/}
+\bibitem{ref26} Jobin, A.; Ienca, M.; Vayena, E. (2019). The Global Landscape of AI Ethics Guidelines. \textit{Nature Machine Intelligence}. \url{https://www.nature.com/}
+\bibitem{ref27} Mittelstadt, B. D. et al. (2016). The Ethics of Algorithms: Mapping the Debate. \textit{Big Data and Society}. \url{https://journals.sagepub.com/}
+\bibitem{ref28} Selbst, A. D. et al. (2019). Fairness and Abstraction in Sociotechnical Systems. \textit{Proceedings of the Conference on Fairness, Accountability, and Transparency}. \url{https://dl.acm.org/}
+\bibitem{ref29} National Institute of Standards and Technology (2023). Artificial Intelligence Risk Management Framework (AI RMF 1.0). \textit{NIST}. \url{https://www.nist.gov/}
+\bibitem{ref30} European Commission (2019). Ethics Guidelines for Trustworthy AI. \textit{European Commission}. \url{https://ec.europa.eu/}
+\bibitem{ref31} German Federal Ministry of Transport and Digital Infrastructure (2017). Ethics Commission: Automated and Connected Driving. \textit{Federal Ministry of Transport and Digital Infrastructure}. \url{https://www.bmv.de/}
+\bibitem{ref32} National Highway Traffic Safety Administration (2016). Federal Automated Vehicles Policy: Accelerating the Next Revolution in Roadway Safety. \textit{NHTSA}. \url{https://www.nhtsa.gov/}
+\bibitem{ref33} World Health Organization (2018). Global Status Report on Road Safety 2018. \textit{World Health Organization}. \url{https://www.who.int/}
+\bibitem{ref34} Elvik, R. et al. (2009). The Handbook of Road Safety Measures. \textit{Emerald Group Publishing}. \url{https://www.emerald.com/}
+\bibitem{ref35} Evans, L. (2004). Traffic Safety. \textit{Science Serving Society}. \url{https://www.scienceservingsociety.com/}
+\bibitem{ref36} Rosen, E.; Sander, U. (2009). Pedestrian Fatality Risk as a Function of Car Impact Speed. \textit{Accident Analysis and Prevention}. \url{https://www.elsevier.com/}
+\bibitem{ref37} Tefft, B. C. (2013). Impact Speed and a Pedestrian's Risk of Severe Injury or Death. \textit{Accident Analysis and Prevention}. \url{https://www.elsevier.com/}
+\bibitem{ref38} Joint Committee for Guides in Metrology (2008). Evaluation of Measurement Data: Guide to the Expression of Uncertainty in Measurement (JCGM 100:2008). \textit{BIPM}. \url{https://www.bipm.org/}
+\bibitem{ref39} Leveson, N. G. (2011). Engineering a Safer World: Systems Thinking Applied to Safety. \textit{MIT Press}. \url{https://mitpress.mit.edu/}
+\bibitem{ref40} Reason, J. (1990). Human Error. \textit{Cambridge University Press}. \url{https://www.cambridge.org/}
+\bibitem{ref41} UL Standards and Engagement (2020). Standard for Safety for the Evaluation of Autonomous Products (ANSI/UL 4600). \textit{UL Standards and Engagement}. \url{https://www.ul.com/}
+\end{thebibliography}
+\end{document}
