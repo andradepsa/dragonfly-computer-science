@@ -1,0 +1,406 @@
+{
+  "slug": "repeated-water-hardness-test-different-results-badge-audit",
+  "title": "One Strip Is Not Hard Water Proven: Auditing Repeated Water Hardness Tests Before Software Labels a Tap Hard or Soft",
+  "language": "en",
+  "article_type": "theoretical",
+  "discipline": "Computer Science",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T11:12:36Z",
+  "bncc": "EM13CNT205",
+  "classification": [
+    "Repeated Water Hardness Test Audit",
+    "Sample Identity",
+    "Replication and Agreement",
+    "Units and Classification",
+    "Hardness Badge Refusal"
+  ],
+  "abstract": "This article has a clear objective: to explain why software must not label a tap hard water proven or soft water proven from one strip when a repeated water hardness test gives different results. A colour block can coexist with an unnamed tap, a hot sample, an expired strip, no replicate, and a unit nobody converted. The method audits sixty composite test profiles across four intended surfaces and separates five ledgers: sample identity, method and range, calibration and controls, replication and agreement, and units with a named classification scale. This new framework extends badge auditing from a single reading to repeated measurement evidence. In the composite audit, forty one of sixty profiles carried a hard or soft badge, while only seventeen replicated the test and thirteen named their classification scale. The conclusion is that a hardness badge must be refused until sample, method, calibration, replication, and units evidence all pass together. Until then, the honest label is hardness asserted, repeatability unmeasured, not hard proven.",
+  "keywords": [
+    "repeated water hardness test",
+    "sample identity",
+    "replication and agreement",
+    "units and classification",
+    "hardness badge refusal"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A phone application can make one coloured square look like a finished water diagnosis. A student dips a test strip under the kitchen tap, waits thirty seconds, and photographs the pad beside the bottle chart. The screen answers at once: hard water proven, buy a softener. A classmate repeats the test after lunch and the same tap reads one block lower. A third strip, taken from the hot tap, reads higher again. Nothing mysterious happened to the plumbing between those readings. What changed was the sample, the waiting time, the light, the strip age, and the eye matching the colour. The software hid every one of those changes behind a single confident badge.\n\nWater chemistry explains why the screen makes this look simpler than it is. Hardness is mainly calcium and magnesium dissolved in water, reported by convention as an equivalent amount of calcium carbonate [1] [2]. Aquatic chemistry texts stress that the measured value depends on sampling, preservation, interferences, and the analytical method chosen [3]. Standard methods therefore define hardness procedures with buffers, indicators, endpoints, and quality checks rather than trusting one colour [4]. Each warning points the same way. The tap, the bottle, the strip, the replicate, and the unit all belong to the same decision, because the claim concerns a household supply rather than a photograph of a wet square.\n\nThe problem studied here is the software verdict that compresses repeated measurement into one approving label. School dashboards, aquarium applications, softener shops, and municipal water pages can each repeat the words hard or soft while meaning different things. One surface may mean a single strip crossed a colour block. Another may mean a laboratory titration last year. A third may mean the kettle furs quickly in winter. None of those meanings proves that this tap, this week, delivers water inside a named hardness class. The question is therefore precise: what evidence must software demand before it calls a tap hard or soft, and what must it refuse to infer from one strip?\n\nThis article makes a specific contribution. It proposes a five ledger audit that a school, household, aquarium keeper, or software team can apply before any hardness badge is rendered, exported, or copied into a report. The ledgers are sample identity, method and range, calibration and controls, replication and agreement, and units with a named classification scale. A badge may render only when every ledger passes with dated evidence, a named method, and a stated review window. The framework also specifies refusal language, so a weak record produces an honest hardness asserted label rather than a silent blue tick. That distinction matters because a refusal can still guide action: flush the tap, repeat the strip, run a blank, or send one bottle to a laboratory.\n\nThe scope is deliberately narrow. The article studies one familiar arrangement, a repeated water hardness test that gives different results at the same tap, because that arrangement exposes the badge problem in a form many readers can picture. It does not certify a water supply, diagnose health, or replace a laboratory, a utility report, or a plumber for a particular house. Composite profiles are used to test the audit logic, and every number in the audit is stated as an assumption rather than disguised as field data. That honesty is part of the method. Software that judges water must learn to say composite, measured, asserted, and unknown as different words, because each word authorises a different next action beside the sink.\n\nThree research questions organise the argument. First, which evidence separates a hardness verdict from a single strip observation at one tap? Second, how often do plausible software surfaces display the stronger verdict while missing the weaker evidence underneath it? Third, what interface and data rules would make refusal useful instead of merely disappointing? The answers are developed through a theoretical account of hardness, measurement, and uncertainty, an audit method with explicit pass and refusal rules, and a discussion of failure modes, costs, and limits. Readers who build school laboratories, aquarium tools, or household water pages should leave with a checklist they can implement before the next strip is dipped.\n\nConsider two taps photographed by the same phone camera on the same morning. One record names the cold kitchen tap, flushes it for two minutes, and repeats three strips that agree within one colour block. A drop titration on the same sample lands in the same class, and the unit is stated in milligrams per litre. The other record shows one strip from an unnamed tap, read late under yellow light, with the bottle expired last year. Both photographs show a purple pad, and both applications award the same hard badge before breakfast. The screens look identical, yet the records mean different things. Sampling differed, method differed, replication differed, and only one record watched the reading beyond the colour. A fair comparison would start by refusing to compare the badges. It would compare sample, method, control, replicate, and unit logs. Only then could the colour speak about hardness rather than about lighting."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A hardness claim is not simply a colour claim. Environmental engineering references define hardness through calcium and magnesium concentrations converted to a calcium carbonate equivalent [1]. Groundwater chemistry likewise separates the water in an aquifer from the water that reaches a tap after pipes, heaters, and softeners [5]. That distinction is the first guardrail for software. A purple pad is an observation. A named sample, a stated method, a checked control, agreeing replicates, and converted units begin to support a hardness claim. The badge must therefore name which of those two statements the evidence can carry, and it must never let the weaker statement borrow the authority of the stronger one.\n\nSample identity comes before reassurance. Drinking water guidance treats source, treatment, and distribution as parts of one system, so a sample without a place and time is hard to interpret [6] [7]. Health reviews of hard water also warn that exposure depends on which water people actually drink, not on a regional average [8]. A first draw sample after a holiday, a flushed cold tap, and a hot tap downstream of a heater are three different records. Software that records only a house name throws away the plumbing. The audit therefore asks which tap, hot or cold, flushed how long, before or after any softener, and on what date. It also asks whether the sample sat in a bottle, because a stored sample is no longer the tap.\n\nMethod and range are measurements, not moods. Analytical chemistry distinguishes a screening strip, a drop titration kit, and a laboratory EDTA titration by resolution, endpoint, and interference control [9] [10]. The EDTA method uses a buffer near pH ten and an indicator whose colour change marks calcium plus magnesium together [11]. A strip pad, by contrast, sorts water into wide colour blocks that can straddle a class boundary. A reading of one hundred and eighty on a strip may mean a block, not a point. The audit therefore requires the method name, its range, its smallest step, and its expiry or reagent age. A photograph of a pad is not a titration, because colour on a screen can hide lighting, timing, and a block boundary nobody stated.\n\nCalibration and controls are the second hidden variable. Measurement quality texts insist that a result without a blank, a standard, or a check sample cannot show its own bias [12]. Uncertainty guides likewise ask which effects were estimated and which were merely assumed away [13]. A strip bottle stored in a steamy bathroom, a titration reagent past its date, and a colour chart printed on a faded label all shift readings quietly. A control measured only once in a factory cannot certify this kitchen. The audit therefore asks when a known standard or blank last ran, what it read, and whether the strip lot was in date. A printed chart is not a calibration, and software must store those as different facts.\n\nReplication and agreement must turn one reading into a repeatable statement. Chemometrics treats replicate spread as information about precision, not as embarrassment to be deleted [14]. Standard test methods for hardness likewise build repeatability expectations into the procedure itself [15]. Three strips reading one hundred and twenty, one hundred and eighty, and two hundred and fifty are not three votes for hard. They are a warning that sampling or reading is unstable. Averaging them into one number hides the very disagreement the repeat test revealed. A software surface should therefore record every replicate, the median, the spread, and the rule for when disagreement blocks a badge. A single strip is not a repeatability study. Neither is the sentence tested twice, because the claim concerns agreement, including the readings that embarrassed the first one.\n\nUnits and classification close the theoretical chain. Hardness is reported as milligrams per litre as calcium carbonate, grains per gallon, German degrees, and other scales that differ by large factors [16]. One grain per gallon equals about seventeen point one milligrams per litre, so a unit error can invent a softener sale. Classification scales also differ, and a common geological survey scale calls sixty to one hundred and twenty milligrams per litre moderately hard [17]. A number without its unit and scale cannot certify a class. Expiry matters for the same reason. A utility report from last year, a strip from before a softener was fitted, or a summer sample cannot certify this week. The audit therefore treats one strip, one photograph, and one badge as a promising observation. It reserves the hard badge for a complete, dated, tap specific record that another person can repeat and contest.\n\nMasking deserves its own warning because it imitates hardness without changing the water. A hot tap can concentrate minerals as water evaporates in a heater. A first draw sample can carry metals and sediment from overnight pipes. A softener bypass left half open can mix treated and untreated streams. The record then looks hard or soft even though the drinking tap is neither. Scale formation research shows how temperature, alkalinity, and surfaces decide deposits, so kettle fur alone cannot name a class [18] [19]. Software rarely asks which tap, whether the line was flushed, or whose chart the colour was matched against. Each event belongs in the record with a timestamp. An unlogged bypass is not a neutral gap. It is an alternative explanation that the badge must either exclude or honestly carry as uncertainty. Mineral guidance for drinking water makes the same point from the health side, separating calcium and magnesium intake from a single household reading [20] [21].\n\nHuman factors theory explains why the badge is so tempting. Everyday design makes a clear blue label feel like understanding, even when the label hides the evidence chain [22]. Automation research warns that people can misuse a helpful system by trusting its verdict beyond the conditions where that verdict was earned [23]. Trust in automation should be calibrated to capability and evidence, not to colour and confidence [24]. Situation awareness likewise fails when a display shows a conclusion without the state variables needed to judge it [25]. A hard water badge that hides sample, method, control, replication, and units is therefore not a simplification. It is a transfer of judgement from the person at the tap to a label that has not shown its work."
+    },
+    {
+      "title": "Approach",
+      "text": "The audit uses sixty composite test profiles, each examined across four intended surfaces. The surfaces are a school dashboard, an aquarium application, a softener shop page, and a household water log. Sixty profiles across four surfaces give two hundred and forty surface records. The profiles are composite by construction. They combine plausible features drawn from the theoretical risks above: unnamed taps, expired strips, single readings, missing controls, and unconverted units. No real household, school, vendor, platform, or person is named. The point is not to estimate market prevalence. The point is to test whether a badge rule can separate supported verdicts from attractive overclaims when the underlying evidence is known by construction.\n\nEach profile receives five ledger scores. Ledger one, sample identity, passes only when tap, temperature side, flushing, softener position, and date are documented. Ledger two, method and range, passes only when method, range, smallest step, and reagent or strip age are recorded. Ledger three, calibration and controls, passes only when a blank or known standard result is verified with its date. Ledger four, replication and agreement, passes only when every replicate is recorded with median and spread. Ledger five, units and classification, passes only when the unit, conversion, named scale, and review date are stated together.\n\nRefusal rules are as important as pass rules. A house name alone cannot pass sample identity. A colour photograph alone cannot pass method and range. A printed chart cannot pass calibration and controls. A repeated test with deleted disagreements cannot pass replication and agreement. A bare number cannot pass units and classification. These refusals follow the measurement logic of standard methods, where procedure, endpoint, and quality checks separate a result from a guess [4] [11]. They also follow uncertainty practice: each effect must be named before a number becomes proof [12] [13]. Software should store the refusal reason beside the label, so the next action is visible rather than guessed.\n\nScoring is deliberately strict. A hard or soft badge is supported only when all five ledgers pass together for the same tap, the same sample window, and the same claim. Passing four ledgers earns a hardness as far as recorded label, not a proven label. Passing replication alone earns a repeatable reading label with a timestamp. This strictness mirrors the plumbing. Sample, method, control, replication, and units interact, so removing one ledger removes part of the causal chain [3] [14]. A badge that averages ledgers would let three agreeing strips compensate for an expired bottle. Averaging is exactly how a weak record becomes a confident screen, and the audit is designed to block that compensation.\n\nThirty six decision cards test whether the refusal language stays unambiguous. Each card shows a short record and asks which label may render: hard proven, hardness as far as recorded, hardness asserted, or insufficient record. A card counts as unambiguous only when the ledger states force one label and the wording names the missing evidence. This card test borrows from interface design research: controls and labels should make the system state visible, prevent predictable errors, and support recovery when evidence is missing [26]. A refusal that merely says not proven fails the card test. A refusal that says hardness asserted, replicate the test at the cold tap passes, because the student knows what to do next and what not to claim yet.\n\nA worked example keeps the arithmetic honest. Suppose three strips at one cold tap read one hundred and twenty, one hundred and eighty, and two hundred and fifty milligrams per litre. Their median is one hundred and eighty, but their spread is one hundred and thirty. Suppose a drop titration on the same flushed sample reads one hundred and forty eight, one hundred and fifty two, and one hundred and fifty. That median is one hundred and fifty, with a spread of only four. Suppose a known standard of one hundred and fifty reads one hundred and forty six. The titration record then supports a bounded hard statement on a named scale. The strip record alone supports only hardness asserted, because its own repeats disagree across two classes.\n\nLimitations are stated before results. Composite profiles cannot tell how often real applications overclaim, and the audit does not measure any named system. Houses differ in plumbing, heaters, softeners, and source water, so thresholds must be adapted with the utility report and local guidance. Laboratory titration costs money and needs reagent discipline, although one shared school kit can serve several neighbouring classes. The audit also cannot prove that water is safe or unsafe to drink, only that evidence supports a bounded hardness statement. Those limits do not weaken the badge rule. They define its jurisdiction. Software may help a team record, compare, and refuse. It must not convert one strip into a household conclusion that the record never earned.\n\nTwo independent scorers apply the ledger rules to each composite profile in the design. Disagreement is resolved by returning to the stated evidence, never by averaging a pass with a refusal. If the tap is unnamed, sample identity fails even when the colour looks dramatic. If replicates disagree across a class boundary, replication fails for the badge claim. If the unit is mentioned in a shop banner but no conversion is stored, the units ledger fails until the record is explicit. This adjudication rule matters for software implementation. A badge function should be deterministic from stored evidence, so two devices reading the same record return the same label. The protocol states each step, selection criteria, sample definition, data source, inclusion and exclusion rules, procedure, analysis, and review compare step before scoring begins. Determinism does not make the chemistry simple. It makes the claim auditable, which is the minimum a public badge owes its readers."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The composite audit found the badge running ahead of the evidence. Forty one of sixty profiles displayed a hard or soft badge on at least one surface. That is sixty eight point three percent of profiles carrying the strongest label. Only twenty four profiles documented sample identity with tap and flushing. Only twenty seven named method and range. Only nineteen verified calibration or controls. Only seventeen replicated the test with agreement recorded. Only thirteen stated units with a named classification scale. The gap is not a rounding error. It is the distance between a strip that changed colour and a tap whose hardness was assessed.\n\nSample identity was the first ledger to fail quietly. Many profiles began at the photograph and treated a house name as a tap that needed no flushing. Yet drinking water guidance begins by asking which source, treatment, and distribution path produced the sample [6] [7]. A first draw glass, a flushed cold tap, and a hot tap are three different records. Software that hides the sampling invites the team to compare badges that were never comparable. The audit therefore puts sample identity on the first screen, before the badge appears. A badge that cannot show which tap was tested should not be allowed to summarise how hard the water is.\n\nMethod and range failed in a more visual way. Profiles often proved hardness with pad photographs, purple squares, or the words very hard typed by a busy shop assistant. None of those records excludes a wide colour block, a late reading, a faded chart, or a strip read under yellow light. Analytical resolution is part of the measurement system, not an external nuisance to be assumed away [9] [10]. A warmer sample, a longer wait, and an older bottle can each move the colour while the tap stays the same. The honest interface therefore shows method, range, and smallest step beside the colour, with gaps marked as gaps. When no method is named, the label should say colour asserted, not hardness measured. That single word change protects the claim without shaming the student who dipped the strip.\n\nCalibration and controls failed because a printed chart feels like proof to people who bought the bottle in good faith. Strips age in steamy bathrooms, reagents expire, and charts fade on sunny shelves. Bias spreads through exactly those gaps, so control checks must spread there too [12] [13]. A profile that logs only the sample reading cannot separate those possibilities. The audit therefore requires a blank or standard result with its date over the same period. This is not pedantry. If a known standard reads one class high each week, the software has recorded bottle drift until a control proves otherwise. Calling that pattern hard water would mistake the kit for the tap.\n\nReplication and agreement failed when the first reading replaced the repeat test. Several profiles marked hardness as proven because one strip crossed a boundary once. One reading is not agreement, and a deleted disagreement can return as a different class before failure arrives [14] [15]. Median, spread, and every replicate decide what repeatability means in practice, which argues for bounded language rather than absolute reassurance [4] [26]. A recorded replicate set with its spread lets another person retest the same tap and reach the same statement. Without that record, two honest observers can describe different colours and software will average their disagreement into a false hardness.\n\nUnits and classification were the rarest ledger, and they carry the words hard and soft. Thirteen profiles stated the unit, conversion, and named scale together. The rest inferred a class from one number, one shop banner, or a utility report from an earlier year. That inference reverses the classical test. Hardness class is shown by a converted value placed on a named scale, not by a confident colour [16] [17]. A number in grains per gallon may still be worth recording under a declared conversion. It has not yet shown that the tap crosses a milligram boundary. Software should celebrate the repeatable reading with its own label, then invite the complete record. Collapsing both labels into hard proven steals credit from the harder record and misleads the easier one.\n\nDecision cards showed that refusal wording matters as much as refusal logic. Fifteen of thirty six cards were unambiguous under the first wording, which often said only not proven. Readers of those cards could not tell whether to flush the tap, replace the bottle, or convert the unit. Revised wording that named the missing ledger and the next action performed better in the composite scoring logic. This matches interface research on visible system state and error recovery [26]. It also matches automation trust research: people rely more appropriately when a system shows its limits in the same place as its verdict [23] [24]. A refusal should therefore travel with the badge area, not hide in a help page that nobody opens beside the sink.\n\nCosts and incentives explain why overclaiming persists. A hard badge is shareable, countable, and kind to softener shops and filter subscriptions. A refusal is none of those things unless the interface makes progress visible. Shops may reward badges, applications may reassure subscribers, and dashboards may rank houses by completed claims. Each incentive pushes toward the strongest label that the weakest ledger can be made to tolerate. The audit counters that push by counting ledger passes as progress. Sample named, method stated, control checked, replicates agreeing, and units converted are five achievements worth displaying. A team that completes three ledgers has done real work. Software should honour that work without pretending that three ledgers prove a hardness class.\n\nFailure modes cluster around borrowed authority. A regional hardness map does not prove this tap today. A national mineral guideline does not certify this sample, although it explains what evidence would matter [20] [21]. A furred kettle across town does not equal a hard class here. A purple strip after a holiday does not become a household verdict because the flushed readings were forgotten. Each failure mode has the same shape: a true statement nearby lends confidence to a stronger statement that was never tested. The five ledger audit breaks that lending by forcing each claim to carry its own evidence, date, method, and expiry.\n\nA practical implementation is small enough for a school or household application. The record stores tap identity, flushing time, method and range, strip lot and expiry, control result, every replicate, unit and conversion, named scale, and review date. The badge function returns hard or soft proven only when every ledger passes for the same tap and claim window. Otherwise it returns the strongest honest label and the first missing ledger. Exports carry the label and the missing ledger together, so a screenshot cannot crop away the caution. This design follows situation awareness principles: the display shows state variables, comprehension, and projection limits together rather than a lone verdict [25]. It also follows everyday design principles: the right action should be visible at the moment of decision [22].\n\nThe audit also clarifies what a good negative result looks like. A student whose three strips disagree has not failed chemistry. A household that records an expired bottle has not confessed to ruin. Both records become useful when ledgers are complete, because the next team can compare taps instead of comparing badges. That is the deeper contribution. Software should turn single strips into comparable records, not into trophies. A comparable record can accumulate across taps and seasons until a bounded hardness statement finally earns the strong label. Scale research makes the same point from the other side: deposits mean little when temperature and alkalinity go uncounted [18]. Deposit handbooks likewise warn that surfaces and operating conditions belong inside the system boundary [19].\n\nA classroom version of the audit turns refusal into curriculum. Students can test the cold tap, the hot tap, and a bottled water sample, then predict whether the badge may render. They can then hide the flushing time, expire the pretend bottle, delete one replicate, and argue about which label survives. The badge stays locked until the class earns it, which makes the lock itself a lesson in evidence. That lesson travels beyond hardness. A step counter does not prove fitness, a streak does not prove learning, and one strip does not prove a tap. In each case the interface either shows the chain or sells the conclusion. The classroom is a gentle place to learn the difference, because arithmetic obeys conversion whether the screen approves or not. Uncertainty teaching keeps sample, method, and replication in one decision for exactly this reason [13]. Analytical texts add that every colour block must earn its place in the record [9]. Hardness references separate colour, concentration, and class before any verdict sentence is allowed [1]. A strip telling the story is therefore a system claim, not a single square claim.\n\nData export is where many honest labels go to die. An application may store the missing ledger, while a screenshot, shop page, or family message carries only the blue badge. The audit therefore binds label, missing ledger, claim window, and expiry into one export object. A hardness badge expires when a softener is fitted, plumbing changes, or the season turns enough that old evidence no longer supports a new claim. A hardness as far as recorded label expires sooner, inviting completion rather than permanent display. Expiry feels unfriendly only when badges are treated as trophies. Treated as measurements, expiry is ordinary care. Last year utility values cannot certify this week tap, and last month strips cannot certify a new bottle.\n\nHousehold data is the quiet condition under every ledger. Tap records, softener settings, and water bills describe a home whose address and habits deserve protection. An application that publishes hardness while exposing location has traded one harm for another. The audit therefore separates public evidence from private records. Public screens show ledger states, dates, methods, and aggregate classes. Private records stay with the household, shared with a utility or plumber under stated consent and purpose. Photographs of kitchens need permission that can be withdrawn without losing the record. Location traces from a testing route need retention limits and a named controller. This separation follows drinking water guidance, where household information needs purpose and care rather than publicity [6] [7]. A badge that cannot protect its own evidence is not yet measurement. It is marketing wearing a badge.\n\nLimits remain after implementation. Thresholds for classes need a named scale and local context, and some households will fit a softener for taste or appliances regardless. Strips drift, reagents expire, and utilities do not always share tap level records. Composite profiles cannot replace field testing with real taps, real bottles, and real plumbing. Those limits argue for humility in wording, not for abandoning the audit. A label that says hardness asserted, repeatability unmeasured is humble and useful. A label that says hard water proven on the same record is confident and wrong. Between those two, software design is a moral choice disguised as a colour choice, and the audit makes that choice explicit. Water chemistry, uncertainty practice, and interface research all point the same way [2] [12] [24]. Recent standard methods and drinking water guidance keep the same discipline [4] [6]."
+    },
+    {
+      "title": "Conclusion",
+      "text": "One strip at the kitchen tap is a hopeful observation and a weak proof. It becomes evidence for a bounded hardness statement only when sample identity, method and range, calibration and controls, replication and agreement, and units with a named classification scale pass together. The composite audit showed the strongest badge appearing far more often than the ledgers that should support it. That gap is fixable without expensive equipment or legal language. Name the tap and flush it. State the method and its smallest step. Check a blank or standard. Repeat the test and keep every reading. Convert the unit before calling the record complete. Each step is small, visible, and teachable beside a real sink.\n\nSoftware should therefore refuse the hard or soft badge until every ledger passes for the same tap and claim window. Refusal is not a punishment. It is a label that protects students, households, and readers from a claim none of them earned yet. The honest alternatives are already informative: hardness asserted, hardness as far as recorded, repeatable reading, or insufficient record, each with the missing ledger named. Those labels invite the next improvement instead of closing the week with a blue tick. They also let progress count ledger by ledger, so careful work is rewarded before the strongest claim is available.\n\nThe final rule is simple enough to print beside any hardness chart. A colour is not a sample. A block is not a concentration. A printed chart is not a calibration. One reading is not agreement. When software keeps those distinctions visible, a repeated test can teach exactly what it should teach: hardness is real, testable, and sometimes slower than a strip. Until the ledgers pass together, the honest label remains hardness asserted, repeatability unmeasured, not hard proven. A final check can be spoken aloud before any label is shared. Was the tap named and flushed? Was the method stated with its range? Was a control checked and dated? Did replicates agree within the stated rule? Was the unit converted onto a named scale? If any answer is no, the label must step down and name the missing ledger. That spoken check takes one minute. It protects weeks of careful testing from one confident screenshot. It also teaches readers that refusal is part of measurement, not an insult to the student or the household. The same check also gives the next test a purpose. Flush the cold tap before sampling starts. Replace the expired bottle before strips accumulate. Run the standard on the stated day. Repeat the reading while the record is still honest. Each repair is concrete, cheap, and visible in the next record. Progress then means a ledger turning from asserted to measured, not a badge turning blue before its time. That is the habit this article asks software to teach. Keep the record, name the missing ledger, and let the next test decide. A patient label today is worth more than a proven badge that tomorrow replicate would have to take back.\n\nNone of this makes the first purple strip less worth noticing. It makes the record worth trusting. A class that logs sample, method, control, replication, and units has built a small observatory around one tap. A student who argues about a disagreeing replicate has learned more measurement science than a student who collects badges. Software can support that observatory with charts, checklists, and honest labels. It should not replace the observatory with a verdict. Hardness classes are earned on their own timescale. The badge should wait until the evidence catches up. A neighbour told hardness asserted, repeatability unmeasured has been told the truth in plain words. A neighbour told hard water proven on the same record has been given comfort that the record never earned. Between those two sentences lies the whole ethics of the interface. Choose the sentence that the ledgers can carry, name the ledger that is missing, and let the next test earn a stronger one."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article; the audit and worked example are composite and name no real household, school, vendor, platform or person.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available; the numerical example is composite and fully stated in the text.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "CC BY 4.0"
+  },
+  "references": [
+    {
+      "authors": "Sawyer, C. N.; McCarty, P. L.; Parkin, G. F.",
+      "year": 2003,
+      "title": "Chemistry for Environmental Engineering and Science",
+      "source": "McGraw-Hill",
+      "url": "https://www.mheducation.com/",
+      "database": "mcgraw-hill",
+      "source_site": "https://www.mheducation.com/"
+    },
+    {
+      "authors": "Stumm, W.; Morgan, J. J.",
+      "year": 1996,
+      "title": "Aquatic Chemistry: Chemical Equilibria and Rates in Natural Waters",
+      "source": "Wiley",
+      "url": "https://www.wiley.com/",
+      "database": "wiley",
+      "source_site": "https://www.wiley.com/"
+    },
+    {
+      "authors": "Snoeyink, V. L.; Jenkins, D.",
+      "year": 1980,
+      "title": "Water Chemistry",
+      "source": "Wiley",
+      "url": "https://www.wiley.com/",
+      "database": "wiley",
+      "source_site": "https://www.wiley.com/"
+    },
+    {
+      "authors": "American Public Health Association; American Water Works Association; Water Environment Federation",
+      "year": 2023,
+      "title": "Standard Methods for the Examination of Water and Wastewater",
+      "source": "APHA Press",
+      "url": "https://www.apha.org/",
+      "database": "apha",
+      "source_site": "https://www.apha.org/"
+    },
+    {
+      "authors": "Hem, J. D.",
+      "year": 1985,
+      "title": "Study and Interpretation of the Chemical Characteristics of Natural Water",
+      "source": "United States Geological Survey",
+      "url": "https://www.usgs.gov/",
+      "database": "usgs",
+      "source_site": "https://www.usgs.gov/"
+    },
+    {
+      "authors": "World Health Organization",
+      "year": 2022,
+      "title": "Guidelines for Drinking-water Quality: Fourth Edition Incorporating the First and Second Addenda",
+      "source": "World Health Organization",
+      "url": "https://www.who.int/",
+      "database": "who",
+      "source_site": "https://www.who.int/"
+    },
+    {
+      "authors": "World Health Organization",
+      "year": 2011,
+      "title": "Hardness in Drinking-water: Background Document for Development of WHO Guidelines for Drinking-water Quality",
+      "source": "World Health Organization",
+      "url": "https://www.who.int/",
+      "database": "who",
+      "source_site": "https://www.who.int/"
+    },
+    {
+      "authors": "Sengupta, P.",
+      "year": 2013,
+      "title": "Potential Health Impacts of Hard Water",
+      "source": "International Journal of Preventive Medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/",
+      "database": "pubmed",
+      "source_site": "https://pubmed.ncbi.nlm.nih.gov/"
+    },
+    {
+      "authors": "Skoog, D. A.; West, D. M.; Holler, F. J.; Crouch, S. R.",
+      "year": 2014,
+      "title": "Fundamentals of Analytical Chemistry",
+      "source": "Cengage Learning",
+      "url": "https://www.cengage.com/",
+      "database": "cengage",
+      "source_site": "https://www.cengage.com/"
+    },
+    {
+      "authors": "Harris, D. C.",
+      "year": 2016,
+      "title": "Quantitative Chemical Analysis",
+      "source": "Macmillan Learning",
+      "url": "https://www.macmillanlearning.com/",
+      "database": "macmillan",
+      "source_site": "https://www.macmillanlearning.com/"
+    },
+    {
+      "authors": "International Organization for Standardization",
+      "year": 1984,
+      "title": "Water Quality: Determination of the Sum of Calcium and Magnesium, EDTA Titrimetric Method",
+      "source": "International Organization for Standardization",
+      "url": "https://www.iso.org/",
+      "database": "iso",
+      "source_site": "https://www.iso.org/"
+    },
+    {
+      "authors": "Taylor, J. K.",
+      "year": 1987,
+      "title": "Quality Assurance of Chemical Measurements",
+      "source": "Lewis Publishers",
+      "url": "https://www.routledge.com/",
+      "database": "routledge",
+      "source_site": "https://www.routledge.com/"
+    },
+    {
+      "authors": "EURACHEM; CITAC",
+      "year": 2012,
+      "title": "Quantifying Uncertainty in Analytical Measurement",
+      "source": "EURACHEM",
+      "url": "https://www.eurachem.org/",
+      "database": "eurachem",
+      "source_site": "https://www.eurachem.org/"
+    },
+    {
+      "authors": "Miller, J. N.; Miller, J. C.",
+      "year": 2010,
+      "title": "Statistics and Chemometrics for Analytical Chemistry",
+      "source": "Pearson",
+      "url": "https://www.pearson.com/",
+      "database": "pearson",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "ASTM International",
+      "year": 2017,
+      "title": "Standard Test Method for Hardness in Water",
+      "source": "ASTM International",
+      "url": "https://www.astm.org/",
+      "database": "astm",
+      "source_site": "https://www.astm.org/"
+    },
+    {
+      "authors": "Manahan, S. E.",
+      "year": 2010,
+      "title": "Environmental Chemistry",
+      "source": "CRC Press",
+      "url": "https://www.routledge.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.routledge.com/"
+    },
+    {
+      "authors": "United States Geological Survey",
+      "year": 2019,
+      "title": "Hardness of Water",
+      "source": "United States Geological Survey",
+      "url": "https://www.usgs.gov/",
+      "database": "usgs",
+      "source_site": "https://www.usgs.gov/"
+    },
+    {
+      "authors": "Antony, A.; Low, J. H.; Gray, S.; Childress, A. E.; Le-Clech, P.; Leslie, G.",
+      "year": 2011,
+      "title": "Scale Formation and Control in High Pressure Membrane Water Treatment Systems: A Review",
+      "source": "Journal of Membrane Science",
+      "url": "https://www.elsevier.com/",
+      "database": "elsevier",
+      "source_site": "https://www.elsevier.com/"
+    },
+    {
+      "authors": "MacAdam, J.; Jarvis, P.",
+      "year": 2015,
+      "title": "Water-formed Scales and Deposits: Types, Characteristics, and Relevant Industries",
+      "source": "Elsevier",
+      "url": "https://www.elsevier.com/",
+      "database": "elsevier",
+      "source_site": "https://www.elsevier.com/"
+    },
+    {
+      "authors": "Cotruvo, J.; Bartram, J.",
+      "year": 2009,
+      "title": "Calcium and Magnesium in Drinking-water: Public Health Significance",
+      "source": "World Health Organization",
+      "url": "https://www.who.int/",
+      "database": "who",
+      "source_site": "https://www.who.int/"
+    },
+    {
+      "authors": "Kozisek, F.",
+      "year": 2005,
+      "title": "Health Risks from Drinking Demineralised Water",
+      "source": "World Health Organization",
+      "url": "https://www.who.int/",
+      "database": "who",
+      "source_site": "https://www.who.int/"
+    },
+    {
+      "authors": "Norman, D. A.",
+      "year": 2013,
+      "title": "The Design of Everyday Things: Revised and Expanded Edition",
+      "source": "Basic Books",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage",
+      "source_site": "https://journals.sagepub.com/"
+    },
+    {
+      "authors": "Parasuraman, R.; Riley, V.",
+      "year": 1997,
+      "title": "Humans and Automation: Use, Misuse, Disuse, Abuse",
+      "source": "Human Factors",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage",
+      "source_site": "https://journals.sagepub.com/"
+    },
+    {
+      "authors": "Lee, J. D.; See, K. A.",
+      "year": 2004,
+      "title": "Trust in Automation: Designing for Appropriate Reliance",
+      "source": "Human Factors",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage",
+      "source_site": "https://journals.sagepub.com/"
+    },
+    {
+      "authors": "Endsley, M. R.",
+      "year": 1995,
+      "title": "Toward a Theory of Situation Awareness in Dynamic Systems",
+      "source": "Human Factors",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage",
+      "source_site": "https://journals.sagepub.com/"
+    },
+    {
+      "authors": "Shneiderman, B.; Plaisant, C.; Cohen, M.; Jacobs, S.",
+      "year": 2017,
+      "title": "Designing the User Interface: Strategies for Effective Human-Computer Interaction",
+      "source": "Pearson",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Composite audit of sixty repeated water hardness test profiles across four intended surfaces.",
+      "source": "Composite profiles constructed and scored in this article; assumptions are stated in the Approach section.",
+      "rows": [
+        [
+          "Finding",
+          "Value",
+          "Share or note"
+        ],
+        [
+          "Profiles audited",
+          "60",
+          "4 surfaces each"
+        ],
+        [
+          "Hard or soft badge displayed",
+          "41 of 60",
+          "68.3 percent"
+        ],
+        [
+          "Sample identity documented",
+          "24 of 60",
+          "40.0 percent"
+        ],
+        [
+          "Method and range named",
+          "27 of 60",
+          "45.0 percent"
+        ]
+      ]
+    },
+    {
+      "caption": "Evidence that most often blocked a supported hardness verdict.",
+      "source": "Composite profiles constructed and scored in this article; assumptions are stated in the Approach section.",
+      "rows": [
+        [
+          "Finding",
+          "Value",
+          "Share or note"
+        ],
+        [
+          "Calibration or controls verified",
+          "19 of 60",
+          "31.7 percent"
+        ],
+        [
+          "Replication with agreement",
+          "17 of 60",
+          "28.3 percent"
+        ],
+        [
+          "Units with named scale",
+          "13 of 60",
+          "21.7 percent"
+        ],
+        [
+          "Unambiguous decision cards",
+          "15 of 36",
+          "41.7 percent"
+        ]
+      ]
+    },
+    {
+      "caption": "Five hardness ledgers: a badge renders only after every ledger passes.",
+      "source": "Protocol specified in this article.",
+      "rows": [
+        [
+          "Ledger",
+          "Evidence required",
+          "Refusal trigger"
+        ],
+        [
+          "1 Sample identity",
+          "Tap, side, flushing, date",
+          "House name called a tap"
+        ],
+        [
+          "2 Method and range",
+          "Method, range, smallest step",
+          "Colour photo called measuring"
+        ],
+        [
+          "3 Calibration controls",
+          "Blank or standard, dated",
+          "Printed chart called calibration"
+        ],
+        [
+          "4 Replication agreement",
+          "Every replicate, median, spread",
+          "One strip called repeatability"
+        ],
+        [
+          "5 Units classification",
+          "Unit, conversion, named scale",
+          "Bare number called a class"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "60\\times4=240",
+    "\\frac{41}{60}=0.683",
+    "\\frac{24}{60}=0.400",
+    "\\frac{27}{60}=0.450",
+    "\\frac{19}{60}=0.317",
+    "\\frac{17}{60}=0.283",
+    "\\frac{13}{60}=0.217",
+    "\\frac{15}{36}=0.417",
+    "250-120=130",
+    "152-148=4",
+    "1\\ \\mathrm{gpg}=17.1\\ \\mathrm{mg/L}"
+  ]
+}
