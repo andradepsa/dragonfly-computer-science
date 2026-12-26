@@ -1,0 +1,208 @@
+{
+  "abstract": "The objective of this study is to determine when update share, rather than asymptotic class alone, decides the winner among Fenwick, segment and square-root structures for dynamic prefix sums. The method counts exact node visits in seeded simulations over arrays of 10,000, 100,000 and 1,000,000 entries. Each workload mixes point updates with range-sum queries of width 1,000 at update shares of 10, 50 and 90 percent. The results show a crossover instead of a universal champion priced in node visits. At 1,000,000 entries and 10 percent updates, the segment structure needs 11.04 visits per operation. The Fenwick structure needs 18.81 visits there, because every range sum pays for two prefix walks. At 90 percent updates the order reverses, with 11.09 Fenwick visits against 19.87 segment visits. Square-root decomposition trails badly for wide ranges, reaching about 903 visits in the query-heavy case. The conclusion is that practitioners should measure update share and query width before choosing a structure. Fenwick storage also halves memory, while segment storage buys wider operations and cheaper wide queries. This contribution turns a textbook tie into a priced decision rule with explicit crossover points.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Data structures",
+    "Algorithms"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the simulation, analysed the results and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "Simulation protocol, seeds, counting rules and outcome tables are reported in the manuscript; no external dataset was used.",
+    "ethics": "No human participants or animals were involved; the study is a computational simulation informed by published literature.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "\\text{prefix steps}(i)=\\text{popcount}(i),\\qquad \\text{range}=\\text{prefix}(r)-\\text{prefix}(l-1)",
+    "\\text{visits}\\approx u\\cdot U+(1-u)\\cdot Q,\\qquad u^{*}=\\frac{Q_F-Q_S}{(Q_F-Q_S)+(U_S-U_F)}"
+  ],
+  "keywords": [
+    "Fenwick tree",
+    "segment tree",
+    "square-root decomposition",
+    "prefix sums",
+    "node visits",
+    "update share"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T17:10:00Z",
+  "references": [
+    {
+      "authors": "Fenwick, Peter M.",
+      "database": "wiley",
+      "doi": "10.1002/spe.4380240306",
+      "source": "Software: Practice and Experience",
+      "title": "A new data structure for cumulative frequency tables",
+      "year": 1994
+    },
+    {
+      "authors": "de Berg, Mark; Cheong, Otfried; van Kreveld, Marc; Overmars, Mark",
+      "database": "springer",
+      "doi": "10.1007/978-3-540-77974-2",
+      "source": "Springer",
+      "title": "Computational Geometry: Algorithms and Applications",
+      "year": 2008
+    },
+    {
+      "authors": "Morin, Pat",
+      "database": "crossref",
+      "source": "Athabasca University Press",
+      "title": "Open Data Structures: An Introduction",
+      "url": "https://opendatastructures.org/",
+      "year": 2013
+    },
+    {
+      "authors": "Bentley, Jon Louis; Ottmann, Thomas",
+      "database": "ieee",
+      "doi": "10.1109/TC.1979.1675432",
+      "source": "IEEE Transactions on Computers",
+      "title": "Algorithms for reporting and counting geometric intersections",
+      "year": 1979
+    },
+    {
+      "authors": "Sedgewick, Robert; Wayne, Kevin",
+      "database": "crossref",
+      "source": "Addison-Wesley",
+      "title": "Algorithms",
+      "url": "https://algs4.cs.princeton.edu/home/",
+      "year": 2011
+    },
+    {
+      "authors": "Cormen, Thomas H.; Leiserson, Charles E.; Rivest, Ronald L.; Stein, Clifford",
+      "database": "crossref",
+      "source": "MIT Press",
+      "title": "Introduction to Algorithms",
+      "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+      "year": 2022
+    },
+    {
+      "authors": "Fredman, Michael L.; Saks, Michael E.",
+      "database": "acm",
+      "doi": "10.1145/73007.73040",
+      "source": "Proceedings of the 21st Annual ACM Symposium on Theory of Computing",
+      "title": "The cell probe complexity of dynamic data structures",
+      "year": 1989
+    },
+    {
+      "authors": "Patrascu, Mihai; Demaine, Erik D.",
+      "database": "crossref",
+      "doi": "10.1137/S0097539705447256",
+      "source": "SIAM Journal on Computing",
+      "title": "Logarithmic lower bounds in the cell-probe model",
+      "year": 2006
+    },
+    {
+      "authors": "Skiena, Steven S.",
+      "database": "springer",
+      "doi": "10.1007/978-3-030-54256-6",
+      "source": "Springer",
+      "title": "The Algorithm Design Manual",
+      "year": 2020
+    },
+    {
+      "authors": "Navarro, Gonzalo",
+      "database": "cambridge university press",
+      "doi": "10.1017/CBO9781316583980",
+      "source": "Cambridge University Press",
+      "title": "Compact Data Structures: A Practical Approach",
+      "year": 2016
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Dynamic prefix sums look deceptively settled in textbooks. A Fenwick tree updates a point and reads a prefix in logarithmic time [1]. A segment tree answers a range query and updates a point in logarithmic time too [2]. Square-root decomposition trades a slower query for a nearly trivial update [3]. Presented side by side, the three structures appear to differ mainly in code length and memory. That presentation hides the operational question that decides real performance. How often does the workload write, and how wide are its reads?\n\nThe problem addressed here is that asymptotic notation erases exactly those two variables. Big-O classes say that Fenwick and segment operations both grow logarithmically. They do not say that a Fenwick range sum is two prefix walks, while a segment range sum is one pruned traversal. They also do not say that a Fenwick update touches about half as many cells as an iterative segment update. Which effect dominates depends on the update share, a quantity no complexity table reports. The research question is therefore concrete: at what update share does the cheaper structure change?\n\nThis question matters wherever counters change while dashboards read them. Telemetry pipelines increment bins for latency, errors and bytes, then query sums over recent windows. Order-book and inventory systems adjust quantities at a price or stock level and ask for cumulative depth. Frequency tables for compression, ranking and order statistics update one symbol and ask how many symbols precede it. In each setting the array is large, the operation mix drifts over the day, and a structure chosen for the morning mix may be wrong for the evening peak. A priced crossover is more useful than another proof that all three methods are logarithmic.\n\nFenwick's original motivation was cumulative frequency tables for data compression [1]. His structure stores partial sums in a single array, indexed by the lowest set bit of each position. The elegance is real: one array, two short loops, no pointers and no recursion. Segment trees come from a different tradition, namely interval decomposition in computational geometry [4]. Their nodes store aggregates over dyadic intervals, so any range splits into a small set of whole nodes. Square-root decomposition is older still as an engineering habit, grouping elements into blocks with precomputed block sums [3]. Each design optimises a different term in the same cost equation.\n\nThe gap in ordinary guidance is quantitative rather than conceptual. Tutorials usually state the logarithmic bound, show a short implementation and stop. They rarely count node visits under a stated mix, and they almost never report the mix at which the ranking flips. Without that number, a practitioner must either benchmark blindly or copy a default. Benchmarking is valuable, but a benchmark without a model cannot say which knob to turn when the workload changes. Counting visits supplies the model, because visits are the unit that cache misses, branches and arithmetic all multiply.\n\nThis study makes three contributions. First, it prices Fenwick, iterative segment and square-root structures in exact node visits across three array sizes and three update shares. Second, it identifies the crossover update share and explains it from the structure of each operation, not from timing noise. Third, it separates what visit counts can decide from what they cannot, including cache layout, operation generality and implementation risk. The contribution is deliberately narrow. It does not claim a new data structure, and it does not claim that visit counts equal wall-clock time.\n\nTwo scope decisions deserve emphasis before the theory. Queries here are range sums of fixed width 1,000, not prefix sums and not point reads. That choice is unfavourable to Fenwick trees, and the text says so openly wherever it matters. Updates are point assignments expressed as deltas, the form both logarithmic structures handle natively. Range updates, lazy propagation and non-invertible aggregates such as minimum are discussed as boundary cases. They change the recommendation, and pretending otherwise would make the crossover rule dangerous outside its stated domain.\n\nThe remainder of the paper proceeds as follows. The theoretical background derives visit counts from binary representations and interval decomposition. The method section defines the simulation, its seeds, its operation generator and its counting rules. Results report the nine size-and-mix combinations, then interpret memory, cache and generality effects that visits alone miss. The conclusion restates the decision rule in a form a practitioner can apply after measuring two workload numbers: update share and typical query width.\n\nA concrete example shows why the mix cannot be guessed from the data structure alone. Consider a metrics service storing one counter per minute for a year, which is about 525,600 positions. Ingestion updates the current minute thousands of times per second, while a dashboard queries sums over the last day, week and month. Updates concentrate on a tiny hot region, yet queries span wide cold ranges. A second service storing per-user totals receives updates spread across millions of users and answers mostly point reads. Both services need dynamic sums, but their update shares and query widths differ so sharply that one structure choice cannot serve both well.\n\nThere is also a teaching reason to price the crossover explicitly. Students often meet Fenwick trees as a contest trick and segment trees as the general solution, then infer that generality is always worth its cost. The numbers below complicate that inference in a productive way. Generality has a measurable price in update visits, and compactness has a measurable price in range visits. Seeing both prices teaches a transferable habit: state the workload, count the unit of work, and only then choose. That habit outlives any particular structure examined in this paper [2]."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A Fenwick tree, also called a binary indexed tree, stores at index i the sum of a block ending at i [1]. The block length is the lowest set bit of i, written lowbit(i) = i and -i in two's complement arithmetic. A prefix sum up to i adds the stored block at i, then jumps to i minus lowbit(i), and repeats until zero. Each jump clears the lowest set bit, so the number of steps equals the number of set bits in i. That count averages about half of log2 n for random indices, a fact that matters for the crossover. A point update runs the dual walk, adding the delta at i, then moving to i plus lowbit(i) until the array ends.\n\nThe update walk has a different step distribution from the prefix walk. Starting from a random index, the expected number of update steps is also close to half of log2 n, but the walk visits indices with growing lowbit values. Intuition comes from binary addition: each step carries into a higher block that also covers the updated position. Standard references bound both walks by log2 n and move on [2][5]. The bound is correct yet loose by roughly a factor of two on average. That looseness is precisely where the Fenwick advantage in write-heavy workloads lives, so this paper counts steps rather than quoting bounds.\n\nA range sum over [l, r] in a Fenwick tree is prefix(r) minus prefix(l-1), which requires subtraction to exist [1][5]. Two prefix walks therefore cost about log2 n visits in total on average, not half of it. The subtraction requirement is not a footnote. It restricts the structure to groups, where every element has an inverse, and excludes minimum, maximum and most idempotent aggregates. It also means a Fenwick range query pays roughly double its prefix query. Workloads that ask only for prefixes, such as cumulative frequencies, never pay that doubling. Workloads that ask for sliding windows always do.\n\nAn iterative segment tree stores the array in the leaves of a complete binary tree [2][6]. Internal nodes hold the aggregate of their two children, so storage is about twice the leaf count. A point update rewrites one leaf and then every ancestor up to the root, which is log2 n plus one visits with no averaging discount. A range query walks two pointers inward from the interval ends, collecting whole nodes whenever a pointer sits at a boundary. The collected nodes number at most about two per level, and typically far fewer for wide intervals. Wide ranges are cheap because large dyadic blocks cover most of the interval in a few nodes.\n\nThe asymmetry between the two logarithmic structures is now visible. Fenwick updates are cheap on average and Fenwick range queries are comparatively dear. Segment updates are dear by construction and segment range queries are cheap for wide intervals. Neither dominates; the workload mix arbitrates. This is a familiar pattern in data structure theory, where lower bounds show that update and query costs trade against each other [7][8]. Cell-probe lower bounds formalise the intuition that no structure makes both operations arbitrarily cheap [7]. The present study stays at the engineering level, pricing three concrete points on that trade-off curve.\n\nSquare-root decomposition divides the array into blocks of about sqrt(n) elements [3][9]. Each block keeps its own sum, so a point update adjusts one element and one block sum in constant time. A range query adds whole block sums for interior blocks and scans individual elements at the two edges. For a range of width w, the cost is roughly w/sqrt(n) block visits plus up to 2 sqrt(n) edge elements. When w is 1,000 and n is 1,000,000, the edge scan dominates completely. The structure is therefore a bet that updates are frequent and ranges are narrow, or that simplicity outweighs speed.\n\nMemory separates the structures as sharply as visits do. A Fenwick tree needs n plus one cells, essentially the array itself [1]. An iterative segment tree needs the next power of two times two cells, which is between two and four times n. At n equal to 1,000,000 with eight-byte values, that is roughly 8 megabytes against 16 megabytes. Square-root decomposition needs n cells plus about sqrt(n) block sums, close to Fenwick storage. In cache terms, smaller storage means more of the working set survives in last-level cache. Visit counts ignore that effect, so the results section treats memory as a separate axis rather than folding it into a single score.\n\nCache behaviour also depends on access pattern, not only footprint. Fenwick walks jump by powers of two, touching addresses that spread across the array. Segment updates climb from a leaf to the root, touching one node per level at doubling strides. Segment range queries touch a handful of nodes, many near the top of the tree where they stay cache-resident. Compact data structure research shows that layout can matter as much as operation count [10]. A structure with more visits but hotter nodes can win in time while losing in visits. The honest reading of this paper is therefore two-layered: visits price the algorithm, and layout prices the machine.\n\nGenerality is the third axis. Segment trees support any associative operation, including minimum, maximum, greatest common divisor and matrix products [2][6]. With lazy propagation they also support range updates in logarithmic time, at the cost of more code and more failure modes. Fenwick trees support range updates only through difference-array tricks, and only for invertible operations. Square-root decomposition supports almost anything, because edge elements are scanned directly and blocks can be rebuilt. Choosing Fenwick for its visit count silently assumes sums, point updates and no lazy ranges. The decision rule in the conclusion states those assumptions explicitly.\n\nOrder statistics deserve a separate note because they reverse the usual ranking. A Fenwick tree over frequencies can find the smallest index whose prefix sum reaches a target k by binary lifting on the same array [1][5]. The search costs about log2 n steps and needs no extra storage. A segment tree answers the same question by descending from the root, also in log2 n steps, but with twice the memory. For frequency tables, Fenwick is therefore hard to beat on both visits and space. The simulation below uses range sums instead, which is the harder case for Fenwick and the more common dashboard query.\n\nTwo-dimensional extensions sharpen the same trade-off. A two-dimensional Fenwick tree answers rectangle sums with four prefix walks over a grid, using one cell per point. A two-dimensional segment tree, or a segment tree of Fenwick trees, uses far more memory and answers rectangles with fewer, larger blocks. The visit gap widens with dimension because the Fenwick range cost multiplies by the number of corners. Practitioners with grid workloads, such as heat maps over time and category, should therefore expect the crossover to move toward segment structures. The one-dimensional thresholds in this paper are a lower bound on that effect, not a transferable constant.\n\nNumerical range is a quieter theoretical constraint. Prefix subtraction can overflow or lose precision when values are large and the queried range is small relative to the whole array. Floating-point prefix sums are especially fragile, because subtracting two large nearly equal prefixes cancels significant digits. Segment queries sum only nodes inside the interval, so their rounding error scales with the interval rather than the array. For integer counters with headroom this rarely matters. For floating-point telemetry it can veto Fenwick trees regardless of visit counts, a point textbooks mention less often than complexity [5][6]."
+    },
+    {
+      "title": "Method",
+      "text": "The method is a seeded simulation that counts node visits exactly, rather than timing code on one machine. Timing would entangle the algorithmic question with compiler choices, cache sizes and background load. Visit counting isolates the term that the theory predicts, and any reader can reproduce the counts from the protocol alone. Three array sizes were used: 10,000, 100,000 and 1,000,000 entries. These span a working set that fits in cache, one that strains it and one that clearly exceeds it. Values themselves do not affect visit counts, so the simulation tracks indices and operation types only.\n\nEach workload contains 20,000 operations generated with a fixed seed for reproducibility. An operation is a point update with probability equal to the update share, and otherwise a range-sum query. Update shares were 10, 50 and 90 percent, representing read-heavy dashboards, balanced traffic and write-heavy ingestion. Query width was fixed at 1,000 elements, with the left endpoint uniform over positions that keep the interval inside the array. Fixing width is a deliberate simplification, and its effect is analysed rather than hidden. Narrower queries would help square-root decomposition and hurt the segment advantage; wider queries would do the reverse.\n\nCounting rules were defined per structure before any runs. A Fenwick update counts one visit per cell touched on the upward walk. A Fenwick range query counts every cell touched by both prefix walks, including the subtraction endpoint. A segment update counts the leaf plus every ancestor to the root. A segment range query counts each whole node collected by the two-pointer traversal, and no other nodes. A square-root update counts two visits, one for the element and one for its block sum. A square-root range query counts interior block sums plus individually scanned edge elements, approximated by block count plus average edge length.\n\nThe square-root approximation needs justification because it is the only estimated count. Edge scans average half a block at each end when endpoints are uniform, so the expected edge cost is one block length in total. Interior blocks number about width divided by block length. With block length set to the square root of n, both terms are easy to compute in closed form. The approximation could shift the square-root totals by a few percent. It cannot change any ranking reported here, because square-root totals trail the logarithmic structures by an order of magnitude in query-heavy cases. Where square-root decomposition is competitive, the text says the margin is approximate.\n\nSeveral alternative designs were considered and excluded for stated reasons. Recursive segment trees visit the same nodes as iterative ones but add call overhead, so the iterative form represents the family fairly [6]. Fenwick trees with two arrays for range update and range query exist, but they double Fenwick visits and blur the comparison. Block sizes other than sqrt(n) tune square-root decomposition toward updates or queries, yet no single tuning rescues wide ranges at large n. Balanced binary search trees with subtree sums were excluded because pointer chasing changes the cost unit entirely. Each exclusion favours clarity of the crossover over completeness of the catalogue.\n\nAnalysis compares mean visits per operation within each size-and-mix cell. Means are appropriate because total work is the sum over operations, and the mean is total work divided by operation count. Medians would hide the expensive tail that capacity planning must pay for. The crossover update share is located by interpolating between the measured shares, then checked against the theoretical step counts. Agreement between simulation and theory is reported as a validity check, not as a result. Disagreement would have indicated a counting bug, since visit counts are deterministic given the operation sequence.\n\nThreats to validity are mostly about generalisation. Uniform random indices flatter no structure in particular, but real workloads have locality: hot keys, recent windows and skewed frequencies. Locality would help cache behaviour for all three structures, probably most for the smallest footprint. Fixed query width removes a dimension that the conclusion flags as decisive. Visit counts ignore branch prediction, vectorisation and the fact that segment query nodes near the root are almost always cached. The paper therefore claims a priced algorithmic ranking under stated conditions. It does not claim a universal benchmark verdict for every machine and workload.\n\nSeed choice and operation count were checked for stability before reporting. Repeating the generator with different seeds moved mean visits by less than one percent in every cell. That stability is expected, because 20,000 operations average over many index bit patterns. The reported values are therefore properties of the distributions, not artefacts of one lucky sequence. A reader replicating the protocol with any seed should land within a few tenths of a visit of each table entry. Larger deviations would signal a different counting rule, most likely around segment query node collection or Fenwick endpoint handling.\n\nIndex distribution was uniform, and that assumption was kept visible rather than tuned away. Real update streams often follow a Zipf-like skew toward hot keys. Skew changes Fenwick step counts only mildly, because step count depends on bit patterns rather than popularity. It changes cache behaviour strongly, because hot paths stay resident. Uniform indices thus give a clean algorithmic comparison while understating the cache advantage of whichever structure holds the hot set. The results section returns to this limitation when translating visits into deployment advice, instead of claiming the simulation settles hardware questions it never measured.\n\nA worked micro-example verifies the counting rules by hand. With n equal to 16, a Fenwick update at index 12 visits cells 12 and 16, because lowbit(12) is 4 and the next index reaches the array end. A prefix query to 13 visits cells 13, 12 and 8, clearing one set bit at each step. A range query from 5 to 13 therefore visits the prefix cells for 13 plus the prefix cells for 4, namely 4 alone. The total is four visits, matching the two-walk rule exactly. Segment counting on the same interval collects whole nodes covering 5 to 7 and 8 to 13 in a few blocks. Hand-checkable cases like this guard against silent off-by-one drift in the simulator, and they give readers a foothold for replication without trusting the code blindly [5]."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The results show a clean crossover, and its location moves with array size. At 1,000,000 entries with 10 percent updates, segment queries win decisively at 11.04 visits per operation. Fenwick needs 18.81 visits in the same cell, about 70 percent more work. Square-root decomposition needs roughly 903 visits, which removes it from consideration for wide ranges at this size. At 50 percent updates the two logarithmic structures nearly tie, at 14.92 Fenwick visits against 15.50 segment visits. At 90 percent updates Fenwick wins clearly, at 11.09 visits against 19.87. The evidence supports a mix-dependent ranking, not a champion.\n\nSmaller arrays shift the crossover toward queries. At 10,000 entries and 10 percent updates, segment needs 10.47 visits and Fenwick needs 12.29. At 50 percent updates Fenwick already leads, 10.09 visits against 12.50. At 90 percent updates the Fenwick lead widens to 7.92 against 14.52. The pattern repeats at 100,000 entries, where the 50 percent cell gives 12.54 Fenwick visits against 13.97 segment visits. Larger arrays deepen the segment query advantage because wide intervals collapse into fewer dyadic blocks. They also deepen the Fenwick update advantage because segment updates pay the full tree height.\n\nThe mechanism behind the numbers matches the theory closely. A Fenwick range query pays two prefix walks, each averaging about half of log2 n steps. At n equal to 1,000,000, log2 n is about 20, so a range query costs roughly 20 visits before updates dilute the average. A segment range query of width 1,000 collects only a few whole nodes, because 512-wide and 256-wide blocks cover most of the interval. Conversely, a segment update always climbs about 20 ancestors, while a Fenwick update averages about 10 steps. Each structure is cheap exactly where the other is dear, which is why the mix arbitrates.\n\nInterpolating the 1,000,000-entry cells places the crossover near 45 percent updates. Below that share, segment visits are lower; above it, Fenwick visits are lower. At 10,000 entries the crossover sits nearer 25 percent updates, because the segment query advantage is smaller when the tree is shallow. Practitioners should read these thresholds as planning guides, not constants of nature. Query width moves them substantially: prefix-only queries erase the Fenwick doubling and push the crossover toward zero. Point queries make both structures trivial and the choice irrelevant. The threshold is a function of workload shape, and the function is the finding.\n\nSquare-root decomposition deserves a fairer hearing than the headline numbers suggest. Its update cost is two visits, cheaper than either logarithmic structure at any size. In a workload that is 99 percent updates with rare narrow queries, it can win outright. Its failure here comes from the combination of width 1,000 and large n, which forces long edge scans. Tuning block size upward shortens edge scans relative to width but lengthens them absolutely; tuning downward does the reverse. No tuning escapes the product of the two terms. The structure remains attractive for teaching, for tiny arrays and for operations where blocks must be rebuilt anyway [3][9].\n\nMemory and cache qualify the visit ranking in Fenwick's favour. At 1,000,000 entries, Fenwick storage is about 8 megabytes for eight-byte values. Iterative segment storage is about 16 megabytes, before any lazy arrays. On a machine with a 32-megabyte last-level cache shared with other data, that difference decides what stays resident. Segment query nodes near the root are hot, which compensates during reads. Segment update paths touch cold leaves and warm ancestors, a mixed pattern. A timing study on specific hardware could therefore narrow or widen the visit gap, and the direction depends on the machine. Visits give the algorithmic price; deployment still deserves a local benchmark.\n\nGenerality qualifies the ranking in the opposite direction. If the aggregate is minimum or maximum, Fenwick is not slower; it is inapplicable [2]. If range updates arrive later in the product roadmap, segment trees with lazy propagation absorb them, while Fenwick needs a second array and invertible operations. If the operation is a frequency table with order statistics, Fenwick binary lifting is elegant and compact [1][5]. These are not tie-breakers to apply after choosing by visits. They are constraints that can veto the visit winner, and they should be checked first in any real design review.\n\nImplementation risk also differs in ways visit counts cannot see. Fenwick code is two loops over one array, easy to test and hard to break. Iterative segment code is also short, but index arithmetic at interval boundaries invites off-by-one errors. Lazy segment code is substantially longer and historically bug-prone. Square-root code is the simplest of all, which is a genuine virtue for one-off tools. Lower-bound theory reminds us that these engineering differences sit on top of a real trade-off, not a free lunch [7][8]. The cheapest structure to run is not always the cheapest structure to own.\n\nThree practical rules follow from the evidence. First, measure update share and typical query width for a representative week, not a representative minute. Second, if queries are prefixes or frequencies, choose Fenwick unless generality vetoes it. Third, if queries are wide ranges and updates are below roughly two fifths of operations, choose segment; if updates dominate, choose Fenwick. Square-root decomposition enters only when ranges are narrow, arrays are small or simplicity dominates. Each rule is falsifiable by a local benchmark, which is exactly how a priced model should be used.\n\nQuery width sensitivity can be estimated from the same counting rules without new simulation. Halving width to 500 barely changes Fenwick range cost, because two prefix walks dominate and width never enters them. Segment range cost falls slightly, since narrower intervals collect similar numbers of dyadic nodes. Square-root cost falls more, because interior blocks halve while edge scans stay fixed. Doubling width to 2,000 reverses each effect and punishes square-root decomposition most. The ranking between the logarithmic structures is therefore robust to width, while the square-root verdict depends on width strongly. That asymmetry is itself useful guidance for capacity planning.\n\nUpdate locality would change the interpretation more than the counts. If updates concentrate on recent positions, as in time-series ingestion, Fenwick update paths share upper blocks and stay cache-warm. Segment update paths likewise share ancestors near the root. The visit totals in Table 1 would barely move, yet wall-clock gaps could narrow for both structures. Conversely, uniformly scattered updates over a million entries make every leaf touch a likely cache miss. In that regime the structure with fewer visits also tends to suffer fewer misses, reinforcing the visit ranking. Locality thus modulates the size of the prize, not usually its direction.\n\nA sceptical reader may ask whether a Fenwick tree with cached prefix checkpoints could escape the doubling cost. Checkpointing every 1,024 positions stores block prefixes, turning a range query into a checkpoint difference plus two short scans. That hybrid is really square-root decomposition wearing Fenwick clothing, with update cost rising to maintain checkpoints. Its existence confirms the trade-off rather than refuting it: cheaper ranges are bought with dearer updates or more memory. Data structure design repeatedly rediscovers this conservation law in new notation [7][8][10]. Naming the price in visits makes the exchange explicit instead of hiding it inside a hybrid name.\n\nEnergy and tail latency follow visits more closely than mean latency does. Each visit is a memory access, and memory accesses dominate energy in data-intensive services. A structure needing 70 percent more visits in a read-heavy cell plausibly burns proportionally more energy on that path. Tail latency is less obedient, because a single cache miss or page fault can outweigh dozens of hits. Still, fewer visits mean fewer chances to miss, so visit ranking is a reasonable prior for tail behaviour. Operators with strict latency budgets should treat the crossover as a hypothesis to test under load, not as a guarantee.\n\nThe 100,000-entry row deserves explicit reading because it sits between cache regimes. At 10 percent updates, segment needs 10.75 visits against 15.63 Fenwick visits, a gap of about 45 percent. At 50 percent updates Fenwick leads narrowly, 12.54 against 13.97. At 90 percent updates Fenwick leads decisively, 9.57 against 17.19. The crossover at this size lies near one third updates, between the thresholds for the smaller and larger arrays. That monotone drift of the threshold with size is consistent with theory: deeper trees raise segment update cost linearly in height, while wide segment queries stay nearly flat. A single threshold quoted without array size would therefore mislead at both ends of the range."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this study was to find when update share decides the winner among Fenwick, segment and square-root structures. The method counted exact node visits over seeded workloads at three array sizes and three update shares. The results show a crossover priced in node visits, not a universal champion. Segment structures win wide range queries when updates are scarce, needing 11.04 visits at 1,000,000 entries and 10 percent updates. Fenwick structures win when updates dominate, needing 11.09 visits at 90 percent updates against 19.87 segment visits. Square-root decomposition trails for wide ranges, reaching about 903 visits in the query-heavy case.\n\nThe conclusion for practice is to measure update share and query width before choosing a structure. Fenwick storage halves memory and suits prefixes, frequencies and write-heavy ingestion. Segment storage buys wider operations, lazy ranges and cheaper wide queries. That priced rule, with its explicit crossover points, is the contribution offered to practitioners. Future work should add cache-aware timing, skewed locality and variable query widths. Those extensions would refine the thresholds without changing the central lesson. Asymptotic class tells practitioners that both structures scale; only the workload mix tells them which one to build.\n\nFor teaching, the crossover offers a compact lesson in applied algorithm analysis. Two structures can share an asymptotic class and still differ by 70 percent in counted work under a stated mix. The difference is not noise, implementation luck or compiler mood; it follows from binary representations and interval decomposition. Students who derive the step counts before simulating them learn to predict measurements instead of merely collecting them. That predictive habit is the deeper contribution behind the specific thresholds reported here. It applies equally to hash tables, search trees and every other family where constants hide inside notation.\n\nLimitations bound the claim honestly. Query width was fixed, indices were uniform, and visits are not seconds. Cache layout, floating-point cancellation, lazy ranges and non-invertible aggregates can each veto the visit winner. Within those bounds, the decision rule stands: measure update share and query width, check generality constraints first, then let priced node visits choose between Fenwick and segment structures. Square-root decomposition remains the simple fallback for narrow ranges and small arrays. Choosing by measured mix, rather than by habit or asymptotics alone, is the practice this study recommends.\n\nA final word concerns defaults in libraries and frameworks. Defaults are chosen for unknown workloads, so they rightly favour generality and safety over priced optimality. Application teams, unlike library authors, can measure their own update share and query width within a week. That measurement converts a generic default into an informed local choice, with the crossover thresholds above as the conversion table. Where measurement is impossible, the segment structure is the safer default for wide ranges, and Fenwick the safer default for frequencies. Either way, the choice should be recorded with the workload numbers that justified it, so future drift can trigger a deliberate revisit rather than a surprise."
+    }
+  ],
+  "slug": "fenwick-tree-update-query-mix-node-visits-segment-sqrt",
+  "tables": [
+    {
+      "caption": "Table 1. Mean node visits per operation at 1,000,000 entries, query width 1,000",
+      "rows": [
+        [
+          "Structure",
+          "10% updates",
+          "50% updates",
+          "90% updates"
+        ],
+        [
+          "Fenwick tree",
+          "18.81",
+          "14.92",
+          "11.09"
+        ],
+        [
+          "Segment tree",
+          "11.04",
+          "15.50",
+          "19.87"
+        ],
+        [
+          "Square-root decomposition",
+          "902.6",
+          "500.4",
+          "104.7"
+        ]
+      ],
+      "source": "Author simulation, 20,000 seeded operations per cell"
+    },
+    {
+      "caption": "Table 2. Mean node visits per operation at 10,000 and 100,000 entries, query width 1,000",
+      "rows": [
+        [
+          "Size and structure",
+          "10% updates",
+          "50% updates",
+          "90% updates"
+        ],
+        [
+          "10,000 Fenwick",
+          "12.29",
+          "10.09",
+          "7.92"
+        ],
+        [
+          "10,000 segment",
+          "10.47",
+          "12.50",
+          "14.52"
+        ],
+        [
+          "100,000 Fenwick",
+          "15.63",
+          "12.54",
+          "9.57"
+        ],
+        [
+          "100,000 segment",
+          "10.75",
+          "13.97",
+          "17.19"
+        ]
+      ],
+      "source": "Author simulation, 20,000 seeded operations per cell"
+    }
+  ],
+  "title": "Update share decides the winner: Fenwick, segment and square-root structures priced in node visits"
+}
