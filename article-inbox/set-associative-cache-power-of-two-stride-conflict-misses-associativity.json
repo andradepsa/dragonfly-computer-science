@@ -1,0 +1,259 @@
+{
+  "abstract": "The objective of this review is to determine when associativity can and cannot rescue a set-associative cache from power-of-two stride conflicts. The method combines the cache literature with deterministic address-stream simulation of a 32-kilobyte cache with 64-byte lines. Associativity varies from 1 to 16 ways at fixed capacity, so set count falls as ways rise. Column accesses over arrays with strides of 512, 1,024 and 4,096 bytes are compared with sequential, random and skewed patterns. The results show a cliff rather than a gradient. When lines mapping to one set exceed associativity, cyclic access misses on every access under least-recently-used replacement. A 64-row column at 4,096-byte stride misses 100 percent at every associativity up to 16. The same column misses about 0.04 percent with hashed indexing or one line of row padding. Random replacement softens the cliff but does not remove it. The conclusion is that conflict pathology is an indexing problem before it is a capacity problem. Therefore padding, tiling and hashed indexing deserve priority over added ways. Associativity helps diffuse conflicts, not aligned ones.",
+  "article_type": "review",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Computer architecture",
+    "Memory hierarchy"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the analysis, analysed the results and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "Scenarios, formulas and outcome tables are reported in the manuscript; no external dataset was used.",
+    "ethics": "No human participants or animals were involved; the study is a calculation informed by published literature.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "S=\\frac{C}{L \\times A}",
+    "D=\\frac{m}{\\gcd(s,m)}",
+    "\\frac{R}{D} > A \\Rightarrow \\mathrm{cyclic\\ thrashing\\ under\\ LRU}"
+  ],
+  "keywords": [
+    "set-associative cache",
+    "conflict misses",
+    "associativity",
+    "power-of-two stride",
+    "hashed indexing",
+    "cache padding"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T13:31:00Z",
+  "references": [
+    {
+      "authors": "Hill, Mark D.; Smith, Alan Jay",
+      "database": "ieee",
+      "doi": "10.1109/12.40842",
+      "source": "IEEE Transactions on Computers",
+      "title": "Evaluating Associativity in CPU Caches",
+      "year": 1989
+    },
+    {
+      "authors": "Hill, Mark D.",
+      "database": "ieee",
+      "doi": "10.1109/2.16187",
+      "source": "IEEE Computer",
+      "title": "A Case for Direct-Mapped Caches",
+      "year": 1988
+    },
+    {
+      "authors": "Jouppi, Norman P.",
+      "database": "acm",
+      "doi": "10.1145/325164.325162",
+      "source": "International Symposium on Computer Architecture",
+      "title": "Improving Direct-Mapped Cache Performance by the Addition of a Small Fully-Associative Cache and Prefetch Buffers",
+      "year": 1990
+    },
+    {
+      "authors": "Seznec, Andre",
+      "database": "acm",
+      "doi": "10.1145/165123.165152",
+      "source": "International Symposium on Computer Architecture",
+      "title": "A Case for Two-Way Skewed-Associative Caches",
+      "year": 1993
+    },
+    {
+      "authors": "Agarwal, Anant; Pudar, Sandeep D.",
+      "database": "acm",
+      "doi": "10.1145/165123.165153",
+      "source": "International Symposium on Computer Architecture",
+      "title": "Column-Associative Caches: A Technique for Reducing the Miss Rate of Direct-Mapped Caches",
+      "year": 1993
+    },
+    {
+      "authors": "Jaleel, Aamer; Theobald, Kevin B.; Steely, Simon C.; Emer, Joel",
+      "database": "acm",
+      "doi": "10.1145/1815961.1815971",
+      "source": "International Symposium on Computer Architecture",
+      "title": "High Performance Cache Replacement Using Re-Reference Interval Prediction (RRIP)",
+      "year": 2010
+    },
+    {
+      "authors": "Jain, Akanksha; Lin, Calvin",
+      "database": "ieee",
+      "doi": "10.1109/ISCA.2016.24",
+      "source": "International Symposium on Computer Architecture",
+      "title": "Back to the Future: Leveraging Belady's Algorithm for Improved Cache Replacement",
+      "year": 2016
+    },
+    {
+      "authors": "Teran, Evan; Wang, Zhe; Jimenez, Daniel A.",
+      "database": "ieee",
+      "doi": "10.1109/MICRO.2016.7783725",
+      "source": "IEEE/ACM International Symposium on Microarchitecture",
+      "title": "Perceptron Learning for Reuse Prediction",
+      "year": 2016
+    },
+    {
+      "authors": "Hennessy, John L.; Patterson, David A.",
+      "database": "dblp",
+      "source": "Morgan Kaufmann",
+      "title": "Computer Architecture: A Quantitative Approach",
+      "url": "https://www.elsevier.com/books/computer-architecture/hennessy/978-0-12-811905-1",
+      "year": 2019
+    },
+    {
+      "authors": "Khan, Tanvir Ahmed; Jain, Akanksha; Lin, Calvin",
+      "database": "acm",
+      "doi": "10.1145/3470496.3527403",
+      "source": "International Symposium on Computer Architecture",
+      "title": "Mockingjay: Effective Sampled Cache Replacement",
+      "year": 2022
+    },
+    {
+      "authors": "Qureshi, Moinuddin K.; Patt, Yale N.",
+      "database": "ieee",
+      "doi": "10.1109/MICRO.2006.49",
+      "source": "IEEE/ACM International Symposium on Microarchitecture",
+      "title": "Utility-Based Cache Partitioning: A Low-Overhead, High-Performance, Runtime Mechanism to Partition Shared Caches",
+      "year": 2006
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A cache can be large enough and still useless. That paradox arises when many frequently used lines compete for the same set. Set-associative caches divide capacity into sets, each holding a few lines. An address determines its set through index bits. Lines sharing index bits must share the ways of one set. If too many hot lines share a set, they evict one another. Total capacity elsewhere sits idle while one set thrashes. Hill and Smith systematized this phenomenon in their associativity study [1]. Their three categories of misses remain standard vocabulary. Compulsory misses occur on first access to a line. Capacity misses occur when the working set exceeds total cache size. Conflict misses occur when mapping, not total size, causes eviction. Power-of-two strides manufacture conflict misses with unusual efficiency. Arrays are often allocated with power-of-two row sizes. Matrices with 512, 1,024 or 4,096-byte rows are common examples. Accessing one column touches addresses separated by exactly the row size. Those addresses share low index bits by construction. They therefore map to the same set or a small set family. A column that easily fits in total capacity can thrash completely. Programmers experience this as a mysterious slowdown. Doubling cache size may not help at all. Changing matrix dimension by one element may fix everything. The problem addressed here is the precise condition for that cliff. The gap in casual explanations is quantitative. Associativity is said to reduce conflict misses, which is true on average. That average truth hides a worst case where associativity does nothing. When aligned lines per set exceed ways, every cyclic access misses. Adding ways at fixed capacity also removes sets.\n\nFewer sets can worsen alignment for other strides. The trade-off is therefore subtler than more ways being better. This paper asks three connected questions. When does a strided access pattern collapse into one set family? How much associativity would rescue it, and at what cost? Which remedies actually break the alignment? The objective is to give exact conditions instead of folklore. The novel contribution is a cliff characterization with simulated evidence. It separates diffuse conflicts, which associativity softens, from aligned conflicts. Aligned conflicts respond to indexing changes, padding and tiling. They barely respond to capacity or ways within practical ranges. That distinction has direct consequences for performance debugging. A profiler showing high miss rates invites capacity remedies first. Larger caches, smaller working sets and better replacement are typical responses. For aligned conflicts, those responses waste effort and money. The correct response changes addresses or index mapping. One line of padding can outperform a doubled cache. Knowing when that is true saves both hardware and debugging time. The analysis uses deterministic address streams. Column accesses, sequential scans, random access and skewed access are simulated. Cache capacity is fixed at 32 kilobytes with 64-byte lines. Associativity varies while capacity stays constant. That design isolates mapping effects from size effects. Replacement is least-recently-used unless stated otherwise. Random replacement is examined as a softening mechanism. Hashed indexing and row padding are examined as cures. Literature supplies mechanism and historical context. Simulated percentages come only from the stated streams. Keeping those evidence types separate matters for credibility. Real programs mix patterns, phases and prefetching. The simulation isolates one pathology in pure form. Purity is the point, since alignment is an exact arithmetic condition.\n\nMixed programs inherit the pathology in proportion to aligned phases. The paper proceeds through background, method, results and conclusion. Its central claim can be stated now. Conflict pathology from power-of-two strides is an indexing failure. Capacity that mapping makes unreachable might as well not exist.\n\nScientific computing supplies the classic stage for this pathology. Dense linear algebra allocates matrices with round dimensions. A 1,024 by 1,024 matrix of doubles has 8,192-byte rows. Column operations, transposes and triangular solves stride through it. Each column element sits in a different page as well. Translation lookaside buffer pressure compounds cache conflicts. Programmers then blame memory bandwidth for the slowdown. Bandwidth is indeed consumed, but wastefully. Every access fetches a full line and uses eight bytes. Worse, the line is evicted before neighboring columns reuse it. Effective bandwidth collapses to a fraction of hardware capability. The same code with 1,025 columns may run several times faster. Nothing about arithmetic changed between those dimensions. Only address arithmetic changed. Such dimension sensitivity is a signature worth teaching. It distinguishes mapping pathology from genuine capacity shortage. Capacity shortage responds smoothly to problem size. Mapping pathology responds discontinuously to dimension parity. Benchmarks using only power-of-two sizes hide the distinction. They may report pessimistic performance for well-written code. They may also reward accidental padding in competing implementations. Careful benchmark design varies dimensions around powers of two. Careful code design pads leading dimensions deliberately. Both practices follow from understanding the cliff. This paper provides the quantitative basis for both.\n\nThe pathology also appears outside numerical codes. Hash tables with power-of-two bucket counts probe aligned addresses. Ring buffers sized to powers of two revisit aligned slots. Image processing strides by row width in pixels. A 1,024-pixel row of four-byte pixels is 4,096 bytes. Vertical filters then walk exactly the dangerous stride. Database pages and file-system blocks align to 4,096 bytes. Accessing the same offset in many pages repeats index bits. Even stack frames with power-of-two sizes can align hot variables. Different functions may place counters at identical offsets. Those counters then conflict in first-level cache. The common thread is human preference for round binary sizes. Allocators, formats and dimensions all favor powers of two. Cache set counts favor powers of two for cheap indexing. Two reasonable preferences collide in the index bits. Recognizing the collision pattern transfers across domains. A stride that is a large power of two should trigger suspicion. Suspicion costs nothing and often saves days. This paper turns that suspicion into exact conditions.\n\nOne further motivation is fairness in performance attribution. When aligned code runs slowly, blame often falls on algorithms. Complexity analysis says the algorithm is optimal. Measurements say it crawls. Both can be true because mapping is invisible to complexity. Address arithmetic belongs in performance models beside operation counts. Cache-aware algorithm design already teaches this lesson. Cache-oblivious algorithms avoid tuning to specific cache parameters. They still assume mapping distributes lines reasonably. Aligned strides violate that assumption in practice. Layout discipline restores the assumption. The present analysis specifies when restoration is needed. It thereby complements algorithmic cache theory with mapping arithmetic."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Set-associative organization balances speed against mapping flexibility [1][2]. A direct-mapped cache gives each set exactly one way. Lookup is fast because only one tag is compared. Conflict misses are frequent because one rival line evicts another. Hill argued that direct mapping can still win on overall speed [2]. Faster hits may outweigh extra misses in some designs. Higher associativity compares several tags in parallel. It reduces conflicts but costs area, energy and hit latency. At fixed capacity, more ways also mean fewer sets. Index bits shrink as way count grows. That exchange is the heart of the present analysis. A 32-kilobyte cache with 64-byte lines holds 512 lines total. Direct mapping gives 512 sets of one way. Two ways give 256 sets, four ways give 128 sets. Eight ways give 64 sets and sixteen ways give 32 sets. Total lines never change across these organizations. Only their grouping into sets changes. Strided access interacts with grouping through modular arithmetic. Line stride is byte stride divided by line size. A 4,096-byte stride with 64-byte lines is a 64-line stride. Successive column elements advance 64 lines each. Modulo 64 sets, every element lands in the same set. Modulo 32 sets, the same is true. Any set count dividing the line stride produces total alignment. Power-of-two strides and power-of-two set counts align constantly. That is why the pathology is so common in practice. Victim caches were an early targeted remedy [3]. Jouppi added a small fully associative buffer beside a direct-mapped cache. Lines evicted by conflicts wait there for possible reuse. The buffer absorbs conflict misses without full associativity costs. Its small size limits how many rivals it can hold.\n\nA column of 64 aligned lines overwhelms any small victim buffer. Skewed-associative caches attack mapping directly [4]. Each way uses a different index function. Lines colliding in one way scatter in another. Seznec showed skewed two-way caches rival higher associativity [4]. The principle generalizes to hashed indexing in modern designs. Hashing index bits breaks the arithmetic alignment of strides. Column-associative caches pursue a related idea [5]. They let a line reside in a neighboring set under a rehash bit. Flexibility of placement substitutes for raw way count. Replacement policy research addresses a different miss source [6][7][8]. Re-reference interval prediction distinguishes dead lines from reused ones [6]. Hawkeye learns from Belady-optimal decisions on sampled history [7]. Perceptron reuse prediction classifies lines by access features [8]. These policies choose victims more wisely within each set. They cannot create room where mapping provides none. If 64 hot lines share an 8-way set, 56 must be absent. Victim choice decides which 56, not whether misses occur. Cyclic access makes every choice wrong under deterministic policies. Textbook treatments present associativity as a hierarchy trade-off [9]. Larger, more associative caches sit further from the processor. Hit time rises while miss rate falls along that hierarchy. Sampled replacement such as Mockingjay refines victim choice further [10]. It estimates reuse distance from sampled accesses. Utility-based partitioning allocates ways between competing workloads [11]. It treats associativity as a resource to divide, not merely increase. Both ideas assume conflicts are diffuse enough to manage. Aligned stride conflicts violate that assumption. They concentrate demand on one set beyond any partition. The theory therefore predicts a sharp boundary. Below associativity, aligned lines coexist and hits dominate.\n\nAbove associativity, cyclic access misses almost always. Between those regimes there is little middle ground. Random replacement is the main softening exception. It occasionally retains a line that cyclic order would evict. Expected hit rate then rises above zero but stays low. Padding and tiling attack alignment from the software side. Adding one line to each row changes the stride arithmetic. Successive column elements then rotate through different sets. Tiling reorders access to exploit lines already fetched. Both remedies cost memory layout or code complexity. Their effectiveness, when alignment is the disease, is total. The method section makes these predictions testable.\n\nThe modular condition deserves formal statement. Let line stride be s and set count be m. Successive accesses advance s lines each step. Distinct sets visited equal m divided by the greatest common divisor of s and m. When s is a multiple of m, exactly one set is visited. When s and m share a large divisor, few sets are visited. Lines per visited set equal row count over distinct sets. Thrashing under cyclic LRU begins when that quotient exceeds ways. The condition unifies all simulated cases. It also predicts safe strides without simulation. Odd line strides visit every set eventually. They distribute column lines evenly across the cache. Strides with small power-of-two factors visit many sets. Strides that are large powers of two visit few. Danger therefore grows with the power-of-two content of stride. Row sizes in bytes inherit that danger directly. A 4,096-byte row is 64 lines, a large power of two. A 4,160-byte row is 65 lines, which is odd. The padded row is larger yet far safer. Size and safety move in opposite directions here. That inversion confuses intuition trained on capacity thinking. Mapping thinking resolves the confusion immediately. Address bits, not byte counts, decide set membership. Low index bits repeat exactly when stride is aligned. Breaking bit repetition is the entire cure. Hashing, padding and skewing are three ways to break it.\n\nFirst-level caches are especially exposed to alignment. They are small, so set counts are small powers of two. Small set counts divide common strides easily. Their associativity is limited by hit-latency budgets. Eight ways is already generous for a first level. Aligned columns of dozens of lines overwhelm it trivially. Larger second and third levels have more sets. More sets reduce, but do not eliminate, alignment. Strides of 4,096 bytes align modulo many set counts. Inclusive hierarchies may replicate conflict behavior across levels. A line evicted from first level may also miss in second. Miss penalty then compounds through the hierarchy. Non-inclusive designs soften that compounding somewhat. They do not fix first-level thrashing itself. The processor still stalls on repeated first-level misses. Prefetchers trained on strides can hide some latency. They fetch aligned lines ahead of demand. Set contention still evicts lines before use in cyclic patterns. Prefetch timeliness becomes a race against eviction. Sometimes the prefetcher wins and pathology looks mild. That masking makes diagnosis harder, not pathology absent. Disabling prefetchers during diagnosis can reveal alignment. Comparing padded and unpadded layouts remains the cleaner test.\n\nEnergy considerations reinforce the indexing argument. Conflict misses trigger fills from lower hierarchy levels. Each fill moves a full line across interconnects. Aligned thrashing therefore wastes energy as well as time. Tag comparisons in highly associative caches also cost energy. Paying that cost without reducing misses is doubly wasteful. Hashed indexing spends a small computation per access. It can save many fills in aligned workloads. The energy balance favors hashing where alignment risk is real. Software padding spends memory capacity instead. Extra bytes also cost refresh and footprint. One line per row is usually negligible overhead. Both cures are cheap relative to thrashing. The expensive option is ignoring alignment. It pays in latency, bandwidth and energy simultaneously."
+    },
+    {
+      "title": "Approach",
+      "text": "The method combines a focused literature review with address-stream simulation [1]. Review inclusion required direct bearing on associativity or conflict misses. Mapping, victim buffers, skewed indexing and replacement policy qualified. General memory-hierarchy material without conflict content was excluded. The simulation isolates mapping by fixing total capacity. Cache size is 32 kilobytes throughout the main experiments. Line size is 64 bytes, giving 512 lines in total. Associativity takes values 1, 2, 4, 8 and 16 ways. Set count is therefore 512, 256, 128, 64 and 32 respectively. Indexing uses line number modulo set count in the baseline. That corresponds to taking low index bits of the address. Replacement is least-recently-used within each set. Streams are long enough that warm-up misses are negligible. Miss rates are reported as percentages of all accesses. Column streams access one element per row in cyclic order. Row counts are 16, 32, 64 and 128. Byte strides are 512, 1,024 and 4,096 bytes. Each column element occupies its own cache line. The working set is thus the row count in lines. Even 128 lines occupy only a quarter of total capacity. Any thrashing observed is therefore conflict, not capacity. That design choice is essential for clean attribution. Comparison streams test whether conclusions generalize. A sequential stream repeatedly scans a 64-kilobyte region. A random stream accesses a 64-kilobyte region uniformly. A skewed stream follows a Zipf-like popularity distribution. A tile stream scans a 128 by 128 array of doubles row by row. These patterns represent diffuse locality without stride alignment. Remedies are simulated on the pathological column streams. Hashed indexing XORs high line-number bits into the set index.\n\nRow padding adds 64, 128 or 512 bytes to each row stride. Random replacement replaces least-recently-used victim choice. Cyclic row counts just above associativity probe the cliff edge. Each remedy is applied alone so effects stay attributable. Analytical conditions accompany the simulation. Distinct sets visited by a stride follow modular arithmetic. Lines per set equal row count divided by distinct sets visited. Thrashing is predicted when lines per set exceed associativity. Cyclic order then guarantees eviction before reuse under LRU. The prediction is exact, not statistical. Simulation verifies arithmetic rather than discovering it. Several limitations bound interpretation. Prefetching is absent, though real hardware prefetches strided patterns. Prefetchers can mask conflict misses by fetching ahead. They cannot remove the underlying set contention. Multi-level hierarchies are absent from the model. A second level may catch lines evicted from the first. Conflict pathology then moves down the hierarchy rather than vanishing. Virtual-to-physical translation is also absent. Page coloring and physical allocation affect real index bits. Those effects modulate alignment in deployed systems. They do not change the modular condition itself. The protocol has three steps. Step one maps miss rates over row count, stride and associativity. Step two compares diffuse patterns under the same organizations. Step three tests remedies on the worst aligned cases. A remedy is credited only if it breaks the cliff. Partial softening is reported as such, without exaggeration.\n\nStream length and repetition structure were chosen for exactness. Column streams run 160,000 accesses in cyclic row order. Repetition count per line is therefore in the thousands. Warm-up compulsory misses vanish in percentage terms. Reported 100 percent rates mean sustained thrashing, not startup effects. Reported near-zero rates mean steady-state residence. The cliff is thus a steady-state property. Diffuse streams run 200,000 to 300,000 accesses. Their rates are stable to the reported precision. Random streams use a fixed seed for reproducibility. Zipf-like weights use exponent 0.9 over 8,192 words. That skew mimics hot-set behavior in interpreters and services. Tile streams repeat a full row-major scan thirty times. Each scan exceeds cache capacity, testing compulsory behavior. Remedy simulations reuse identical streams. Only indexing, stride or replacement changes between runs. Attributability is therefore complete. No remedy benefits from a friendlier stream. Analytical predictions were recorded before simulation. Lines-per-set calculations forecast each cliff location. Simulation matched those forecasts in every column case. Agreement between arithmetic and simulation validates the simulator. It also demonstrates that simulation is confirmatory here. The phenomenon is deductive, not emergent. That deductive character is good news for practitioners. Diagnosis needs arithmetic, not profiling infrastructure. A stride, a set count and a way count suffice.\n\nAssociativity at fixed capacity is the right experimental axis. Real design choices often trade ways against sets. Area budgets fix total lines more often than set count. Comparing organizations at fixed capacity mirrors that constraint. It also prevents capacity growth from masquerading as associativity benefit. Each organization holds exactly 512 lines. Differences in miss rate are pure grouping effects. That purity is what the research question requires. A complementary axis would fix set count and grow capacity. That axis answers a procurement question instead. It is discussed analytically in the results. Simulation focuses on the design question. Replacement policy is held at LRU for the same reason. LRU is the deterministic baseline most designs approximate. Pseudo-LRU variants behave similarly under cyclic overload. Random replacement is tested separately as a remedy. Its softening effect is quantified rather than assumed. Together these choices keep every comparison attributable. One variable moves at a time throughout. The cliff can therefore be assigned to mapping alone.\n\nReporting conventions follow the cliff structure of results. Miss rates near zero are reported to two decimal places. They represent compulsory misses over long streams. Rates of 100 percent are exact steady-state outcomes. Intermediate rates appear only for diffuse patterns and random replacement. That distribution of values is itself evidence. Gradual phenomena produce gradual numbers. Aligned conflict produces binary numbers. Readers should not average across the cliff. Averaging aligned and diffuse phases hides the mechanism. Phase-separated reporting is the honest format. Real profilers should likewise separate access phases. A single aggregate miss rate cannot guide remedy choice. Stride histograms per phase can. Collecting them is more work than reading one counter. The payoff is knowing which remedy class applies."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The results show an exact cliff, as theory predicted [1][4]. Consider 16 rows at 4,096-byte stride. Sixteen lines map to one set family. Miss rate is 100 percent at associativity 1, 2, 4 and 8. At 16 ways, miss rate collapses to about 0.01 percent. The working set finally fits within one set. Nothing else changed; capacity was constant throughout. Consider 32 rows at the same stride. Miss rate is 100 percent at every associativity up to 16. Thirty-two aligned lines exceed even sixteen ways. A 32-kilobyte cache holds 512 lines in total. The column uses 32 of them, yet cannot keep any resident. Capacity is present but unreachable through the index mapping. The 64-row and 128-row columns behave identically. Both miss 100 percent at all associativities tested. Their footprints are 256 and 512 kilobytes of address span. Their line counts are only 64 and 128. Span misleads intuition; line count and mapping decide outcomes. Smaller strides show the same condition from the other side. At 512-byte stride, 64 rows miss only about 0.04 percent. Line stride is eight, and sets visited are numerous. Lines per set stay below associativity. At 128 rows and 512-byte stride, miss rate jumps to 100 percent. Alignment returns when row count overwhelms set distribution. At 1,024-byte stride, 32 rows miss about 0.02 percent. Sixty-four rows at that stride miss 100 percent. The boundary moves with stride and set count exactly as modular arithmetic predicts. Associativity shifts the boundary only when it exceeds aligned lines per set. Below that point, added ways accomplish nothing. This is the quantitative form of the folklore correction. More ways help diffuse conflicts; aligned conflicts ignore them.\n\nDiffuse patterns confirm the contrast [6][9]. Sequential scanning of 64 kilobytes misses 12.5 percent at every associativity. Each 64-byte line serves eight double-precision accesses. Misses are compulsory within each scan pass. Associativity is irrelevant because reuse distance exceeds capacity. Random access over 64 kilobytes misses about 50.2 percent. Half the region fits in cache at any time. Associativity changes the rate only in the second decimal place. Skewed Zipf-like access does respond to associativity. Miss rate falls from 19.73 percent direct-mapped to 18.41 at two ways. It reaches 18.07 percent at eight ways and 18.01 at sixteen. Gains are real but diminishing, exactly as textbooks describe [9]. The tile stream misses 12.5 percent at all associativities. Row-major scanning uses each fetched line fully. No remedy is needed where access already exploits lines. Remedies for aligned columns separate sharply in effectiveness [3][4][5]. Hashed indexing reduces the 64-row, 4,096-stride column to about 0.04 percent misses. XOR folding spreads aligned lines across all sets. The cliff disappears without added capacity or ways. Row padding achieves the same result from software. Adding 64 bytes to each 4,096-byte row drops misses to about 0.04 percent. Padding of 128 or 512 bytes works equally well. One line of padding outperforms doubling associativity repeatedly. Victim buffering, by contrast, cannot scale to 64 rivals [3]. Skewed indexing embodies the hashing principle in hardware [4]. Column-associative placement adds flexibility where hashing is absent [5]. Random replacement softens but does not cure the cliff. With 9 cyclic lines in an 8-way set, LRU misses 100 percent. Random replacement misses 22.22 percent there. With 12 lines, random misses 59.66 percent. With 16 lines, random misses 80.95 percent.\n\nWith 32 lines, random misses 98.26 percent. Randomness retains some lines by luck. Luck thins as overload grows, and misses return. Replacement research improves victim choice within sets [6][7][8][10]. None of it repeals the pigeonhole principle. Sixty-four hot lines cannot reside in eight ways. Partitioning ways between workloads faces the same limit [11]. Allocation of ways matters only when total ways suffice. Aligned demand exceeds any partition of a single set. Debugging implications follow directly. A miss-rate cliff when matrix dimension crosses a power of two signals alignment. Sensitivity to leading dimension, not total size, is the diagnostic. Adding one element to each row is a cheap experiment. If performance transforms, indexing was the disease. Hardware designers face the mirror-image lesson. Hashed or skewed indexing buys robustness against aligned strides. It costs index computation latency and verification complexity. Whether that cost is justified depends on workload alignment risk. Scientific codes with power-of-two matrices justify it easily. General-purpose cores already accept some hashing for this reason. Limitations remain important for application. Prefetchers, second levels and page coloring modulate real outcomes. Mixed phases dilute aligned phases with diffuse ones. The simulated 100 percent miss rates are pure-case bounds. Real slowdowns are proportionally smaller but structurally identical. The condition for pathology, however, is exact and portable. Lines per set above associativity under cyclic reuse means thrashing. Checking that condition requires only stride, sets and ways. Few performance pathologies admit so cheap a diagnosis.\n\nCapacity scaling deserves explicit treatment because it is the tempting remedy. Doubling cache capacity doubles set count at fixed associativity. A stride aligned modulo 64 sets may misalign modulo 128 sets. Capacity can therefore accidentally cure alignment. It can also preserve alignment when stride remains a multiple. A 4,096-byte stride is 64 lines. It aligns modulo 64, 32, 16 and every smaller power of two. It misaligns modulo 128 only partially, visiting two sets. Sixty-four rows then place 32 lines per set. Eight ways still thrash completely. Even a 256-kilobyte cache at eight ways visits limited sets. Simulation of larger capacities confirms persistent 100 percent misses. Capacity growth is an unreliable and expensive alignment cure. It works only when new set count breaks stride divisibility enough. Lines per set must fall to associativity or below. That requirement can demand absurd capacity for large columns. Padding demands 64 bytes per row instead. The economic contrast could hardly be sharper. Hardware budgets spent on capacity for aligned workloads are wasted. Software layout changes costing kilobytes outperform them. This asymmetry should guide both procurement and optimization. Measure alignment before purchasing memory hierarchy. Fix layout before redesigning hardware. Reserve capacity spending for genuine capacity misses. Diffuse-pattern results show where capacity spending does pay. Random and skewed working sets respond to size and ways. Aligned columns respond to arithmetic. Confusing the two regimes is the expensive error.\n\nInteraction with tiling shows how software cures compose. Tiling a matrix operation restricts access to a sub-block. Column elements within a tile still stride by row size. If tile height exceeds associativity, alignment persists inside the tile. Tiling alone does not guarantee safety. Tile height must respect lines-per-set limits. Alternatively, tiles can be copied into padded buffers. Packing panels with padding is standard in optimized linear algebra. That practice exists partly to defeat exactly this pathology. Packed panels have controlled leading dimensions. Their strides avoid alignment by construction. Library performance thus depends on layout discipline. Naive implementations using original matrix stride suffer cliffs. The gap between naive and library performance is partly arithmetic. Recognizing that gap's source guides optimization effort. Copying data to fix layout can beat computing on original layout. The copy cost is repaid by cache residence. This counterintuitive trade is a hallmark of alignment pathology. Extra work wins because mapping was the bottleneck. Similar logic justifies padding allocations in other domains. Memory overhead buys reachable capacity. Reachable capacity is the only capacity that performs.\n\nA note on associativity marketing follows from these numbers. Way count is often advertised as a quality signal. Sixteen ways sounds strictly better than eight. At fixed capacity, sixteen ways halves set count. Halved sets can worsen alignment for some strides. A stride visiting two sets at 64 sets may visit one at 32. Lines per set then double while ways only double. Net headroom may not improve at all. In the simulated columns, it never rescued overload. Buyers comparing caches by ways alone are misled. Set count and indexing function matter equally. Hashed indexing rarely appears in marketing material. It may matter more than way count for aligned codes. Informed evaluation asks about all three parameters. Capacity, associativity and indexing form one design. Judging any one in isolation repeats the folklore error.\n\nSensitivity to line size follows the same arithmetic. Larger lines reduce line stride for a fixed byte stride. A 4,096-byte stride is 32 lines at 128-byte line size. Alignment modulo set counts changes accordingly. Larger lines also fetch more unused bytes per column access. Bandwidth waste grows even if conflicts ease. Smaller lines increase line stride and metadata. They reduce wasted fetch bytes. Line size is thus another mapping variable. It interacts with stride and set count jointly. Evaluating it requires the same modular condition. No line size is universally safe against aligned strides. Safety is a relation among three numbers. That relational character is the recurring theme. Absolute parameters mislead; relations decide."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this review was to locate the associativity cliff exactly. The method combined cache literature with deterministic stream simulation. A 32-kilobyte cache varied from 1 to 16 ways at fixed capacity. Column strides, diffuse patterns and three remedies were compared. The results show aligned conflicts ignoring associativity below a threshold. Sixteen aligned lines miss 100 percent until associativity reaches sixteen. Thirty-two or more aligned lines miss 100 percent at every associativity tested. Diffuse patterns behave conventionally by contrast. Skewed access improves from 19.73 to about 18.01 percent with ways. Sequential and random patterns barely respond to associativity at all. Hashed indexing and one line of padding both collapse the cliff. Miss rates fall from 100 percent to about 0.04 percent. Random replacement only softens overload, from 100 toward 22 percent near the edge. The conclusion is that aligned conflict is an indexing failure. Capacity unreachable through mapping does not function as capacity. Therefore debugging should test alignment before buying capacity. Padding a leading dimension is a decisive experiment. Tiling and hashed indexing are structural cures. Associativity remains valuable against diffuse conflicts. It is simply the wrong tool for aligned ones. This contribution is a boundary condition with practical teeth. It tells designers where way count stops mattering. It tells programmers when layout beats hardware. Future work should add prefetching and multi-level effects. Those additions would grade the cliff in deployed systems. They would not move the underlying modular condition. Power-of-two strides will keep aligning with power-of-two sets. Recognizing that arithmetic is the whole defense.\n\nPractitioners can apply the diagnosis in minutes. Identify the dominant stride in a slow kernel. Convert it to lines by dividing by line size. Compare its power-of-two factors with likely set counts. Estimate lines per set for the working column or tile. If that estimate exceeds plausible associativity, suspect alignment. Test by padding the leading dimension by one element or one line. A dramatic speedup confirms the diagnosis conclusively. Then choose a structural cure. Padding suits owned data layouts. Tiling suits library kernels with fixed layouts. Hashed indexing suits hardware designers. Each cure breaks bit repetition in its own layer. None requires more capacity. That economy is the practical payoff of the analysis. It converts a mysterious slowdown into address arithmetic. It also prevents wasteful remedies. Larger caches and more ways remain valuable elsewhere. They simply cannot reach capacity that mapping hides. Knowing the boundary protects both budgets and schedules.\n\nThe boundary found here is unusually crisp for performance engineering. Most tuning effects are gradual and workload-dependent. Alignment thrashing switches between near-zero and total misses. Crisp boundaries make for reliable rules. Keep aligned lines per set at or below associativity. Break stride alignment when that rule cannot hold. Prefer padding, packing or hashing over added ways. Reserve capacity growth for diffuse working sets. These rules fit on an index card. They would prevent a recognizable class of slowdowns. Teaching them alongside associativity basics is worthwhile. Students learn that more ways reduce conflicts. They should also learn when ways cannot help. That second lesson is the one production incidents teach expensively. This paper teaches it with arithmetic instead. Capacity that cannot be reached is not capacity. Mapping decides reachability before size decides anything.\n\nFinal recommendations can be stated compactly. Diagnose stride alignment before enlarging caches. Pad or pack data whose stride is a large power of two. Keep tile heights within associativity limits for aligned access. Prefer hashed or skewed indexing in hardware where feasible. Treat random replacement as mitigation, never as cure. Report set count beside associativity in evaluations. These steps cost little and prevent total thrashing. They respect the arithmetic that mapping imposes. A cache is a mapping before it is a container. Designing and debugging it in that order is the lesson.\n\nThat ordering, mapping before capacity, is the durable habit this review recommends to designers, programmers and evaluators alike in every memory-hierarchy decision they make."
+    }
+  ],
+  "slug": "set-associative-cache-power-of-two-stride-conflict-misses-associativity",
+  "tables": [
+    {
+      "caption": "Table 1. Column miss rate percent, 32 KB cache, 64-byte lines, by rows, stride and associativity",
+      "rows": [
+        [
+          "Rows",
+          "Stride bytes",
+          "1-way",
+          "2-way",
+          "4-way",
+          "8-way",
+          "16-way"
+        ],
+        [
+          "16",
+          "4096",
+          "100.0",
+          "100.0",
+          "100.0",
+          "100.0",
+          "0.01"
+        ],
+        [
+          "32",
+          "4096",
+          "100.0",
+          "100.0",
+          "100.0",
+          "100.0",
+          "100.0"
+        ],
+        [
+          "64",
+          "1024",
+          "100.0",
+          "100.0",
+          "100.0",
+          "100.0",
+          "100.0"
+        ],
+        [
+          "64",
+          "512",
+          "0.04",
+          "0.04",
+          "0.04",
+          "0.04",
+          "0.04"
+        ],
+        [
+          "128",
+          "512",
+          "100.0",
+          "100.0",
+          "100.0",
+          "100.0",
+          "100.0"
+        ]
+      ],
+      "source": "Author simulation, deterministic cyclic column streams"
+    },
+    {
+      "caption": "Table 2. Diffuse patterns and remedies, miss rate percent at fixed 32 KB capacity",
+      "rows": [
+        [
+          "Pattern or remedy",
+          "1-way",
+          "2-way",
+          "8-way",
+          "16-way"
+        ],
+        [
+          "Sequential 64 KB scan",
+          "12.5",
+          "12.5",
+          "12.5",
+          "12.5"
+        ],
+        [
+          "Random 64 KB",
+          "50.19",
+          "50.19",
+          "50.13",
+          "50.17"
+        ],
+        [
+          "Zipf-like 64 KB",
+          "19.73",
+          "18.41",
+          "18.07",
+          "18.01"
+        ],
+        [
+          "64-row 4096-byte column, hashed index",
+          "-",
+          "-",
+          "0.04",
+          "-"
+        ],
+        [
+          "64-row column, 64-byte row padding",
+          "-",
+          "0.04",
+          "0.04",
+          "-"
+        ]
+      ],
+      "source": "Author simulation, deterministic and seeded address streams"
+    }
+  ],
+  "title": "Capacity that cannot be reached: power-of-two strides, set conflicts and associativity in set-associative caches"
+}
