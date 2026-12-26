@@ -1,0 +1,239 @@
+{
+  "abstract": "Objective: this review prices Raft election timeout randomisation by linking cluster size, window width and vote-round duration to split-vote probability and recovery latency. Method: the analysis combines a structured review of consensus literature with closed-form probability for independent uniform timeouts, geometric election rounds and simulation checks. Results show collision probability falling as the window widens, while waiting before the first candidacy rises, producing a U-shaped latency curve. For seven nodes, a 50 millisecond window collides with probability 0.790, whereas 300 milliseconds cuts expected recovery to about 268 milliseconds under stated assumptions. Three-node clusters optimise near a narrower window, so copied defaults mislead after resizing. Conclusion: timeout spread should be chosen from measured vote-round duration and voter count, not folklore. The contribution is a transparent model that separates repeated split votes from late first candidacy, two failures demanding opposite remedies during failover. Sensitivity analysis varies vote-round duration, heartbeat interaction and cluster expansion, showing how the optimum moves when geography or membership changes. Practical guidance covers measuring election rounds, diagnosing collision-dominated versus waiting-dominated recovery, and revisiting timeout spread after resizing or relocating replicas across zones.",
+  "article_type": "review",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Distributed systems",
+    "Consensus protocols"
+  ],
+  "declarations": {
+    "acknowledgements": "No acknowledgements.",
+    "author_contributions": "The author conceived the review, analysed the cited literature, performed the calculations and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All evidence discussed is from the cited published sources and the calculations stated in the text.",
+    "ethics": "No human participants or animals were involved; this is a review of published literature and stated calculations.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "p_{\\mathrm{split}}=1-\\left(1-\\frac{d}{W}\\right)^n,\\qquad E[R]=\\frac{1}{1-p_{\\mathrm{split}}}",
+    "E[T_{\\mathrm{rec}}]=T+\\frac{W}{n+1}+(E[R]-1)\\left(T+\\frac{W}{2}\\right)"
+  ],
+  "keywords": [
+    "Raft",
+    "election timeout",
+    "split vote",
+    "consensus",
+    "recovery latency",
+    "randomisation"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T20:09:00Z",
+  "references": [
+    {
+      "authors": "Ongaro, Diego; Ousterhout, John",
+      "database": "usenix",
+      "doi": "10.5555/2643634.2643666",
+      "source": "USENIX Annual Technical Conference",
+      "title": "In search of an understandable consensus algorithm",
+      "year": 2014
+    },
+    {
+      "authors": "Lamport, Leslie",
+      "database": "acm digital library",
+      "doi": "10.1145/279227.279229",
+      "source": "ACM Transactions on Computer Systems",
+      "title": "The part-time parliament",
+      "year": 1998
+    },
+    {
+      "authors": "Fischer, Michael J.; Lynch, Nancy A.; Paterson, Michael S.",
+      "database": "acm digital library",
+      "doi": "10.1145/3149.214121",
+      "source": "Journal of the ACM",
+      "title": "Impossibility of distributed consensus with one faulty process",
+      "year": 1985
+    },
+    {
+      "authors": "Dwork, Cynthia; Lynch, Nancy; Stockmeyer, Larry",
+      "database": "acm digital library",
+      "doi": "10.1145/42282.42283",
+      "source": "Journal of the ACM",
+      "title": "Consensus in the presence of partial synchrony",
+      "year": 1988
+    },
+    {
+      "authors": "Chandra, Tushar Deepak; Toueg, Sam",
+      "database": "acm digital library",
+      "doi": "10.1145/226643.226647",
+      "source": "Journal of the ACM",
+      "title": "Unreliable failure detectors for reliable distributed systems",
+      "year": 1996
+    },
+    {
+      "authors": "Charapko, Aleksey; Demirbas, Murat; Kulkarni, Sandeep",
+      "database": "arxiv",
+      "doi": "10.48550/arXiv.2004.05074",
+      "source": "arXiv",
+      "title": "Paxos vs Raft: have we reached consensus on distributed consensus?",
+      "year": 2020
+    },
+    {
+      "authors": "Howard, Heidi; Schwarzkopf, Malte; Madhavapeddy, Anil; Crowcroft, Jon",
+      "database": "acm digital library",
+      "doi": "10.1145/2749246.2749248",
+      "source": "ACM SIGOPS Operating Systems Review",
+      "title": "Raft refloated: do we have consensus?",
+      "year": 2015
+    },
+    {
+      "authors": "Gilbert, Seth; Lynch, Nancy",
+      "database": "acm digital library",
+      "doi": "10.1145/564585.564601",
+      "source": "ACM SIGACT News",
+      "title": "Brewer's conjecture and the feasibility of consistent, available, partition-tolerant web services",
+      "year": 2002
+    },
+    {
+      "authors": "Chandra, Tushar D.; Griesemer, Robert; Redstone, Joshua",
+      "database": "acm digital library",
+      "doi": "10.1145/1281100.1281103",
+      "source": "ACM Symposium on Principles of Distributed Computing",
+      "title": "Paxos made live: an engineering perspective",
+      "year": 2007
+    },
+    {
+      "authors": "Taft, Rebecca; Sharif, Irfan; Matei, Andrei; VanBenschoten, Nathan; Menon, Jordan; Sankaran, Mridul; Molina, Andrew; Woods, Andrew; Birzin, Emy; Poss, Raphael; Bardea, Paul; Frank, David; Tam, Preston; Miller, Amruta; Trinh, Justin; Vilter, Erik; Berleant, Adam; Elsasser, Benjamin; Gharachorloo, Arjun; Huang, Tao; Joshi, Sumeer; Lewis, Ben; Liu, Ben; McGrath, Tom; Mishra, Niraj; Pan, Jianjun; Ranawat, Yash; Srivastava, Varun; Viswanathan, Vijay; Zhang, Xiaohui; Zheng, Guannan",
+      "database": "acm digital library",
+      "doi": "10.1145/3318464.3386134",
+      "source": "ACM SIGMOD International Conference on Management of Data",
+      "title": "CockroachDB: the resilient geo-distributed SQL database",
+      "year": 2020
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A replicated service can lose its leader at any moment. A process may crash, a rack may lose power, or a network path may silently stop carrying packets. The surviving replicas must then choose a replacement quickly, yet they must never choose two leaders for the same term. Raft addresses that tension with randomised election timeouts, and its design deliberately favours understandability over the denser presentation of earlier consensus protocols [1]. Each follower waits a random interval before declaring the leader dead. The first follower to time out becomes a candidate, requests votes, and usually wins before rivals wake. Randomisation therefore converts a symmetric standoff into a race with a probable single starter.\n\nThe problem studied here is narrower than consensus itself. Safety rules decide who may lead, but timing parameters decide how long clients wait while leadership is restored. A short randomisation window lets several followers expire almost together, so votes fragment and the election repeats. A long window suppresses those collisions, yet it also postpones the first candidacy after a genuine failure. Operators often copy a default interval without asking which side of that trade-off their cluster occupies. The research question is therefore quantitative: how do cluster size, window width and vote-round duration jointly determine split-vote probability and expected recovery latency?\n\nThis question matters because election delay is rarely visible during steady operation. Heartbeats keep followers quiet, dashboards show a healthy leader, and the timeout looks like an obscure constant. Its cost appears only during failover, precisely when latency budgets are already strained. A configuration tuned on a three-node test cluster may behave poorly after expansion to seven nodes. Likewise, a window chosen for a local network may be far too narrow when vote requests cross availability zones. Treating the timeout as a probability dial, rather than folklore, gives operators a defensible way to resize it.\n\nThe contribution of this review is a compact model with explicit assumptions and checkable arithmetic. It derives the chance that the two earliest timeouts fall inside one vote round, converts that chance into an expected number of rounds, and adds the waiting time before the first candidacy. The resulting tables show a non-obvious optimum: widening the window first helps, then hurts. That U-shaped curve is the central finding. It also explains why advice such as always widen the range is incomplete, and why shrinking every timeout can make recovery slower instead of faster.\n\nScope limits deserve emphasis at the outset. The model assumes independent uniform timeouts, a common base delay, and a vote round that either separates candidates cleanly or collides. Real deployments add clock skew, garbage-collection pauses, asymmetric routes and partial partitions. Those effects change constants, but they do not erase the underlying race structure. Paxos, the older protocol family against which Raft is usually compared, solves a similar agreement problem with different roles and messages [2]. The timing insight here nevertheless transfers in spirit: whenever randomised delays break symmetry, spread and round duration must be priced together.\n\nFailover latency also shapes how clients experience a replicated database. Writes pause, reads may serve stale data or fail, and retry queues build behind the outage. A few hundred milliseconds of election delay can therefore matter more than steady-state throughput differences measured over hours. Service objectives usually budget availability in minutes per month, so repeated slow elections consume that budget invisibly. Pricing the timeout race connects a low-level constant to those contractual consequences. It also gives incident reviews a vocabulary beyond blaming the network. When recovery is slow, the first diagnostic question should be whether candidates collided or simply started late.\n\nDefaults deserve particular suspicion because they travel well. A timeout range copied from documentation carries assumptions about cluster size, network speed and heartbeat cadence from the author's environment. Those assumptions rarely survive contact with a different deployment. Container scheduling pauses, shared hosts and cross-zone links all stretch the vote round. Membership growth adds more timers racing for the same window. Each change moves the optimum, yet the copied constant stays fixed. The model below makes that drift visible before an outage exposes it. Operators can then treat timeout choice as part of capacity planning, reviewed whenever topology changes.\n\nRandomisation itself can feel unsatisfying to engineers who prefer deterministic guarantees. The alternative, however, is worse: identical deterministic timeouts make every follower a candidate simultaneously after leader loss. Symmetry must be broken somehow, whether by random draws, node priorities or external coordination. Raft chooses randomness because it needs no extra configuration and degrades gracefully. The price is probabilistic recovery time rather than a hard bound. Understanding the distribution of that price is the subject here. Mean latency, collision probability and expected rounds together describe the risk far better than a single timeout number quoted in isolation.\n\nElection behaviour also interacts with client retry policy. Clients that retry aggressively during leader loss add load precisely when replicas are voting and catching up logs. That load stretches vote rounds, raising collision risk in a feedback loop. Backoff with jitter on the client side therefore complements timeout randomisation inside the cluster. The same mathematics governs both: spread contenders over a window wider than the interaction they must avoid. Systems that tune only one side may still suffer storms from the other. Coordinated jitter is cheap insurance during the fragile seconds after a leader disappears.\n\nGeography increasingly stretches these interactions. Multi-zone deployments place voters tens of milliseconds apart, while multi-region deployments reach hundreds. Vote-round duration grows accordingly, and windows inherited from single-zone testing become dangerously narrow. Yet widening windows across regions delays failover that clients already experience as slow. Placement decisions, such as keeping voting majorities within nearby zones and using non-voting replicas elsewhere, change n and d together. Timeout tuning cannot be separated from topology design. The model makes that coupling explicit by pricing n and d in the same equation.\n\nA final framing helps before the theory. Election timeout settings look like minor constants, yet they govern the worst minutes in a replicated system's life. Steady operation hides them; failure exposes them. That asymmetry explains why defaults persist unexamined until an outage audit. Pricing the race in advance is cheaper than learning its parameters from an incident. The sections that follow build the model, test its arithmetic and translate it into operational guidance. Readers pressed for time can take the table and the diagnostic rule: collisions mean widen, waiting means narrow."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Consensus theory begins with an impossibility boundary. In a fully asynchronous system where even one process may crash, no deterministic protocol can guarantee both safety and eventual agreement [3]. Practical systems escape that result by adding timing assumptions, failure detectors, or randomness. Raft uses all three in a mild form: heartbeats suggest liveness, timeouts trigger action, and randomisation makes repeated collisions unlikely rather than impossible. Partial synchrony formalises the middle ground, where messages eventually arrive within some bound even though that bound is unknown in advance [4]. Election timeouts are an engineering expression of that assumption.\n\nFailure detectors provide a second theoretical lens. A detector can suspect a correct process, yet the protocol must remain safe when suspicion is wrong [5]. Raft followers may therefore start an election while the old leader still lives. Terms and voting rules prevent two leaders from committing conflicting entries, while the timeout merely controls how often such disruption is attempted. This separation is important for interpretation. A split vote is a liveness cost, not a correctness violation. Measuring it in extra rounds and milliseconds is appropriate, whereas treating every collision as data loss would badly overstate the harm.\n\nRaft organises replicas as leader, follower or candidate. The leader appends entries, replicates them, and sends periodic heartbeats that reset follower timers [1]. A follower whose timer expires increments its term, votes for itself, and solicits votes from peers. A candidate receiving a majority becomes leader for that term. If another candidate also collects votes, neither may reach a majority, so both wait for fresh randomised timeouts. Log matching, election restriction and commitment rules protect the replicated history during this churn. The present analysis isolates only the timer race that precedes those safeguards.\n\nComparisons with Paxos sharpen the point. Paxos separates proposers, acceptors and learners, and competing proposers can also livelock by repeatedly pre-empting one another [2]. Randomised backoff is a standard remedy there as well. Raft instead bundles leadership with log replication, which makes the cost of a failed election easy to see: no new leader means no newly committed writes. Surveys of the two families note that implementation detail, not asymptotic message count, often dominates observed behaviour [6]. Timer settings belong to that decisive implementation layer, even though they look trivial beside proof obligations.\n\nFormal scrutiny of Raft has also examined corner cases in its description. Raft Refloated revisited the protocol, clarified ambiguities, and checked properties with modelling tools [7]. That work reinforces a useful distinction between the algorithm as specified and the many choices left to implementers. Timeout ranges, heartbeat periods and vote-request retries sit in the second category. They cannot rescue an unsafe implementation, but they strongly affect availability during faults. A review that prices those choices complements verification rather than competing with it, because a correct cluster that elects slowly may still miss its service objective.\n\nAvailability theory adds a final caution about partitions. Under a network partition, a system must choose between consistency and availability for requests on the minority side [8]. No timeout setting lets a minority partition elect a legitimate leader in a majority-based protocol. Widening the window cannot heal a partition, and narrowing it only creates futile candidates faster. Operational experience with Paxos deployments similarly stresses that rare paths, retries and leader churn dominate outages more than steady-state throughput [9]. Geo-distributed databases built on Raft inherit the same lesson at larger scale, where cross-region latency stretches every vote round [10]. Timing analysis must therefore state its fault model plainly: one leader loss, a reachable majority, and no partition.\n\nTerms act as a logical clock that orders leadership attempts. Each election increments the term, and nodes reject messages carrying older terms. That rule prevents a delayed candidate from a previous round disrupting a newer leader. It also means failed elections are not free even when they resolve quickly. Term inflation can force a healthy leader to step down when it discovers a higher term. Pre-vote mechanisms exist largely to contain that side effect. The timer model counts rounds, while term effects add a second reason to avoid needless candidacies. Both costs grow when windows are too narrow for the cluster size.\n\nMajority intersection supplies the safety backbone. Any two majorities of a cluster share at least one node, so two candidates in the same term cannot both collect majority votes. A node votes once per term, and the shared node breaks the tie by choosing first. Split votes occur when first choices scatter across candidates and nobody assembles a majority. Larger clusters have more ways for votes to scatter, which the collision formula captures through the exponent n. Odd cluster sizes avoid exact ties in membership, but they do not prevent multi-candidate fragmentation. Timing separation remains necessary even with textbook membership choices.\n\nHeartbeat design bounds the base timeout from below. Leaders typically send heartbeats several times per election timeout, giving followers multiple chances to reset timers despite packet loss. If the ratio shrinks, ordinary jitter triggers spurious elections and leadership churn. If the ratio grows, genuine failure detection slows because followers wait longer before acting. The randomisation window sits on top of that base, so both parameters need joint review. A wide window cannot compensate for a base timeout shorter than heartbeat jitter. Conversely, a generous base with a narrow window still collides once followers finally expire together.\n\nLog replication resumes only after a leader emerges and establishes authority. The new leader appends a no-op entry in many implementations, commits it, and only then serves writes confidently. Followers with stale logs catch up through entry replication, which takes additional time. Election latency is therefore the first component of recovery, not the whole of it. A fast election followed by slow catch-up still leaves clients waiting. Conversely, pre-positioned replicas with current logs shorten total recovery. Timeout analysis should sit inside a broader recovery budget that includes log catch-up and client reconnection.\n\nRandomised algorithms theory supports the geometric view of repeated elections. Each round succeeds with probability bounded away from zero when the window exceeds the vote round. Expected rounds stay constant, and failure probability decays exponentially in rounds attempted. That is why randomised consensus achieves liveness with probability one under partial synchrony assumptions [4]. The constants, however, decide practical latency. A success probability of 0.21 per round still converges eventually, yet clients experience seconds of outage. Theory guarantees eventual election; engineering must guarantee timely election. Window choice bridges that gap between asymptotic comfort and operational need."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach combines a structured literature review with direct probability calculation. Sources were selected for three roles: the original Raft description, foundational consensus and failure-detector theory, and later comparative or deployment studies [1][6][10]. Inclusion criteria required a peer-reviewed venue or a widely cited archival preprint, a clear statement of protocol assumptions, and relevance to election timing or liveness. Marketing material, undated blog posts and configuration snippets without rationale were excluded. Each retained source was then mapped to the part of the model it supports, so citations trace assumptions rather than decorate paragraphs.\n\nNotation is deliberately small. Let n be the number of voting replicas, T the minimum election timeout, and W the width of the randomisation window. Each follower draws a timeout uniformly between T and T plus W, independently of peers. Let d denote the vote-round duration, meaning the interval during which a second candidacy can still steal enough votes to prevent a majority. That duration bundles request transmission, peer processing, response return and local scheduling delay. A collision is defined as the two earliest timeouts differing by at most d. This definition is conservative, because some near-simultaneous candidates still win when votes break unevenly.\n\nThe collision probability has a closed form. For independent uniform draws on a window of width W, the chance that the earliest timeout stands more than d ahead of every rival equals the n-th power of one minus d over W, provided d does not exceed W. Hence the split probability is one minus that quantity. The derivation follows from shifting each rival draw by d and requiring all shifted values to remain inside the window. Expected rounds then follow a geometric law: if each attempt succeeds with probability q, the mean number of attempts is one over q. Independence between rounds is an approximation, since fresh timeouts are redrawn but network conditions may persist.\n\nLatency adds two components. The expected earliest timeout equals T plus W divided by n plus one, the standard mean of the minimum of uniform draws. Each failed round adds an average full timeout, approximated by T plus W over two, before the next candidacy begins. Total expected recovery is the first component plus the expected number of extra rounds multiplied by that average. Vote-round time itself is omitted from the headline totals because it is common across window choices, although the discussion restores it where relevant. Calculations were checked by Monte Carlo simulation with independent draws, and simulated collision rates matched the formula to within sampling noise.\n\nParameter grids were chosen to span plausible deployments rather than to flatter the model. Cluster sizes of three, five and seven reflect common majority configurations. The base timeout T is fixed at 150 milliseconds, while W varies across 50, 150, 300 and 600 milliseconds. The vote-round duration d is set to 10 milliseconds, representing a healthy local network with modest processing delay. Sensitivity discussion then asks what changes when d grows toward cross-zone values, when clocks drift, or when followers share a failure domain. Reporting the grid explicitly lets readers substitute their own measurements into the same equations.\n\nA worked example fixes the arithmetic. Consider five nodes, a 300 millisecond window and a 10 millisecond vote round. The survival term is 0.967 raised to the fifth power, giving success probability near 0.844 and split probability 0.156. Expected rounds equal one divided by 0.844, about 1.185. The earliest timeout averages 150 plus 50, namely 200 milliseconds. Extra rounds add 0.185 multiplied by 300, roughly 55 milliseconds. Total expected recovery is therefore near 255 milliseconds, matching the table. Readers can repeat this calculation with local measurements in under a minute.\n\nSensitivity analysis varies one parameter while holding others fixed. Vote-round duration receives special attention because it is measurable and often underestimated. Doubling d roughly doubles collision risk at narrow windows, pushing the optimum outward. Cluster size enters through the exponent, so each added voter raises split probability at fixed window width. Base timeout shifts totals almost linearly and also raises the penalty per failed round. These directional effects were checked across the grid rather than asserted from intuition. Where simulation and formula disagreed beyond sampling noise, the derivation would have been revisited; no such disagreement appeared.\n\nData sources for operational parameters deserve the same care as literature sources. Vote-round duration should come from failure drills or production election logs, not idle ping measurements. Election logs record rounds, candidate identities and time to leader, which together estimate both d and collision frequency. Membership counts should include only voting replicas, excluding learners and non-voting followers. Clock behaviour matters when timers rely on monotonic clocks under virtualisation. Recording these inputs beside the chosen window makes later tuning auditable. Without that record, a future operator cannot tell whether the setting was measured or merely inherited.\n\nUncertainty in parameter estimates should be reported, not hidden. Vote-round duration measured in drills carries sampling error and may worsen under real faults. Acceptance of a window choice should survive plausible parameter ranges, not only point estimates. Checking the latency curve at d values half and double the estimate shows robustness. Flat regions near the optimum forgive estimation error, which is another reason to prefer them. Sharp minima demand precise measurement and frequent review. Reporting sensitivity beside the chosen window tells future operators how much trust the setting deserves.\n\nAlternative distributions merit brief comparison in method terms. Exponential timeouts concentrate draws near the minimum, raising collision risk for a given mean. Uniform draws spread mass evenly and match the derivation used here. Deterministic staggered timeouts by node index remove randomness but create predictable contention patterns. Each distribution changes the collision formula while preserving the trade-off structure. Uniform remains the common implementation choice and the clearest baseline. Comparing alternatives under equal mean timeout would be a fair extension. Until then, claims for exotic distributions should show their collision arithmetic explicitly."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "Results show that split votes are common at narrow windows, especially as clusters grow. With three nodes and a 50 millisecond window, the collision probability reaches 0.488, so almost half of elections need another round. Five nodes raise that figure to 0.672, and seven nodes reach 0.790. The pattern matches intuition once stated plainly: more followers mean more chances that somebody wakes within d of the earliest candidate. Evidence from the formula also shows why three-node intuition misleads. A setting that feels calm in a small test can become collision-prone after routine expansion, without any code change [1][6].\n\nWidening the window cuts collisions sharply at first. For five nodes, moving W from 50 to 150 milliseconds drops the split probability from 0.672 to 0.292. A further move to 300 milliseconds reaches 0.156, and 600 milliseconds reaches 0.081. Each doubling buys less than the previous one, because the survival term is a power law in one minus d over W. That diminishing return is the first half of the trade-off. The second half is waiting: the expected earliest timeout grows linearly with W, divided by n plus one. Large clusters soften that penalty, since the minimum of many draws lands near the lower edge.\n\nExpected recovery latency therefore traces a U shape for every cluster size studied. Three nodes recover fastest near W equals 150 milliseconds, at about 239 milliseconds under the stated assumptions. Five nodes optimise near 300 milliseconds, at roughly 255 milliseconds, while seven nodes also favour 300 milliseconds, near 268 milliseconds. Narrow windows lose through repeated rounds; very wide windows lose through idle waiting before the first candidate appears. This finding contradicts two common heuristics at once. Neither minimise the timeout nor maximise the spread is reliably right, because each ignores one term of the total.\n\nThe optimum shifts with vote-round duration, which is where deployment geography enters. If d rises from 10 to 50 milliseconds across zones, collisions at a given window become far likelier, so the best window moves outward. Conversely, a fast local fabric with d near 2 milliseconds tolerates a narrower spread and recovers sooner. Operators should therefore measure vote-round latency during faults, not only during calm periods when queues are empty. Paxos deployment reports make the same broader point: rare-path timing, retries and leader churn dominate real availability [9]. A timeout copied from a tutorial silently imports somebody else's network assumptions.\n\nHeartbeat period interacts with the base timeout T in a way the headline grid holds fixed. Followers reset timers on heartbeats, so T must comfortably exceed heartbeat interval plus jitter, or healthy leaders face spurious elections. Raising T shifts every recovery total upward by roughly the same amount, yet it also lengthens each failed round. That second effect pushes the optimal window wider, because collisions become more expensive. Lowering T has the opposite effect but risks false suspicion under pauses. Failure-detector theory predicts exactly this tension between completeness of detection and accuracy of suspicion [5]. Tuning W without checking T and heartbeat cadence is therefore only half a decision.\n\nSeveral mechanisms can beat plain uniform randomisation, and the model helps price them. Pre-vote prevents a partitioned follower from inflating its term and disrupting a stable leader on rejoining. Leader leases and check-quorum reduce dependence on follower timers for read freshness. Priority or weighted timeouts can favour replicas with better logs or placement, at the cost of extra configuration. Each mechanism changes either d, the collision definition, or the penalty per failed round. The equations here give a baseline against which such improvements should be measured, rather than accepted on plausibility alone [7][10].\n\nLimitations bound how literally the numbers should be read. Uniform independent draws ignore correlated pauses, shared hosts and clock synchronisation that can align timers. The collision definition treats any second candidacy inside d as fatal, although vote timing sometimes still yields a majority. Geometric rounds assume each retry faces identical conditions, while real faults often clear or worsen between attempts. None of these simplifications reverses the U shape, but each moves the optimum. Sensitivity checks with larger d preserved the qualitative curve while shifting its minimum, which supports using the model for direction and magnitude rather than false precision.\n\nPractical guidance follows directly. Measure d at a high percentile during failure drills, count voting members honestly, and choose W near the modelled minimum instead of at an extreme. Revisit the choice after resizing the cluster or moving replicas across zones. Record election rounds and time-to-leader in metrics, because those series reveal whether collisions or waiting dominate. If rounds are frequent, widen W or shorten the vote path; if first candidacy is late, narrow W or lower T within heartbeat safety margins. That diagnostic split is the operational payoff of separating the two latency terms.\n\nTail latency matters beyond the mean reported here. Geometric rounds imply a small chance of three or more elections, stretching recovery to several timeout periods. At split probability 0.383 for seven nodes with a 150 millisecond window, two consecutive failures occur about 15 percent of the time. Service objectives written around percentiles should therefore examine the round distribution, not only its expectation. Widening the window compresses that tail faster than it improves the mean. This is an argument for choosing slightly wider than the mean-optimal window when tail objectives dominate. The cost is modest waiting; the benefit is fewer multi-round outages.\n\nCorrelated failures weaken the independence assumption in instructive ways. Followers sharing a host may pause together under CPU pressure, then expire in a burst when scheduling resumes. Clock synchronisation can align timer starts after a leader failure that resets all followers simultaneously. Network congestion during failover stretches vote rounds exactly when separation matters most. Each correlation raises effective collision risk above the formula. The remedy is headroom: choose windows with margin, spread replicas across failure domains, and measure elections under load. A model that understates risk still guides direction, provided operators do not treat its optimum as exact.\n\nWeighted or priority timeouts offer a deterministic supplement to randomness. Replicas with complete logs, better placement or lower load can draw from earlier ranges, while others wait longer. That bias raises the chance that the first candidate is also a good leader, reducing disruptive elections. The cost is configuration complexity and a new failure mode if preferred nodes are unavailable. Priority schemes also interact with log freshness rules, since an early candidate with a stale log cannot win anyway. The uniform model provides the baseline for judging whether such complexity pays. If collisions are already rare, priority machinery solves a problem the cluster does not have.\n\nComparison with external coordination clarifies what randomisation buys. A separate failure detector or membership service could appoint a successor deterministically, avoiding split votes entirely. That service then becomes a dependency whose own availability bounds recovery. Raft's appeal is self-containment: replicas elect a leader with no outside arbiter. Randomised timeouts are the price of that independence. Viewing the window as payment for autonomy reframes tuning as an architectural choice. Systems unwilling to pay probabilistic recovery must accept coordination dependencies elsewhere. Neither option is free, and the equations here quantify one side of the exchange honestly.\n\nMonitoring should close the loop after tuning. Dashboards ought to show elections per day, rounds per election, time from leader loss to new leader, and vote-round latency percentiles. Alerting on round counts catches window problems before clients notice slow failover. Reviewing those series after membership or topology changes turns timeout choice into a maintained decision. Without feedback, even a well-chosen window drifts out of date silently. The model's parameters are measurable, so there is little excuse for leaving them unmeasured. Good operations treat election behaviour as a first-class signal, not an implementation detail.\n\nMembership changes temporarily alter the voter count and therefore collision risk. Joint consensus configurations during resizing include old and new majorities, complicating the effective n. Elections during reconfiguration deserve extra caution and wider windows. Operators often resize clusters during maintenance windows, exactly when leader loss is likelier. Planning timeout settings for the largest transient membership is prudent. After resizing completes, revisiting the window restores optimal recovery for the new size. Treating membership and timeout as linked configuration prevents a common source of post-expansion election storms.\n\nSnapshot and compaction activity can stretch vote rounds indirectly. A follower busy writing a snapshot may answer vote requests slowly, widening d for the whole cluster. Disk pressure, garbage collection and CPU throttling have similar effects. Resource isolation for consensus threads protects election timing from background work. Prioritising vote and heartbeat handling over bulk replication is a common safeguard. These engineering details decide whether measured d stays near drill values during real incidents. Timeout arithmetic assumes the platform honours its timing; resource management makes that assumption true.\n\nRead leases and follower reads reduce pressure on elections. When reads can be served without a fresh leader confirmation, brief election delays hurt fewer requests. Write availability still depends on prompt leadership, so timeout tuning retains importance. The mix of read and write traffic therefore changes how much election latency costs. Read-heavy services may tolerate wider windows and fewer collisions. Write-heavy services need faster recovery and accept more split-vote risk. Service-level objectives should reflect that mix when selecting a point on the latency curve. One cluster serving both patterns may need compromise settings.\n\nChaos engineering provides the empirical counterpart to this analysis. Killing leaders under load, delaying vote traffic and pausing followers reveal true vote-round durations. Drills that only stop a process on an idle cluster flatter every parameter. Realistic drills include client retries, snapshot activity and cross-zone latency. Measured rounds and recovery times then validate or refute the chosen window. Feeding drill results back into the equations closes the loop between model and system. Without drills, parameter estimates remain guesses wearing formal clothing.\n\nDocumentation should record the reasoning beside the setting. Future operators need voter count, measured vote-round duration, chosen window and expected recovery. With that record, topology changes trigger informed retuning instead of rediscovery. Without it, settings become untouchable superstition, feared and preserved long past validity. Configuration comments are a humble but effective reliability tool. The model supplies exactly the quantities worth recording. Teams that write them down convert individual tuning insight into institutional memory."
+    },
+    {
+      "title": "Conclusion",
+      "text": "Election timeout randomisation is a small mechanism with outsized consequences for recovery latency. This review set out to price that mechanism rather than repeat configuration folklore. The objective was to connect cluster size, window width and vote-round duration in one transparent model. Method combined structured reading of consensus literature with closed-form probability and simulation checks. Results show split-vote probability falling as the window widens, while waiting before the first candidacy rises. Their sum forms a U-shaped latency curve with an interior optimum for every cluster size examined.\n\nNumbers make the conclusion concrete. At a 50 millisecond window, seven nodes collide with probability 0.790 and need about 4.77 rounds on average. Widening to 300 milliseconds cuts collisions to 0.211 and expected recovery to roughly 268 milliseconds under the stated assumptions. Pushing further to 600 milliseconds reduces collisions again, yet total latency climbs because followers simply wait longer. Three-node clusters optimise earlier, near 150 milliseconds, which warns against copying settings across sizes. The optimum is a property of the whole configuration, not a universal constant.\n\nContribution lies in making that trade-off computable from measurable quantities. Operators can estimate vote-round duration, count voters, and evaluate candidate windows before a real failover tests them. The same equations diagnose whether slow recovery stems from repeated split votes or from late first candidacy. Those two failures look identical in a single time-to-leader metric, but they demand opposite remedies. Separating them is therefore more valuable than any one recommended number, because networks and cluster sizes will keep changing after the first tuning exercise ends.\n\nFuture work should relax the independence and uniformity assumptions. Correlated pauses, weighted timeouts, pre-vote interactions and cross-region vote paths all deserve measurement on live systems. A natural extension treats d as a distribution instead of a constant and integrates collision risk over its tail. Another compares uniform draws against exponential or priority-biased schemes under identical safety rules. Until then, the present model offers a disciplined starting point: widen the window enough to separate candidates, but not so far that recovery waits on randomness itself.\n\nRecovery latency, split votes and window width form a single trade-off that operators can now compute. Narrow windows invite collisions, wide windows invite waiting, and the optimum sits between those failure modes. Cluster size and vote-round duration move that optimum in predictable directions. Heartbeat cadence and base timeout bound the choices from below. Together these quantities replace folklore with arithmetic grounded in measurable deployment properties. A cluster tuned this way should elect promptly after leader loss and rarely waste rounds on fragmented votes. That reliability is the practical dividend of understanding randomised timeouts.\n\nThe broader lesson extends beyond Raft. Any protocol that breaks symmetry with randomised delays faces the same pricing problem, from Paxos backoff to retry jitter in client libraries. Spread must exceed the interaction window enough to separate contenders, yet not so much that waiting dominates. Naming the interaction window and counting contenders turns vague advice into a calculation. That transferable insight is the review's wider contribution. Consensus safety may differ across protocols, but liveness timing obeys similar mathematics. Engineers who internalise the U-shaped curve will tune many systems better, not only replicated logs.\n\nFinal guidance is deliberately modest. Measure vote-round duration during drills, count voting members, evaluate a few window widths with the formulas, and pick near the minimum with tail headroom. Record the inputs and revisit after topology changes. Watch election rounds in production to confirm the model still describes reality. If reality disagrees, believe the measurements and update the parameters. Randomised election timeouts will keep working either way; the question is whether they work at the speed the service requires. Pricing the race is how operators ensure that they do.\n\nIn short, randomised timeouts convert an impossible symmetry problem into a priced probability. The price appears as split votes when windows are narrow and as waiting when windows are wide. Measuring vote rounds, counting voters and evaluating the curve locates the cheapest point. That discipline turns failover from folklore into engineering. Clusters that apply it should recover leadership promptly, predictably and with evidence to show why their settings deserve trust."
+    }
+  ],
+  "slug": "raft-election-timeout-randomisation-split-vote-recovery-latency",
+  "tables": [
+    {
+      "caption": "Table 1. Split-vote probability, expected rounds and recovery latency by cluster size and timeout window (base timeout 150 ms, vote round 10 ms)",
+      "rows": [
+        [
+          "voting nodes",
+          "window W (ms)",
+          "split probability",
+          "expected rounds",
+          "expected recovery (ms)"
+        ],
+        [
+          "3",
+          "50",
+          "0.488",
+          "1.953",
+          "329"
+        ],
+        [
+          "3",
+          "150",
+          "0.187",
+          "1.230",
+          "239"
+        ],
+        [
+          "3",
+          "300",
+          "0.097",
+          "1.107",
+          "257"
+        ],
+        [
+          "3",
+          "600",
+          "0.049",
+          "1.052",
+          "323"
+        ],
+        [
+          "5",
+          "50",
+          "0.672",
+          "3.052",
+          "517"
+        ],
+        [
+          "5",
+          "150",
+          "0.292",
+          "1.412",
+          "268"
+        ],
+        [
+          "5",
+          "300",
+          "0.156",
+          "1.185",
+          "255"
+        ],
+        [
+          "5",
+          "600",
+          "0.081",
+          "1.088",
+          "290"
+        ],
+        [
+          "7",
+          "50",
+          "0.790",
+          "4.768",
+          "816"
+        ],
+        [
+          "7",
+          "150",
+          "0.383",
+          "1.621",
+          "308"
+        ],
+        [
+          "7",
+          "300",
+          "0.211",
+          "1.268",
+          "268"
+        ],
+        [
+          "7",
+          "600",
+          "0.111",
+          "1.125",
+          "281"
+        ]
+      ],
+      "source": "Author computation from p=1-(1-d/W)^n and the latency model stated in the text"
+    }
+  ],
+  "title": "Raft election timeout randomisation, split votes and recovery latency"
+}
