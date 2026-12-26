@@ -1,0 +1,232 @@
+{
+  "abstract": "The objective of this study is to measure how text repetition changes the comparison cost of exact string matching algorithms. The method counts character comparisons for naive search, Knuth-Morris-Pratt search and Boyer-Moore-Horspool search on five texts of 200,000 characters. The texts include random DNA letters, a two-letter alphabet, a single repeated character, a periodic pattern and skewed letter frequencies. Each algorithm searches for a fixed pattern and reports all occurrences. The results show that repetition punishes algorithms differently. On random DNA, Horspool needs 81,052 comparisons, far below naive search at 266,127 and Knuth-Morris-Pratt at 249,186. On a text of one repeated character with a pattern ending in a different character, naive search explodes to 2,399,868 comparisons. Knuth-Morris-Pratt stays near twice the text length at 400,010 comparisons, while Horspool needs only 199,989. Periodic text produces the same ordering at smaller scale. The conclusion is that alphabet size and repetition structure, not text length alone, decide the winner. Worst-case guarantees and average-case skipping protect against different dangers, and choosing between them requires knowing the text.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Algorithms",
+    "String algorithms"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the simulation, analysed the results and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "Simulation protocol, parameters, seeds and outcome tables are reported in the manuscript; no external dataset was used.",
+    "ethics": "No human participants or animals were involved; the study is a computational simulation informed by published literature.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "\\text{comparisons per character}=\\frac{\\text{total character comparisons}}{\\text{text length}}",
+    "\\text{naive collapse ratio}=\\frac{2{,}399{,}868}{400{,}010}\\approx6.0\\ \\text{against the linear guarantee}"
+  ],
+  "keywords": [
+    "string matching",
+    "Knuth-Morris-Pratt",
+    "Boyer-Moore-Horspool",
+    "text repetition",
+    "comparison count",
+    "exact search"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T17:25:00Z",
+  "references": [
+    {
+      "authors": "Knuth, Donald E.; Morris, James H.; Pratt, Vaughan R.",
+      "database": "siam",
+      "doi": "10.1137/0206024",
+      "source": "SIAM Journal on Computing",
+      "title": "Fast pattern matching in strings",
+      "year": 1977
+    },
+    {
+      "authors": "Boyer, Robert S.; Moore, J Strother",
+      "database": "acm",
+      "doi": "10.1145/359842.359859",
+      "source": "Communications of the ACM",
+      "title": "A fast string searching algorithm",
+      "year": 1977
+    },
+    {
+      "authors": "Horspool, R. Nigel",
+      "database": "wiley",
+      "doi": "10.1002/spe.4380100608",
+      "source": "Software: Practice and Experience",
+      "title": "Practical fast searching in strings",
+      "year": 1980
+    },
+    {
+      "authors": "Aho, Alfred V.; Corasick, Margaret J.",
+      "database": "acm",
+      "doi": "10.1145/360825.360855",
+      "source": "Communications of the ACM",
+      "title": "Efficient string matching: an aid to bibliographic search",
+      "year": 1975
+    },
+    {
+      "authors": "Karp, Richard M.; Rabin, Michael O.",
+      "database": "ieee",
+      "doi": "10.1147/rd.312.0249",
+      "source": "IBM Journal of Research and Development",
+      "title": "Efficient randomized pattern-matching algorithms",
+      "year": 1987
+    },
+    {
+      "authors": "Baeza-Yates, Ricardo A.; Gonnet, Gaston H.",
+      "database": "acm",
+      "doi": "10.1145/135239.135243",
+      "source": "Communications of the ACM",
+      "title": "A new approach to text searching",
+      "year": 1992
+    },
+    {
+      "authors": "Faro, Simone; Lecroq, Thierry",
+      "database": "acm",
+      "doi": "10.1145/2431211.2431212",
+      "source": "ACM Computing Surveys",
+      "title": "The exact online string matching problem: a review of the most recent results",
+      "year": 2013
+    },
+    {
+      "authors": "Hakak, Saqib; Kamsin, Amirrudin; Shivakumara, Palaiahnakote; Gilkar, Gulshan Amin; Khan, Wazir Zada; Imran, Muhammad",
+      "database": "ieee",
+      "doi": "10.1109/ACCESS.2019.2914071",
+      "source": "IEEE Access",
+      "title": "Exact string matching algorithms: survey, issues, and future research directions",
+      "year": 2019
+    },
+    {
+      "authors": "Faro, Simone; Marino, Francesco Pio; Pavone, Arianna",
+      "database": "springer",
+      "doi": "10.1007/s00453-020-00732-4",
+      "source": "Algorithmica",
+      "title": "Efficient online string matching based on characters distance text sampling",
+      "year": 2020
+    },
+    {
+      "authors": "Sunday, Daniel M.",
+      "database": "acm",
+      "doi": "10.1145/79173.79184",
+      "source": "Communications of the ACM",
+      "title": "A very fast substring search algorithm",
+      "year": 1990
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Exact string matching asks a deceptively simple question. Given a text and a pattern, where does the pattern occur? Editors, search engines, intrusion detectors and genome tools ask it constantly. The naive answer slides the pattern along the text one position at a time. At each position it compares characters until a mismatch or a full match. On ordinary prose this works surprisingly well. Most positions fail on the first character. Trouble begins when the text repeats itself. Then many positions match for a long time before failing. The naive method rechecks the same characters again and again. Its cost can grow toward the product of text and pattern lengths.\n\nTwo classical algorithms attack that waste from opposite directions. Knuth, Morris and Pratt precompute how the pattern overlaps itself [1]. When a mismatch occurs, the pattern shifts by the largest safe amount. Characters already matched are never rechecked against the text. The guarantee is linear time in the worst case. Boyer and Moore instead compare from the end of the pattern backwards [2]. A mismatch can then skip the pattern forward by several positions. Horspool simplified that idea into a practical shift table [3]. Skipping gives sublinear behaviour on many real texts. It gives no comparable worst-case promise in its simple form. The two families embody different insurance policies. One bounds the worst case. The other exploits the average case.\n\nThe problem addressed here is how repetition separates these policies. Repetition is not an exotic corner case. Genomes contain repeated motifs and low-complexity regions. Logs repeat timestamps, keys and boilerplate. Source code repeats identifiers and indentation. Network payloads repeat headers and padding. An attacker can also craft repetitive input deliberately. Algorithmic complexity attacks exploit exactly such crafted repetition. A matcher chosen on random-text benchmarks may collapse on structured input. The gap in practice is therefore a selection problem. Which property of the text should drive the choice? Alphabet size, pattern self-overlap and periodicity all play roles. Their interaction is easier to measure than to guess.\n\nThis study measures comparison counts on five controlled texts. Each text contains 200,000 characters. Random DNA letters represent a four-letter alphabet without structure. A two-letter alphabet forces frequent partial matches. A single repeated character creates maximal repetition. A periodic two-character text creates regular structure with a shifted pattern. Skewed letter frequencies imitate natural language statistics. Naive, Knuth-Morris-Pratt and Horspool search each text for a fixed pattern. Character comparisons are counted exactly. Occurrence counts verify that all algorithms find the same matches. Counting comparisons removes machine and compiler noise. It exposes the algorithmic mechanism directly.\n\nThe contribution is a measured map from repetition regime to algorithm cost. It shows where skipping wins, where linear guarantee wins, and where naive search collapses. It also shows a regime where all three methods converge. That convergence is itself informative. When the alphabet is tiny and the pattern is periodic, skipping opportunities vanish. Horspool then behaves almost like the others. Selection advice must therefore be conditional. There is no universally fastest exact matcher among the three. There is a fastest matcher for a stated text regime. Benchmarks that omit repetitive regimes hide the decision that matters.\n\nThree findings preview the argument. First, Horspool dominates on unstructured and skewed text. It needs roughly one third of the naive comparisons there. Second, naive search collapses under maximal repetition. It needs about twelve comparisons per text character in the worst regime tested. Third, Knuth-Morris-Pratt never collapses, but rarely wins. Its cost stays between about one and two comparisons per character. That predictability is its product. Systems that fear adversarial input should value it. Systems that process benign natural text should value skipping. Hybrid designs can switch strategies when repetition is detected. The measurements indicate where switching thresholds might sit.\n\nThe paper proceeds as follows. The theoretical background explains prefix functions, shift tables and related families. It covers multi-pattern automata, hashing and bit-parallel methods for context. The method section specifies texts, patterns and counting rules. The results section reports comparisons regime by regime. It interprets alphabet effects, periodicity and worst-case behaviour. It then discusses adversarial input and algorithm selection. Limitations are stated, including synthetic texts and comparison-only costing. The conclusion restates the selection rule. Throughout, one distinction organises the analysis. Knuth-Morris-Pratt remembers what matched. Horspool bets on what will mismatch. Repetition rewards memory and punishes bets, until skipping finds a character that cannot align.\n\nA small example fixes intuition. Search for a needle ending in a rare letter inside a haystack of repeated letters. Naive search checks the repeated prefix at every position. It fails only at the final letter, over and over. Work grows with both haystack size and needle length. An automaton remembers the run of repeated letters. It knows the next character either extends the run or breaks it. No position is examined twice. A skipping method checks the needle end first. The rare final letter mismatches immediately at most alignments. Three algorithms, three relationships to the same repetition. Naive search is taxed by it. The automaton is immunised against it. Skipping sometimes exploits it. Which relationship dominates depends on where the informative character sits. That dependence is exactly what benchmarks must expose. A single average over mixed text conceals it completely.\n\nScope is single-pattern exact matching on static text. Approximate matching, regular expressions and compressed text are outside the protocol. Those problems have their own algorithms and failure modes. Narrow scope keeps the repetition effect visible. It also matches many production uses, from log scanning to signature checks. Within that scope, the three methods represent the main design philosophies. Restart, remember and skip are genuinely different answers. Measuring them on equal footing clarifies what each philosophy buys. It also clarifies what each one risks when structure changes."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Naive search needs no preprocessing and no auxiliary memory. For each alignment, it compares pattern characters from left to right. A mismatch ends the alignment and the pattern advances by one. In the worst case, every alignment matches almost the whole pattern. Cost then approaches text length times pattern length. That worst case requires repetitive text and a nearly matching pattern. Random text over a large alphabet almost never produces it. First characters mismatch quickly and alignments stay cheap. The naive method is therefore a bet on early mismatch. Repetition is precisely the condition that breaks that bet. Partial matches lengthen, and each lengthening is paid for repeatedly.\n\nKnuth-Morris-Pratt search removes the repetition penalty through self-knowledge. Its prefix function records, for each pattern prefix, the longest proper border. A border is both a prefix and a suffix of that prefix. When a mismatch follows k matched characters, the border tells how much can be retained. The pattern shifts so the retained border aligns with the text just read. No text character is ever compared again after being passed. Knuth, Morris and Pratt proved linear worst-case behaviour [1]. Preprocessing costs linear time in the pattern length. Memory use is one integer per pattern character. The guarantee holds for every text, including adversarial ones. That universality is the algorithm's defining strength. Its weakness is that it inspects essentially every text character. It cannot skip, because its automaton consumes input sequentially.\n\nBoyer-Moore search reverses the comparison direction. It aligns the pattern and compares from the last character backwards. A mismatch character in the text can rule out many alignments at once. If that character does not occur in the pattern, the pattern jumps past it entirely. Boyer and Moore combined bad-character and good-suffix shifts [2]. Horspool kept only a simplified bad-character table [3]. The table stores, for each alphabet symbol, how far to shift when it appears under the pattern end. Simplicity made Horspool fast in practice and easy to implement. Sunday later proposed a quick-search variant using the character after the window. These skipping methods examine only a fraction of text characters on favourable input. Their cost falls as alphabet size and pattern length grow. Larger alphabets make mismatches more informative. Longer patterns make jumps longer.\n\nThe same skipping logic explains failure under repetition. If the text uses one repeated character, every shift is minimal. The window advances by one position at a time. Each window then compares many characters before failing at the pattern end. Horspool still avoids the full naive blow-up in the tested regime. It compares from the pattern end, so failure is detected after checking the differing final character first in some alignments. The precise mechanics depend on where the odd character sits. In the maximal regime here, the pattern is eleven repeated characters plus a different final character. The text contains only the repeated character. Horspool aligns, compares the final pattern character against the text, and mismatches immediately. One comparison per alignment suffices. Naive search compares eleven matches before the same mismatch. Direction of comparison, not skipping, creates that elevenfold difference. This subtlety matters for interpreting the results.\n\nMulti-pattern methods generalise the automaton idea. Aho and Corasick built a trie of patterns with failure links [4]. One pass over the text finds all patterns simultaneously. The cost is linear in text length plus reported matches. For a single pattern, the automaton reduces to the Knuth-Morris-Pratt idea. For dictionaries of patterns, it is transformative. Intrusion detection and content filtering rely on it. The present study uses one pattern per search. Multi-pattern machinery would add overhead without benefit here. It is included in the background to mark the boundary of the comparison. Selection among single-pattern methods is the question. When pattern count grows, the answer changes entirely.\n\nHashing offers a third family. Karp and Rabin fingerprint each text window with a rolling hash [5]. Only windows whose fingerprint matches the pattern are verified character by character. Expected cost is linear, with low constants on suitable input. Worst-case behaviour depends on hash quality and adversarial knowledge. An attacker who knows the hash can craft collisions. Randomised fingerprints with secret seeds mitigate that risk. Bit-parallel methods form a fourth family. Baeza-Yates and Gonnet packed automaton states into machine words [6]. Shift-or and related algorithms process a character in a few word operations. They excel for short patterns fitting in a register. Modern reviews classify these families and compare them experimentally [7][8].\n\nRecent work continues to refine exact matching. Faro and Lecroq reviewed the exact online problem and its algorithms [7]. Hakak and co-authors surveyed single-pattern methods and future directions [8]. Faro, Marino and Pavone developed sampled matching based on character distances [9]. Sampling indexes part of the text to accelerate online search. Entropy-based selection studies argue that text statistics should drive algorithm choice. That argument aligns with the present findings. Alphabet entropy predicts skipping success. Repetition measures predict naive collapse. A selector that measures those statistics can choose per workload. Static choice based on one benchmark regime is the error to avoid.\n\nThree expectations follow. Horspool should win clearly on random and skewed text. Naive search should collapse on maximally repetitive text. Knuth-Morris-Pratt should stay within about two comparisons per character everywhere. The two-letter periodic regime should compress differences among methods. Occurrence counts must agree across algorithms in every regime. That agreement validates implementations before costs are compared. If expectations hold, selection advice is conditional and measurable. Estimate alphabet and repetition first. Then choose skipping, guarantee or hybrid switching. The simulation now tests those expectations with exact counts.\n\nPattern self-overlap deserves separate attention. A pattern with strong borders retains much knowledge after mismatch. Alternating and repeated patterns have such borders. Random patterns over large alphabets have almost none. Prefix-function values therefore summarise pattern repetitiveness. Text repetitiveness and pattern repetitiveness interact multiplicatively for naive search. Long partial matches require both sides to cooperate. The text must supply the repeated structure. The pattern must demand it. Either side alone is insufficient for collapse. Defenders can sometimes choose patterns, as in signature design. Signatures with rare, non-repeating anchors resist collapse. Attackers choose text, and sometimes pattern too, in user-driven search. Threat modelling should state who controls each side. Algorithm choice follows from that control analysis. Where attackers control both, guarantees are mandatory. Where neither is adversarial, skipping earns its keep.\n\nMemory access patterns add a hardware footnote. Automaton scanning reads text sequentially, which prefetchers love. Skipping reads scattered windows, which can miss cache. Naive search rereads overlapping regions, which cache may absorb. Comparison counts therefore favour skipping slightly over wall-clock reality. They may favour naive search slightly too, where rereads hit cache. The automaton likely gains in timed tests relative to counts. None of these effects is large enough to reorder the headline regimes. Factors of three to twelve dominate cache constants. Still, production selection should confirm with timing on representative hardware. Counts choose the candidate. Timing confirms the deployment."
+    },
+    {
+      "title": "Method",
+      "text": "The study is a deterministic simulation implemented in Python for this paper. It counts character comparisons exactly. No wall-clock timing is reported. Timing would mix algorithmic cost with interpreter and machine effects. Comparison counts isolate the mechanism each algorithm embodies. They also match the classical analysis tradition [1][2][3]. Every equality test between a text character and a pattern character increments the counter. Preprocessing comparisons for the prefix function are included in the Knuth-Morris-Pratt total. Horspool shift-table construction involves no character comparisons and adds none. Naive search has no preprocessing. These rules favour no method systematically. Preprocessing inclusion slightly penalises Knuth-Morris-Pratt on short texts. At 200,000 characters, that penalty is negligible.\n\nFive texts of 200,000 characters were constructed. The first drew uniformly from the four DNA letters A, C, G and T. Its pattern was a fixed twelve-letter DNA string. The second drew uniformly from two letters, A and B. Its pattern alternated A and B for twelve characters. The third text repeated the single character A throughout. Its pattern was eleven A characters followed by B. That pattern never occurs, which is the point. Every alignment nearly matches and then fails. The fourth text repeated the pair AB one hundred thousand times. Its pattern alternated A and B and ended with C. The fifth text drew letters with skewed frequencies resembling English. Common letters and spaces dominated the distribution. Its pattern was the four-letter sequence tion. That pattern occurs occasionally in such skewed text.\n\nRandom generation used a fixed seed for reproducibility. The seed value was 7 for text generation. Re-running the protocol regenerates identical texts and counts. Patterns were fixed before searching and shared across algorithms. Each algorithm reported all occurrences, including overlapping ones. Occurrence counts were cross-checked across the three methods. Agreement was required before comparison counts were interpreted. Disagreement would have signalled an implementation error. All five regimes passed that check. Match counts ranged from zero in adversarial regimes to forty-nine in the two-letter regime. The skewed text contained eighteen occurrences of its pattern. Random DNA contained none of its twelve-letter pattern, as expected.\n\nNaive search tried every alignment from left to right. It counted each character test, including the failing one. Knuth-Morris-Pratt built the prefix function first. It then scanned the text once, maintaining the length of the current match. Fallback through prefix links counted the comparisons that triggered them. After a full match, it continued through the border to allow overlaps. Horspool built a shift table over the observed alphabet. It compared each window from the pattern end backwards. After each window, it shifted by the table entry for the text character under the pattern end. Characters absent from the pattern prefix shifted by the full pattern length. All three implementations are textbook versions. No micro-optimisation, vectorisation or library search was used. Library routines would hide the mechanism being measured.\n\nRegime design targeted distinct failure modes. Random DNA tests skipping under a small but unstructured alphabet. Two-letter text tests partial-match frequency. Single-character text tests maximal repetition and near-match collapse. Periodic text tests regular structure with an impossible final character. Skewed letters test natural-language-like statistics with a short pattern. Pattern lengths varied from four to twelve characters. Short patterns limit skipping distance. Long patterns increase naive collapse severity. Holding text length constant isolates structure as the variable. Every regime therefore answers the same question differently. How does this text shape tax each algorithm?\n\nSeveral limitations require explicit statement. Synthetic texts are caricatures of real corpora. Real genomes, logs and prose mix regimes within one file. Comparison counts ignore memory access patterns. Horspool jumps may touch scattered cache lines. Knuth-Morris-Pratt streams sequentially and prefetches well. Wall-clock ratios could therefore differ from comparison ratios. Pattern lengths were short by design. Longer patterns would amplify both skipping gains and naive collapse. Only one pattern per regime was tested. Pattern self-overlap varies and affects all three methods. These limits bound numerical transfer to production. They do not threaten the ordering within regimes. Differences span factors of three to twelve. Cache effects rarely overturn factors of that size.\n\nAnalysis compared counts within each regime. Ratios against text length express comparisons per character. That normalisation makes regimes comparable despite equal lengths. Cross-regime comparison traced how repetition taxes each method. Occurrence agreement validated correctness before cost interpretation. No statistical test was needed. Counts are exact for the generated texts, not estimates. Generalisation rests on mechanism, not sampling inference. The mechanism arguments in the background predict the ordering. The counts confirm and quantify them. Results now follow regime by regime, from benign to adversarial.\n\nImplementation audit preceded measurement. Each algorithm was tested on small hand-checked cases first. Overlapping occurrences were included in those cases. Empty-pattern and pattern-longer-than-text edges were excluded by design. The study concerns ordinary search, not edge-case semantics. Prefix-function values were verified against brute-force border computation for random short patterns. Shift-table entries were verified against direct calculation. Naive counts were verified by an independent counting implementation on short texts. These checks are unglamorous and essential. A subtle off-by-one in shift logic can change counts while preserving matches. Occurrence agreement alone would not catch it. Counting audit catches it. Simulation papers should report such checks routinely. Readers can then trust that differences reflect algorithms, not bugs.\n\nText length of 200,000 characters was chosen for stability and speed. It is long enough that preprocessing vanishes into noise. It is short enough that naive collapse remains computable instantly. Longer texts would scale all counts roughly linearly within regimes. Ratios, the quantities of interest, would barely move. Pattern lengths between four and twelve reflect common search strings. Very long patterns, such as whole documents, behave differently. Their rarity makes almost any method fast. Very short patterns, such as single characters, trivialise search. The tested range is where algorithm choice actually matters. Reporting that range explicitly prevents overgeneralisation. Claims here concern short-to-medium patterns in long texts. That is the regime of editors, logs, signatures and sequence motifs alike.\n\nData availability follows from the protocol description. Seeds, generators, patterns and counting rules are all stated. No external corpus was used, so no licensing constraint applies. Any reader can regenerate the five texts exactly. They can also substitute their own texts into the same counters. That substitutability is the practical value of a simulation protocol. It becomes a measurement instrument for other workloads. Teams can point it at production samples before choosing a matcher. The instrument is small, deterministic and auditable. Those virtues matter more than sophistication for selection decisions."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "Random DNA text rewarded skipping decisively. Horspool needed 81,052 comparisons for 200,000 characters. That is about 0.41 comparisons per character. It examined well under half the text positions in effect. Naive search needed 266,127 comparisons, about 1.33 per character. Knuth-Morris-Pratt needed 249,186, about 1.25 per character. No occurrence of the twelve-letter pattern was found by any method. The four-letter alphabet still allows informative mismatches. A character under the pattern end often permits a multi-position shift. Naive and automaton methods cannot use that information. They inspect nearly every position. Their costs differ modestly because partial matches are short. Random text rarely matches beyond two or three characters. Repetition has not yet entered the picture.\n\nSkewed letter text produced the same ordering. Horspool needed 65,480 comparisons, about 0.33 per character. Naive search needed 226,894, and Knuth-Morris-Pratt needed 224,398. All methods found eighteen occurrences of the pattern. The pattern was only four characters long. Short patterns limit maximum shift distance. Horspool still won by a factor of about 3.5. Natural-language statistics help skipping in two ways. Many characters under the window end are absent from the short pattern. Those alignments jump the full pattern length. Frequent letters cause small shifts, but they are outnumbered. This regime best resembles searching prose or logs for a short string. Skipping is the right default there. The linear guarantee buys protection the workload does not need.\n\nTwo-letter text compressed the differences. Naive search needed 398,589 comparisons. Knuth-Morris-Pratt needed 299,975. Horspool needed 298,573. All methods found forty-nine occurrences of the alternating pattern. Costs approached two comparisons per character for naive search. The automaton and skipping methods sat near 1.5 per character. A two-letter alphabet destroys mismatch information. Every character appears in the pattern, so shifts stay tiny. Partial matches are long because random binary text often alternates for stretches. Horspool retains only a sliver of advantage. Its shift table has almost nothing to teach it. This regime warns against extrapolating skipping gains to tiny alphabets. Binary-encoded data, run-length structures and two-state telemetry behave this way. Guarantee-based search loses little there and risks less.\n\nMaximal repetition produced the dramatic separation. The text was 200,000 copies of one character. The pattern was eleven copies plus a different final character. Naive search needed 2,399,868 comparisons. That is about twelve comparisons per text character. Every alignment matched eleven characters and failed on the twelfth. The same text characters were rechecked again and again. Knuth-Morris-Pratt needed 400,010 comparisons, about two per character. Its prefix function retained the matched run instead of restarting. The linear guarantee held exactly as theory promises [1]. Horspool needed only 199,989 comparisons, about one per character. It compared the pattern end first and mismatched immediately. Comparison direction, not skipping distance, saved it. No occurrences existed for any method to find. The regime is adversarial by construction. It is also realistic wherever padding, zero-fill or repeated keys occur.\n\nPeriodic text repeated the lesson at smaller scale. The text alternated two characters throughout. The pattern alternated and ended with an impossible character. Naive search needed 1,299,934 comparisons, about 6.5 per character. Knuth-Morris-Pratt needed 300,011, about 1.5 per character. Horspool needed 99,995, about 0.5 per character. Again no occurrence existed. Regular structure creates long partial matches at many alignments. Naive search pays for each one separately. The automaton pays once and reuses border knowledge. Horspool detects failure at the window end and advances. Periodicity is common in telemetry, waveforms and formatted records. Fixed-width fields create exactly such regularity. A matcher for those streams must not be chosen on prose benchmarks.\n\nAcross regimes, Knuth-Morris-Pratt was the predictable method. Its cost ranged from about 1.12 to 2.00 comparisons per character. It never won a regime outright. It never collapsed either. That profile suits adversarial or unknown input. Intrusion detection, user-supplied patterns and untrusted uploads fit that description. An attacker who controls text can manufacture the naive collapse. Complexity attacks against naive matching are a known denial-of-service vector. The linear guarantee converts that vector into bounded work. Predictability also simplifies capacity planning. Cost scales with text length and little else. Horspool cost ranged from about 0.33 to 1.49 comparisons per character. It won every regime here, but by margins that varied tenfold. Its advantage depends on alphabet and pattern structure. Where those are favourable, it is superb. Where they are not, it converges toward automaton cost.\n\nNaive search ranged from about 1.13 to 12.00 comparisons per character. That twelvefold spread is the danger. Its benign-regime cost looks acceptable in benchmarks. Its repetitive-regime cost is a liability in production. The collapse requires no exotic input. One repeated character and a near-matching pattern suffice. Logs with repeated separators, sparse files with zero runs and padded records all qualify. Defenders should treat naive matching on untrusted text as a defect. Even on trusted text, a regime change can trigger collapse silently. Data drift can introduce repetition that benchmarks never showed. Guarantees exist precisely for drift and adversaries.\n\nSelection guidance follows from measurable text properties. Estimate alphabet size and character entropy first. High entropy favours Horspool-style skipping [3][7]. Estimate repetition through run lengths or periodicity checks. High repetition favours automaton guarantees or end-first comparison. Consider pattern length and self-overlap next. Long self-overlapping patterns punish naive search most. Short patterns limit skipping gains. Entropy-based selection research formalises this reasoning [8]. Sampled matching offers a further option for large static texts [9]. Quick-search variants shift using the character after the window [10]. Multi-pattern workloads should leave this comparison entirely. Aho-Corasick automata handle dictionaries in one pass [4]. Hashing suits fixed-length window problems with randomisation [5]. Bit-parallel methods suit short patterns in registers [6]. The three methods here are points in a larger design space. Repetition measurement tells the designer which point to occupy.\n\nLimitations temper transfer of exact numbers. Synthetic regimes isolate variables that real texts mix. Comparison counts ignore cache and branch effects. Sequential automaton scanning may beat jumping in wall-clock time more often than counts suggest. Pattern lengths were short. Longer patterns would widen several gaps. One pattern per regime cannot represent pattern variability. None of this rescues naive search under repetition. Its collapse factor is too large. Nor does it dethrone skipping on natural text. Its margin there is also large. The robust claims are orderings and mechanisms. Exact counts belong to these texts. Mechanisms belong to every text with similar structure.\n\nRatios sharpen the comparison further. On random DNA, Horspool used about 30 percent of naive comparisons. On skewed letters, it used about 29 percent. On two-letter text, it used about 75 percent. On periodic text, it used about 8 percent. On single-character text, it used about 8 percent as well. The skipping advantage is therefore regime-dependent by an order of magnitude. Knuth-Morris-Pratt used about 94 percent of naive comparisons on random DNA. It used about 17 percent under maximal repetition. Its relative value appears only when naive search fails. That is the nature of insurance. Premiums look wasted in benign regimes. Payouts arrive in hostile ones. Evaluating insurance only in benign regimes is a category error. Security and reliability budgets exist to prevent that error. Algorithm selection deserves the same discipline.\n\nHybrid switching is the natural engineering synthesis. A matcher can begin with skipping for speed. It can monitor comparisons per character as it proceeds. If that rate exceeds a threshold, it can switch to automaton scanning. Switching costs one prefix-function construction. The threshold can be tuned from measurements like these. Benign text never triggers the switch. Repetitive text triggers it early and bounds total work. Worst-case behaviour then approaches the linear guarantee. Average behaviour retains skipping gains. Similar introspective strategies protect sorting algorithms from quadratic collapse. String matching deserves the same introspection. Libraries that ship only one strategy force users to gamble. Libraries that switch remove the gamble. The measurements here supply plausible thresholds. Sustained cost above two comparisons per character signals a hostile regime. No benign regime in this study approached that rate for skipping search.\n\nBenchmark design is the final implication. String matching benchmarks should report regime, not just corpus name. Alphabet size, entropy, run-length statistics and periodicity belong in every table. Pattern length and self-overlap belong beside them. A benchmark without those descriptors cannot be transferred. Readers cannot tell whether their workload resembles the test. Including one adversarial repetitive case costs almost nothing. It reveals collapse that benign corpora hide. Reviewers should ask for that case routinely. The five-regime protocol here is a minimal template. It fits in a short script and runs in seconds. There is little excuse for single-regime matcher claims."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study asked how repetition changes exact string matching cost. The objective was a measured map from text regime to algorithm comparisons. The method counted comparisons for naive, Knuth-Morris-Pratt and Horspool search. Five texts of 200,000 characters spanned random, skewed, binary, periodic and maximally repetitive regimes. Across regimes, repetition taxed each algorithm in a distinct way. Horspool needed 81,052 comparisons on random DNA, far below the other methods. Naive search exploded to 2,399,868 comparisons under maximal repetition. Knuth-Morris-Pratt stayed near twice the text length there, at 400,010 comparisons. Horspool needed only 199,989 in that regime by comparing the pattern end first. Two-letter text compressed all methods toward similar cost.\n\nThe conclusion is conditional selection. Alphabet size and repetition structure decide the winner, not text length alone. Skipping wins on natural and random text. Linear guarantees protect against adversarial and drifting input. Naive search is unsafe wherever repetition can appear. Designers should measure entropy and repetition before choosing. They should benchmark on repetitive regimes, not only benign ones. Hybrid switching can combine skipping speed with automaton safety.\n\nThe contribution is exact quantification across regimes. Occurrence agreement validates the implementations. Comparison counts expose mechanisms without machine noise. Future work could add wall-clock timing and cache modelling. It could test longer patterns and mixed-regime corpora. It could evaluate switching thresholds directly. The immediate rule needs no further evidence. Know the text, then choose the matcher. Repetition is the property that separates a fast search from a collapsed one.\n\nThe broader lesson mirrors other algorithm selection problems. Average-case brilliance and worst-case safety are different products. Skipping sells speed on favourable structure. Automata sell certainty on hostile structure. Naive search sells simplicity and quietly risks collapse. Mature engineering prices all three honestly. It measures the workload before choosing. It monitors the workload after choosing, because regimes drift. It switches strategy when measurements demand it. That discipline converts algorithm theory into operational safety. The numbers here make the stakes concrete. One repeated character turned 200,000 positions into 2,399,868 comparisons. A prefix function capped the same search at 400,010. A shift table finished it in 199,989. Structure, not size, created those gaps. Respecting structure is the whole art of matcher selection.\n\nFor teaching, the five regimes form a compact laboratory. Students can implement all three methods in an afternoon. They can reproduce every count in the tables. They can then vary alphabet, pattern and periodicity themselves. Watching naive search collapse teaches worst-case analysis viscerally. Watching skipping win teaches average-case analysis honestly. Watching both effects in one experiment teaches selection. That third lesson is the one professional practice needs most. Algorithms are not ranked in the abstract. They are matched to regimes. Repetition is the regime variable that matters here. Measure it, and the right matcher chooses itself.\n\nOperators can apply the rule with simple instrumentation. Sample production text and compute alphabet entropy. Measure run lengths and look for periodicity. Record comparisons per character for the current matcher. If that rate climbs toward two, investigate regime change. If naive matching is anywhere near untrusted input, replace it. The replacement cost is one prefix function or one shift table. Few safety upgrades are cheaper. Few performance upgrades are better documented. The five regimes in this study give expected rates for each choice. Deviation from those rates signals that the workload has moved. Moving workloads demand reselection, not loyalty. Algorithms serve regimes. When the regime changes, the servant should change too.\n\nThat is the final recommendation in one line. Measure repetition, respect the guarantee where input is hostile, and let skipping earn its speed where structure allows. The matcher should follow the text, never the other way around."
+    }
+  ],
+  "slug": "string-matching-repetition-naive-kmp-horspool-comparison-counts",
+  "tables": [
+    {
+      "caption": "Table 1. Character comparisons by text regime, 200,000 characters per text",
+      "rows": [
+        [
+          "Regime",
+          "Naive",
+          "Knuth-Morris-Pratt",
+          "Horspool",
+          "Occurrences"
+        ],
+        [
+          "Random DNA",
+          "266,127",
+          "249,186",
+          "81,052",
+          "0"
+        ],
+        [
+          "Two-letter alphabet",
+          "398,589",
+          "299,975",
+          "298,573",
+          "49"
+        ],
+        [
+          "Single repeated character",
+          "2,399,868",
+          "400,010",
+          "199,989",
+          "0"
+        ],
+        [
+          "Periodic AB text",
+          "1,299,934",
+          "300,011",
+          "99,995",
+          "0"
+        ],
+        [
+          "Skewed letters",
+          "226,894",
+          "224,398",
+          "65,480",
+          "18"
+        ]
+      ],
+      "source": "Author simulation, exact comparison counts, seed 7"
+    },
+    {
+      "caption": "Table 2. Comparisons per text character, derived from Table 1",
+      "rows": [
+        [
+          "Regime",
+          "Naive per character",
+          "KMP per character",
+          "Horspool per character"
+        ],
+        [
+          "Random DNA",
+          "1.33",
+          "1.25",
+          "0.41"
+        ],
+        [
+          "Two-letter alphabet",
+          "1.99",
+          "1.50",
+          "1.49"
+        ],
+        [
+          "Single repeated character",
+          "12.00",
+          "2.00",
+          "1.00"
+        ],
+        [
+          "Periodic AB text",
+          "6.50",
+          "1.50",
+          "0.50"
+        ],
+        [
+          "Skewed letters",
+          "1.13",
+          "1.12",
+          "0.33"
+        ]
+      ],
+      "source": "Author simulation, counts divided by 200,000"
+    }
+  ],
+  "title": "Repetition decides the matcher: naive, Knuth-Morris-Pratt and Horspool comparison counts across five text regimes"
+}
