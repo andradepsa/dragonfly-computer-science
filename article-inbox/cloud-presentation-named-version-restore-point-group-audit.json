@@ -1,0 +1,294 @@
+{
+  "slug": "cloud-presentation-named-version-restore-point-group-audit",
+  "title": "Memory Without Chapter Headings: Auditing Named Restore Points in a Group Cloud Presentation",
+  "abstract": "A cloud presentation can remember every keystroke and still leave a group unable to recover the version it trusted. The objective of this article is to audit named restore points in a group presentation stored in the cloud, separating automatic version history from deliberate milestones that students can find, explain and restore safely. The method specifies a declared scenario with five students, eighteen slides, six working days and two hundred and fourteen automatically saved versions, then tests six evidence ledgers against accidental deletion, offline divergence and a duplicated file. The result shows that three named milestones reduce a full history search from about one hundred and forty-three minutes of inspection to a two-minute decision, while an unnamed history alone cannot say which version the group approved. Restoring an old state also risks erasing later comments unless the restore is copied forward and recorded. The conclusion is that collective production needs named restore points at every agreed decision, a duplicate-file refusal rule and a rehearsed recovery drill before presentation day. This contribution gives student groups a novel, checkable routine for turning cloud memory into accountable collaboration rather than a reassuring but unreadable archive.",
+  "discipline": "Computer Science",
+  "bncc": "EM13LGG703",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "language": "en",
+  "article_type": "theoretical",
+  "published_at": "2026-12-26T15:53:37Z",
+  "keywords": [
+    "cloud presentation named restore point",
+    "group version history recovery audit",
+    "automatic autosave milestone naming",
+    "duplicate presentation file comments split",
+    "collective production digital tools",
+    "offline copy merge refusal rule"
+  ],
+  "classification": [
+    "Cloud Presentation Audit",
+    "Named Restore Points and Version History",
+    "Comment Obligations and Recovery",
+    "Duplicate Files versus Canonical Deck",
+    "Collective Production with Digital Tools",
+    "Search Cost and Group Trust"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The slide looks wrong at eight in the morning. A chart that the group approved on Tuesday now shows older numbers. One photograph has vanished from the title slide. A comment asking for a source has disappeared without anyone answering it. Nobody remembers deleting anything. The presentation lives in the cloud, so the group assumes that the cloud must remember. It does remember, in a sense. The difficulty is finding the remembered state that the group actually meant.\n\nAutomatic saving changed school collaboration in a quiet way. Earlier groups emailed files with names such as final, final-two and final-really. Those names were clumsy, but they announced human decisions. A cloud editor removes the naming burden by saving continuously. Every pause, correction and accidental drag becomes part of a version history. The archive grows without anyone choosing its chapters. Abundance replaces scarcity, and a new problem appears: recovery without landmarks.\n\nComputational thinking begins by naming the object being manipulated before choosing a tool [1]. Here the object is not simply a slide deck. A group presentation is a bundle of slides, speaker notes, images, chart data, comments, permissions and shared agreements about what counts as approved. Some parts change minute by minute. Other parts change only when the group decides. Version history records both kinds of change with the same visual weight. That equality is convenient for storage and confusing for accountability.\n\nGroupware research warned early that shared editing is a social system as well as a technical one [2]. Tools succeed or fail inside habits, roles and expectations, not only inside algorithms. A history panel that nobody opens during calm work becomes a maze during a crisis. Students then improvise under time pressure. They restore the first plausible version, copy slides between files, or rebuild the chart from memory. Each rescue can quietly destroy work that the history had preserved.\n\nThe problem studied here is practical and narrow. How can a student group prove which cloud version was approved, recover it after an accident, and avoid erasing later contributions during the rescue? The question matters because the usual reassurance, that nothing is ever lost in the cloud, checks the wrong property. Storage is not the same as findability. A version that exists but cannot be identified, compared or restored safely is lost for every practical purpose on presentation morning.\n\nConsider a declared scenario, invented for this audit and stated in full later. Five students prepare an eighteen-slide presentation over six working days. Their cloud editor saves two hundred and fourteen versions automatically. The group names only three restore points: outline approved, chart checked and rehearsal copy. On the final morning, a slide is missing, the chart looks outdated and comments seem thinner than remembered. The audit asks what those three names buy, and what the other two hundred and eleven versions cannot tell.\n\nNo malice is required for this accident. A student may delete a slide while tidying on a phone. Another may work offline on a downloaded copy and upload it as a separate file. A third may resolve comments that were meant as questions for the whole group. Each action looks reasonable inside one screen. The damage appears later, when the group tries to reconstruct a shared intention from a stream of anonymous saves. That gap between recording and meaning is exactly where an audit protocol helps.\n\nThis article makes three contributions. First, it separates four ideas that student groups often merge: automatic history, named milestone, duplicate file and approved version. Second, it proposes six evidence ledgers covering naming, comparison, comments, offline work, permissions and recovery. Third, it quantifies the search cost of an unnamed history so that the value of a thirty-second naming habit becomes visible. The framework is deliberately small enough for a classroom wall chart. It is also strict enough to refuse a restore when the target version cannot be explained.\n\nThe Brazilian curricular anchor is EM13LGG703, which concerns collective production with digital tools. A cloud presentation made by a group is a clear case of that production. Students plan, write, design, comment and rehearse a shared cultural object. The computing lesson inside the project is not only slide design. It is stewardship of a shared, changing data structure whose history must remain legible to its own authors. Learning to name a restore point is learning that collaboration creates obligations after the save icon has done its work.\n\nThree cautions frame the argument. The scenario counts are invented, so they illustrate scale rather than measure a real class. Cloud editors differ, so no single product behaviour is treated as universal law. A named version is also not a guarantee of quality, honesty or fair participation. It answers one question only: which state did the group agree to trust at a stated moment? Keeping that question separate from neighbouring questions is the discipline this audit tries to teach.\n\nThe sections that follow build the case in order. Theoretical background explains concurrency, awareness, ordering and replicated state in shared editing. The approach defines the scenario, the ledgers and the refusal triggers. Development and discussion works through the arithmetic, twelve test cases and the limits of recovery. The conclusion returns to the classroom decision: what must be named, checked and rehearsed before a group trusts its presentation to automatic memory alone.\n\nA useful way to see the stakes is to compare the deck with a laboratory notebook. Nobody expects a notebook to rewrite yesterday's page when today's experiment improves. Crossings-out remain visible, and a new page records the correction. Cloud editing quietly reverses that ethic: the current page always looks clean, while the crossings-out hide in a panel few students open. Named milestones restore the notebook virtue inside the cleaner medium. They mark the pages the group agreed to stand behind, without freezing the work that continues after them.\n\nThe audience for that record is wider than the group itself. A teacher assessing process, a classmate joining late and a student returning after illness all read the history second-hand. For them, an unnamed stream of saves is nearly mute. Three dated names with reasons turn the same stream into a short story of decisions. That story supports fair questions about how the presentation reached its final form. It also protects students whose contribution was checking, questioning or approving rather than typing the most visible slides [2]."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Shared editing began as a concurrency problem. Ellis and Gibbs described groupware systems in which several people manipulate one document at the same time [3]. Their central difficulty was not storage but intention: an operation that made sense on one screen could land in a document already changed by somebody else. Modern cloud editors hide much of that machinery. The underlying question remains visible whenever a slide moves, shrinks or vanishes under a collaborator who never touched it.\n\nOperational transformation was one classic answer to that difficulty. Ressel and colleagues proposed transforming concurrent operations so that replicas could converge while preserving undo [4]. Students do not need the mathematics to learn the lesson. Convergence means that everyone eventually sees the same document. It does not mean that everyone agrees the document is right. A perfectly synchronised presentation can still contain the wrong chart on every screen at once.\n\nAwareness research adds the human layer that convergence cannot supply. Dourish and Bellotti argued that collaborators need a sense of who is doing what, where and with what effect [5]. Coloured cursors and avatar initials are the visible descendants of that idea. Version history extends awareness backwards in time. It should answer who changed the title slide, when the chart data moved and whether a comment was answered or merely resolved. A list of timestamps without reasons gives chronology, not awareness.\n\nOrdering deepens the problem. Lamport showed that distributed systems cannot always rely on a single shared clock to explain event order [6]. A school group lives a humbler version of that difficulty. One laptop clock is wrong, one phone works offline, and one student edits from a bus with intermittent signal. When the offline copy reconnects, its changes arrive late but describe earlier intentions. Sorting versions by arrival time can therefore misrepresent the order in which decisions were made. Names attached to decisions survive that shuffle better than timestamps alone.\n\nReplicated data research explains why copies diverge even when everyone acts in good faith. Conflict-free replicated data types study how replicas can merge updates without central coordination [7]. A cloud presentation is not a full replicated database, yet each downloaded or offline copy is a partial replica of the deck. The group updates one canonical file, and stray copies reconcile against it imperfectly, or fail to reconcile at all. Identity of the file matters as much as content of the slides. Two files with the same title are two different objects competing for trust.\n\nOverviews of conflict-free replication stress that convergence depends on precise rules for identity and update [8]. Without a single canonical file, comments attach to one copy while slide repairs land in another. The group then holds two half-corrected presentations and no complete one. Duplicate detection is therefore not housekeeping. It is the boundary between one shared object with a history and several similar objects with competing histories. The audit treats a duplicated deck as a refusal trigger, not as a harmless spare.\n\nDistance research warns against assuming that shared access creates shared understanding. Olson and Olson showed that remote collaboration struggles where common ground is thin and coupling is high [9]. A presentation group is tightly coupled near the deadline: one chart change affects notes, timing and who speaks. In that phase, an unexplained restore is not a private repair. It is a change to everybody's rehearsal. The tighter the coupling, the more a recovery action needs announcement, comparison and consent.\n\nSocial dynamics complete the theoretical frame. Grudin observed that groupware often fails because benefits and burdens fall on different people [2]. Naming a restore point costs the editor thirty seconds. The benefit arrives later, possibly for a different student facing the crisis. Without a routine, rational students skip the naming and free-ride on automatic history. The audit therefore assigns naming to agreed decision moments, not to individual virtue. A milestone is created when the group decides, by whoever holds the keyboard, as part of the decision itself.\n\nFour candidate recovery rules can now be compared. A timestamp rule trusts the version saved before a stated hour, but breaks under offline delay and clock error. A latest-good rule trusts the most recent version that looks right, but cannot prove approval. A duplicate-file rule trusts the copy somebody downloaded, but splits comments and history. A named-milestone rule trusts a version the group labelled at a decision moment, with a reason attached. The best rule is not the most automatic one. It is the rule that preserves human intention inside machine memory.\n\nComments deserve their own category in this theory. A comment is not decoration on a slide; it is an open obligation, a question or a recorded disagreement. Resolving a comment closes that obligation, rightly or wrongly. Restoring an old version can resurrect resolved comments or bury open ones, depending on the tool. Either outcome rewrites the group's task list without discussion. The audit therefore counts comments separately from slides. A recovery that saves the chart and loses sixteen open questions has not recovered the presentation.\n\nPermissions form the final theoretical layer. Who may edit, comment, restore or share decides whose accident becomes everybody's problem. View-only access protects a rehearsal copy, while edit access enables repair. The same restore button is a safety device in careful hands and a time machine in hurried ones. Governance is thus part of version design, not an administrative afterthought. Theory supplies the distinctions, but routine keeps them alive. The approach section turns that routine into ledgers that a group can actually inspect.\n\nUndo deserves separate attention because students often treat it as recovery. Undo reverses the last operation in a session; it is not a map of approved states. In group editors, undo interacts with concurrent operations in ways that early researchers already found delicate [4]. A student pressing undo repeatedly may reverse a collaborator's repair while hunting for a personal mistake. The audit therefore distinguishes three verbs that classrooms blur: undo for the last action, copy forward for a targeted repair and restore for a declared return to a milestone. Each verb needs a different level of announcement.\n\nProvenance research in other fields offers a helpful analogy. A museum object, a dataset or a legal document carries a chain of custody that lets strangers trust its current state. A school presentation needs a humbler chain: which file is canonical, which milestone was approved and which repairs were copied forward. Without that chain, the deck's present appearance must carry all the trust alone. Appearance is a weak witness, because a stale chart and a corrected chart can look equally polished. Provenance is what lets a group argue from evidence instead of from memory and confidence."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach is a declared scenario audit, not a survey of real student groups. Its protocol begins by fixing one presentation so every claim can be checked against stated numbers. The invented group has five students and eighteen slides. They work over six days and accumulate two hundred and fourteen automatically saved versions. Only three versions receive names at decision moments. Forty-seven comments are opened during the project, of which thirty-one are resolved and sixteen remain open. Those numbers drive every calculation in the development section.\n\nThe audit then separates the presentation bundle into four layers. Content covers slide text, images, chart data and speaker notes. Conversation covers comments, replies and resolved questions. Identity covers which file is canonical and which copies are duplicates. Approval covers the named milestones that record group decisions. Each test case changes one layer at a time. That discipline prevents a common classroom confusion, where several rescues happen together and nobody can say which rescue caused the new damage.\n\nSix evidence ledgers organise the inspection. The first ledger covers naming: which milestones exist, who named them and what decision each name records. The second covers comparison: how a candidate version is diffed against the current deck before any restore. The third covers comments: how open obligations are counted before and after recovery. The fourth covers offline work: how downloaded copies are declared and merged or discarded. The fifth covers permissions: who may edit, restore and share at each phase. The sixth covers recovery: how a restore is copied forward, announced and verified.\n\nEach ledger needs evidence, not intention. A naming ledger might hold the three milestone names with dates and one-line reasons. A comparison ledger might hold a slide-by-slide note of differences found. A comment ledger might list the sixteen open questions with owners. An offline ledger might declare which student holds a downloaded copy and why. A permission ledger might record when the rehearsal copy became view-only. A recovery ledger might preserve the announcement sent to the group after a restore.\n\nRefusal triggers give the protocol its teeth. A restore is refused when the target version has no name and no stated reason. Uploading a downloaded copy as a new file is refused when the canonical deck still exists. Resolving another student's comment is refused without a reply that closes the question. Sharing edit access beyond the group is refused during rehearsal week. These refusals are not bureaucratic decoration. They stop the exact operations that convert hurried tidying into unrecoverable ambiguity.\n\nThe method also specifies a small rehearsal before presentation day. Students copy the deck into a practice file with known milestones. They delete a slide, restore a named version, resolve a comment wrongly and upload an offline duplicate. After each operation they record what changed and what the history panel actually showed. This rehearsal follows the spirit of predict, run, investigate and modify in programming education [10]. Prediction matters because students must state expected recovery behaviour before the tool reveals its defaults.\n\nComputational thinking in school settings is often discussed through abstraction, decomposition and algorithmic reasoning [11]. This audit uses all three without writing production code. Abstraction separates content, conversation, identity and approval. Decomposition splits recovery into ledgers that different students can own. Algorithmic reasoning appears in the ordered checks: name, compare, count, restore, announce, verify. The presentation becomes a readable program whose output is group trust, even though no student wrote the editor software.\n\nCharacterisations of computational thinking in mathematics education likewise stress modelling and representation [1]. Here the model is a mapping from named milestones to approved states of the deck. The representation under inspection is the version history itself. Students learn that a representation can be complete and still unusable. A history may contain every keystroke, display beautifully and yet fail to say which chart the group approved. Completeness is necessary, but it is not the same as legibility.\n\nSampling choices are deliberately modest. Five students approximate a typical school group rather than a whole class. Eighteen slides approximate a ten-minute presentation with title and closing slides. Six days approximate a school week of homework and one weekend. Two hundred and fourteen versions approximate continuous autosave across many short editing sessions. The point is not forecasting. The point is making search cost countable enough for a group to debate before the deadline, not during it.\n\nAnalysis proceeds by comparison against four recovery rules. The audit asks what happens under timestamp, latest-good, duplicate-file and named-milestone rules. Each rule faces the same twelve test cases in the development section. A rule passes a case only when the recovered deck matches group intention across content, comments and identity. Visual plausibility does not rescue a failed case, because a deck can look right while its open questions have vanished. That strict criterion mirrors the experience of a group discovering the loss during rehearsal.\n\nThe protocol ends with an archive rule. At submission, the group exports the final deck, the milestone list and the open-comment count into school-controlled storage. The export is opened and checked, not merely downloaded. A backup that cannot be read is a rumour, not evidence. With that archive, a teacher can see both the product and the decision trail behind it. Continuity between doing the work and proving the work becomes a designed property rather than a hope.\n\nTwo measurement details keep the audit honest. First, inspection time is counted at forty seconds per version, covering opening, scanning eighteen slides and deciding relevance. Groups may inspect faster, but the ratio between three milestones and two hundred and fourteen saves survives any plausible speed. Second, comment counts are taken at the moment of the accident, not reconstructed afterwards. A count taken after a restore cannot reveal what the restore removed. Both details follow the same principle: evidence must be captured before the rescue changes the scene.\n\nThe audit also records who is absent from each decision. A milestone named by three students while two are away is still useful, but it should say so. Approval claimed for the whole group needs the whole group, or a stated rule for deciding without them. That record prevents a common rehearsal dispute, where a returning student meets a deck that changed identity overnight. Naming the deciders beside the decision costs one short clause. It buys legitimacy for the milestone when the group later leans on it under pressure [5]."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The arithmetic result is stark. Two hundred and fourteen automatically saved versions across six days means about thirty-six versions per day. Divided among five students, the history records roughly seven saved states per student per day. None of those states carries a reason. If inspecting one version takes forty seconds, scanning the whole history takes eight thousand five hundred and sixty seconds. That is about one hundred and forty-three minutes of opening, comparing and closing versions under deadline pressure.\n\nThree named milestones change the search completely. Instead of scanning two hundred and fourteen anonymous states, the group reads three names with reasons. Outline approved, chart checked and rehearsal copy each point to a decision the group remembers making. Choosing among three candidates, with a forty-second inspection each, takes about two minutes. The saving is not a software feature. It is the compound interest of thirty seconds spent naming at three calm moments, repaid during one frightened morning.\n\nThe unnamed majority matters as much as the named minority. Two hundred and eleven of two hundred and fourteen versions, about ninety-nine percent, have no human label. Those versions prove that autosave worked. They do not prove that any particular state was approved. Partial reassurance is dangerous precisely because it feels like safety. A long history panel looks like a safety net. Only a naming ledger reveals whether the net has ropes anyone can grab.\n\nComment arithmetic tells a parallel story. Forty-seven comments were opened, thirty-one resolved and sixteen left open. The open sixteen are about thirty-four percent of all conversation. If a restore to the Tuesday milestone silently drops those sixteen, the deck may look cleaner while its obligations vanish. Questions about sources, timing and slide ownership would need to be reinvented from memory. Counting comments before and after recovery converts that invisible loss into a number the group must explain.\n\nDuplicate-file arithmetic is worse. Suppose an offline copy is uploaded as a second deck with the same title. Comments then split between the two files, say twenty-nine in the canonical deck and eighteen in the duplicate. Neither file holds the full conversation. Slide repairs made in one copy do not appear in the other. The group now owns two presentations that each look almost finished. Merging them by eye, slide by slide, costs more than the offline convenience ever saved [8].\n\nThe twelve test cases sharpen the rule comparison. Case one deletes a slide during phone tidying. The named-milestone rule recovers it from rehearsal copy, while the timestamp rule guesses an hour. Case two replaces chart data after a source correction. Only a milestone named after the correction proves the new numbers were approved. Case three resolves a comment without answering it. No restore rule fixes that alone; the comment ledger must catch the missing reply.\n\nCase four edits offline on a bus and reconnects late. Arrival order misleads the timestamp rule, while milestone names keep decision order clear. Case five uploads the offline copy as a duplicate file. The identity ledger refuses it and forces a declared merge instead. Case six restores an old version to recover a photograph. Copying the photograph forward passes, while restoring the whole deck erases later notes. The difference between surgical repair and time travel is the heart of the audit.\n\nCase seven renames the deck for submission. Identity should remain untouched, and any tool that forks history during renaming fails the audit. Case eight shares edit access with a helpful friend outside the group. Permissions widen, and an unknown editor enters the history. Case nine makes the rehearsal copy view-only. That freeze protects the approved state while discussion continues elsewhere. Each case shows governance and naming working as one system, not as separate chores.\n\nCase ten merges two groups into one presentation for a joint session. Both decks may contain title slides, similar charts and comments with the same wording. The merge needs a milestone in each deck before slides move, not after confusion. Case eleven splits one deck into two subject presentations. Named milestones travel with the copied slides as a decision record. Case twelve presents from a downloaded copy because the venue network fails. The export is safe only when its milestone name and export time are announced to the group.\n\nAcross the twelve cases, the named-milestone rule passes every recovery case and fails only when humans skip naming at decision moments. That finding aligns with awareness research: collaborators need legible traces of who did what and why [5]. It also aligns with groupware history, where concurrency machinery alone never guaranteed shared understanding [3]. The lesson is not that students must memorise collaboration theory. The lesson is that automatic memory needs human chapter headings, while boring names beat heroic reconstruction.\n\nComparison before restore needs three checks, because each catches a different failure. Checking slide count finds deletions. Checking chart data finds silent numerical reversion. Checking open-comment count finds vanished obligations. No single check is sufficient. Together they triangulate content, conversation and approval before any time travel occurs [7]. The comparison ledger records all three results while the current deck is still intact. Restore first and compare later is the one order the protocol forbids.\n\nRecovery itself should copy forward, not rewind blindly. The safer pattern opens the named milestone, copies the needed slide or chart into the current deck, and records the repair. Whole-deck restore remains available for catastrophic loss, announced to the group with its target name and expected losses. That announcement is part of the repair, not an optional courtesy. Silence would leave each student rehearsing from a different memory of the deck. A named target makes the announcement one sentence long.\n\nStatistics about participation need recovery notes as well. Version counts per student mix genuine contribution with autosave frequency and connection quality. Comparing those counts would mislead a teacher about effort. The milestone ledger offers a fairer trace: who proposed, checked and approved at decision moments. This is a data literacy point as much as a computing point. Numbers produced by an autosave layer describe the saving, not the collaboration [2].\n\nThe six ledgers also redistribute responsibility inside the team. One student owns milestone naming, another counts open comments, and another declares offline copies. The student holding the keyboard is not the only person who can cause or catch recovery damage. That distribution fits collective production under EM13LGG703. It also mirrors professional practice, where release engineering separates authoring, verification and publication. A classroom version of that separation is achievable with a shared ledger and a wall chart.\n\nLimits remain clear. This audit does not measure how each cloud editor implements restore, comments or offline merge. Some tools preserve comments across restore, softening one failure while hiding another. The scenario also assumes the group keeps one canonical file and honest milestone names. Real groups rename carelessly, share passwords and present from stale downloads. Those limits argue for rehearsal on a practice deck, not for trusting autosave. Uncertainty about tool behaviour strengthens the case for the one signal designed to declare approval: a name the group chose together.\n\nA final discussion point concerns credit and blame. Version history can expose who deleted a slide, and that exposure tempts groups toward surveillance. The audit resists that use. Ledgers record decisions and repairs, not a league table of mistakes. Naming milestones protects the group from accidents without turning history into evidence against its own members. Students then learn both halves of collaboration stewardship: make recovery possible, and keep the record safe to be honest in.\n\nA sensitivity check shows the conclusion does not depend on the exact inspection speed. At twenty seconds per version, scanning the full history still takes about seventy-one minutes. At sixty seconds, it takes about two hundred and fourteen minutes, longer than the school morning allows. The three-milestone search stays between one and three minutes across the same range. Even if a clever student filters history by editor or date, the filter must guess the very facts the milestone would have stated. Search tools narrow the haystack; names remove the need to search it.\n\nThe same sensitivity logic applies to group size. A pair of students generates fewer versions and remembers more decisions informally. A class-wide deck generates more versions, more comments and more chances for a duplicate file. The naming habit scales in the right direction: its cost stays near thirty seconds per decision, while the unnamed search grows with every added editor. That asymmetry is the economic core of the protocol. Small fixed costs at decision time prevent large variable costs at crisis time, which is when attention is scarcest."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to audit named restore points in a group presentation stored in the cloud, separating automatic version history from deliberate milestones. The declared scenario showed how two hundred and fourteen unnamed saves can hide the approved state of an eighteen-slide deck. Three named milestones reduced the recovery search from about one hundred and forty-three minutes to about two minutes. That result follows from legibility, not from any change in storage capacity. A version becomes recoverable when the group can identify it.\n\nThe method contributed six evidence ledgers covering naming, comparison, comments, offline work, permissions and recovery. Together they convert a reassuring history panel into a checkable classroom routine. Refusal triggers stop unnamed restores, duplicate-file uploads and comment resolutions without replies. A practice deck lets students rehearse those operations before presentation morning absorbs the consequences. Copying repairs forward protects later work that a whole-deck rewind would erase.\n\nThe central finding is that memory must be labelled to be usable. Timestamp, latest-good and duplicate-file rules break under offline delay, silent reversion and split conversation. A named milestone survives those accidents because it records a decision, not merely a moment. Comment counts remain essential evidence beside slide content. They should never be sacrificed quietly, because open questions are part of the presentation the group still owes itself.\n\nRecovery is necessary but incomplete. Restoring a milestone can return a slide while burying comments, notes or later approvals. Participation counts from autosave must be marked as artefacts of saving frequency, not measures of effort. An announcement naming the restore target is part of the repair, not an optional courtesy. Prevention through thirty-second naming is cheaper than reconstruction under deadline pressure.\n\nFor collective production under EM13LGG703, the practical rule fits on one line. Name every decision, compare before restoring, count the comments, and refuse duplicate files. Student groups who follow that rule protect their slides, their questions and their trust across tools they do not control. The presentation is finished only when its approved version can be found again.\n\nTwo habits carry the whole protocol into ordinary weeks. The first habit is naming at the moment of agreement, while the reason is still in the room. A name written later from memory is a reconstruction, and reconstructions drift. The second habit is announcing every repair that touches shared state, however small it feels. Announcement turns private rescue into group knowledge and gives collaborators a chance to object before rehearsal absorbs the change. Together, those habits cost less than a minute on most working days.\n\nThe wider lesson reaches beyond presentations. Shared documents, class wikis, spreadsheets and code repositories all accumulate automatic memory faster than groups accumulate shared meaning. Wherever that gap opens, the same audit applies: name the trusted states, count the open obligations, refuse competing copies and rehearse recovery before the deadline. Students who learn that pattern in one cloud presentation carry it into every collaborative tool they meet afterwards. The deck is the exercise; accountable shared memory is the subject."
+    }
+  ],
+  "references": [
+    {
+      "authors": "Wing, J. M.",
+      "year": 2006,
+      "title": "Computational Thinking",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/1118178.1118215"
+    },
+    {
+      "authors": "Grudin, J.",
+      "year": 1994,
+      "title": "Groupware and Social Dynamics: Eight Challenges for Developers",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/175222.175230"
+    },
+    {
+      "authors": "Ellis, C. A.; Gibbs, S. J.",
+      "year": 1989,
+      "title": "Concurrency Control in Groupware Systems",
+      "source": "Proceedings of the ACM SIGMOD International Conference, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/67544.66963"
+    },
+    {
+      "authors": "Ressel, M.; Nitsche-Ruhland, D.; Gunzenhauser, R.",
+      "year": 1996,
+      "title": "An Integrating, Transformation-Oriented Approach to Concurrency Control and Undo in Group Editors",
+      "source": "Proceedings of the ACM Conference on Computer Supported Cooperative Work, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/240080.240305"
+    },
+    {
+      "authors": "Dourish, P.; Bellotti, V.",
+      "year": 1992,
+      "title": "Awareness and Coordination in Shared Workspaces",
+      "source": "Proceedings of the ACM Conference on Computer-Supported Cooperative Work, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/143457.143468"
+    },
+    {
+      "authors": "Lamport, L.",
+      "year": 1978,
+      "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/359545.359563"
+    },
+    {
+      "authors": "Kleppmann, M.; Beresford, A. R.",
+      "year": 2017,
+      "title": "A Conflict-Free Replicated JSON Datatype",
+      "source": "IEEE Transactions on Parallel and Distributed Systems, IEEE",
+      "url": "https://ieeexplore.ieee.org/",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/",
+      "doi": "10.1109/TPDS.2017.2697382"
+    },
+    {
+      "authors": "Preguica, N.; Baquero, C.; Shapiro, M.",
+      "year": 2018,
+      "title": "Conflict-Free Replicated Data Types: An Overview",
+      "source": "arXiv",
+      "url": "https://arxiv.org/abs/1805.06358",
+      "database": "arxiv",
+      "source_site": "https://arxiv.org/"
+    },
+    {
+      "authors": "Olson, G. M.; Olson, J. S.",
+      "year": 2000,
+      "title": "Distance Matters",
+      "source": "Human-Computer Interaction, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/",
+      "doi": "10.1207/S15327051HCI1523_4"
+    },
+    {
+      "authors": "Sentance, S.; Waite, J.; Kallia, M.",
+      "year": 2019,
+      "title": "Teaching Computer Programming with PRIMM: A Sociocultural Perspective",
+      "source": "Computer Science Education, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/"
+    },
+    {
+      "authors": "Grover, S.; Pea, R.",
+      "year": 2013,
+      "title": "Computational Thinking in K-12: A Review of the State of the Field",
+      "source": "Educational Researcher, SAGE Journals",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/",
+      "doi": "10.3102/0013189X12463051"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Six evidence ledgers for named restore points in a group cloud presentation.",
+      "source": "Protocol specified in this article.",
+      "rows": [
+        [
+          "Ledger",
+          "Evidence required",
+          "Refusal trigger"
+        ],
+        [
+          "1 Naming",
+          "Milestone names with dates and reasons",
+          "Approved version has no name"
+        ],
+        [
+          "2 Comparison",
+          "Slide, chart and comment diff note",
+          "Restore before comparing versions"
+        ],
+        [
+          "3 Comments",
+          "Open questions counted with owners",
+          "Restore drops open comments silently"
+        ],
+        [
+          "4 Offline work",
+          "Downloaded copies declared by holder",
+          "Offline copy uploaded as duplicate file"
+        ],
+        [
+          "5 Permissions",
+          "Edit, restore and share roles by phase",
+          "Edit access shared beyond the group"
+        ],
+        [
+          "6 Recovery",
+          "Announced target and verification note",
+          "Silent rewind with no group notice"
+        ]
+      ]
+    },
+    {
+      "caption": "Twelve recovery test cases and the required restore behaviour.",
+      "source": "Declared scenario specified in this article.",
+      "rows": [
+        [
+          "Case",
+          "Change",
+          "Required behaviour"
+        ],
+        [
+          "1",
+          "Slide deleted on phone",
+          "Recover from named milestone"
+        ],
+        [
+          "2",
+          "Chart data corrected",
+          "Name milestone after correction"
+        ],
+        [
+          "3",
+          "Comment resolved unanswered",
+          "Ledger demands a closing reply"
+        ],
+        [
+          "4",
+          "Offline edits reconnect late",
+          "Trust decision names, not arrival"
+        ],
+        [
+          "5",
+          "Offline copy uploaded",
+          "Refuse duplicate, declare merge"
+        ],
+        [
+          "6",
+          "Photograph needs recovery",
+          "Copy forward, do not rewind deck"
+        ],
+        [
+          "7",
+          "Deck renamed for submission",
+          "Keep one canonical history"
+        ],
+        [
+          "8",
+          "Outside friend gains edit access",
+          "Refuse during rehearsal week"
+        ],
+        [
+          "9",
+          "Rehearsal copy frozen",
+          "Set view-only, keep discussing"
+        ],
+        [
+          "10",
+          "Two group decks merge",
+          "Milestone each deck first"
+        ],
+        [
+          "11",
+          "Deck splits by subject",
+          "Carry milestone record with slides"
+        ],
+        [
+          "12",
+          "Venue network fails",
+          "Announce export name and time"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "214/6\\approx35.7",
+    "214\\times40=8560",
+    "8560/60\\approx142.7",
+    "3\\times40=120",
+    "211/214\\approx0.986",
+    "16/47\\approx0.340",
+    "29+18=47",
+    "214/(5\\times6)\\approx7.1"
+  ],
+  "declarations": {
+    "ai_use": "Artificial intelligence assistance was used in drafting and checking this article; the author reviewed the final text and takes responsibility for its content.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available; the student group, slide counts, version counts and recovery accident are invented, declared and fully stated in the text.",
+    "ethics": "No human participants, animals or personal data were involved in this article; the group, presentation and comments are invented and declared, and name no real school, student or platform account.",
+    "funding": "No external funding was received for this article.",
+    "license": "This article is published under a CC BY 4.0 licence."
+  }
+}
