@@ -1,0 +1,256 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-lBSc1OWhwl1z
+% Published: 26 December 2026, 12:35 UTC (GMT) (2026-12-26T12:35:58Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Theoretical}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={The Egg Incubator That Never Cooks or Chills: Auditing Temperature Sensors, Hysteresis, and Heater Control Claims},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={egg incubator, temperature sensor, hysteresis, heater control, never cooks claim, programming education}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Theoretical\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}The Egg Incubator That Never Cooks or Chills: Auditing Temperature Sensors, Hysteresis, and Heater Control Claims\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 26 December 2026, 12:35 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}BNCC EM13MAT405 · Egg Incubator Audit, Temperature Sensor Thresholds, Hysteresis and State Machines, Fail Safe Heating, Programming Education, Bounded Claim Reporting\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+An egg incubator is a warm box with a bold promise. It holds eggs at hatching temperature and never cooks or chills them, says the claim. This article audits that sentence as a computing claim about temperature sensors, thresholds, hysteresis, heater timing, and fault guards. The objective is to separate air temperature, sensor temperature, and the temperature actually felt at egg height. The method defines a strict specification, then tests twelve declared program variants against thirty invented thermal days. Results show that only three variants hold the stated band, recover after openings, and refuse to heat on a faulty sensor. Single thresholds cycle the heater rapidly, slow sensors overshoot after door openings, and misplaced probes report comfort while eggs cool. The conclusion is that the never cooks or chills claim needs hysteresis, minimum cycle times, an independent cutout, and a stated failure position. Therefore a bounded claim should name the temperature band, probe placement, recovery time, alarm behaviour, and the exact evidence checked. This contribution gives teachers a novel audit framework for sensor programs that heat living things.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} egg incubator, temperature sensor, hysteresis, heater control, never cooks claim, programming education}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-lBSc1OWhwl1z} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/egg-incubator-temperature-sensor-heater-never-cooks-chills-claim-audit/})\\[3pt]
+\textbf{Published:} 26 December 2026, 12:35 UTC (GMT)\\[3pt]
+\textbf{How to cite:} The Egg Incubator That Never Cooks or Chills: Auditing Temperature Sensors, Hysteresis, and Heater Control Claims. Dragonfly Journal of Computer Science. Published 26 December 2026, 12:35 UTC (GMT). \texttt{Dragonfly-lBSc1OWhwl1z}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+A tabletop egg incubator looks like a simple warm box. It has a lid, a fan, a heater, and a small display. Yet the sentence printed on its box makes three promises at once. The box holds hatching temperature day and night. It never cooks the eggs inside it. It never lets them chill either. Each promise sounds plain until someone asks a basic question. Which temperature is being promised, and where is it measured? Computational thinking begins with exactly that kind of question \cite{ref1}. A vague word must become a testable condition before code can honour it.
+
+The problem is that a sensor never feels an egg. It reports the temperature of its own small probe. That probe may sit near the heater or near the lid. It may sit in moving air or in a still corner. Eggs at the centre and eggs at the edge live differently. Warm air rises, cool air pools, and the fan mixes unevenly. The program must decide which reading stands for the clutch. That decision is algorithmic, even when the box hides it. The gap between slogan and specification is the subject here.
+
+Safety language makes the gap wider, not smaller. Never is a strong word in any engineered system. It claims that every relevant failure path has been considered. Systems safety research warns against treating quiet weeks as proof \cite{ref2}. An incubator that behaved well once may still fail. It may fail on the first cold night of the season. It may fail when the lid stays open during candling. It may fail when a probe slips against the heater. The audit therefore asks a harder question. Under which stated conditions does the promise actually hold?
+
+This article examines an invented incubator, invented eggs, and invented rooms. No real egg, keeper, school, or product is described. The numbers form a declared teaching construction, not field data. That declaration matters for honesty and for reuse. Readers can rerun every count from the rules given here. They can also move a threshold and watch verdicts change. The objective is not to sell a better incubator. The objective is to show how a heating claim becomes auditable. A bounded claim can then replace an unbounded slogan.
+
+Three temperatures compete throughout the analysis. Display temperature is the number shown to the keeper. Probe temperature is the value the program actually reads. Egg temperature is what the developing embryo experiences. Only the third temperature matters to the chick. Yet only the second temperature reaches the code. The first temperature can be rounded, filtered, or simply wrong. A display that reads thirty seven point five proves little. It may hide a cold corner and a hot centre. Honest control must state how the three values relate.
+
+Cooking and chilling also need separate definitions. A brief warm spike during recovery is not cooking. A brief cool dip during candling is not chilling. Duration turns an excursion into harm. Height above the band matters as much as minutes outside it. The same logic holds below the band in reverse. A single average temperature would hide both dangers. One hot hour and one cold hour average out nicely. The eggs inside would not agree with the average. The audit therefore keeps separate ledgers for each promise.
+
+The contribution is a novel framework for auditing small heating programs. It joins threshold design, hysteresis, cycle timing, fault detection, and cutouts. Teachers can reuse the framework with brooders, aquariums, and greenhouses. Keepers can reuse it before trusting any automatic incubator. Programmers can reuse it whenever code switches a heater. The central claim is deliberately modest and checkable. Under the strict specification defined later, three of twelve variants pass. The other nine fail for named, repairable reasons. That pattern, not the slogan, is the useful result.
+
+A useful comparison is the humble room thermostat at home. Nobody expects it to understand winter or summer. People expect it to hold a stated temperature band. The band, the sensor position, and the heating delay are specified. An incubator deserves the same unglamorous clarity, and more. Its band is narrower and its occupants cannot move away. A person in a cold room adds a jumper. An egg in a cold corner simply develops more slowly. That helplessness is exactly why slogans are dangerous here. A thermostat that cycles wastes energy and annoys people. A heater that overshoots can end a clutch quietly. The stakes justify the audit that follows \cite{ref2}.
+
+\section{Theoretical Background}
+An incubator controller is a state machine with a heater attached. Its useful states include heating, resting, recovering, alarming, and cut out. Transitions depend on temperature, time, lid state, and probe health. Statecharts were designed for exactly such reactive behaviour \cite{ref3}. They force designers to name states and triggering events. They also expose transitions that nobody intended to allow. A flowchart with one diamond hides most of that structure. The diamond asks whether it is warm enough yet. It does not ask what the heater was doing before. Memory of the previous state changes the correct answer.
+
+Embedded systems theory treats sensors and actuators as one loop. The program samples the world, decides, acts, and samples again \cite{ref4}. Sampling interval is therefore part of the specification. Reading temperature every second differs from reading every ten minutes. A fast sampler sees noise, drafts, and lid openings. A slow sampler may miss a dangerous climb entirely. Neither choice is automatically correct. The right interval depends on the speed of real heating. Air warms in minutes, while eggs warm much more slowly. That physical timescale should discipline the software design.
+
+Design textbooks for embedded systems stress constraints from the start \cite{ref5}. Energy, cost, memory, and reliability shape every decision. A tabletop incubator runs for twenty one days without pause. Its heater cycles thousands of times in one hatch. Its fan must move air without chilling the eggs. Its probe must tolerate humidity, dust, and curious fingers. These constraints are not decorations around the algorithm. They decide whether the algorithm survives contact with a kitchen. A correct comparison can still produce a useless device.
+
+System design adds a further lesson about interfaces and failure. Every component boundary is a place where assumptions can break \cite{ref6}. The probe promises a number, not the truth about eggs. The heater promises warmth, not an even temperature field. The fan promises mixing, until a feather blocks it. The keeper promises brief candling, until a phone rings. Robust design states what happens at each broken boundary. It also chooses a failure position in advance. A heater can fail on, fail off, or fail cycling. Each option protects something and endangers something else.
+
+Human centred design explains why slogans mislead even careful buyers \cite{ref7}. People read never cooks as a guarantee about every egg. Designers may mean only that the display stayed in band. Those are different claims with different evidence needs. A calm display may still hide a hot centre. A steady average may still hide a cold corner. Clear wording is therefore a safety feature, not marketing polish. The interface should show state, alarms, and last excursion. A keeper who can inspect the box can catch drift early.
+
+Error theory separates active failures from latent conditions \cite{ref8}. A lid left open is an immediate, visible event. A badly placed probe is a latent condition waiting for weather. A threshold chosen in summer becomes wrong by winter. A calibration offset entered once stays wrong for weeks. Audits should hunt latent conditions before eggs meet them. That is why invented bad days are useful here. They compress rare combinations into a checkable exercise. The exercise cannot prove hatch safety by itself. It can reveal design holes while repair is still cheap.
+
+Programming education gives the same scene a second life. Papert argued that children learn by building things that matter \cite{ref9}. An incubator is a thing that matters to a clutch. Its behaviour can be watched, logged, and argued about. Learners can predict what a threshold change will do. They can then test the prediction against a temperature log. That cycle joins code, evidence, and responsibility. It also makes abstract conditionals visibly consequential. A wrong comparison is no longer a red mark. It is a heater running when it should rest.
+
+Frameworks for computational thinking name practices behind that cycle \cite{ref10}. Learners abstract warmth into a measurable condition. They decompose the box into sensing, deciding, and heating. They debug by comparing expected and observed transitions. Reviews of the field warn against reducing this to coding syntax \cite{ref11}. The valuable skill is modelling a messy world honestly. Notional machines research adds a related warning for teachers \cite{ref12}. Beginners imagine the computer feels the eggs continuously. In fact it samples numbers and follows stored rules. Making that machine visible prevents magical thinking about sensors.
+
+Teaching programming research also documents persistent novice difficulties \cite{ref13}. Boundary conditions and state updates cause many of them. Learners often test the steady path and stop there. They forget equality, reversal, interruption, and restart. An incubator exercises every one of those weaknesses. What happens at exactly the threshold value? What happens when power returns after an outage? What happens when the probe reading stops changing? Good questions turn a gadget into a curriculum. The theory therefore supports the audit design that follows.
+
+Control theory contributes one more idea, namely deadband with memory. Inside the deadband, the controller deliberately does nothing. Doing nothing is an active, designed decision here. Beginners often treat inaction as a missing instruction. Experienced designers treat it as protection against noise. The band between heater thresholds is such a deadband. Small ripples can wander inside it without switching the heater. Only a sustained crossing beyond the band commands action. That patience is engineered, not accidental \cite{ref3}. It also saves the relay across twenty one days. Fewer cycles mean less wear and less overshoot. Reliability and welfare therefore pull in the same direction.
+
+A second theoretical thread concerns evidence and trust. Keepers cannot watch a box for twenty one days. They rely on claims, logs, alarms, and visible state indicators. Trust grows when the device reports its own uncertainty. A blinking warning after an outage invites inspection. Silent recovery hides the very event that needs checking. Designers should surface doubt instead of concealing it \cite{ref7}. The same principle guides the ledgers in this audit. Each clause keeps its own evidence and its own verdict. Nothing is averaged away behind a reassuring display. Readers can disagree with a threshold while accepting the method.
+
+\section{Approach}
+The approach uses a declared composite setting and a strict specification. An invented keeper sets twenty invented eggs in a tabletop incubator. The room, weather, and program variants are also invented. No real egg, keeper, product, or room is reported. The method has six steps, stated here as a protocol. First, define band, cooking, chilling, and failure position precisely. Second, build thirty invented thermal days with named troubles. Third, write twelve program variants with named design choices. Fourth, run each variant through every invented day by hand-checkable rules. Fifth, score each promise in its own ledger. Sixth, compare repairs against the failures they actually remove.
+
+Selection criteria for the invented days favour instructive trouble. Eighteen days are ordinary, with steady room temperature. Four days include a cold night near an open window. Three days include long candling with the lid open. Two days begin with a probe slipped toward the heater. Three days include a power cut during the night. Inclusion of trouble is deliberate and declared. Exclusion of infertility, disease, and cracked shells is also declared. The sample tests control logic, not the whole hatch. That boundary keeps conclusions honest and reusable.
+
+The strict specification has five clauses. Clause one requires egg height temperature inside the stated band. The band runs from thirty seven point two to thirty seven point eight degrees. Clause two forbids cooking excursions above thirty eight point five degrees. Such heat must never last longer than ten minutes. Clause three forbids chilling excursions below thirty six point five degrees. Such cold must never last longer than thirty minutes. Clause four limits heater cycling to six starts per hour. Clause five requires fault detection and a stated failure position. A variant passes only when all five clauses hold. Partial credit is recorded, but it is not called success.
+
+Structured programming tradition supports this clause-by-clause discipline \cite{ref14}. Each clause maps to a visible part of the program. Thresholds implement the band clause. Timers implement the excursion clauses. Minimum cycle times implement the cycling clause. Probe checks implement the fault clause. When a variant fails, the broken clause points to code. That traceability is the point of the exercise. Vague disappointment becomes a specific repair task. Learners can see why each added line earns its place.
+
+Time itself needs care in any such protocol. Lamport showed that ordering events is subtler than it looks \cite{ref15}. A probe reading, a timer expiry, and a heater command have order. If power fails between command and heating, state becomes uncertain. On restart, the program must not assume the box stayed warm. It should read temperature and elapsed outage before deciding anything. The invented outages test exactly that recovery rule. Two variants resume silently as if nothing happened. Their failures show why silence is not evidence. Physical state must be sensed, not merely remembered.
+
+Testing literature warns that happy-path checks prove very little \cite{ref16}. Boundary values deserve deliberate attention in every test set. Here the boundaries are the band edges and excursion limits. Readings just inside and just outside each limit appear. Timer boundaries receive the same treatment. Nine hot minutes must trigger a warning, not yet failure. Eleven hot minutes must fail the cooking clause. Cold excursions appear before, during, and after candling. These cases are small, explicit, and repeatable. A class can reproduce them with warm water and a thermometer.
+
+Hysteresis comes from electronics, where noisy signals need stable decisions \cite{ref17}. A Schmitt trigger uses different thresholds for rising and falling signals. The incubator borrows that idea in software. Heating starts below thirty seven point three degrees. Heating stops above thirty seven point seven degrees. Between those values, the heater keeps its current state. The zero point four degree band absorbs ripple and sensor noise. Without the band, one threshold serves both directions. Every crossing then becomes a command to switch. Rapid cycling wears the relay and overshoots the band. It can also swing egg temperature repeatedly.
+
+Animal welfare sources set the moral weight of the ledgers \cite{ref18}. Poultry development depends on steady warmth and safe hatching conditions. A box that overheats can kill embryos without any sign. A box that chills can delay or deform development. Welfare assessment should look at outcomes for the animals \cite{ref19}. That principle forbids hiding a cooked clutch inside averages. One long hot excursion is a failure, not a rounding error. The analysis therefore reports counts per clause. It never merges welfare failures into a single score. Data, criteria, and verdicts stay separately visible throughout.
+
+Two sensitivity checks accompany the main protocol. The first check moves both heater thresholds by zero point two degrees. Heating then starts earlier or later than the reference. Verdicts for the three passing variants remain unchanged. That stability suggests the result is not threshold luck. The second check halves and doubles the minimum cycle times. Very short cycles let one variant chatter its relay. Very long rests let one cold night chill the eggs. Timer choice therefore matters as much as threshold choice. Both checks use the same invented days and ledgers. They show which parameters carry the safety argument. Teachers can repeat them with a lamp and a timer.
+
+A repair comparison completes the method. Each failing variant receives exactly one targeted repair. Variant two gains hysteresis and is rerun. Variant three gains cycle timing and is rerun. Variant seven gains a fault guard and is rerun. Single repairs reveal whether causes were correctly diagnosed. Most repaired variants then pass every clause. Variant five needs probe relocation, a physical repair. Variant eleven needs calibration, a measurement repair. The comparison prevents kitchen-sink engineering. Add the mechanism the ledger demands, then test again \cite{ref16}.
+
+One further protocol rule guards against silent data drift. Every invented day carries a short written label. Labels name cold night, candling, outage, or slipped probe. A verdict can therefore be traced to its day type. Nobody must guess why a variant failed on Tuesday. The label travels with the count into the ledger. That habit mirrors structured design in miniature \cite{ref14}. Small records, kept faithfully, prevent large misunderstandings later. Classes can imitate the labelling with coloured sticky notes. Keepers can imitate it with a notebook by the box. Evidence that cannot be traced cannot be trusted.
+
+\section{Development and Discussion}
+The results show that the slogan fails under the strict specification. Only variants one, nine, and twelve pass all five clauses. The pass count is three of twelve, or twenty-five percent. That number describes invented variants, not products on sale. Its value lies in the pattern of failures. Each failing variant breaks a different clause first. Repairs can therefore be matched to causes precisely. Evidence from the ledgers also shows interaction effects. Fixing cycling without fault checks still trusts a slipped probe. Adding alarms without hysteresis still chatters the relay. Design features work as a set, not as decorations.
+
+Variant one is the reference design. It starts heating below thirty seven point three degrees. It stops heating above thirty seven point seven degrees. It enforces five quiet minutes between heater starts. It checks probe plausibility before and during heating. It fails off, with a loud alarm for the keeper. Across thirty invented days it holds the stated band. Cold nights cost extra heater time, not egg temperature. Candling dips recover within the allowed window. The reference passes because every clause has a mechanism. Nothing in it is exotic or expensive. Its virtue is completeness, stated plainly.
+
+Variant two uses one threshold at thirty seven point five degrees. It has no hysteresis band and no minimum cycle time. Ordinary days look fine in a short demonstration. Ripple around the threshold exposes the flaw immediately. Temperature crosses the line, falls back, and crosses again. The invented ledger records forty extra starts in one day. Each start wears the relay and pulses the heater. Two warm pulses push the centre above the band. The variant fails clauses one and four together. A single comparison cannot express warmth as a process. It treats every ripple as a change of mind.
+
+Variant three keeps hysteresis but removes the cycle timing. Heating still starts and stops at separate thresholds. Ripple inside the band no longer switches the heater. That repair removes the chattering seen in variant two. Recovery after candling still overshoots badly, however. The heater runs hard while the probe lags behind. Air near the eggs passes thirty eight point five degrees. Two invented candling days break the cooking clause. The failure is now about speed, not level. A cold reading cannot distinguish recovery from steady cold. Timed restraint can, within stated limits.
+
+Variant four keeps cycle timing but removes hysteresis. Both directions share a thirty seven point five threshold. Minimum rests protect the relay from rapid starts. A cold night then exposes a different weakness. The heater rests while temperature slides below the band. It starts late, heats long, and overshoots upward. Eggs swing between chilling and cooking edges all night. Clause one fails because the band is rarely held. The timer cannot tell ripple from real cooling. Only separate thresholds give small ripples a different meaning. State plus band, not patience alone, solves the problem.
+
+Variant five places the probe beside the heater. Thresholds, timers, and fault logic are all sound. The probe therefore reports comfort while eggs cool. Heating stops early on every single cycle. Corner eggs sit below thirty six point five degrees. Four invented days break the chilling clause quietly. The display looks perfect throughout the failure. Placement defeats correct code without changing a line. Probe position belongs inside the specification. It should sit at egg height, away from the heater. A second probe at the corner would expose the lie. One honest reading beats two comfortable ones.
+
+Variant six inverts the comparison by mistake. It heats when temperature rises above the band. It rests when temperature falls below the band. The error is obvious in the ledger and embarrassing in code. Yet inverted conditions are a classic beginner fault. Every cold night switches the heater off. Every warm afternoon switches it fully on. The variant passes no clause at all. Its inclusion is pedagogical, not cruel. A one-line test with warm water would catch it. Testing at both boundaries would catch it faster. Untested code should never meet a living clutch.
+
+Variant seven has sound thresholds, timers, and probe placement. It lacks any check for a stuck probe reading. Temperature behaviour is perfect across ordinary invented days. The failure appears when the probe freezes at one value. The display holds thirty seven point five for hours. Meanwhile the real box cools through a cold night. Clause three fails while the log looks flawless. This is the clearest lesson in the whole audit. A box can look punctual and still be unsafe. The never chills clause needs its own plausibility rule. Display evidence cannot substitute for physical evidence.
+
+Variant eight checks the probe only at switch-on. A probe slipping later still misleads the program. Two of three slipped-probe days therefore fail. The repair seems small but changes the logic. Plausibility must be monitored during the whole hatch. It must also alarm within a stated time. Assessment research supports this attention to process evidence \cite{ref20}. Final temperature alone does not describe what happened en route. A warm box at dawn can hide a cold night. Logs should record excursions, alarms, and recoveries. Keepers need the story, not only the ending.
+
+Variant nine passes with a different balance of choices. It heats below thirty seven point two degrees. It rests above thirty seven point eight degrees. Its independent cutout opens at thirty nine degrees. Its failure position is off, with a battery alarm. The alarm matters because fail off can chill eggs. A stated risk with a warning beats a hidden risk. Reviews of computational thinking teaching favour such explicit trade-offs \cite{ref21}. Learners must argue which failure they prefer and why. There is no value-free default position. The specification should force that argument into the open.
+
+Variant ten trusts memory after power cuts. It records intended state before commanding the heater. Outages during heating leave intention and box disagreeing. On restart it resumes silently without any alarm. Three invented nights end with eggs below the band. The keeper learns nothing until candling day arrives. One outage ends with a long recovery overshoot. A warm spike then breaks the cooking clause. Recovery logic must sense temperature before acting. Stored intention is a plan, not a measurement. That distinction generalises far beyond incubators.
+
+Variant eleven carries a calibration offset of zero point eight degrees. Its probe reads warmer than the air around it. Every control rule in its program is correctly written. The program therefore heats too little every day. Egg height temperature sits below the stated band. Six invented days break the chilling clause. No alarm fires, because nothing looks abnormal internally. Calibration belongs inside the specification and the claim. A reference thermometer check should precede every hatch. Demystifying computational thinking includes such world modelling \cite{ref22}. The program models the probe view, not the whole box.
+
+Variant twelve passes with modest hardware and careful wording. It uses the reference thresholds and cycle timing. It adds a weekly probe and fan check reminder. Slipped-probe days then alarm within the allowed window. Its public claim names the band and probe placement. It promises no heating on an implausible reading. It states the failure position and battery alarm. Curriculum research shows teachers need such concrete exemplars \cite{ref23}. Abstract advice about robustness rarely changes classroom practice. A worked audit with ledgers can change it. Learners see each clause earn its mechanism.
+
+Several limits bound these findings honestly. The room, eggs, and variants are invented teaching constructions. Real bands vary with species, altitude, and box design. Real embryos differ in age, size, and position. Humidity, turning, and ventilation are excluded here. Heater power and air mixing need physical measurement. Probe accuracy and ageing need their own audit. The pass count must never be quoted as field evidence. What transfers is the method, not the percentages. Bounded reporting keeps that distinction visible to readers.
+
+The discussion also reframes what good beginner code looks like. Scratch-style blocks can express states, timers, and guards clearly \cite{ref24}. A learner can simulate warmth with a slider for temperature. Cold nights, candling, and stuck probes become test buttons. The simulation makes latent conditions safe to explore. Early childhood coding research supports playful but serious modelling \cite{ref25}. Older learners can then move to text code and real probes. The sequence matters for confidence and for welfare. Simulate first, heat later, and only with supervision. Physical computing should earn trust before it warms eggs.
+
+A final implication concerns how claims should be written. Holds hatching temperature should name the band in degrees. Never cooks should state the excursion limit and minutes. Never chills should do the same below the band. Works all season should name rooms actually tested. Maintenance free should list probe and fan duties. Each bounded sentence invites a checkable test. Each unbounded sentence invites disappointment or harm. The audit framework turns marketing grammar into engineering grammar. That translation is the main theoretical contribution here. It applies to brooders, aquariums, greenhouses, and freezers. Any program that heats living things needs the same discipline.
+
+The sensitivity checks strengthen that reading of the evidence. Moving thresholds by zero point two degrees changed no passing verdict. Halving cycle times brought back relay chattering. Doubling rests broke the cold night recovery. The design therefore sits in a stable middle region. It is neither knife-edge tuning nor arbitrary choice. Keepers in warmer or colder rooms can retune thresholds. They should keep hysteresis, timing, and guards intact. Those mechanisms carry the argument across locations. Local numbers may change while the structure survives. That separation between structure and tuning is teachable. It mirrors good practice in larger control systems \cite{ref4}.
+
+The repair comparison confirms the diagnosis from the ledgers. Adding hysteresis alone rescued the chattering variant. Adding cycle timing alone rescued the overshoot variant. Adding a fault guard alone rescued the stuck-probe variant. Each single repair removed exactly its predicted failure. No repair created a new failure elsewhere in the ledgers. That clean pattern supports the clause structure itself. Causes were separable because the specification was separable. Assessment of learning benefits from the same separability \cite{ref20}. A learner can be credited for each mechanism understood. A keeper can be charged only for the part needed.
+
+\section{Conclusion}
+The egg incubator claim fails as written because warmth is underspecified. Display temperature, probe temperature, and egg temperature give different boxes. The audit objective was to separate those meanings with evidence. Under the strict specification, three of twelve variants pass. The passing variants share hysteresis, cycle timing, and fault guards. They also state a failure position before power fails. Those features, together, make the never cooks or chills claim checkable. No single feature carries the promise alone. Thresholds without timing chatter the relay and overshoot. Timing without hysteresis swings eggs between the edges. Calm displays without plausibility checks can hide cold nights.
+
+The method joined a declared specification to invented thermal days. Thirty days tested ordinary rooms and troubled nights. Cold windows, candling, outages, and slipped probes all appeared. Separate ledgers kept band, cooking, chilling, and faults distinct. Results showed chattering, overshoot, silent chilling, and calibration drift. They also showed recovery failures when memory replaced measurement. Probe placement defeated otherwise correct code in one variant. Each failure named a repair that a learner could implement. That traceability is why the framework suits teaching. It turns disappointment into a specific next step.
+
+Therefore the bounded claim should replace the slogan on the box. A responsible claim names the band at egg height. It names cooking and chilling limits with allowed minutes. It promises no heating on an implausible probe reading. It states probe placement, calibration checks, and fan duties. It declares whether failure leaves the heater off. Such wording lets keepers test what they bought. It lets teachers assess what learners actually modelled. It lets programmers defend exactly what their code does. Honesty here is a design feature, not a disclaimer.
+
+The contribution extends beyond one box and one clutch. Any sensor program that heats living things needs this audit. Brooders, aquariums, greenhouses, and freezers share the same risks. Each needs thresholds, hysteresis, timing, guards, and failure position. Each needs ledgers that refuse to hide safety inside averages. Each needs invented bad days before real bad days arrive. Simulation should precede heating whenever animals are near. The novel framework offered here makes that sequence concrete. It also keeps invented numbers declared as teaching constructions. Readers can rerun, challenge, and adapt every count.
+
+In conclusion, warmth is not a number and never is not evidence. A probe reports its own temperature, while judgement requires placement and duration. Hysteresis steadies that judgement against ripple and noise. Cycle timing separates recovery from reckless overshoot. Fault guards protect eggs when readings stop making sense. Independent cutouts bound the damage when code itself fails. Together these mechanisms earn a bounded, testable promise. The box may then hold hatching temperature in a stated sense. It may refuse to cook or chill within stated limits. That qualified sentence is weaker as advertising and stronger as science.
+
+A keeper reading the bounded claim gains practical duties too. Check the probe position before every single hatch. Compare the display against a reference thermometer monthly. Test the alarm and cutout before setting eggs. Watch one full cold night early in incubation. Record excursions and recoveries in a simple notebook. Those five habits keep the audited promise alive. Without them, even the reference design will drift. Dust, feathers, and ageing probes are patient opponents. The audit framework expects that drift and plans for it. Maintenance is part of the algorithm in the real kitchen. A notebook, a reference thermometer, and honest wording cost almost nothing. Together they turn a slogan into a promise worth trusting.
+
+\begin{table}[htbp]\centering\caption{Five evidence ledgers for an egg incubator temperature claim. Source: Protocol specified in this article.}\begin{tabular}{lll}\toprule Ledger & Evidence required & Refusal trigger \\ 1 Band & Egg height temperature inside 37.2 to 37.8 degrees & Display calm while corner eggs cool \\ 2 Cooking & Never above 38.5 degrees for over 10 minutes & Recovery overshoot after candling \\ 3 Chilling & Never below 36.5 degrees for over 30 minutes & Cold night or slipped probe chills eggs \\ 4 Cycling & At most 6 heater starts per hour & Ripple chatters the relay repeatedly \\ 5 Failure & Fault detection, cutout and stated failure position & Stuck probe reading trusted for hours \\ \bottomrule\end{tabular}\end{table}
+\begin{table}[htbp]\centering\caption{Twelve declared incubator variants audited against the strict specification. Source: Invented variants specified in this article.}\begin{tabular}{llll}\toprule Variant & Design choice & First broken clause & Verdict \\ 1 Reference & Hysteresis, timing, guard, fail off alarm & None & Pass \\ 2 One threshold & 37.5 degrees both ways, no timing & Band and cycling & Fail \\ 3 No timing & Hysteresis only & Cooking & Fail \\ 4 No hysteresis & Timing only, 37.5 degrees both ways & Band & Fail \\ 5 Probe by heater & Sensor reports heater warmth & Chilling & Fail \\ 6 Inverted test & Heats when warm, rests when cold & All clauses & Fail \\ 7 No fault guard & Perfect control, stuck probe trusted & Chilling & Fail \\ 8 Early guard & Probe checked only at switch-on & Chilling & Fail \\ 9 Cutout design & Wider band, independent cutout, alarm & None & Pass \\ 10 Memory trust & Restart resumes silently after outage & Failure and chilling & Fail \\ 11 Calibration offset & Probe reads 0.8 degrees too warm & Chilling & Fail \\ 12 Bounded claim & Reference logic plus weekly checks & None & Pass \\ \bottomrule\end{tabular}\end{table}
+\begin{table}[htbp]\centering\caption{Bounded reporting template replacing one unbounded incubator slogan. Source: Reporting template specified in this article.}\begin{tabular}{lll}\toprule Public claim & Bounded wording & Evidence to show \\ Holds hatching temperature & Holds 37.2 to 37.8 degrees at egg height & Temperature log at egg height \\ Never cooks eggs & Never above 38.5 degrees for over 10 minutes & Excursion log with minutes \\ Never chills eggs & Never below 36.5 degrees for over 30 minutes & Cold night test record \\ Works all season & Tested across stated rooms and weather & Seasonal test record \\ Maintenance free & Check probe weekly, calibrate monthly & Keeper duty list \\ \bottomrule\end{tabular}\end{table}
+\begin{equation}37.7-37.3=0.4\end{equation}
+\begin{equation}38.5-37.5=1.0\end{equation}
+\begin{equation}37.5-36.5=1.0\end{equation}
+\begin{equation}\frac{3}{12}=0.25\end{equation}
+\begin{equation}\frac{9}{12}=0.75\end{equation}
+\begin{equation}21\times24=504\end{equation}
+\begin{equation}18+4+3+2+3=30\end{equation}
+\begin{equation}\frac{60}{5}=12\end{equation}
+\begin{equation}40-25=15\end{equation}
+\begin{equation}\frac{6}{30}=0.20\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, animals or personal data were involved in this article; the incubator, eggs, keeper, rooms and program variants are invented and declared, and name no real animal, keeper, school or product.
+\paragraph{Funding} No external funding was received for this article.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All sources used are cited in the reference list and are publicly available; the numerical audit ledger is invented, declared and fully stated in the text.
+\paragraph{Author Contributions} The author conceived, wrote and revised the article.
+\paragraph{License} This article is published under a CC BY 4.0 licence.
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Wing, J. M. (2006). Computational Thinking. \textit{Communications of the ACM, ACM}. \href{https://doi.org/10.1145/1118178.1118215}{https://doi.org/10.1145/1118178.1118215}
+\bibitem{ref2} Leveson, N. G. (2011). Engineering a Safer World: Systems Thinking Applied to Safety. \textit{MIT Press}. \url{https://mitpress.mit.edu/}
+\bibitem{ref3} Harel, D. (1987). Statecharts: A Visual Formalism for Complex Systems. \textit{Science of Computer Programming, Elsevier}. \href{https://doi.org/10.1016/0167-6423(87)90035-9}{https://doi.org/10.1016/0167-6423(87)90035-9}
+\bibitem{ref4} Lee, E. A.; Seshia, S. A. (2017). Introduction to Embedded Systems: A Cyber-Physical Systems Approach. \textit{MIT Press}. \url{https://mitpress.mit.edu/}
+\bibitem{ref5} Marwedel, P. (2018). Embedded System Design: Embedded Systems Foundations of Cyber-Physical Systems, and the Internet of Things. \textit{Springer}. \url{https://link.springer.com/}
+\bibitem{ref6} Saltzer, J. H.; Kaashoek, M. F. (2009). Principles of Computer System Design: An Introduction. \textit{Morgan Kaufmann, Elsevier}. \url{https://www.sciencedirect.com/}
+\bibitem{ref7} Norman, D. A. (2013). The Design of Everyday Things. \textit{Basic Books}. \url{https://www.basicbooks.com/}
+\bibitem{ref8} Reason, J. (1990). Human Error. \textit{Cambridge University Press}. \url{https://www.cambridge.org/}
+\bibitem{ref9} Papert, S. (1980). Mindstorms: Children, Computers, and Powerful Ideas. \textit{Basic Books}. \url{https://www.basicbooks.com/}
+\bibitem{ref10} Brennan, K.; Resnick, M. (2012). New Frameworks for Studying and Assessing the Development of Computational Thinking. \textit{Proceedings of the 2012 Annual Meeting of the American Educational Research Association}. \url{https://www.aera.net/}
+\bibitem{ref11} Grover, S.; Pea, R. (2013). Computational Thinking in K-12: A Review of the State of the Field. \textit{Educational Researcher, SAGE Journals}. \href{https://doi.org/10.3102/0034654312461935}{https://doi.org/10.3102/0034654312461935}
+\bibitem{ref12} Sorva, J. (2013). Notional Machines and Introductory Programming Education. \textit{ACM Transactions on Computing Education, ACM}. \url{https://dl.acm.org/}
+\bibitem{ref13} Robins, A.; Rountree, J.; Rountree, N. (2003). Learning and Teaching Programming: A Review and Discussion. \textit{Computer Science Education, Taylor and Francis}. \url{https://www.tandfonline.com/}
+\bibitem{ref14} Dijkstra, E. W. (1968). Go To Statement Considered Harmful. \textit{Communications of the ACM, ACM}. \href{https://doi.org/10.1145/362929.362947}{https://doi.org/10.1145/362929.362947}
+\bibitem{ref15} Lamport, L. (1978). Time, Clocks, and the Ordering of Events in a Distributed System. \textit{Communications of the ACM, ACM}. \href{https://doi.org/10.1145/359545.359563}{https://doi.org/10.1145/359545.359563}
+\bibitem{ref16} Myers, G. J.; Sandler, C.; Badgett, T. (2011). The Art of Software Testing. \textit{Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref17} Sedra, A. S.; Smith, K. C. (2020). Microelectronic Circuits. \textit{Oxford University Press}. \url{https://global.oup.com/}
+\bibitem{ref18} Appleby, M. C.; Mench, J. A.; Hughes, B. O. (2004). Poultry Behaviour and Welfare. \textit{CABI Publishing}. \url{https://www.cabi.org/}
+\bibitem{ref19} Dawkins, M. S. (2017). Animal Welfare with and without Consciousness. \textit{Journal of Zoology, Wiley}. \url{https://www.wiley.com/}
+\bibitem{ref20} Tang, X.; Yin, Y.; Lin, Q.; Hadad, R.; Zhai, X. (2020). Assessing Computational Thinking: A Systematic Review of Empirical Studies. \textit{Computers and Education, Elsevier}. \href{https://doi.org/10.1016/j.compedu.2019.103798}{https://doi.org/10.1016/j.compedu.2019.103798}
+\bibitem{ref21} Hsu, T.-C.; Chang, S.-C.; Hung, Y.-T. (2018). How to Learn and How to Teach Computational Thinking: Suggestions Based on a Review of the Literature. \textit{Computers and Education, Elsevier}. \href{https://doi.org/10.1016/j.compedu.2018.04.004}{https://doi.org/10.1016/j.compedu.2018.04.004}
+\bibitem{ref22} Shute, V. J.; Sun, C.; Asbell-Clarke, J. (2017). Demystifying Computational Thinking. \textit{Educational Research Review, Elsevier}. \url{https://www.sciencedirect.com/}
+\bibitem{ref23} Sentance, S.; Csizmadia, A. (2017). Computing in the Curriculum: Challenges and Strategies from a Teacher Perspective. \textit{Education and Information Technologies, Springer}. \url{https://link.springer.com/}
+\bibitem{ref24} Resnick, M.; Maloney, J.; Monroy-Hernandez, A.; Rusk, N.; Eastmond, E.; Brennan, K.; Millner, A.; Rosenbaum, E.; Silver, J.; Silverman, B.; Kafai, Y. (2009). Scratch: Programming for All. \textit{Communications of the ACM, ACM}. \href{https://doi.org/10.1145/1592761.1592779}{https://doi.org/10.1145/1592761.1592779}
+\bibitem{ref25} Bers, M. U. (2018). Coding as a Playground: Programming and Computational Thinking in the Early Childhood Classroom. \textit{Routledge, Taylor and Francis}. \url{https://www.tandfonline.com/}
+\end{thebibliography}
+\end{document}
