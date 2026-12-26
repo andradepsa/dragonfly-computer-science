@@ -1,0 +1,331 @@
+{
+  "slug": "temperature-sensor-fan-hysteresis-sampling-stuck-reading-audit",
+  "title": "The Temperature Sensor and the Fan: Auditing Hysteresis, Sampling and Stuck Readings",
+  "abstract": "A temperature sensor that starts a classroom fan looks like one simple conditional. The objective of this article is to audit that program as a controller with a contract, rather than admire its single comparison. The method declares six evidence ledgers before judging twelve invented variants: sensing, decision, actuation, timing, fallback and evidence. Timing claims are anchored to declared rates, including a 1.5-degree hysteresis band between 28.0 and 26.5 degrees, five-second sampling and a 60-watt fan. The result is that three variants pass every ledger while nine fail for distinct reasons. Failures include single-threshold chattering, unfiltered spikes, ten-minute sampling delay, missing minimum times, implausible readings accepted silently and a stuck sensor nobody notices. Evidence shows that a correct demonstration on one afternoon cannot prove bounded delay, safe fallback or inspectable behaviour. The conclusion is therefore that trust in a sensor program must be earned clause by clause. A declared contract, with hysteresis wider than the noise and traces open to inspection, turns a school conditional into a small controller that others can check, dispute and improve.",
+  "discipline": "Computer Science",
+  "bncc": "EM13MAT405",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "language": "en",
+  "article_type": "theoretical",
+  "published_at": "2026-12-26T15:10:43Z",
+  "keywords": [
+    "temperature sensor fan control audit",
+    "hysteresis band chattering relay",
+    "sampling period median filter debounce",
+    "stuck sensor fallback alarm",
+    "minimum on-time short cycling",
+    "sensor program contract evidence trace"
+  ],
+  "classification": [
+    "Sensor Controller Contract Audit",
+    "Hysteresis and On-Off Control",
+    "Sampling Filtering and Delay",
+    "Fallback and Stuck Sensors",
+    "Actuator Timing Protection",
+    "Programming Education"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A temperature sensor on a classroom wall seems to promise a simple program. Read the temperature, compare it with a number, and switch the fan on or off. Many first programming lessons stop exactly there, with one conditional and one visible effect [1][2]. The scene is attractive because the computer appears to touch the physical world directly. Yet the simplicity hides a decision sequence that runs for hours, not once. It samples, filters, remembers, waits, acts and sometimes fails. This article audits that sequence as a contract, instead of admiring the single comparison.\n\nThe catalogue variant behind this study is a sensor that sends a reading while a program decides whether to start a fan. That small scene belongs to programming language teaching, where conditionals, repetition and variables meet a real device. Computational thinking includes stating what a system must guarantee before praising what it usually does [1][3]. A fan that starts on a warm afternoon has demonstrated one happy path. It has not demonstrated that it will stop, restart, ignore noise or survive a broken sensor. Those behaviours decide whether the program is trustworthy in a room full of people.\n\nConsider the naive rule first: if the reading is above 28 degrees, turn the fan on, otherwise turn it off. Real sensors do not report a perfectly still number. A common digital sensor may carry an accuracy of half a degree and short noise of a few tenths. When the room sits near 28 degrees, successive readings can cross the line again and again. The relay then clicks every few seconds, the motor starts and stops, and nobody in the room feels better served. Control engineering has named this family of problems for decades, because feedback acts on measurements that are imperfect and delayed [4][5].\n\nA second difficulty is memory. A good controller does not treat each reading as a newborn fact. It remembers whether the fan is already running, when it last changed state, and whether recent readings agree. State machines make that memory explicit, with named states and guarded transitions [6]. Without memory, the program cannot express rules such as stay on for at least two minutes. It also cannot distinguish a genuine warm room from one lucky spike caused by sunlight on the sensor housing. The difference between a conditional and a controller is largely this disciplined memory.\n\nA third difficulty is failure. Sensors freeze at one value, disconnect and report impossible numbers, or drift as dust and sunlight change their surroundings. Safety engineering insists that failure behaviour be designed before the accident, not improvised after it [7]. For a classroom fan the stakes are modest, but the reasoning is the same as in larger systems. Should a broken sensor leave the fan off, force it on, or raise an alarm and hand control back to a person? Each answer is defensible in some setting. What is not defensible is having no answer at all.\n\nThis article therefore asks a precise question. Which clauses must a temperature fan program satisfy before its behaviour deserves trust, and which plausible variants break those clauses? The method declares six evidence ledgers before judging twelve invented controller variants. The ledgers cover sensing, decision, actuation, timing, fallback and evidence. Each variant is a small design choice that a student or hobbyist might honestly make. Some choices pass every ledger. Others fail in instructive ways that a single demonstration would never reveal.\n\nThe numbers used here are declared, not measured from a real classroom. The fan starts at 28.0 degrees and stops at 26.5 degrees in the reference design. Readings arrive every five seconds, and the room warms or cools at stated rates. Declaring the scene makes every verdict checkable by another reader with pencil and patience. That checkability matters for teaching, because students can dispute a clause and rerun the arithmetic themselves [8][9]. A hidden demonstration on one afternoon cannot offer the same discipline.\n\nThree ideas organise the argument. First, a threshold without hysteresis invites chattering, because noise alone can cross a single line repeatedly. Second, filtering and timing rules protect the actuator, but each protection adds delay that must be bounded and admitted. Third, fallback and evidence clauses decide what happens when the world stops cooperating. Together they turn a school conditional into a small specification. Design by contract gives that specification a language of promises, obligations and inspectable violations [10].\n\nThe contribution is deliberately modest and reusable. It offers a ledger template for auditing any sensor program that a class might build, from a greenhouse vent to a fish tank heater. It also shows how twelve near-identical programs can differ sharply once failure and timing enter the judgement. Readers who only want the verdict can consult the tables. Readers who teach can reuse the variants as exercises, asking students to predict each failure before revealing it [2][8]. Either way, the fan keeps turning only when the contract says it may."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Feedback control begins with a loop: measure, compare, act, and measure again. The comparison needs a reference, and the action changes the very quantity being measured [4]. In this article the reference is a comfort band rather than a single point. The fan is a coarse actuator, because it is either fully on or fully off. Such on-off control is old, cheap and effective, but it guarantees oscillation around the switching region [5][11]. The design question is not how to abolish that oscillation. The question is how to bound its period, its amplitude and its cost.\n\nHysteresis is the classical answer for on-off controllers. The switch-on threshold sits above the switch-off threshold, so the state depends on history as well as on the present reading [4][11]. With starting at 28.0 degrees and stopping at 26.5 degrees, the band is 1.5 degrees wide. Noise of a few tenths cannot cross both edges in quick succession. The room must genuinely warm or cool across the whole band before the next change. That single design choice converts frantic clicking into slow, legible cycles. It also makes the program a state machine rather than a pure function of one reading [6].\n\nMeasurement quality sets limits that no clever code can repeal. Accuracy describes how far a reading may sit from the true temperature, while resolution describes the smallest step the device reports. A sensor accurate to half a degree cannot support promises finer than that half degree. Filtering can suppress rapid noise, for example by taking the median of five readings. It cannot remove a steady bias caused by sunlight heating the housing. Control texts separate these error kinds precisely because each demands a different remedy [5][11]. Placement, shielding and calibration belong to the contract alongside the code.\n\nSampling adds a second limit. The program sees the room only at discrete moments, every five seconds in the reference design. Between samples the world continues without permission. Fast sampling catches changes sooner but also invites noise into the decision. Slow sampling calms the decision but delays every response. Computing systems face the same trade-off whenever software closes a loop around hardware [12]. The honest approach is to state the period, state the delay it creates, and check that the delay is harmless for the process being controlled.\n\nTiming rules protect the actuator from the decision logic. A minimum on-time and a minimum off-time prevent short cycling, which wears relays and motors. Debounce rules require several consecutive readings beyond a threshold before acting. Each rule is a small promise about time, and temporal logic exists to state such promises without ambiguity [13]. Always, eventually and until are not decorations in this setting. They are the difference between the fan will stop and the fan will stop within ten minutes of the room cooling.\n\nContracts give the whole design a checkable shape. A precondition says what the program may assume about its inputs. A postcondition says what it guarantees about its outputs. An invariant says what must remain true throughout the run [10][14]. For the fan, an invariant might forbid two state changes inside two minutes. A precondition might require readings between minus ten and fifty degrees. When a reading breaks the precondition, the program owes a declared fallback rather than silent nonsense. Hoare's axiomatic basis and Meyer's contracts both treat such obligations as part of the program, not commentary about it [10][14].\n\nVerification tools can explore these promises systematically. Model checking enumerates reachable states and searches for a path that violates a stated property [6]. A classroom program is small enough for pencil enumeration, but the habit scales. The twelve variants in this article play the role of counterexamples made visible. Each failing variant is a concrete trace that breaks one clause. Each passing variant survives the same ledgers, which is weaker than proof but stronger than a demonstration. Safety thinking adds the final lens: when components fail, the system should move toward a state whose risks are understood and accepted [7].\n\nTeaching research explains why this scene deserves such care. Students often imagine the computer executing exactly the story they intended, a mental model called the notional machine [2]. Sensor projects expose the gap between that story and a noisy, delayed, failing world. Structured prediction before running code helps students notice the gap themselves [8]. Computational thinking, in Wing's framing, includes reformulating a problem so that a machine can act on it reliably [1]. Reviews of the field likewise stress decomposition, abstraction and evaluation of solutions, not coding alone [3][9]. The fan audit is therefore both a control exercise and a lesson in what a program promises.\n\nTwo further concepts sharpen the audit. The first is dead time, the interval between a physical change and its first visible effect on the measurement. A fan cools the air near the ceiling long before the wall sensor notices. Dead time tempts controllers to overreact, because the correction seems to have failed [4][5]. Minimum on-times and patient thresholds are partly defences against this temptation. The second concept is quantisation. The sensor reports tenths of a degree, so the true temperature moves smoothly while the reading jumps in steps. Near a threshold, quantisation and noise together decide which step appears. Hysteresis absorbs both effects by demanding travel across a band, not a single step [11].\n\nStatecharts and state machines also clarify what memory means in code. A variable holding the current fan state is not bookkeeping; it is part of the decision itself [6]. The same reading of 27.2 degrees commands opposite actions depending on whether the fan is running. Students who miss this point write programs that flicker. Students who grasp it have met history-dependent behaviour, which appears again in games, interfaces and protocols. The fan is thus a gentle first encounter with state as a first-class idea [2][8]."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is an audit, not an experiment on a real classroom. Every quantity is declared in advance, so another reader can reproduce each verdict without special equipment. The room is invented, the sensor is invented, and the twelve controller variants are invented. What is not invented is the arithmetic that connects them. This discipline follows the contract tradition: state the obligations first, then judge behaviour against them [10][14]. A variant passes only if it satisfies all six ledgers under the declared scene.\n\nThe declared scene is as follows. The sensor reports every five seconds with a resolution of one tenth of a degree. Its accuracy is plus or minus half a degree, and short noise moves individual readings by up to three tenths. Without the fan, the room warms at 0.08 degrees per minute on the reference afternoon. With the fan running, the room cools at 0.15 degrees per minute. The fan draws 60 watts while running. These rates are plausible for a small room and, more importantly, they are fixed before any verdict is given [4][5].\n\nThe reference controller uses two thresholds. It starts the fan when the filtered temperature reaches 28.0 degrees. It stops the fan when the filtered temperature falls to 26.5 degrees. The hysteresis band is therefore 1.5 degrees. Filtering takes the median of the last five readings, which spans twenty seconds of sampling. A minimum on-time and a minimum off-time of two minutes each guard the relay. Three consecutive filtered readings beyond a threshold are required before any change, adding a short debounce [11][12].\n\nSix ledgers organise the evidence. The sensing ledger asks whether readings are plausible, fresh and protected against spikes. The decision ledger asks whether thresholds, hysteresis and memory are explicit. The actuation ledger asks whether the fan command matches the decided state and respects minimum times. The timing ledger asks whether response delay and cycle period are bounded and admitted. The fallback ledger asks what happens under a stuck, disconnected or drifting sensor. The evidence ledger asks whether a trace exists that lets another person inspect every decision [6][7].\n\nEach ledger carries a refusal trigger, stated before the variants are examined. Sensing refuses a controller that accepts minus forty degrees as a classroom reading. Decision refuses a single threshold with no memory. Actuation refuses state changes closer than the declared minimum times. Timing refuses unbounded delay between a genuine crossing and the response. Fallback refuses silence when the sensor stops reporting. Evidence refuses correct behaviour with no inspectable record. A single refusal fails the variant, however charming its demonstration may look [10][13].\n\nThe twelve variants differ by one design choice each, as far as that is possible. Three variants implement the reference contract with small variations in filtering and fallback. Nine variants remove or weaken exactly one protection. This one-change discipline mirrors counterexample reasoning in model checking, where a single trace exposes the broken property [6]. It also serves teaching, because students can attribute each failure to one missing clause. Variants that fail for three reasons at once would teach only that everything matters, which nobody can act on.\n\nArithmetic checks accompany every verdict. Cycle times come from dividing the hysteresis band by the warming and cooling rates. Relay wear estimates come from counting state changes per day under noise. Energy estimates come from the fan power and the duty cycle. Delay estimates come from the sampling period, the median window and the debounce count. Each calculation uses only declared numbers, so a reader who disputes a rate can substitute another and rerun the audit [4][12]. Sensitivity to the declared scene is discussed rather than hidden.\n\nTwo limits of the method deserve honesty. First, an audit of invented variants cannot prove that a real installation will behave well. Placement, wiring and maintenance live outside the program text. Second, passing six ledgers is not a formal proof of correctness. It is evidence that the known failure families were considered and bounded. Formal tools could strengthen the claim for a small state machine [13][6]. For a classroom artefact, a declared contract with inspectable traces is the proportionate standard [7][2].\n\nThe audit also refuses two common shortcuts. It does not average away failures, because one stuck sensor at noon matters more than a hundred calm mornings. It does not reward extra features, such as a phone application, that leave the core contract broken. Evaluation of a solution belongs inside computational thinking, alongside decomposition and abstraction [1][3][9]. With the ledgers fixed and the scene declared, the variants can now be judged one by one.\n\nWorked traces make the ledgers concrete before any variant is judged. Suppose the filtered temperature climbs through 27.8, 27.9 and 28.0 degrees on three consecutive samples. The debounce count reaches three, the minimum off-time has long expired, and the fan starts. The trace records the time, the filtered value and the reason for the change. Later the filtered value falls through 26.7, 26.6 and 26.5 degrees, and the fan stops by the symmetric rule. Between those events, readings inside the band change nothing, which is hysteresis doing its quiet work [4][6]. A reader can simulate the whole afternoon from the declared rates alone.\n\nFault traces receive the same treatment. If three consecutive readings fall outside the plausible range, the controller declares a sensor fault. It forces the fan on, lights the alarm and logs the offending values. If readings freeze at one value for thirty minutes, the stuck detector declares the same fault. Recovery requires ten consecutive plausible, varying readings before normal control resumes. These numbers are choices, stated so they can be disputed. An unstated recovery rule is how systems oscillate between fault and normal modes [7][12].\n\nThe procedure can be summarised as a repeatable protocol with five steps. First, declare the scene: rates, noise, sampling period and actuator power. Second, fix the criteria as ledgers with refusal triggers, before seeing any variant. Third, apply a selection rule that admits only variants differing by one design choice. Fourth, compare each variant against every ledger using the declared data, recording the first broken clause. Fifth, review the verdicts for sensitivity, asking which conclusions survive if a rate doubles. Inclusion and exclusion are explicit throughout: extra features are excluded from scoring, and failure traces are included even when they are rare. This analysis protocol is deliberately boring, because boring procedures are the ones other people can repeat."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "Start with the reference cycle, because every variant is judged against it. The room warms from 26.5 to 28.0 degrees at 0.08 degrees per minute. That rise takes about nineteen minutes with the fan off. The fan then cools the room across the same 1.5-degree band at 0.15 degrees per minute. That fall takes ten minutes with the fan on. One full cycle lasts roughly twenty-nine minutes, giving about fifty starts per day. The duty cycle is ten twenty-ninths, near thirty-four percent. Average power is therefore about twenty-one watts, or half a kilowatt-hour per day [4][5].\n\nThose numbers already discipline the design conversation. A teacher who expects the fan to run constantly has misunderstood on-off control. A student who promises a perfectly steady 27 degrees has promised what a two-state actuator cannot deliver [11]. The honest promise is a band, a period and a duty cycle. Once stated, each can be checked against comfort, noise and energy. This is the contract habit applied to a humble appliance [10]. It also gives the class a vocabulary beyond works and does not work.\n\nVariant one is the reference controller itself, with median filtering, hysteresis, minimum times, plausibility checks and a trace. It passes all six ledgers. Variant two replaces the median with a mean of five readings and keeps every other clause. It also passes, although a single spike moves its average more than it moves a median. Variant three adds a second sensor and votes between the two, alarming when they disagree by more than one degree. It passes as well, at the cost of extra hardware. Three passes with different costs show that the contract admits more than one honest implementation [6][12].\n\nVariant four removes hysteresis and keeps one threshold at 28 degrees. On the reference afternoon the room hovers near that line for long stretches. Noise of three tenths then crosses the line again and again. With samples every five seconds, the relay can change state several times per minute. Even one change every ten seconds means 8,640 changes per day, against about one hundred in the reference design. The decision ledger refuses this variant, and the actuation ledger agrees. Chattering is not a cosmetic flaw; it is the predictable consequence of asking noise to make decisions [4][11].\n\nVariant five keeps hysteresis but removes filtering, acting on each raw reading. A sunbeam striking the housing can push one reading up by two degrees for a few seconds. The fan starts on a cool morning, then stops when the reading falls back. Minimum times prevent rapid cycling, so the failure is gentler than variant four. Still, the sensing ledger refuses a controller that one spike can command. The median of five exists precisely to demand agreement across time [12]. A single reading is an anecdote, not evidence.\n\nVariant six filters and uses hysteresis, but samples only every ten minutes to save energy. The sensor itself draws almost nothing, so the saving is imaginary. The cost is real: a genuine crossing can wait nearly ten minutes before the program notices. Worse, the median of five readings now spans forty minutes, so the filtered value describes the past. The timing ledger refuses unbounded and unadmitted delay. Sampling theory in computing systems makes the same point: the loop period is part of the controller, not an implementation detail [12][5].\n\nVariant seven removes the minimum on-time and off-time while keeping the other protections. Under calm conditions it behaves beautifully, which is exactly why demonstrations mislead. When a door opens and cool air washes the sensor, the fan stops, restarts and stops again inside a minute. Motors and relays pay for each start. The actuation ledger refuses state changes closer than the declared minima. Temporal promises such as no two changes within two minutes are precisely what temporal logic states cleanly [13].\n\nVariant eight accepts any number the sensor sends, with no plausibility range. When the cable loosens, the device reports minus forty degrees, a common error code. The program concludes that the room is freezing and keeps the fan off all afternoon. A disconnected sensor reporting a huge positive value would run the fan forever instead. Either way, the sensing ledger refuses a controller with no precondition on its inputs [10][14]. Declaring that classroom readings live between minus ten and fifty degrees costs one comparison. It converts a silent failure into a detected one.\n\nVariant nine checks the range but never notices a stuck sensor. The reading freezes at 27.4 degrees while the real room climbs past thirty. Because 27.4 sits inside the band, the fan never starts and no alarm sounds. Detection is easy once imagined: identical readings for thirty minutes, with zero variation, are not credible for a real room. The fallback ledger refuses silence under a frozen input. Safety engineering treats such undetected failures as design omissions, not bad luck [7].\n\nVariant ten detects faults but chooses a silent fallback, switching the fan off and saying nothing. On a mild day this looks safe. On the hottest day of term it abandons the room precisely when cooling matters, and nobody knows to intervene. The reference contract instead forces the fan on and raises a visible alarm, handing control back to the teacher. Another setting might choose differently; a greenhouse in frost might protect heaters first. What the ledger demands is a declared, visible choice, not a particular one [7][10].\n\nVariant eleven places the sensor in direct sunlight above a radiator and keeps perfect code. The housing reads two degrees above the room, so the fan starts when students feel 26 degrees and stops near 24.5. Energy is wasted and the room overcools, yet every software ledger passes. This variant is the audit's humility lesson. Measurement bias lives in the physical installation, and no filter removes a steady offset [5][11]. The sensing ledger therefore includes placement and a simple calibration check against a trusted thermometer. Code review alone cannot certify a control loop.\n\nVariant twelve behaves exactly like the reference but records nothing. No trace of readings, decisions or faults survives the afternoon. When a parent asks why the fan ran during the exam, nobody can answer. When the sensor drifts next term, nobody can compare behaviour. The evidence ledger refuses uninspectable correctness. Model checking and contract reasoning both depend on traces that others can examine [13][6]. A small log, rotated weekly, costs almost nothing and converts trust into inspection.\n\nStepping back, the nine failures cluster into three families. Decision failures ask noise or single readings to command the actuator. Timing failures hide delay or permit short cycling. Fallback failures stay silent when the sensor stops telling the truth. Each family maps to a ledger, and each ledger maps to a clause a student can write. That mapping is the teaching payload. Students predict the failure, name the clause, and repair the variant, which is structured evaluation rather than trial and error [2][8][9].\n\nSensitivity checks keep the conclusions honest. If the room warms twice as fast, the off period halves but the ordering of verdicts does not change. If sensor noise doubles to six tenths, the 1.5-degree band still prevents chattering, with less margin. If the band narrows to half a degree, noise alone can cross it and variant four's disease returns. The contract therefore states a relationship, not just numbers: the band must exceed the noise by a comfortable factor [4][11]. Readers with different rooms can rescale the numbers while keeping the clauses.\n\nEnergy and comfort complete the picture. The reference duty cycle near thirty-four percent costs about half a kilowatt-hour daily. Variant four's chattering does not even save energy, because motor starts draw extra current and cooling never settles. Variant eleven wastes roughly a third more energy by cooling two degrees too far. Comfort follows the band: students feel a slow swing between 26.5 and 28 degrees. Naming that swing in advance lets the class choose it deliberately. An unnamed swing feels like a broken machine [1][3].\n\nThe audit generalises beyond fans. A greenhouse vent, an aquarium heater and a school bell timer all sample, decide, act and fail. Each deserves thresholds with memory, bounded delay, declared fallback and an inspectable trace. The ledgers travel because they ask about obligations, not about appliances [10][7]. That portability is the deeper computational thinking lesson. Students who can audit a fan can interrogate a recommendation system or a delivery algorithm with the same habits [1][9].\n\nA closer look at variant two shows why filtering choice still matters inside a passing design. The mean of five readings reacts to a genuine step change within two or three samples. The median waits until three of five readings agree, so it is slower but calmer. Under the declared warming rate, that extra delay costs about a hundredth of a degree. Under a sudden door opening, the median ignores the cold wash that fools the mean. Neither filter is universally better; each trades delay against spike resistance [5][12]. The contract states the trade instead of pretending it away.\n\nVariant three's second sensor deserves the same scrutiny. Voting between two sensors detects disagreement, but it cannot say which sensor lies. The alarm therefore summons a person with a trusted thermometer, which is honest fallback design [7]. Placement still matters, because two sensors in the same sunbeam agree on the same wrong number. Redundancy without independence is decoration. This is a general systems lesson that students meet again in backups, reviews and cross-checks [6][9].\n\nThe energy arithmetic also rewards a second look. Fifty starts a day sounds like many until compared with variant four's thousands. Each start draws a brief surge and wears the relay contacts. The reference design spends its half kilowatt-hour on actual cooling. The chattering design spends part of its energy on starting, stopping and annoying the room. Efficiency claims for control software should therefore count transitions, not only steady power [12][4]. A program can waste energy while every individual command looks correct.\n\nComfort, finally, is a specification rather than a feeling to be discovered later. The band from 26.5 to 28 degrees was chosen before the audit, not fitted afterwards. A class could choose a narrower band and accept more starts, or a wider band and accept warmer afternoons. What it cannot honestly do is demand a narrow band, few starts and a noisy sensor at once. The three quantities constrain each other through the arithmetic shown earlier [11][10]. Naming the trade-off in advance is the difference between engineering and wishing."
+    },
+    {
+      "title": "Conclusion",
+      "text": "A temperature sensor and a fan look like the smallest possible program. This audit shows that the smallness is an illusion created by watching only the happy path. Once noise, delay, memory and failure enter the scene, the program owes a contract. Six ledgers state that contract: sensing, decision, actuation, timing, fallback and evidence. Twelve invented variants were judged against them under a fully declared scene. Three passed, and nine failed for distinct, nameable reasons [10][6].\n\nThe results carry three lessons. First, hysteresis is not a refinement but the difference between fifty starts a day and thousands. A band wider than the noise lets the room, not the sensor's jitter, make decisions [4][11]. Second, every protection costs delay, and the delay must be bounded and admitted. Filtering, debounce and minimum times protect the actuator only when their timing price is stated [13][12]. Third, fallback and evidence decide whether failure becomes information or silence. A stuck sensor that raises an alarm is a maintenance task; a stuck sensor that says nothing is a hot classroom [7].\n\nFor teaching, the variants are the real deliverable. Each failing variant isolates one missing clause, so students can predict, test and repair it. That cycle matches what research on programming education recommends: make the notional machine visible, then confront it with evidence [2][8]. It also matches computational thinking as evaluation, not merely construction [1][3][9]. A class that audits a fan contract has practised the same reasoning that larger systems demand.\n\nThe limits remain clear. Invented variants and declared rates cannot certify a real installation. Placement, calibration and maintenance live outside the code, as variant eleven demonstrated. Passing six ledgers is evidence of considered failure families, not formal proof. Stronger assurance would model-check the state machine against temporal properties [13][6]. For a classroom artefact, the proportionate standard is a stated contract with an inspectable trace.\n\nThe conclusion is therefore practical. Trust in a sensor program must be earned clause by clause, before the hot afternoon arrives. Write the thresholds with memory, bound the delay, declare the fallback, and keep the trace. A fan that obeys such a contract is no longer a demonstration trick. It is a small, honest controller that others can check, dispute and improve [5][10].\n\nSeen as a new framework for classroom sensor projects, the six ledgers extend contract reasoning from professional control engineering into school programming. The extension is original in setting rather than in mathematics: hysteresis, sampling and fallback are old ideas, but students rarely meet them as obligations attached to their own code. That meeting is the point. A student who has defended a fan contract has practised stating promises, hunting counterexamples and admitting delay, which are transferable habits for any system that senses and acts.\n\nFuture work could follow the same variants into a real classroom build. Students would predict each verdict, wire the sensor, log a week of traces and compare the log against the declared scene. Disagreements between trace and contract would then become the lesson, whether they expose placement bias, drift or an honest modelling error. The framework survives such contact precisely because it expects to be checked. A controller, a curriculum and a claim all earn trust the same way: clause by clause, in public, with the evidence left open on the table.\n\nNone of this requires expensive equipment or advanced mathematics. It requires the discipline to write the promise before the program, and to keep the trace after it. That discipline is teachable, checkable and worth teaching."
+    }
+  ],
+  "references": [
+    {
+      "authors": "Wing, J. M.",
+      "year": 2006,
+      "title": "Computational Thinking",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/1118178.1118215"
+    },
+    {
+      "authors": "Sorva, J.",
+      "year": 2013,
+      "title": "Notional Machines and Introductory Programming Education",
+      "source": "ACM Transactions on Computing Education, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/2483710.2483713"
+    },
+    {
+      "authors": "Grover, S.; Pea, R.",
+      "year": 2013,
+      "title": "Computational Thinking in K-12: A Review of the State of the Field",
+      "source": "Educational Researcher, SAGE Journals",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/",
+      "doi": "10.3102/0013189X12463051"
+    },
+    {
+      "authors": "Åström, K. J.; Murray, R. M.",
+      "year": 2008,
+      "title": "Feedback Systems: An Introduction for Scientists and Engineers",
+      "source": "Princeton University Press",
+      "url": "https://press.princeton.edu/",
+      "database": "princeton university press",
+      "source_site": "https://press.princeton.edu/"
+    },
+    {
+      "authors": "Franklin, G. F.; Powell, J. D.; Emami-Naeini, A.",
+      "year": 2015,
+      "title": "Feedback Control of Dynamic Systems",
+      "source": "Pearson",
+      "url": "https://www.pearson.com/",
+      "database": "pearson",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "Clarke, E. M.; Grumberg, O.; Peled, D. A.",
+      "year": 1999,
+      "title": "Model Checking",
+      "source": "MIT Press",
+      "url": "https://mitpress.mit.edu/",
+      "database": "mit press",
+      "source_site": "https://mitpress.mit.edu/"
+    },
+    {
+      "authors": "Leveson, N. G.",
+      "year": 2011,
+      "title": "Engineering a Safer World: Systems Thinking Applied to Safety",
+      "source": "MIT Press",
+      "url": "https://mitpress.mit.edu/",
+      "database": "mit press",
+      "source_site": "https://mitpress.mit.edu/"
+    },
+    {
+      "authors": "Sentance, S.; Waite, J.; Kallia, M.",
+      "year": 2019,
+      "title": "Teaching Computer Programming with PRIMM: A Sociocultural Perspective",
+      "source": "Computer Science Education, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/"
+    },
+    {
+      "authors": "Kallia, M.; van Borkulo, S. P.; Drijvers, P.; Barendsen, E.; Tolboom, J.",
+      "year": 2021,
+      "title": "Characterising Computational Thinking in Mathematics Education: A Literature-Informed Delphi Study",
+      "source": "Research in Mathematics Education, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/"
+    },
+    {
+      "authors": "Meyer, B.",
+      "year": 1992,
+      "title": "Applying Design by Contract",
+      "source": "IEEE Computer, IEEE",
+      "url": "https://ieeexplore.ieee.org/",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/",
+      "doi": "10.1109/32.161279"
+    },
+    {
+      "authors": "Ogata, K.",
+      "year": 2010,
+      "title": "Modern Control Engineering",
+      "source": "Prentice Hall, Pearson",
+      "url": "https://www.pearson.com/",
+      "database": "pearson",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "Hellerstein, J. L.; Diao, Y.; Parekh, S.; Tilbury, D. M.",
+      "year": 2004,
+      "title": "Feedback Control of Computing Systems",
+      "source": "Wiley",
+      "url": "https://www.wiley.com/",
+      "database": "wiley",
+      "source_site": "https://www.wiley.com/"
+    },
+    {
+      "authors": "Pnueli, A.",
+      "year": 1977,
+      "title": "The Temporal Logic of Programs",
+      "source": "Proceedings of the 18th Annual Symposium on Foundations of Computer Science, IEEE",
+      "url": "https://ieeexplore.ieee.org/",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/",
+      "doi": "10.1109/SFCS.1977.32"
+    },
+    {
+      "authors": "Hoare, C. A. R.",
+      "year": 1969,
+      "title": "An Axiomatic Basis for Computer Programming",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/363235.363259"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Six evidence ledgers for a temperature sensor fan controller.",
+      "source": "Protocol specified in this article.",
+      "rows": [
+        [
+          "Ledger",
+          "Evidence required",
+          "Refusal trigger"
+        ],
+        [
+          "1 Sensing",
+          "Plausible range, fresh readings, spike protection",
+          "Minus forty degrees accepted as a reading"
+        ],
+        [
+          "2 Decision",
+          "Two thresholds with explicit state memory",
+          "Single threshold crossed by noise"
+        ],
+        [
+          "3 Actuation",
+          "Minimum on-time and off-time respected",
+          "State changes seconds apart"
+        ],
+        [
+          "4 Timing",
+          "Sampling and filtering delay bounded and admitted",
+          "Ten-minute sampling with a forty-minute filter"
+        ],
+        [
+          "5 Fallback",
+          "Stuck or disconnected sensor raises a declared response",
+          "Frozen reading met with silence"
+        ],
+        [
+          "6 Evidence",
+          "Readings, decisions and faults traceable",
+          "Correct behaviour with no record"
+        ]
+      ]
+    },
+    {
+      "caption": "Twelve declared temperature fan controller variants audited against the strict contract.",
+      "source": "Variants declared in this article.",
+      "rows": [
+        [
+          "Variant",
+          "Design choice",
+          "First broken clause",
+          "Verdict"
+        ],
+        [
+          "1 Reference",
+          "Median filter, hysteresis, fallback, trace",
+          "None",
+          "Pass"
+        ],
+        [
+          "2 Mean filter",
+          "Mean of five readings, all clauses kept",
+          "None",
+          "Pass"
+        ],
+        [
+          "3 Two sensors",
+          "Voting pair with disagreement alarm",
+          "None",
+          "Pass"
+        ],
+        [
+          "4 Single threshold",
+          "One line at 28 degrees, no memory",
+          "Decision",
+          "Fail"
+        ],
+        [
+          "5 No filter",
+          "Raw readings command the fan",
+          "Sensing",
+          "Fail"
+        ],
+        [
+          "6 Slow sampling",
+          "One reading every ten minutes",
+          "Timing",
+          "Fail"
+        ],
+        [
+          "7 No minimum times",
+          "Relay may switch every few seconds",
+          "Actuation",
+          "Fail"
+        ],
+        [
+          "8 No plausibility range",
+          "Error codes accepted as temperatures",
+          "Sensing",
+          "Fail"
+        ],
+        [
+          "9 No stuck detection",
+          "Frozen reading never noticed",
+          "Fallback",
+          "Fail"
+        ],
+        [
+          "10 Silent fallback",
+          "Fault switches fan off, no alarm",
+          "Fallback",
+          "Fail"
+        ],
+        [
+          "11 Sensor in sunlight",
+          "Perfect code, biased placement",
+          "Sensing",
+          "Fail"
+        ],
+        [
+          "12 No trace",
+          "Correct timing, no records",
+          "Evidence",
+          "Fail"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "28.0-26.5=1.5",
+    "1.5/0.08\\approx18.8",
+    "1.5/0.15=10",
+    "18.8+10\\approx28.8",
+    "10/28.8\\approx0.35",
+    "60\\times0.35\\approx21",
+    "21\\times24/1000\\approx0.5",
+    "86400/10=8640"
+  ],
+  "declarations": {
+    "ai_use": "Artificial intelligence assistance was used in drafting and checking this article; the author reviewed the final text and takes responsibility for its content.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available; the classroom, sensor, rates and controller variants are invented, declared and fully stated in the text.",
+    "ethics": "No human participants, animals or personal data were involved in this article; the classroom, students, sensor and controller variants are invented and declared, and name no real school, family or product.",
+    "funding": "No external funding was received for this article.",
+    "license": "This article is published under a CC BY 4.0 licence."
+  }
+}
