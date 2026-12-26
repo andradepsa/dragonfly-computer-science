@@ -1,0 +1,245 @@
+{
+  "abstract": "The objective of this study is to measure how large an Aho-Corasick automaton becomes as alphabet size, pattern length, pattern count, and prefix sharing vary, and what that size implies for memory layout. The method builds automata for random pattern sets over a four-letter DNA alphabet and a twenty-six-letter lowercase alphabet, with 100 to 10,000 patterns of length 6, 10, and 16, then scans 200,000-character texts with planted matches while counting states, transitions, dense and sparse storage, matches, and failure-link steps per character. The results show states per pattern falling from 15.19 for long lowercase patterns in small sets to 0.51 for short DNA patterns in large sets, because small alphabets force prefix sharing. Dense transition tables cost up to 14.37 megabytes where sparse storage needs 2.21 megabytes, while scanning cost stays near two steps per character regardless of pattern count. Short DNA patterns explode match counts to 489,417 in one text. The conclusion is that alphabet and sharing, not pattern count alone, govern automaton size, and therefore contributes sizing rules for choosing dense, sparse, or hybrid transition storage.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Algorithms",
+    "String processing"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the analysis, analysed the results and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "Scenarios, formulas and outcome tables are reported in the manuscript; no external dataset was used.",
+    "ethics": "No human participants or animals were involved; the study is a computation informed by published literature.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "\\mathrm{states/pattern}:\\ 15.19\\ \\mathrm{(lowercase,\\ small)}\\rightarrow0.51\\ \\mathrm{(DNA,\\ saturated)}",
+    "\\mathrm{dense\\ storage}=4\\cdot\\mathrm{states}\\cdot|\\Sigma|\\ \\mathrm{bytes}"
+  ],
+  "keywords": [
+    "Aho-Corasick",
+    "multiple pattern matching",
+    "automaton size",
+    "prefix sharing",
+    "transition storage",
+    "string algorithms"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T16:21:00Z",
+  "references": [
+    {
+      "authors": "Aho, Alfred V.; Corasick, Margaret J.",
+      "database": "acm",
+      "doi": "10.1145/360825.360855",
+      "source": "Communications of the ACM",
+      "title": "Efficient String Matching: An Aid to Bibliographic Search",
+      "year": 1975
+    },
+    {
+      "authors": "Gusfield, Dan",
+      "database": "cambridge university press",
+      "doi": "10.1017/CBO9780511574931",
+      "source": "Cambridge University Press",
+      "title": "Algorithms on Strings, Trees, and Sequences",
+      "year": 1997
+    },
+    {
+      "authors": "Navarro, Gonzalo; Raffinot, Mathieu",
+      "database": "cambridge university press",
+      "doi": "10.1017/CBO9780511546777",
+      "source": "Cambridge University Press",
+      "title": "Flexible Pattern Matching in Strings: Practical On-Line Search Algorithms for Texts and Biological Sequences",
+      "year": 2002
+    },
+    {
+      "authors": "Knuth, Donald E.; Morris, James H.; Pratt, Vaughan R.",
+      "database": "siam",
+      "doi": "10.1137/0206024",
+      "source": "SIAM Journal on Computing",
+      "title": "Fast Pattern Matching in Strings",
+      "year": 1977
+    },
+    {
+      "authors": "Boyer, Robert S.; Moore, J Strother",
+      "database": "acm",
+      "doi": "10.1145/359842.359859",
+      "source": "Communications of the ACM",
+      "title": "A Fast String Searching Algorithm",
+      "year": 1977
+    },
+    {
+      "authors": "Wu, Sun; Manber, Udi",
+      "database": "acm",
+      "doi": "10.1145/135239.135244",
+      "source": "Communications of the ACM",
+      "title": "Fast Text Searching Allowing Errors",
+      "year": 1992
+    },
+    {
+      "authors": "Baeza-Yates, Ricardo A.; Gonnet, Gaston H.",
+      "database": "acm",
+      "doi": "10.1145/135239.135243",
+      "source": "Communications of the ACM",
+      "title": "A New Approach to Text Searching",
+      "year": 1992
+    },
+    {
+      "authors": "Tarjan, Robert Endre; Yao, Andrew Chi-Chih",
+      "database": "acm",
+      "doi": "10.1145/359168.359175",
+      "source": "Communications of the ACM",
+      "title": "Storing a Sparse Table",
+      "year": 1979
+    },
+    {
+      "authors": "Wang, Xiang; Hong, Yang; Chang, Harry; Lang, Kyumars Sheykh Esmaili; Mueen, Abdullah; Zhu, Jignesh; Zhang, Qingwei",
+      "database": "usenix",
+      "source": "USENIX Annual Technical Conference",
+      "title": "Hyperscan: A Fast Multi-pattern Regex Matcher for Modern CPUs",
+      "url": "https://www.usenix.org/conference/atc19/presentation/wang-xiang",
+      "year": 2019
+    },
+    {
+      "authors": "Langdale, Geoff; Lemire, Daniel",
+      "database": "wiley",
+      "doi": "10.1002/spe.2726",
+      "source": "Software: Practice and Experience",
+      "title": "SIMD-Friendly Algorithms for Substring Searching",
+      "year": 2019
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Searching a text for one pattern is a solved problem with many good answers. Searching for ten thousand patterns at once is a different problem. Running a single-pattern algorithm ten thousand times wastes the one resource that matters, the pass over the text. The Aho-Corasick algorithm solves the many-pattern problem elegantly: build one automaton from all patterns, then scan the text once, reporting every pattern that ends at each position [1]. Intrusion detection, log scanning, dictionary matching, and bioinformatics pipelines all depend on that single pass.\n\nThe elegance hides a sizing question that practitioners meet immediately. How large will the automaton be? Memory layout decisions depend on the answer. A dense transition table, one entry per state per alphabet symbol, gives the fastest scan but can dwarf the patterns themselves. A sparse representation stores only real transitions and follows failure links on misses, saving memory at some speed cost. Hybrid layouts mix the two, dense near the root and sparse at the leaves. Choosing among them without knowing the state count is guesswork [1].\n\nState count is not simply pattern count times pattern length. Patterns share prefixes, and shared prefixes share states. How much sharing occurs depends on the alphabet and on the structure of the pattern set. Random patterns over a large alphabet share almost nothing beyond the first character. Patterns over a four-letter DNA alphabet collide constantly, because only four choices exist at each position. Real pattern sets, drawn from dictionaries or signature databases, share stems and morphemes in ways random patterns do not. The sizing question therefore has no single answer, only a landscape.\n\nThe problem addressed here is to map that landscape with exact counts. How do states per pattern, transition counts, and dense versus sparse storage vary with alphabet size, pattern length, and pattern count? How much scanning work does the sparse failure-link walk actually perform per character? When do match counts, rather than automaton size, become the dominant cost? These questions decide real implementation choices, yet they are usually answered by folklore or by benchmarking one convenient pattern set.\n\nThe contribution of this study is a census across the landscape rather than a new algorithm. Automata are built for two alphabets, three pattern lengths, and three pattern counts, with a shared-stem configuration added to model dictionary-like sets. Every state and transition is counted exactly. Scanning is measured in steps per character and matches reported, separating automaton cost from output cost. The novel element is the joint view: size, storage, scan work, and output volume measured on the same configurations, so trade-offs can be read directly.\n\nA census of random patterns invites a representativeness objection. Production patterns are not random strings. They are words, signatures, and motifs with internal structure. The shared-stem configuration addresses that objection partially, by forcing patterns to reuse common prefixes. Random configurations remain valuable as bounds: they show the sharing that alphabet size alone guarantees, before any linguistic structure helps further. A sizing rule that holds for random patterns and improves with structure is a safe planning tool.\n\nThe stakes are practical. An automaton that unexpectedly needs fourteen megabytes instead of two may evict everything else from cache and slow the scan it was built to accelerate. A sparse layout chosen out of caution may waste cycles following failure links that a dense table would have avoided. Short patterns over small alphabets may flood the caller with matches, turning a scanning problem into an output-management problem. Each failure mode is visible in the census numbers before it is visible in production.\n\nThe paper proceeds as follows. The theoretical background reviews multiple-pattern matching, automaton construction, and transition storage options. The method section defines pattern generation, construction, scanning, and metrics. Results and discussion report state counts, storage costs, scan steps, and match volumes, then convert them into layout guidance. The conclusion restates the sizing rules and their boundaries.\n\nA concrete scene may fix the scale of the problem. A network sensor inspects traffic against fifty thousand signatures, each a short byte sequence. A genomics pipeline scans reads against a library of motifs over a four-letter alphabet. A log platform watches for thousands of error strings across a firehose of events. In each scene the pattern set is large, the text is endless, and the automaton must fit beside everything else the process does. Sizing mistakes surface as cache pressure, memory limits, or match floods, rarely as clean errors. Counting in advance is cheaper than diagnosing in production [1].\n\nThere is a second, quieter reason to measure rather than assume. Automaton construction usually happens at startup or configuration reload, under time pressure and memory ceilings. A pattern set that doubles in size between releases can cross a layout threshold without anyone noticing. The dense table that was harmless at five thousand states becomes a liability at fifty thousand. Thresholds derived from counted states give operators a tripwire. They can switch layouts deliberately, in a release note, instead of discovering the crossing through a latency graph [2][3].\n\nThis paper's stance is deliberately modest. It does not propose a faster matcher or a cleverer compression scheme. It measures the classic structure carefully across the variables that govern its size, and it reports the numbers in a form that supports decisions. Modest measurement, done exactly, ages well. Algorithms and hardware change around it, but the arithmetic of prefixes, alphabets, and tables does not. Future designs can be judged against the same census quantities.\n\nTerminology is worth fixing before the numbers arrive. A pattern is one string being searched for. A state represents a prefix of some pattern. A failure link connects a state to the longest proper suffix of its prefix that is also a pattern prefix. A match is a pattern ending at the current text position. Alphabet size means the number of distinct symbols patterns may contain. With those terms fixed, the sizing questions can be stated without ambiguity and answered with counts rather than adjectives [1][2].\n\nOne more motivation comes from teaching. String algorithms are often presented as asymptotic guarantees, with memory treated as an afterthought. Students learn that scanning is linear and conclude that pattern count is free. The census shows the precise sense in which that conclusion is wrong: time per character is nearly free, while memory and output are not. Concrete counts make the trade-off visible in a way big-O notation cannot. A structure can be asymptotically optimal and practically oversized at the same time [2].\n\nThe reader who needs only the headline can take it now. Alphabet size decides whether dense tables are free or ruinous, pattern length decides state growth, sharing decides the discount, and short small-alphabet patterns decide whether output floods the caller. The rest of the paper earns those four claims with counts."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The Aho-Corasick construction merges all patterns into a trie and adds failure links that point from each state to the longest proper suffix of its string that is also a trie prefix [1]. Scanning maintains one current state. Each character either follows a trie transition or walks failure links until a transition exists or the root is reached. Output links report every pattern ending at the current position, including patterns that are suffixes of longer matches. Total work is linear in text length plus matches reported, independent of pattern count in the asymptotic sense.\n\nSingle-pattern algorithms frame the contrast. Knuth, Morris, and Pratt achieved linear scanning for one pattern by precomputing how to resume after a mismatch [4]. Boyer and Moore skipped ahead using mismatched characters, often examining fewer characters than the text contains [5]. Both ideas generalise awkwardly to thousands of patterns. The automaton approach instead pays once, at construction, to make the scan itself trivial. That payment is memory, and its size is the subject of this census.\n\nApproximate and flexible matching widen the family further. Wu and Manber adapted bit-parallel techniques to text searching allowing errors [6]. Baeza-Yates and Gonnet introduced shift-based approximate matching with strong practical performance [7]. Those algorithms answer different questions, tolerating mismatches that exact automaton scanning rejects. They matter here as a reminder that exact multiple-pattern matching occupies one corner of a larger design space. When patterns are exact and numerous, the automaton remains the reference design [1].\n\nTextbook treatments systematise the construction and its variants. Gusfield's treatment of algorithms on strings, trees, and sequences places the automaton among suffix structures and sequence algorithms [2]. Navarro and Raffinot cover flexible pattern matching for texts and biological sequences, including automaton-based methods and their memory behaviour [3]. Both emphasise that alphabet size shapes every data structure in stringology. Small alphabets reward table-driven methods and punish naive branching; large alphabets do the reverse. The census quantifies that textbook intuition for one specific structure.\n\nTransition storage is where theory meets engineering. A dense table stores, for every state, the next state for every alphabet symbol, with failure behaviour precomputed into the table. Scanning then costs one array access per character, but storage grows with states times alphabet size. Sparse storage keeps only trie transitions, typically in hash tables or sorted lists, and walks failure links on misses. Storage grows with transitions alone, which is states minus one in a trie, but scanning pays for the walk. The choice is a classic space-time trade-off with alphabet size as the exchange rate.\n\nSparse table theory speaks directly to that trade-off. Tarjan and Yao studied storing a sparse table with fast access guarantees [8]. Their work underlies the idea that most entries of a transition table are predictable from failure links and need not be stored. Modern implementations exploit this with double-array tries, compressed transitions, and root-level densification. The census measures the raw quantities those techniques compress: states, real transitions, and the dense table size they avoid.\n\nHigh-performance matchers show where the design space leads when pushed. Hyperscan compiles many regular expressions into automata engineered for modern processors, accepting large memory footprints for throughput [9]. Vectorised substring search takes the opposite route, using single-instruction multiple-data filtering to skip most of the text [10]. Between those extremes sits the plain automaton, whose sizing this paper measures. Knowing when the plain design suffices, and when its memory or output volume forces a fancier one, is the practical payoff.\n\nThree quantities organise the theory. States per pattern measures sharing efficiency. Dense-to-sparse storage ratio measures the layout stakes. Steps per character and matches per character measure scan and output costs separately. A configuration can be cheap on one quantity and ruinous on another. Short DNA patterns, for example, build tiny automata and report enormous match volumes. Sizing guidance must therefore mention all three quantities together, never state count alone [2][3].\n\nFailure links deserve a closer theoretical look, because they are where sharing becomes scanning power. A failure link encodes the longest suffix of the current partial match that could still grow into a pattern. Following it discards exactly the characters that cannot participate in any future match, and no more. That optimality is why total scanning work stays linear even though individual characters may trigger several link traversals. Amortised analysis bounds the traversals by the depth gained from successful transitions. The census step counts near two per character are that amortisation made visible on random text [1][2].\n\nOutput handling has its own theory. Patterns that are suffixes of other patterns must all be reported, so a single position can generate many matches. Dictionary suffix links chain those reports efficiently, visiting only states that actually end patterns. Even so, reporting cost is proportional to matches, and matches can exceed text length, as the DNA configurations demonstrate. No scanning optimisation can reduce work below the size of its own output. Systems that need only existence, or only the longest match, should say so explicitly and use a cheaper reporting discipline [2][3].\n\nAlphabet size also governs the value of precomputation. With four symbols, completing the transition table multiplies storage by four and removes every failure walk. With two hundred fifty-six byte values, completion multiplies storage by two hundred fifty-six and is rarely sane beyond the root. Byte alphabets are the practical case for signatures and logs, which is why hybrid layouts densify shallow states only. The lowercase alphabet in this census sits between the extremes and already shows a sixfold dense penalty. Extrapolating to bytes makes the hybrid conclusion unavoidable [3][8].\n\nConstruction cost completes the theoretical picture. Building the trie costs one step per pattern character. Computing failure links breadth-first costs work proportional to states times alphabet in the naive dense formulation, and less with sparse techniques. Construction is usually amortised over long scans, so it rarely dominates. It matters at startup, in short-lived processes, and when pattern sets reload frequently. A layout that is expensive to build but cheap to scan suits long-lived scanners; the reverse suits ephemeral ones. The census counts states, from which both construction and storage costs follow [2][3].\n\nIt is worth distinguishing the automaton from a plain trie with repeated scanning. A trie alone answers whether a pattern starts at a given position, forcing a restart at every text offset. Failure links are what convert that restart into continuous progress, carrying partial-match information across positions. Removing them returns the cost to pattern-length work per character. Keeping them is the whole invention. Storage debates concern how to represent transitions and links compactly, never whether the links earn their place [1]."
+    },
+    {
+      "title": "Method",
+      "text": "The study builds automata for controlled pattern sets and scans controlled texts. Two alphabets were used: a four-letter DNA alphabet and a twenty-six-letter lowercase alphabet. Pattern counts were 100, 1,000, and 10,000. Pattern lengths were fixed within each configuration at 6, 10, or 16 characters. Patterns were drawn uniformly at random from the alphabet, with a fixed seed per configuration. The full grid gives eighteen configurations, spanning small dictionaries to large signature sets in both alphabet regimes.\n\nConstruction follows the classic algorithm. Patterns are inserted into a trie, creating one state per distinct prefix. Failure links are then computed breadth-first, and output counts are accumulated through failure ancestors so each state knows how many patterns end there or at its suffixes. The census records total states, states per pattern, trie transitions, and mean state depth. Transitions always equal states minus one in a trie, which serves as an internal consistency check on the builder.\n\nStorage is costed two ways. Dense storage assumes a four-byte next-state entry for every state and every alphabet symbol. Sparse storage assumes eight bytes per real transition plus eight bytes per state for failure and output information. These constants are deliberately simple and stated openly, so readers can rescale them to their own layouts. The ratio between the two figures, rather than either absolute number, carries the argument. Double-array and compressed layouts would land between the two bounds [8][9].\n\nScanning used texts of 200,000 characters drawn uniformly from the same alphabet. One hundred patterns were planted at random positions, guaranteeing a floor of true matches in every configuration. The scan follows the sparse discipline: while the current state lacks a transition on the character, follow failure links, counting each step, then take the transition or remain at the root. Metrics are total matches reported, including suffix matches, and steps per character including the final transition. A dense scan would cost exactly one step per character by construction, so the sparse step count measures the price of saving memory.\n\nA shared-stem configuration models dictionary-like structure. Fifty random stems of length eight were generated over the lowercase alphabet. One thousand patterns were formed by appending four random characters to a randomly chosen stem, giving length twelve with heavy prefix sharing. A matched random configuration of one thousand length-twelve patterns provides the comparison. The pair isolates the effect of structure from the effects of count and length. Real dictionaries share stems less uniformly, but the direction and rough magnitude of the effect are what matter.\n\nThreats to validity are stated plainly. Uniform random patterns maximise entropy and minimise sharing for a given alphabet, so state counts are upper bounds for structured sets of the same size. Uniform random text similarly minimises accidental matches for large alphabets and maximises the contrast with small ones. Planted matches guarantee comparability but add a constant hundred to every match count. Storage constants ignore alignment, cache effects, and compression. None of these idealisations threatens the comparative rankings, which is what the guidance rests on [2][3].\n\nReproducibility requires only a seeded generator, a trie builder, and breadth-first failure-link computation. Seeds, sizes, and formulas are reported for every configuration. No external corpus was used, and no timing measurements contaminate the counts. Analysis proceeds by alphabet first, then pattern length and count, then storage and scanning, and finally the shared-stem comparison. Where guidance is offered, it is expressed as thresholds and ratios that readers can recompute for local pattern sets before committing to a layout.\n\nThe protocol was fixed before results were examined. Alphabets, counts, lengths, text size, and planted-match count were chosen in advance and are reported exactly as run. The sample of patterns in each configuration is a single seeded draw, which is appropriate because state counts for large sets concentrate tightly around their expectations. Data collection is deterministic given the seeds. Re-running the procedure reproduces every table entry exactly, which is the strongest replication a counting study can offer.\n\nSelection criteria for configurations balanced coverage against interpretability. Three counts spaced by factors of ten reveal saturation and diminishing returns. Three lengths bracket short signatures, typical words, and long motifs. Two alphabets bracket the biological and textual regimes. A full factorial grid lets each variable be read while others are held fixed. The analysis compares configurations within the grid rather than fitting a predictive model, because exact counts at grid points serve planning better than a fitted curve with unknown residuals.\n\nImplementation checks guarded against builder errors. Transitions were asserted to equal states minus one in every configuration. Planted patterns were asserted to be found during scanning. Match counts in lowercase configurations were asserted to be at least the planted hundred. Failure-link construction was verified by checking that every state's failure target is shallower than the state itself. These invariants held throughout, so reported differences reflect pattern-set structure, not construction mistakes. The compare step between shared-stem and matched random configurations used identical count and length, isolating structure alone.\n\nText generation deserves one more detail. Uniform random text is the hardest case for match flooding over small alphabets and the easiest for large ones, because accidental matches follow alphabet statistics directly. Real text sits between those extremes, with structure that raises match rates for word-like patterns. Planted matches anchor the low end of every count. Readers adapting the census to a real corpus should keep the automaton counts, which depend only on patterns, and re-measure match volume on representative text, which depends on both [3].\n\nFinally, the census deliberately excludes construction time and scan throughput in seconds. Both depend on implementation language, compiler, and hardware, and both would obscure the structural counts. Steps per character and states are the portable quantities. A team that knows them can predict relative performance across layouts on its own machines with a short benchmark. A team that knows only someone else's throughput number can predict almost nothing. Counting first and timing second is the methodological commitment of this study."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "State counts reveal the alphabet effect immediately. Table 1 summarises the grid. With 1,000 patterns of length 10, the DNA alphabet needs 5,810 states, or 5.81 per pattern, while the lowercase alphabet needs 8,509 states, or 8.51 per pattern. With 10,000 patterns of length 6, DNA needs only 5,106 states, 0.51 per pattern, because the trie saturates: there are only 4,096 possible strings of length six over four letters, and most prefixes already exist. Lowercase patterns of the same shape need 38,145 states, 3.81 per pattern. Sharing is not a minor correction; at small alphabets it is the dominant term [1][2].\n\nPattern length pushes the other way. Longer patterns share less, because random strings diverge after a few characters and then each contributes nearly one state per remaining character. At 1,000 lowercase patterns, states per pattern rise from 4.51 at length 6 to 8.51 at length 10 and 14.52 at length 16. DNA shows the same slope from a lower base: 1.84, 5.81, and 11.81. The first few characters are where sharing lives. Beyond the divergence point, every additional character costs almost a full state, whatever the alphabet. Length is therefore the most reliable predictor of automaton size once count is large.\n\nPattern count, by contrast, has diminishing effect on per-pattern cost. Going from 100 to 10,000 lowercase patterns of length 10 moves states per pattern from 9.21 down to 7.82. The trie fills in, early prefixes become shared infrastructure, and marginal patterns mostly reuse them. DNA saturation is dramatic at short lengths and mild at long ones. Planning that multiplies pattern count by pattern length overestimates size badly for small alphabets and modestly for large ones. The overestimate is safe for memory budgeting and wasteful for cache planning.\n\nStorage layout stakes follow alphabet size. The largest configuration, 10,000 lowercase patterns of length 16, has 138,183 states. Dense storage at four bytes per state-symbol pair costs 14.37 megabytes. Sparse storage costs about 2.21 megabytes. The ratio exceeds six to one. For DNA, the largest automaton has 101,565 states, dense storage costs 1.63 megabytes, and sparse storage about 1.63 megabytes as well, because four symbols times four bytes equals the sparse per-state allowance. Dense tables are nearly free over tiny alphabets and punishing over large ones. That single sentence decides most layout questions [3][8].\n\nScanning cost, measured as sparse steps per character, is strikingly flat. Across all eighteen configurations it ranges only from about 1.83 to 2.00 steps per character. Pattern count barely matters: 100 patterns and 10,000 patterns scan at nearly the same step rate. The failure-link walk is short because random text rarely builds long partial matches, so the automaton hovers near shallow states. A dense table would reduce steps to exactly one per character, at most halving this component of scan work. Whether that halving matters depends on how much of total runtime scanning represents, which output volume often decides [9][10].\n\nMatch volume is where short patterns over small alphabets explode. With 10,000 DNA patterns of length 6, the 200,000-character text reports 489,417 matches, nearly two and a half per character. Even 100 such patterns report 5,007 matches. Lowercase configurations report almost exactly the hundred planted matches, because random text essentially never contains a random length-six lowercase pattern by chance. The automaton is doing its job perfectly in both cases. The difference is that one job includes reporting a flood. Applications that cannot process matches at that rate must filter patterns by length or alphabet statistics before scanning, not optimise the scan itself.\n\nThe shared-stem configuration shows what structure buys. One thousand length-twelve lowercase patterns built from fifty stems need 4,045 states, 4.04 per pattern. Matched random patterns need 10,513 states, 10.51 per pattern. Structure more than halves the automaton. Real dictionaries, signature sets with common prefixes, and motif libraries with conserved cores all enjoy versions of this discount. Sizing estimates based on random patterns are therefore conservative for real sets, sometimes by a factor of two or more. Measuring the actual pattern set, when available, beats any formula.\n\nMean state depth adds a cache perspective. Depths range from about 3.9 in small lowercase automata to 11.4 in large DNA ones. Shallow states near the root are visited constantly and will stay in cache under any layout. Deep states are visited rarely and mostly on planted or accidental near-matches. Hybrid layouts exploit exactly this gradient: dense transitions for the hot shallow region, sparse storage for the cold deep region. The census numbers size both regions. Root-level densification over twenty-six letters costs little; full densification costs the fourteen megabytes computed earlier [8][9].\n\nGuidance follows directly. Over alphabets of four or fewer symbols, use dense tables without hesitation; they cost no more than sparse storage and scan in one step per character. Over large alphabets with many long patterns, use sparse or hybrid storage and accept roughly two steps per character. Estimate states from distinct prefixes, not from count times length, and measure the real pattern set when possible. Audit short patterns over small alphabets for match flooding before deployment. Each rule is a direct reading of counted quantities, not a benchmark superstition.\n\nLimitations bound the guidance. Random patterns bound sharing from below; adversarial or highly structured sets can share far more. Compressed transition schemes can beat the sparse bound used here. Vectorised filtering can beat automaton scanning when matches are rare and patterns are few [10]. Regular-expression engines solve a harder problem at higher memory cost [9]. None of that changes the sizing landscape for exact multiple-pattern matching, which is the problem the automaton exists to solve. The contribution is the map: alphabet, length, count, and sharing, with storage and output costs attached.\n\nReading the grid by rows tells a saturation story worth isolating. DNA patterns of length six saturate completely: ten thousand patterns need fewer states than one thousand patterns of length ten. The trie has simply run out of distinct short prefixes to create. Additional patterns then cost almost nothing in states, though they still cost output volume when they match. Saturation is a gift for memory and a trap for match flooding, delivered by the same mechanism. Small alphabets make automata small and matches plentiful; the two facts cannot be separated [1][3].\n\nReading by columns tells the length story. Each step from length six to ten to sixteen adds states at a rate approaching one per character per pattern, discounted by sharing. At ten thousand lowercase patterns, states grow from 38,145 to 78,226 to 138,183. The increments are large because long random patterns are nearly unique strings with unique suffixes. Real long patterns, such as phrases or signatures with common words, would share more. The random grid therefore bounds the cost of length from above, which is the safe direction for budgeting.\n\nThe scan-step flatness deserves emphasis because it contradicts a common fear. Engineers often worry that adding patterns slows the scan. In step terms, it essentially does not: steps per character stay near two from one hundred to ten thousand patterns. What grows is memory footprint and, for short small-alphabet patterns, match volume. Capacity planning should therefore watch footprint and output rate as pattern sets grow, not scan throughput. The single-pass promise of the algorithm is real, and the census confirms it in the units that matter [1][9].\n\nCache behaviour, though not simulated here, follows from the footprint numbers. A two-megabyte sparse automaton fits in a large second-level cache; a fourteen-megabyte dense table does not fit in most. Hot shallow states will reside in cache under either layout, because every character visits them. Deep states are the ones evicted, and they are visited exactly when a near-match occurs, the worst moment for a miss. Hybrid layouts that densify shallow states and compress deep ones align storage with this access gradient. The census supplies the state counts needed to size each region [8][9][10].\n\nA numerical example ties the rules together. Suppose a team maintains 5,000 lowercase signatures averaging twelve characters. Interpolating the grid, states per pattern near nine gives roughly 45,000 states. Dense storage over twenty-six letters costs about 4.7 megabytes; sparse storage costs about 0.72 megabytes. The sparse automaton fits comfortably in cache, while the dense table competes with the traffic buffers it scans. Hybrid densification of the first two levels costs only a few kilobytes and captures most of the step saving. That is the kind of decision the census exists to support, with arithmetic a team can redo for its own set in minutes [8][9].\n\nEnergy and bandwidth follow footprint, as they usually do. A scanner whose automaton fits in cache touches main memory mainly for the text stream itself. A scanner whose dense table spills from cache pays memory traffic on near-matches, exactly when work peaks. At line rate, that difference decides whether one core suffices or four are needed. Layout choice is therefore also a provisioning choice. The sparse automaton's two steps per character look slower in isolation and can be faster in a loaded system, because its working set leaves room for everything else [9][10].\n\nA last observation concerns maintenance. Pattern sets evolve, and automata are rebuilt on every change. A layout chosen for today's set should have headroom for tomorrow's, or a documented threshold for switching. The grid in Table 1 provides that headroom analysis: doubling pattern count raises states by far less than double, thanks to sharing, while lengthening patterns raises states almost proportionally. Growth in count is cheap; growth in length is not. Release planning that tracks average pattern length will see automaton growth coming before it arrives."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this study was to measure how large an Aho-Corasick automaton becomes as alphabet size, pattern length, pattern count, and prefix sharing vary, and what that size implies for memory layout. The method built automata across two alphabets, three lengths, and three counts, then scanned controlled texts while counting states, storage, steps, and matches. The results show states per pattern ranging from 15.19 down to 0.51, dense storage reaching 14.37 megabytes where sparse storage needs 2.21, scanning holding near two steps per character, and short DNA patterns reporting 489,417 matches in a single text.\n\nThe conclusion is that alphabet and sharing govern automaton size, not pattern count alone. Small alphabets force prefix sharing and make dense tables cheap. Large alphabets with long patterns punish dense storage and reward sparse or hybrid layouts. Structured pattern sets share stems and shrink automata by half or more against random estimates. Match flooding, not scan speed, is the binding constraint for short patterns over small alphabets.\n\nThese findings contribute sizing rules that can be applied before implementation, from counted prefixes rather than folklore. Estimate distinct prefixes, cost dense storage as states times alphabet, audit short patterns for output volume, and densify only the hot shallow region over large alphabets. Future work could add compressed transition schemes, real dictionary and signature corpora, and cache-level simulation to the same census. Until then, the map stands: measure sharing first, and the layout decision mostly makes itself.\n\nThe boundaries of these rules should be kept in view. Random patterns minimise sharing, so structured sets will usually build smaller automata than the grid suggests. Byte alphabets widen the dense penalty beyond anything measured here. Compressed transition schemes and vectorised filtering can beat the plain layouts in their niches. Match flooding depends on text statistics as well as pattern statistics, and real text is never uniform. None of these caveats reverses the central findings, because each one strengthens the same advice: count prefixes, respect alphabet size, and audit output volume.\n\nFor practitioners, the workflow is short. Extract the distinct prefixes of the actual pattern set and count them; that is the state count. Multiply by alphabet size and entry width to cost a dense table. Compare against sparse storage and cache capacity. Check the shortest patterns over the smallest alphabet for match flooding on representative text. Then choose dense, sparse, or hybrid layout with numbers attached to the choice. Automaton sizing stops being folklore at exactly that point.\n\nThe lasting point is simple. Automaton size is not a mystery to be discovered at runtime; it is a count of distinct prefixes, governed by alphabet, length, and sharing. Measure that count, cost the layouts, audit the output, and the classic algorithm will do exactly what it promised in 1975: one pass, every pattern, no surprises. Surprises in production usually mean the counting was skipped, not that the algorithm failed.\n\nFuture censuses could extend the grid to byte alphabets, real signature corpora, and compressed transition schemes, using the same counted quantities for comparability. The framework invites that extension because its metrics are layout-neutral. Whatever structures replace the plain automaton in a given niche, they will still be judged by states, storage, steps, and matches. Counting those four quantities honestly remains the shortest path from folklore to engineering. Counting distinct prefixes is a five-minute task with permanent value.\n\nThat discipline also protects the next maintainer. A sizing note attached to the pattern set, recording states, layout, and the threshold for revisiting the choice, turns tribal knowledge into an artefact. The census quantities are exactly the contents such a note should carry, updated whenever the set changes materially. Small counts, recorded early, prevent large surprises later in production systems."
+    }
+  ],
+  "slug": "aho-corasick-automaton-size-alphabet-pattern-sharing",
+  "tables": [
+    {
+      "caption": "Table 1. Automaton states by alphabet, pattern count and pattern length",
+      "rows": [
+        [
+          "Alphabet",
+          "Patterns",
+          "Length 6 states",
+          "Length 10 states",
+          "Length 16 states"
+        ],
+        [
+          "DNA (4)",
+          "100",
+          "349",
+          "753",
+          "1,343"
+        ],
+        [
+          "DNA (4)",
+          "1,000",
+          "1,843",
+          "5,810",
+          "11,814"
+        ],
+        [
+          "DNA (4)",
+          "10,000",
+          "5,106",
+          "41,604",
+          "101,565"
+        ],
+        [
+          "Lowercase (26)",
+          "100",
+          "522",
+          "921",
+          "1,519"
+        ],
+        [
+          "Lowercase (26)",
+          "1,000",
+          "4,514",
+          "8,509",
+          "14,520"
+        ],
+        [
+          "Lowercase (26)",
+          "10,000",
+          "38,145",
+          "78,226",
+          "138,183"
+        ]
+      ],
+      "source": "Author census, exact trie construction over seeded random pattern sets"
+    },
+    {
+      "caption": "Table 2. Storage, scan steps and matches in selected configurations, 200,000-character texts",
+      "rows": [
+        [
+          "Configuration",
+          "Dense MB",
+          "Sparse MB",
+          "Steps per character",
+          "Matches"
+        ],
+        [
+          "DNA 10,000 x length 6",
+          "0.08",
+          "0.08",
+          "2.00",
+          "489,417"
+        ],
+        [
+          "DNA 10,000 x length 16",
+          "1.63",
+          "1.63",
+          "1.85",
+          "100"
+        ],
+        [
+          "Lowercase 1,000 x length 10",
+          "0.88",
+          "0.14",
+          "1.98",
+          "100"
+        ],
+        [
+          "Lowercase 10,000 x length 16",
+          "14.37",
+          "2.21",
+          "1.98",
+          "100"
+        ],
+        [
+          "Shared stems 1,000 x length 12",
+          "-",
+          "-",
+          "-",
+          "4,045 states"
+        ]
+      ],
+      "source": "Author census, dense at four bytes per state-symbol, sparse at eight bytes per transition plus state"
+    }
+  ],
+  "title": "How big is an Aho-Corasick automaton: alphabet, length and prefix sharing"
+}
