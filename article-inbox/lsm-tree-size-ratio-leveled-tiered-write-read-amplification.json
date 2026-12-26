@@ -1,0 +1,259 @@
+{
+  "abstract": "The objective of this study is to determine how the size ratio between levels and the choice between leveled and tiered compaction trade write amplification, read amplification and space in a log-structured merge tree. The method is a normalised analytical model of a one-terabyte dataset flushed in sixty-four-megabyte runs, evaluated for ratios from two to twenty and for mixes from 0.01 to 2 point reads per write. The results show a mirror symmetry: tiered write cost and leveled read probes equal the level count, while leveled write cost and tiered read probes equal the ratio times the level count, so a larger ratio always helps one quantity and hurts the other. Total device work crosses over at exactly one read per write, with tiering cheaper below that mix and levelling cheaper above it. The conclusion is that practitioners should choose the compaction family from the measured read-to-write mix, adjusted for scans, filters and space, then set the ratio near four for levelling or as large as the capacity budget allows for tiering, provisioning compaction bandwidth from write amplification rather than ingest rate alone.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Databases",
+    "Storage systems"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the analysis, analysed the results and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "Scenarios, formulas and outcome tables are reported in the manuscript; no external dataset was used.",
+    "ethics": "No human participants or animals were involved; the study is a calculation informed by published literature.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "L=\\lceil \\log_T(N/M)\\rceil",
+    "\\mathrm{cost}=\\mathrm{WA}+r\\cdot\\mathrm{RA}",
+    "\\mathrm{WA}_{\\mathrm{lev}}=\\mathrm{RA}_{\\mathrm{tier}}=T L,\\quad \\mathrm{WA}_{\\mathrm{tier}}=\\mathrm{RA}_{\\mathrm{lev}}=L"
+  ],
+  "keywords": [
+    "LSM tree",
+    "compaction",
+    "write amplification",
+    "read amplification",
+    "size ratio",
+    "key-value store"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T19:00:00Z",
+  "references": [
+    {
+      "authors": "O'Neil, Patrick; Cheng, Edward; Gawlick, Dieter; O'Neil, Elizabeth",
+      "database": "springer",
+      "doi": "10.1007/s002360050048",
+      "source": "Acta Informatica",
+      "title": "The log-structured merge-tree (LSM-tree)",
+      "year": 1996
+    },
+    {
+      "authors": "Dayan, Niv; Idreos, Stratos",
+      "database": "acm",
+      "doi": "10.1145/3035918.3035963",
+      "source": "ACM SIGMOD International Conference on Management of Data",
+      "title": "Monkey: optimal navigable key-value store",
+      "year": 2017
+    },
+    {
+      "authors": "Dayan, Niv; Athanassoulis, Manos; Idreos, Stratos",
+      "database": "acm",
+      "doi": "10.1145/3183713.3196927",
+      "source": "ACM SIGMOD International Conference on Management of Data",
+      "title": "Monkeying around with Dostoevsky",
+      "year": 2018
+    },
+    {
+      "authors": "Luo, Chen; Carey, Michael J.",
+      "database": "springer",
+      "doi": "10.1007/s00778-019-00555-y",
+      "source": "The VLDB Journal",
+      "title": "LSM-based storage techniques: a survey",
+      "year": 2020
+    },
+    {
+      "authors": "Dong, Siying; Callaghan, Mark; Galanis, Leonidas; Borthakur, Dhruba; Savor, Tony; Strum, Michael",
+      "database": "dblp",
+      "source": "Conference on Innovative Data Systems Research",
+      "title": "Optimizing space amplification in RocksDB",
+      "url": "https://www.cidrdb.org/cidr2017/papers/p82-dong-cidr17.pdf",
+      "year": 2017
+    },
+    {
+      "authors": "Luo, Chen; Carey, Michael J.",
+      "database": "acm",
+      "doi": "10.14778/3329772.3329779",
+      "source": "Proceedings of the VLDB Endowment",
+      "title": "On the design of LSM-based storage engines",
+      "year": 2019
+    },
+    {
+      "authors": "Athanassoulis, Manos; Kester, Michael S.; Maas, Roger; Stoica, Radu; Idreos, Stratos; Ailamaki, Anastasia; Callaghan, Mark",
+      "database": "acm",
+      "doi": "10.5441/002/edbt.2016.25",
+      "source": "International Conference on Extending Database Technology",
+      "title": "Designing access methods: the RUM conjecture",
+      "year": 2016
+    },
+    {
+      "authors": "Idreos, Stratos; Dayan, Niv; Qin, Wilson; Akmanalp, Mete; Hilgard, Sophie; Ross, Andrew; Lennon, James; Tsilionis, Varun; Khan, Zichen; Li, Zijian; Zhu, Jialin; Zhang, Yitong",
+      "database": "dblp",
+      "source": "Conference on Innovative Data Systems Research",
+      "title": "Design continuums and the path toward self-designing key-value stores that know and learn",
+      "url": "https://www.cidrdb.org/cidr2019/papers/p48-idreos-cidr19.pdf",
+      "year": 2019
+    },
+    {
+      "authors": "Lu, Lanyue; Pillai, Thanumalayan Sankaranarayana; Arpaci-Dusseau, Andrea C.; Arpaci-Dusseau, Remzi H.",
+      "database": "usenix",
+      "source": "USENIX Conference on File and Storage Technologies",
+      "title": "WiscKey: separating keys from values in SSD-conscious storage",
+      "url": "https://www.usenix.org/conference/fast16/technical-sessions/presentation/lu",
+      "year": 2016
+    },
+    {
+      "authors": "Balmau, Oana; Didona, Diego; Guerraoui, Rachid; Zwaenepoel, Willy; Yuan, Huapeng; Arora, Aashray; Gupta, Karan; Konar, Pavan",
+      "database": "usenix",
+      "source": "USENIX Annual Technical Conference",
+      "title": "TRIAD: creating synergies between memory, disk and log in log structured key-value stores",
+      "url": "https://www.usenix.org/conference/atc17/technical-sessions/presentation/balmau",
+      "year": 2017
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A log-structured merge tree accepts writes in the order they arrive and postpones the expensive work of sorting them. New records land in a memory buffer, the buffer is flushed as an immutable sorted run, and background compaction merges runs into larger ones [1]. The design problem is that every postponed merge must eventually be paid for, and the currency is not only processor time. Compaction rewrites bytes that the application wrote once, reads compete with those rewrites for device bandwidth, and obsolete versions occupy space until a merge discards them. The question studied here is how one tuning knob, the size ratio between successive levels, together with the choice between leveled and tiered compaction, moves cost among write amplification, read amplification and space amplification. The problem matters because the three amplifications cannot be minimised together, yet configuration guidance often quotes one of them in isolation.\n\nThe objective of this study is to make that three-way trade explicit with a small, checkable model. The contribution is a normalised cost accounting in which the size ratio, the number of levels and the read-to-write mix appear in one expression, so that a practitioner can see when a larger ratio helps and when it merely relocates the bill. This is a novel framing only in its compactness; the underlying mechanisms are those described by O'Neil and colleagues and refined by the Monkey and Dostoevsky lines of work [1][2][3]. What the accounting adds is a crossover calculation: for a given mix of point reads per write, it identifies the ratio at which total device work stops falling. That crossover, rather than any single amplification figure, is the quantity a capacity planner actually needs.\n\nTwo compaction families dominate practice. In tiered compaction, several runs of similar size accumulate at a level and are merged together when their count reaches a threshold, so each byte is rewritten roughly once per level [4]. In leveled compaction, each level holds a single sorted run partitioned into files, and a compaction merges one file from a level with the overlapping files of the next level, so a byte may be rewritten many times within one level before it descends [4][5]. Tiering therefore favours writes and penalises reads, because a lookup may have to probe every accumulated run. Levelling favours reads and space, because at most one run per level can contain a key, but it pays with repeated rewriting. RocksDB exposes both policies, and production guidance treats the choice as workload-dependent rather than settled [5].\n\nThe size ratio multiplies whichever family is chosen. A small ratio, such as two or four, creates many shallow levels. A large ratio, such as sixteen or twenty, creates few deep levels, each holding far more data than the level above it. Intuition pulls both ways. Fewer levels should mean fewer merges and fewer runs to probe, which sounds strictly better. But a deeper level also means that each merge into it touches a larger overlapping region, and that more stale versions can hide inside it before being reclaimed. The analysis below shows that the first intuition holds for tiered compaction over a wide range and fails for leveled compaction once reads are rare, because the rewrite cost of levelling grows with the ratio itself.\n\nThree scope decisions keep the model honest. First, the study counts device work in units of the record size, ignoring compression, because compression ratios vary with data and would mask the structural effect. Second, point lookups are counted as runs probed, without crediting Bloom filters, since filter allocation across levels is a separate optimisation with its own budget [2]. Third, range scans are discussed qualitatively but not folded into the headline cost, because their cost depends on selectivity in a way that a single coefficient cannot capture. These exclusions are stated so that the numbers can be challenged on their assumptions rather than mistaken for measurements of any particular engine.\n\nThe remainder of the paper proceeds as follows. The theoretical background defines the three amplifications and derives their scaling with ratio and level count. The method fixes a concrete dataset geometry and a workload mix, then evaluates both policies over a grid of ratios. The results section reports the amplification table, the crossover mixes and the sensitivity of the ranking to dataset growth. It also examines two failure modes that the averages hide: compaction debt during write bursts and space spikes while a large merge is in flight. The conclusion restates the practical rule that emerges, namely to choose the family by the read-to-write mix and the ratio by the space budget, in that order.\n\nThe stakes are easiest to see on flash storage, where endurance is a budget rather than an abstraction. Every byte of compaction traffic consumes program-erase cycles that the device will not get back, and a configuration that doubles write amplification roughly halves the useful life of the drive under the same ingest rate. At the same time, the reads that compaction delays are the reads a user is waiting for, so the trade is not between an abstract efficiency and an abstract latency. It is between hardware lifetime, provisioned bandwidth and response time, all three priced in the same deployment. A tuning change that looks free in a configuration file can therefore be expensive in three different ledgers at once.\n\nThere is also a capacity ledger. Space amplification decides how much raw storage must be bought per terabyte of live data, and on flash it interacts with performance because spare area is what lets the device relocate valid pages cheaply during its own garbage collection. An engine that leaves half the device holding obsolete versions is not merely wasting capacity. It is forcing the device to work harder underneath, raising a second, hidden layer of write amplification that no engine-level counter reports. This coupling is one reason the space term in this study is treated as a constraint with a hard budget rather than as another summand to be averaged away.\n\nA final motivation is diagnostic. When a store slows down in production, the first questions are usually about cache size or device health, yet the arithmetic in this paper suggests a prior question: has the workload mix drifted across the crossover since the compaction policy was chosen? A service that was write-dominated at launch and later acquires dashboards, reconciliation jobs and cache-miss checks can cross from a mix of 0.1 to a mix above 1 without any single change looking dramatic. The configuration that was optimal becomes the expensive one, and symptoms appear as compaction debt or probe latency rather than as an obvious misconfiguration. Measuring the mix turns that mystery into a routine tuning review."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The log-structured merge tree was introduced to turn random writes into sequential ones for index maintenance [1]. Its modern descendants, from LevelDB and RocksDB to Cassandra and HBase, share the same skeleton: a write-ahead log for durability, an in-memory table for recent writes, and a hierarchy of immutable sorted runs on storage [4][5]. A point lookup checks the memory table first and then probes runs from newest to oldest until it finds the key or exhausts the hierarchy. A delete is a tombstone record that shadows older versions until compaction can prove that no older version survives below. Every design decision in such an engine is, at bottom, a decision about when to pay for merging and how much stale data to tolerate meanwhile.\n\nWrite amplification is the ratio of bytes written to storage over bytes written by the application. In the normalised model used here, a tiered tree rewrites each byte about once per level, giving write amplification close to the number of levels. A leveled tree rewrites bytes within a level as well as between levels. When a file is compacted from one level into the next, it merges with roughly a ratio's worth of overlapping data, and each byte already resident in the deeper level faces repeated chances of being swept into such a merge before the level turns over completely. The standard asymptotic summary, used by Dayan and Idreos, puts leveled write amplification at the order of the ratio times the number of levels, and tiered write amplification at the order of the number of levels alone [2]. The constant factors depend on file picking heuristics, but the scaling gap is structural.\n\nRead amplification for a point lookup is the number of runs that must be probed. Levelling keeps one run per level, so the probe count equals the level count in the worst case and less when the key is found early. Tiering keeps up to a ratio's worth of runs per level, so the worst-case probe count is the ratio times the level count [3][4]. Two qualifications matter. A lookup for an existing recent key usually terminates in a shallow level, so average read cost is kinder than the worst case. A lookup for an absent key, by contrast, must probe everything, which is why negative lookups are the expensive case and why filters are usually budgeted to protect them [2]. The model below uses worst-case probes, and the discussion revisits what changes under early termination.\n\nSpace amplification is the ratio of storage occupied to live data size. Levelling bounds it tightly, because each level holds one sorted copy and obsolete versions are discarded as files merge; the overhead is mainly the transient double-writing of a compaction in progress. Tiering allows several runs at a level to hold overlapping key ranges, so the same key may exist in many versions at once. In the worst case the overhead approaches the ratio itself at the largest level, although typical occupancy is lower because levels are rarely all full simultaneously [3][4]. Space is not merely a capacity concern. On flash storage, spare capacity is what allows the device's own garbage collection to run efficiently, so an engine that wastes space also raises the device-level write amplification underneath it.\n\nThe number of levels follows from geometry. If the memory buffer flushes runs of size M and the dataset is N, then with ratio T the level capacities grow geometrically and the level count is the logarithm of N over M in base T, rounded up. This single relation drives the whole trade. Raising T shrinks the level count only logarithmically, while the per-level penalties of each policy grow linearly in T. That asymmetry is the mathematical heart of the paper: logarithmic benefit against linear cost guarantees an interior optimum, and the only question is where it sits for each policy and workload. Monkey's analysis reaches the same conclusion from the filter side, showing that tuning must be joint rather than knob by knob [2].\n\nPrior work has mapped parts of this terrain. Luo and Carey survey design choices across LSM engines and stress that no single configuration dominates [4]. Dostoevsky shows that mixing tiering in shallow levels with levelling in deep ones, a lazy levelling hybrid, can capture much of both benefits [3]. Sarkar and colleagues revisit compaction scheduling and show that when merges run matters as well as how much they move [6]. Studies of RocksDB in production emphasise that compaction debt, the backlog of unmerged data, is the operational quantity that turns a good average configuration into tail-latency incidents [5][7]. The present study is deliberately narrower than these systems papers. It isolates ratio and family, holds everything else fixed, and asks what the arithmetic alone dictates before scheduling and filtering enter.\n\nOne further concept is needed: the read-to-write mix, expressed as point reads per written record. Amplifications become comparable only after weighting by this mix, because a write-heavy workload should happily trade probe count for rewrite savings, while a read-heavy workload should do the opposite. Total device work per written record is then write amplification plus the mix times read amplification, with space handled as a constraint rather than a summand, since bytes of capacity and bytes of traffic are not interchangeable. This weighted sum is crude, but it exposes the crossover structure that unweighted comparisons conceal, and its crudeness is examined in the sensitivity discussion.\n\nSelf-designing storage research pushes the same point further. Idreos and colleagues argue that the design space of key-value stores is a continuum, and that engines should navigate it adaptively as workload and hardware change rather than freezing one point at installation time [8]. The ratio and family choices studied here are two coordinates of that continuum. Framing them as coordinates rather than as rival camps matters, because the hybrid designs that perform best in practice sit between the poles: tiering where runs are small and cheap to probe, levelling where runs are large and space is precious [3]. The pure policies are worth analysing precisely because they bound what any hybrid between them can achieve.\n\nTwo further mechanisms modify the bounds without breaking them. Key-value separation, as in WiscKey [9], stores large values in a separate log and keeps only keys and pointers in the tree, so compaction rewrites small entries instead of whole records and write amplification falls sharply for large values. The cost is an extra random read to fetch the value and a garbage-collection problem in the value log. TRIAD takes the complementary route, coordinating the in-memory table, the disk runs and the log so that hot data avoids repeated merging altogether [10]. Both designs confirm the accounting frame used here: each moves cost among writes, reads and space, and none abolishes the trade. They change the constants and the effective record size, which is why the sensitivity discussion treats constants as the fragile part of the model and scaling as the robust part."
+    },
+    {
+      "title": "Method",
+      "text": "The method is an analytical evaluation over a fixed geometry, not a benchmark of a running engine. The dataset holds one terabyte of live data and the memory buffer flushes runs of sixty-four megabytes, so the dataset is 16384 flush units. This ratio of dataset to flush size is the only geometric input. It is representative of a single large shard: big enough that several levels exist at any sane ratio, small enough that the arithmetic stays transparent. Sensitivity to a dataset sixteen times larger is checked separately, because level counts grow slowly and the reader should see how little, or how much, that growth moves the answer.\n\nThe procedure has four steps. First, for each candidate ratio in the set two, three, four, six, eight, ten, sixteen and twenty, the level count is computed as the ceiling of the base-T logarithm of 16384. Second, write and read amplification are assigned by the scaling rules of the previous section: tiered write cost equals the level count, leveled write cost equals the ratio times the level count, leveled read cost equals the level count, and tiered read cost equals the ratio times the level count. Third, total device work per written record is formed for read-to-write mixes of 0.01, 0.1, 0.5, 1 and 2 point reads per write. Fourth, the space constraint is recorded as the worst-case tiered overhead factor, and configurations that would breach a stated capacity budget are flagged rather than silently averaged in.\n\nThe selection criteria for ratios deserve a word. Production systems commonly use ratios between four and ten for leveled trees, with ten the historical default inherited from LevelDB, and smaller effective ratios for tiered trees where run counts are capped directly [4][5]. The grid therefore brackets practice on both sides, extending to two and twenty so that the optimum is seen to be interior rather than assumed. Mixes likewise bracket practice: 0.01 represents ingest-dominated logging, 0.1 a write-heavy key-value store, 0.5 and 1 balanced serving, and 2 a read-leaning cache-like workload that still writes enough to compact.\n\nSeveral modelling choices are declared as assumptions, with their direction of bias. Worst-case probe counts overstate tiered read cost for hits on recent keys and understate nothing for absent keys, so the model is pessimistic about tiering on reads. Unit constants in the amplification scalings ignore file-picking heuristics that reduce leveled rewrites below the ratio-times-levels bound, so the model is pessimistic about levelling on writes. Compression is excluded, which penalises neither family systematically but hides the fact that deeper levels often compress better. Range scans are excluded from the weighted sum, which favours tiering, since scans must merge every run in the range. Naming the biases matters because the conclusions are rankings, and a ranking is trustworthy only if the biases do not all lean the same way. Here they lean in opposing directions, which is the best a model this small can offer.\n\nValidation is by cross-check rather than by measurement. The level counts and amplification orders are compared against the published asymptotics in Monkey and the LSM survey [2][4]. The crossover mixes are checked for the symmetry the algebra predicts: when the mix equals one, the two families should cost the same at any ratio, because the weighted sum then exchanges the roles of the two amplifications exactly. That identity is a useful audit. If the computed table violated it, an arithmetic error would be certain. A second audit is monotonicity: tiered write cost must fall as the ratio rises, and leveled read cost must fall as well, since both equal the level count. Any table that breaks these patterns is wrong before it is interesting.\n\nThe analysis protocol also records two operational quantities that the weighted sum omits. Compaction debt is estimated as the bytes that must be merged per byte ingested to keep the hierarchy stable, which is the write amplification itself read as a bandwidth requirement. Space spike is estimated as the size of the largest single merge output, which for tiering at the deepest level is a substantial fraction of the dataset. These are reported as planning figures, not folded into the ranking, because their cost depends on provisioning headroom that varies by deployment.\n\nA worked example fixes the arithmetic before the tables. At ratio four, the level count is the ceiling of the base-four logarithm of 16384, which is seven because four to the seventh power is exactly 16384. Tiered write cost and leveled probe count are therefore seven. Leveled write cost and tiered probe count are four times seven, namely twenty-eight. At a mix of 0.1 reads per write, total work is 7 plus 0.1 times 28, or 9.8 units, for tiering, and 28 plus 0.1 times 7, or 28.7 units, for levelling. Every other cell in the tables is produced by the same three operations, so any reader can audit the full grid with a hand calculator in a few minutes. Reproducibility of that kind is deliberate: a model whose numbers cannot be checked cannot be argued with productively.\n\nThe grid also includes ratio three and ratio six, which rarely appear as defaults but often appear as effective ratios once run-count caps and file-size targets interact. Including them prevents a subtle error, namely concluding that an optimum sits at a default value merely because the grid was coarse around it. Where the best total occurs at an interior grid point, neighbouring points are reported so the shallowness of the optimum is visible. A shallow optimum is good news operationally, because it means approximate tuning captures nearly all the benefit, while a sharp optimum would demand precise workload measurement before any change could be trusted."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The first result is the amplification table itself. At ratio two, the tree has fourteen levels; leveled write amplification is 28 and tiered is 14, while leveled read probes are 14 and tiered probes are 28. At ratio four, seven levels suffice; leveled write cost stays 28, tiered write cost falls to 7, leveled probes fall to 7 and tiered probes stay 28. At ratio ten, five levels suffice; leveled write cost rises to 50, tiered write cost falls to 5, leveled probes fall to 5 and tiered probes rise to 50. At ratio twenty, four levels suffice; leveled write cost reaches 80, tiered write cost falls to 4, leveled probes fall to 4 and tiered probes reach 80. The pattern is exact and worth stating plainly. Raising the ratio always helps the quantity that equals the level count, and always hurts the quantity that equals the ratio times the level count, because the level count falls too slowly to compensate.\n\nThis finding already overturns a common piece of tuning folklore, namely that a larger size ratio means less compaction. That is true only for tiered compaction, where write cost falls from 14 at ratio two to 4 at ratio twenty. For leveled compaction the opposite holds beyond ratio four: write cost climbs from 28 to 80 across the same range, a factor of nearly three, while the read benefit is a fall from 14 probes to 4. An operator who raises the ratio on a leveled tree to save device writes achieves the reverse. The folklore survives because it was formed on tiered systems and on the level-count intuition, and it transfers badly. Evidence from production tuning guides is consistent with this reading, since leveled configurations in RocksDB are usually kept at modest ratios precisely to bound rewrite work [5].\n\nThe second result is the crossover structure under workload weighting. At 0.01 reads per write, tiered compaction wins at every ratio, and its best total is 4.6 units at ratio sixteen, against a leveled best of 27.1 at ratio three. At 0.1 reads per write, tiered still wins everywhere, with a best total of 9.0 at ratio eight against a leveled best of 27.9 at ratio three. At 0.5 reads per write, tiered still wins at every ratio, best 21.0 at ratio four against leveled 31.5. At exactly 1 read per write the families tie at every ratio, as the algebra promised, with the shared best of 35 at ratio four. At 2 reads per write, leveled wins everywhere, best 42 at ratio four against tiered 63 at the same ratio. The crossover is therefore not a ratio but a mix: below one read per write tiering wins on device work, above it levelling wins, and the ratio only decides how much is won or lost.\n\nThat symmetry deserves emphasis because it disciplines intuition. The two policies are mirror images in this model, exchanging write and read amplification exactly, so the workload mix is the sole arbiter between them. Real engines break the symmetry with filters, caching, scan workloads and space limits, and each breaker pushes the crossover in a known direction. Bloom filters cut the effective probe count for absent keys, which helps tiering more because it has more probes to cut [2]. A block cache absorbs repeated reads of hot keys, which reduces the effective mix and again helps tiering. Range scans punish tiering, because every run in the range must be merged, pushing toward levelling. Space limits punish tiering hardest of all, since its overhead grows with the ratio. A practitioner should therefore start from the mix, then adjust for which symmetry-breakers their workload actually has.\n\nThe third result concerns where the optimum ratio sits within each family. For tiered compaction under write-heavy mixes, total work keeps falling as the ratio rises to about sixteen, because write cost dominates and it falls with the level count. But the space bill for that choice is severe: worst-case overhead approaches fifteen times the live data at the deepest level in the bound, and even realistic occupancy several times the dataset. For leveled compaction under read-heavy mixes, the optimum is ratio four, where total work at 2 reads per write is 42, against 56 at ratio two and 88 at ratio twenty. The leveled optimum is interior and shallow near four to six, which matches the range production systems actually use [4][5]. The tiered optimum, by contrast, is set by the space budget rather than by device work, a conclusion the weighted sum alone would never reveal.\n\nSensitivity to dataset growth is mild, which is reassuring. If the dataset grows sixteenfold to sixteen terabytes at the same flush size, the level count at ratio four rises from seven to nine, and at ratio ten from five to six. Amplifications move by one or two levels' worth, rankings do not change, and the crossover mix remains at one by symmetry. Growth therefore does not rescue a wrong family choice; it slightly deepens whichever penalty the chosen family carries. The practical implication is that the family decision should be made on the expected mix over the dataset's life, not revisited at each capacity milestone. Ratio retuning, by contrast, is cheap to revisit because its optimum is shallow.\n\nTwo operational findings qualify the averages. Compaction debt means that write amplification is also a bandwidth reservation: a tiered tree at ratio ten ingesting 100 megabytes per second must sustain about 500 megabytes per second of compaction traffic to stay stable, and a leveled tree at the same ratio about 5 gigabytes per second in this normalised accounting, before reads are served at all. When provisioned bandwidth falls short, unmerged runs accumulate, probe counts rise above the model, and tail latency follows, which is the failure mode production reports describe [5][7]. Space spikes are the tiered counterpart: merging the deepest level can transiently require output space comparable to a large fraction of the dataset, so capacity planning must reserve for the merge, not just for the steady state. Both findings argue for headroom as a deliberate budget line.\n\nThe limitations are clear. Unit constants flatter neither family, but real file-picking, partial compaction and workload skew move constants enough to shift totals by tens of percent. Skew deserves special mention: if writes concentrate on a hot key range, leveled rewrites concentrate there too, while tiered probes for cold keys stay cheap, so skew generally helps tiering beyond the model. Conversely, a workload of absent-key lookups, such as cache-miss checks against a store, realises the worst-case probe count that the model assumes, and filters become the deciding technology [2]. The model also treats every record as the same size; variable sizes change flush geometry but not the scaling argument. None of these limitations threatens the two structural claims, the mirror symmetry and the logarithmic-versus-linear asymmetry, because both follow from the geometry rather than the constants.\n\nFor practice, the results compress into a short procedure. Measure reads per write over a representative week, including absent-key lookups at full weight. If the mix is well below one, choose tiering or a lazy hybrid and set the ratio as large as the space budget tolerates, checking the merge spike against reserved capacity [3]. If the mix is well above one, choose levelling and set the ratio near four, raising it only if probe latency, not device work, is the binding constraint. Near a mix of one, let the symmetry-breakers decide: scans and tight space toward levelling, filters and cache hits toward tiering. In all cases, provision compaction bandwidth from the write amplification figure, not from ingest rate alone.\n\nA numerical illustration makes the bandwidth corollary concrete. Consider a shard ingesting 50 megabytes per second of new records, a modest rate for a write-heavy service. Under tiered compaction at ratio eight, write amplification of five implies roughly 250 megabytes per second of sustained compaction writes, plus the reads those merges perform. Under leveled compaction at the same ratio, write amplification of forty implies about 2 gigabytes per second, which exceeds what a single commodity flash device sustains once foreground reads compete for the same queues. The leveled configuration is not wrong in principle; it is simply a configuration that must be bought with more devices or a lower ingest ceiling. Reporting amplification without converting it into a bandwidth reservation hides exactly the decision an operator has to make.\n\nThe read side has a symmetric illustration. A tiered tree at ratio ten probes up to fifty runs for an absent key in the worst case, and even with filters discarding most probes, the metadata checks, cache misses and occasional false positives add latency that a five-probe leveled tree does not pay. For a service whose budget is a millisecond at the ninety-ninth percentile, that difference can dominate the device-work arithmetic entirely. This is why the crossover at one read per write should be read as a statement about total work, not about latency. Latency-sensitive serving may rationally choose levelling below the crossover, paying extra writes to buy predictable probes, provided the bandwidth reservation above has been made honestly."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this study was to determine how the size ratio and the choice between leveled and tiered compaction trade write amplification, read amplification and space in a log-structured merge tree. The method was a normalised analytical model over a one-terabyte dataset with sixty-four-megabyte flushes, evaluated across ratios from two to twenty and read-to-write mixes from 0.01 to 2. The results show a mirror symmetry: tiered write cost and leveled read cost both equal the level count, while leveled write cost and tiered read cost both equal the ratio times the level count. Raising the ratio therefore always helps one quantity and hurts the other, because levels shrink only logarithmically while per-level penalties grow linearly.\n\nThe main finding is that the workload mix, not the ratio, arbitrates between the families. Below one point read per write, tiered compaction does less total device work at every ratio; above one, leveled compaction wins at every ratio; at exactly one they tie. Within levelling, the optimum ratio is near four. Within tiering, device work keeps falling toward ratio sixteen, but space overhead and merge spikes become the binding constraint long before that point. The conclusion for practice is to choose the family by the measured mix, adjusted for scans, filters, caching and space, and only then choose the ratio, near four for levelling and as large as the capacity budget safely allows for tiering. Provisioning compaction bandwidth from write amplification, rather than from ingest rate, is the operational corollary. Future work should replace unit constants with measured ones from a configurable engine and add range-scan selectivity to the weighted cost, which would move the crossover in a predictable direction without disturbing the structural symmetry identified here.\n\nThree cautions accompany the rule. First, the constants in any real engine differ from the unit constants used here, so the totals should be recalibrated with measured amplification from the target system before capacity is purchased. The ranking logic survives recalibration; the exact crossover mix may move somewhat from one. Second, workloads drift, and a store that begins as ingest-dominated often acquires read traffic as downstream consumers discover it, so the mix should be re-measured on a schedule rather than assumed permanent. Third, hybrid policies blur the family boundary in a productive way, and where a hybrid is available it should be evaluated at the same mix, since it can sit below both pure curves. None of these cautions weakens the central message. Amplification is a conserved quantity in the sense that tuning moves it among writes, reads and space, and the size ratio is the lever that sets the exchange rate. Choosing that lever without measuring the mix is how a store ends up paying the highest price in the ledger its workload cares about most.\n\nThe broader lesson extends beyond merge trees. Many storage and caching systems expose a single geometric knob, a fanout, a ratio, a segment size, whose benefit is logarithmic and whose cost is linear, and in each case the optimum is interior and workload-dependent. Recognising that shape early prevents two symmetric errors: pushing the knob to an extreme because one metric keeps improving, and freezing it at a default because the default was chosen for someone else's mix. The contribution of this study is to make the shape explicit for LSM compaction, with numbers small enough to check and a rule simple enough to apply before the next capacity review.\n\nFor the practitioner who reads only the rule, it is this: measure the mix, pick the family, bound the ratio by space or by probes, and reserve bandwidth for the merges the choice implies. Each step is cheap, each uses numbers the system already reports, and together they replace folklore with arithmetic at exactly the point where folklore was shown to mislead."
+    }
+  ],
+  "slug": "lsm-tree-size-ratio-leveled-tiered-write-read-amplification",
+  "tables": [
+    {
+      "caption": "Table 1. Amplification by size ratio for a 1 TB dataset flushed in 64 MB runs",
+      "rows": [
+        [
+          "Ratio",
+          "Levels",
+          "Leveled write",
+          "Tiered write",
+          "Leveled probes",
+          "Tiered probes"
+        ],
+        [
+          "2",
+          "14",
+          "28",
+          "14",
+          "14",
+          "28"
+        ],
+        [
+          "4",
+          "7",
+          "28",
+          "7",
+          "7",
+          "28"
+        ],
+        [
+          "8",
+          "5",
+          "40",
+          "5",
+          "5",
+          "40"
+        ],
+        [
+          "10",
+          "5",
+          "50",
+          "5",
+          "5",
+          "50"
+        ],
+        [
+          "16",
+          "4",
+          "64",
+          "4",
+          "4",
+          "64"
+        ],
+        [
+          "20",
+          "4",
+          "80",
+          "4",
+          "4",
+          "80"
+        ]
+      ],
+      "source": "Author calculation, normalised LSM cost model"
+    },
+    {
+      "caption": "Table 2. Total device work per written record by read-to-write mix, best ratio per family",
+      "rows": [
+        [
+          "Reads per write",
+          "Tiered best",
+          "Tiered ratio",
+          "Leveled best",
+          "Leveled ratio",
+          "Winner"
+        ],
+        [
+          "0.01",
+          "4.6",
+          "16",
+          "27.1",
+          "3",
+          "tiered"
+        ],
+        [
+          "0.1",
+          "9.0",
+          "8",
+          "27.9",
+          "3",
+          "tiered"
+        ],
+        [
+          "0.5",
+          "21.0",
+          "4",
+          "31.5",
+          "4",
+          "tiered"
+        ],
+        [
+          "1",
+          "35",
+          "4",
+          "35",
+          "4",
+          "tie"
+        ],
+        [
+          "2",
+          "63",
+          "4",
+          "42",
+          "4",
+          "leveled"
+        ]
+      ],
+      "source": "Author calculation, write amplification plus mix times read probes"
+    }
+  ],
+  "title": "Size ratio is not free: leveled and tiered compaction in LSM trees"
+}
