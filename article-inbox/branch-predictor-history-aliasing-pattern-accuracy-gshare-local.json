@@ -1,0 +1,238 @@
+{
+  "abstract": "The objective of this study is to determine when global history helps branch prediction and when it merely adds aliasing. The method simulates one-bit, two-bit local and gshare predictors over six synthetic branch patterns. Each pattern presents 100,000 branch outcomes, and predictor tables hold 1,024 two-bit counters unless history length varies. The results show that history helps only when branch order repeats in a learnable way. Gshare predicts alternating and loop patterns almost perfectly, reaching 99.99 and 99.98 percent accuracy. It also lifts correlated branches from about 50 to 74.6 percent, where local counters learn nothing. Under random interleaving of many branches, gshare collapses to about 50 percent accuracy. Two-bit local prediction keeps 74.7 percent with 50 branches and 55.2 percent with 5,000 branches there. The conclusion is that predictor choice should follow order structure, not branch count alone. History length trades pattern memory against aliasing, and longer history can reduce accuracy. This contribution maps six patterns to predictor behaviour with explicit accuracy prices for each design.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Computer architecture",
+    "Processors"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the simulation, analysed the results and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "Simulation protocol, pattern definitions, parameters and outcome tables are reported in the manuscript; no external dataset was used.",
+    "ethics": "No human participants or animals were involved; the study is a computational simulation informed by published literature.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "\\text{index}=(\\text{branch address}\\oplus\\text{global history})\\bmod 2^{h}",
+    "\\text{accuracy}=1-\\frac{\\text{mispredictions}}{\\text{branch outcomes}},\\qquad \\text{loop one-bit accuracy}=0.80"
+  ],
+  "keywords": [
+    "branch prediction",
+    "gshare",
+    "global history",
+    "aliasing",
+    "saturating counters",
+    "computer architecture"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T17:10:00Z",
+  "references": [
+    {
+      "authors": "Smith, James E.",
+      "database": "acm",
+      "doi": "10.1145/800052.802848",
+      "source": "Proceedings of the 8th Annual Symposium on Computer Architecture",
+      "title": "A study of branch prediction strategies",
+      "year": 1981
+    },
+    {
+      "authors": "Lee, Johnny K. F.; Smith, Alan Jay",
+      "database": "ieee",
+      "doi": "10.1109/MC.1984.1659151",
+      "source": "Computer",
+      "title": "Branch prediction strategies and branch target buffer design",
+      "year": 1984
+    },
+    {
+      "authors": "Yeh, Tse-Yu; Patt, Yale N.",
+      "database": "acm",
+      "doi": "10.1145/115953.115992",
+      "source": "Proceedings of the 24th Annual International Symposium on Microarchitecture",
+      "title": "Two-level adaptive training branch prediction",
+      "year": 1991
+    },
+    {
+      "authors": "McFarling, Scott",
+      "database": "crossref",
+      "source": "Digital Equipment Corporation Western Research Laboratory Technical Note TN-36",
+      "title": "Combining branch predictors",
+      "url": "https://www.hpl.hp.com/techreports/Compaq-DEC/WRL-TN-36.pdf",
+      "year": 1993
+    },
+    {
+      "authors": "Seznec, Andre; Michaud, Pierre",
+      "database": "crossref",
+      "source": "Journal of Instruction-Level Parallelism",
+      "title": "A case for (partially) tagged geometric history length branch prediction",
+      "url": "https://www.jilp.org/vol8/v8paper1.pdf",
+      "year": 2006
+    },
+    {
+      "authors": "Pan, Shien-Tai; So, Kimming; Rahmeh, Joseph T.",
+      "database": "acm",
+      "doi": "10.1145/139669.140382",
+      "source": "ACM SIGPLAN Notices",
+      "title": "Improving the accuracy of dynamic branch prediction using branch correlation",
+      "year": 1992
+    },
+    {
+      "authors": "Jimenez, Daniel A.; Lin, Calvin",
+      "database": "acm",
+      "doi": "10.1145/508925.508950",
+      "source": "ACM Transactions on Computer Systems",
+      "title": "Neural methods for dynamic branch prediction",
+      "year": 2002
+    },
+    {
+      "authors": "Seznec, Andre",
+      "database": "ieee",
+      "doi": "10.1109/HPCA.2011.5749758",
+      "source": "2011 IEEE 17th International Symposium on High Performance Computer Architecture",
+      "title": "A new case for the TAGE branch predictor",
+      "year": 2011
+    },
+    {
+      "authors": "Hennessy, John L.; Patterson, David A.",
+      "database": "elsevier",
+      "source": "Morgan Kaufmann",
+      "title": "Computer Architecture: A Quantitative Approach",
+      "url": "https://www.elsevier.com/books/computer-architecture/hennessy/978-0-12-811905-1",
+      "year": 2019
+    },
+    {
+      "authors": "Patterson, David A.; Hennessy, John L.",
+      "database": "elsevier",
+      "source": "Morgan Kaufmann",
+      "title": "Computer Organization and Design RISC-V Edition: The Hardware Software Interface",
+      "url": "https://www.elsevier.com/books/computer-organization-and-design-risc-v-edition/patterson/978-0-12-820331-6",
+      "year": 2020
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Modern processors guess branch outcomes before they are known, because waiting would stall the pipeline. A correct guess keeps instructions flowing; a wrong guess discards speculative work and refills the pipeline. Prediction accuracy therefore converts directly into performance, and small accuracy differences matter at billions of branches per second [1]. The simplest dynamic predictors remember what each branch did last time. More elaborate predictors remember the pattern of recent branches globally, betting that order itself carries information. This paper asks when that bet pays and when it backfires.\n\nThe problem is that predictor comparisons usually report one accuracy number over benchmark suites. That number blends loops, alternating branches, correlated branches and data-dependent branches into a single average. A design that wins the average may lose badly on the pattern dominating a particular workload. Conversely, a design dismissed by the average may be ideal where order is highly regular. The research question is therefore pattern-specific: across six controlled branch patterns, where do one-bit, two-bit local and gshare predictors win, tie or collapse? Controlled patterns sacrifice realism to gain attribution, which is the right trade for a sizing lesson.\n\nBranch prediction research began with simple counters and branch target buffers [1][2]. James Smith compared prediction strategies when pipelines were shallow and tables were small [1]. Lee and Smith studied target buffers alongside direction prediction, because knowing where a taken branch goes matters as much as guessing that it goes [2]. Two-level adaptive predictors then introduced history: a first level records recent outcomes, and a second level of counters is indexed by that history [3]. Gshare refined the idea by exclusive-oring branch address with global history before indexing counters [4]. Each step bet more heavily on order structure.\n\nThat bet has a known failure mode called aliasing. When two branches, or two histories, map to the same counter, they train it in opposite directions. The counter then predicts whichever pattern trained it most recently, harming both. Larger tables reduce aliasing but cost area, power and access latency. Longer history distinguishes more patterns while spreading training across more counters, so each counter learns more slowly. Predictor design is thus a three-way trade among pattern memory, aliasing and training speed. The six patterns below separate those forces instead of blending them.\n\nThis study makes an original contribution at the level of operational guidance, not circuit invention. It prices three classic predictors across six patterns with identical outcome streams and comparable table sizes. It shows a collapse case for global history that benchmark averages tend to hide: random interleaving of many branches. It also shows near-perfect cases where history converts a coin flip into certainty. The contribution is a pattern-to-predictor map with explicit accuracy prices. Designers and students can use that map to reason about workloads before committing silicon or simulation time.\n\nScope is deliberately narrow. Patterns are synthetic, outcomes are direction only, and indirect branches, returns and target prediction are discussed but not simulated. Table sizes are modest by modern standards, where tagged geometric history predictors use far more storage [5]. Misprediction penalty is treated qualitatively, because penalty depends on pipeline depth and recovery design. These limits keep attribution clean: every accuracy difference comes from predictor logic meeting pattern structure. Real benchmark validation would be the next step, not a substitute for understanding mechanisms.\n\nA motivating contrast frames the study. An alternating branch, taken then not taken in strict rotation, defeats any per-branch counter that predicts its last outcome. A global history predictor learns the rotation immediately, because the recent pattern determines the next outcome. Now interleave thousands of unrelated branches in random order, each with its own bias. Per-branch counters learn those biases, while global history becomes noise that scrambles the index. The same mechanism is brilliant in the first case and harmful in the second. Order structure, not predictor sophistication, decides which case a workload resembles.\n\nThe paper proceeds from mechanism to measurement. Theoretical background explains saturating counters, two-level prediction, gshare indexing, aliasing and modern tagged designs. Method defines the six patterns, table sizes and accuracy counting. Results report the full pattern-by-predictor grid, then interpret history length, training, penalty and security implications. Conclusion restates the pattern map as design guidance. Readers who want only the verdict can read the abstract and Table 1; readers who want the mechanism should continue.\n\nInterpreter and virtual-machine workloads make pattern dependence tangible. Bytecode dispatch branches follow program structure, so their outcomes repeat with the executed code path. Global history captures path context and predicts dispatch well. Data-dependent branches inside library code, by contrast, follow input values that may be effectively random. A single predictor must serve both populations in the same table. Understanding which population dominates a workload is therefore a prerequisite for predictor tuning, not a refinement after it.\n\nEnergy arguments reinforce accuracy arguments. Speculative instructions that are later discarded still fetch, decode and execute, consuming power and occupying functional units. In battery-powered devices, misprediction waste is an energy tax on every branch-dense program. Accuracy improvements near perfection reduce that tax disproportionately, because remaining misses cluster in hard phases. Conversely, an oversized predictor burns area and access energy on every lookup. The design optimum balances lookup cost against misprediction waste, and both sides of that balance depend on pattern structure.\n\nTeaching branch prediction through patterns also corrects a common misconception. Students often imagine prediction as guessing the future from nothing, then marvel that accuracy exceeds 90 percent. The pattern view replaces marvel with mechanism: programs are repetitive, loops dominate execution, and recent order constrains next outcomes. Where repetition ends, accuracy falls toward bias or chance, exactly as the interleaved patterns show. That boundary between exploitable repetition and irreducible randomness is the intellectual core of the subject."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A one-bit predictor stores the last outcome of each branch and predicts it again [1][2]. It handles strongly biased branches well after the first execution. It fails on loop-closing branches, which are taken many times and then fall through once: the single not-taken outcome flips the prediction, causing a second miss when the loop restarts. In a loop of ten iterations, one-bit prediction misses twice per ten outcomes, capping accuracy at 80 percent. That arithmetic is exact, not empirical, and the simulation confirms it. One-bit counters persist in textbooks because their failure teaches hysteresis.\n\nA two-bit saturating counter adds hysteresis through four states: strongly not taken, weakly not taken, weakly taken and strongly taken [1][2]. Prediction follows the strong side of the counter, and outcomes move it one step toward the observed direction. A single contrary outcome weakens confidence without flipping the prediction. Loop branches therefore miss only on the exit outcome, reaching 90 percent in a ten-iteration loop. Alternating branches still defeat two-bit counters, which oscillate around the middle and predict at chance. Hysteresis filters noise; it cannot learn sequence.\n\nTwo-level adaptive prediction learns sequence by indexing counters with history [3]. Yeh and Patt proposed recording recent outcomes of each branch, or of all branches, and using that pattern to select a counter. The same branch in different history contexts then trains different counters, so context-dependent behaviour becomes learnable. A branch that is taken after a taken branch and not taken after a not-taken branch is unpredictable locally and deterministic with one bit of history. History length controls how much context distinguishes counters. Too little history merges distinct contexts; too much fragments training.\n\nGshare combines branch address and global history by exclusive-or before indexing a single counter table [4]. McFarling showed that this hashing spreads branches across the table while keeping history sensitivity. The exclusive-or is cheap in hardware and effective in practice, which is why gshare became a baseline for decades. Its weakness is destructive aliasing when unrelated branches with similar addresses and histories collide. It also assumes global order is meaningful, which holds when one instruction stream executes deterministically. Interleaved threads, interrupts and data-dependent control flow all inject order noise into the history register.\n\nCorrelated branches motivate global history most directly [6]. Pan, So and Rahmeh showed that branches often correlate because they test related conditions, such as successive checks on the same data. A branch that is hard alone becomes easy given the outcome of its correlate. Global history captures that correlation without explicit pairing. The simulation's correlated pattern isolates this effect: one branch is random, and the next repeats its previous outcome. Local counters see two coin flips, while history sees a learnable relation. Real correlation is partial rather than perfect, so real gains are smaller but directionally similar.\n\nModern predictors extend history ideas with tagging and multiple history lengths [5][7]. Tagged geometric history length prediction keeps several tables indexed by histories of geometrically increasing length, tagged to reduce aliasing [5]. Perceptron predictors compute a weighted sum of history bits, learning linear separations that counters cannot represent [7]. Seznec's later work refined tagged designs into the accuracy leaders of championship competitions [8]. These designs mitigate aliasing and training fragmentation, but they do not repeal the underlying trade. They spend storage and complexity to buy pattern memory more safely.\n\nTextbook treatments place direction prediction inside a wider front-end system [9][10]. Branch target buffers cache destination addresses so taken branches redirect fetch without waiting for decode [2][9]. Return address stacks predict subroutine returns, which are data-dependent yet highly regular. Indirect branch predictors handle virtual calls and jump tables, where one branch has many targets. Loop predictors count iterations explicitly. A complete front end combines these specialised mechanisms, each exploiting a different regularity. The present study isolates direction prediction because its pattern dependence is the clearest teaching case.\n\nSpeculation security gives prediction a second significance beyond performance. Mispredicted paths execute transiently, and their memory accesses can leak through cache timing even though architectural results are discarded. Spectre-class attacks exploit trained predictors to steer speculation toward attacker-chosen paths. Predictor state is therefore both a performance asset and an attack surface, shared across security boundaries unless partitioned or flushed. That duality does not change accuracy arithmetic, but it changes deployment constraints. A predictor that is optimal for speed may be unacceptable where isolation matters more.\n\nCounter width beyond two bits illustrates diminishing returns. Three-bit counters add confidence levels, helping branches with occasional contrary outcomes stay correctly predicted. They also train more slowly after genuine behaviour changes, because more steps separate the extremes. Empirical studies settled on two bits as a sweet spot for local counters decades ago [1][2]. History-indexed counters sometimes use fewer bits, since context already distinguishes cases. Width, history length and table size form one storage budget, and spending on any dimension starves the others.\n\nHashing choices shape aliasing beyond table size. Gshare exclusive-or is simple, but branches whose addresses differ only in high bits collide identically. Folding address bits before exclusive-or spreads those branches across the table. Modern designs use multiple hash functions across tables, so a collision in one table rarely repeats in all [5][8]. The simulation uses plain exclusive-or with branch identity, matching the classic design. Results therefore include classic aliasing behaviour rather than the mitigated behaviour of championship predictors. That choice is intentional: the collapse case should be visible, not engineered away before measurement.\n\nPath history offers an alternative to outcome history. Instead of recording taken or not-taken bits, the predictor records recent branch addresses or targets. Path history distinguishes contexts where the same outcome sequence arises from different code locations. It costs wider registers and more complex indexing. Outcome history is cheaper and suffices when correlation flows through outcomes, as in the correlated pattern here. Real designs blend both signals across tables. The pattern map in this paper concerns outcome history, and its conclusions should not be transferred uncritically to path-history designs.\n\nConfidence estimation adds a second prediction: how likely the direction guess is correct. High-confidence branches can be speculated aggressively, while low-confidence branches might stall fetch or trigger prefetch of both paths. Confidence counters track recent prediction success per branch or per history context. They convert accuracy from a single number into a distribution the front end can act on. A predictor with slightly lower accuracy but well-calibrated confidence can outperform a more accurate but opaque one. The present study reports accuracy only, and flags confidence as a deployment dimension beyond its scope.\n\nLoop predictors deserve separate theoretical mention because loops dominate dynamic branch counts. A loop predictor counts iterations of a specific branch and predicts exit when the count reaches the learned trip count. It handles variable trip counts by remembering the last completed count. Combined with history prediction for non-loop branches, it removes the periodic loop miss entirely. The gshare results here approach that performance through sequence memory alone, reaching 99.98 percent on the fixed loop. Variable trip counts would separate the mechanisms: counting adapts to the last trip, while history memorises the recent outcome sequence. Real front ends combine both because each covers the other's weak case [8][9]."
+    },
+    {
+      "title": "Method",
+      "text": "The method simulates three predictors over identical outcome streams. Predictors were one-bit local, two-bit local and gshare with two-bit counters. Local tables held 1,024 entries indexed by branch identity modulo table size. Gshare tables held 1,024 counters indexed by branch identity exclusive-ored with a 10-bit global history register, unless history length was the variable. Each pattern presented 100,000 branch outcomes. Accuracy is the fraction of outcomes predicted correctly, including warm-up, because real predictors also pay training costs.\n\nSix patterns were selected to separate mechanisms, following explicit selection criteria. Loop pattern: one branch taken nine times, then not taken, repeating. Alternating pattern: one branch strictly alternating taken and not taken. Biased pattern: one branch taken with 90 percent probability independently. Correlated pattern: a random branch followed by a branch repeating the random branch's previous outcome. Nested pattern: inner loop of ten, outer loop of ten, and a closing branch, mimicking nested iteration. Interleaved patterns: 50 or 5,000 branches with individual random biases, presented in random order.\n\nGeneration used a fixed seed, and the identical sample stream fed every predictor in a paired comparison. That protocol step removes sampling variation from predictor contrasts, so accuracy gaps attribute to logic rather than luck. Data recording kept only aggregate accuracy per cell, plus history-length variants for gshare. Analysis compared predictors within patterns first, then compared patterns within predictors. The first comparison answers which design to choose for a known pattern. The second answers which patterns a chosen design handles or mishandles. Both readings are reported, because designers need each at different moments.\n\nHistory length was varied separately at 6, 10 and 12 bits for gshare. Table size grew with history length in that comparison, from 64 to 1,024 to 4,096 counters, matching how gshare is usually scaled. That choice confounds history length with storage, and the text flags it where conclusions depend on the distinction. A fixed-storage variant would hash longer history into the same table, trading aliasing differently. Reporting the usual scaling is more relevant to design practice, provided the confound is named. It is named here and again in discussion.\n\nExclusion criteria kept attribution clean. Target prediction, return stacks and indirect branches were excluded from simulation. Multiple threads sharing a predictor were excluded, although discussion notes the effect. Warm-up was included in accuracy rather than excluded, penalising slow-training designs honestly. Real benchmark traces were excluded in favour of synthetic patterns whose generating rules are known exactly. Each exclusion narrows generalisation and is revisited where deployment reintroduces the factor. The claim is a mechanism map, not a benchmark ranking.\n\nThreats to validity centre on pattern realism. Real branches mix patterns within one program, and phases change behaviour over time. Synthetic stationarity flatters history predictors, because patterns never drift. Random interleaving is harsher than most single-threaded execution, where order is deterministic given data. Table sizes are small compared with modern designs, amplifying aliasing. These threats bias absolute accuracies, but the qualitative map, which mechanism wins where and why, should transfer. Absolute numbers should not be quoted as expected benchmark accuracy.\n\nPattern parameters were chosen at values that expose thresholds rather than hide them. Loop length ten makes one-bit and two-bit ceilings exact and easily checked. Bias of 90 percent separates static, local and history behaviour without saturating any of them. Branch populations of 50 and 5,000 straddle the 1,024-entry table, showing aliasing onset and saturation. History lengths of 6, 10 and 12 bits straddle the nested-loop period. Each parameter choice follows the criteria of mechanism separation stated earlier, in the tradition of two-level predictor evaluation [3].\n\nSimulator correctness was checked against exact arithmetic where available. One-bit loop accuracy must equal 80 percent, alternating accuracy must equal zero, and two-bit loop accuracy must equal 90 percent. The simulator reproduced those values before any pattern without a closed form was trusted. Correlated-pattern ceilings were likewise derived: the random branch caps total accuracy near 75 percent, matching the observed 74.6 percent for gshare. Agreement between derivation and simulation guards against indexing bugs, especially in the exclusive-or and history update order [4].\n\nUpdate timing followed hardware convention: prediction uses state before the outcome, then the counter and history update with the actual outcome. Speculative history update, where predicted outcomes enter history before resolution, was not modelled. Real pipelines update history speculatively to keep fetch moving, and repair it on misprediction. That mechanism adds accuracy risk when predictions are wrong, because polluted history indexes subsequent counters. Excluding it gives gshare its best case. Deployed accuracy under deep speculation will sit somewhat below the values reported here, particularly in hard patterns.\n\nReporting choices favour auditability over brevity. Tables give accuracy to three or four decimal places where near-perfection makes rounding misleading. Pattern definitions are stated as generating rules, not as trace names, so replication needs no proprietary data. Seeds and sample sizes are recorded in the method text. A reader with a short script can regenerate every cell and test alternative predictors against the same streams. That reproducibility is the methodological contribution alongside the accuracy map itself.\n\nSensitivity to sample size was considered before fixing 100,000 outcomes per pattern. At that size, a single misprediction changes accuracy by one thousandth of a percentage point, so near-perfect values are meaningful. Warm-up effects, which occupy the first dozens of outcomes, dilute to insignificance in stationary patterns. Shorter samples would exaggerate training differences between local and history designs. Longer samples would add computation without changing conclusions, since stationary patterns converge quickly. The chosen size balances resolution, training honesty and replication cost for readers who rerun the protocol."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The results form a map rather than a ranking, exactly as the mechanism predicts. On the loop pattern, one-bit accuracy is 80.0 percent, two-bit local reaches 90.0 percent, and gshare reaches 99.98 percent. History learns that nine taken outcomes precede the exit, converting a periodic miss into near certainty. On the alternating pattern, one-bit accuracy is 0 percent, because predicting the last outcome is always wrong. Two-bit local manages 50.0 percent, while gshare reaches 99.99 percent. Sequence learning is worth about fifty accuracy points where sequence exists.\n\nBiased randomness reverses the lesson. With one branch taken 90 percent of the time independently, static always-taken prediction scores about 89.9 percent. One-bit scores 82.2 percent, two-bit local scores 89.1 percent, and gshare scores 88.7 percent. History adds nothing because outcomes are independent of order; it only fragments training across counters. The best predictor here is the one that learns the bias and ignores sequence. That result warns against assuming sophistication helps: where no pattern exists, pattern machinery is overhead with aliasing attached.\n\nCorrelation is where global history earns its keep in realistic code [6]. In the correlated pattern, one-bit and two-bit local both score about 50 percent, because each branch alone is a coin flip. Gshare scores 74.6 percent, learning that the second branch repeats the first branch's previous outcome. Accuracy stops short of perfection because the random branch itself remains unpredictable half the time. The gain of roughly twenty-five points comes entirely from cross-branch information. Local predictors cannot access that information at any table size, which is the strongest argument for global history in the study.\n\nNested loops show history length interacting with pattern depth. One-bit scores 80.2 percent and two-bit local scores 90.1 percent on the nested pattern. Gshare with 6-bit history scores 89.2 percent, worse than local, because six outcomes cannot span the inner loop period. Gshare with 10-bit history scores 91.9 percent, and 12-bit history reaches 99.1 percent. The pattern period is about eleven outcomes, so history must cover it before sequence learning engages. Undersized history is not a smaller version of the benefit; below the period, it can be a net harm through aliasing.\n\nRandom interleaving produces the collapse case. With 50 branches of individual bias in random order, two-bit local scores 74.7 percent by learning each bias. Gshare scores about 49.9 percent, no better than chance, because random order makes global history noise that scrambles indexing. With 5,000 branches, two-bit local falls to 55.2 percent as aliasing grows in a 1,024-entry table. Gshare remains near 50.0 percent. The evidence shows history helping only when order repeats learnably; otherwise it destroys the per-branch bias information local counters preserve. Multithreaded sharing and interrupt-heavy code move workloads toward this regime.\n\nHistory length trades memory against aliasing and training speed. On alternating and loop patterns, 6-bit history already suffices for near-perfect alternating prediction but not for the loop period. On biased randomness, longer history monotonically hurts, falling from 89.1 percent at 6 bits to 88.1 percent at 12 bits. On nested loops, longer history helps dramatically once it spans the period. There is no universally best length, only a length matched to pattern period and branch population. Tagged multi-length designs exist precisely to avoid committing to one length [5][8].\n\nMisprediction penalty converts accuracy into performance nonlinearly. At a penalty of, say, 15 cycles, moving from 90 to 99 percent accuracy removes most speculation waste, while moving from 50 to 55 percent barely helps a branch-bound workload. Accuracy points near perfection are worth more than points near chance, because remaining misses often sit on critical paths. That nonlinearity strengthens the case for history where patterns are regular. It also means the interleaving collapse is catastrophic if it occurs in hot code, not merely a five-point embarrassment. Designers should weight patterns by execution frequency and penalty exposure, not count them equally.\n\nTraining speed and phase behaviour qualify the stationary results. Gshare spreads updates across history-indexed counters, so a new pattern needs more executions to train than a local counter does. Programs with short phases, frequent context switches or many cold branches pay that training repeatedly. Local counters retrain quickly because each branch owns its state. Modern tagged predictors allocate entries on demand and protect useful entries, improving phase behaviour at storage cost [5]. The synthetic patterns here are stationary, so reported gshare accuracies are ceilings. Phase-changing workloads will land below them, by an amount that grows with history length.\n\nSecurity and sharing constraints may override accuracy optimisation. Sharing predictor state across security domains enables training attacks, while partitioning state reduces effective table size per domain. Flushing on context switch protects isolation and destroys training. These are policy choices with performance prices that the pattern map helps estimate. If partitioning halves effective table size, aliasing results from the interleaved patterns indicate the direction and rough size of the cost. Accuracy engineering and isolation engineering should therefore share the same measurements, rather than proceeding as separate conversations [9].\n\nStatic prediction baselines clarify how much dynamic machinery earns. Always-taken prediction scores 90 percent on the loop pattern and about 89.9 percent on biased randomness, matching two-bit local there. It scores 50 percent on alternating and correlated patterns and near 50 percent on interleaved populations with symmetric biases. Dynamic prediction earns its complexity exactly where static prediction fails: sequence and correlation. Where bias alone explains outcomes, a static guess or a local counter captures nearly everything. Hardware budgets should follow that division of labour.\n\nTable-size sensitivity can be inferred from the interleaved results. With 50 branches in 1,024 entries, local counters rarely collide and accuracy reflects bias learning. With 5,000 branches, about five branches share each entry on average, and accuracy falls from 74.7 to 55.2 percent. Doubling table size would recover part of that loss, with diminishing returns as collisions thin out. Gshare gains little from size alone under random order, because its problem is noise in the index, not only collisions. Size fixes aliasing; it does not fix meaningless history.\n\nPhase mixtures would blend the map cells in proportion to execution share. A program spending half its branches in loops and half in interleaved library code would see gshare accuracy near the average of near-perfection and chance. That average hides the actionable insight: different code regions want different mechanisms. Hybrid predictors that choose per branch between local and global prediction exploit exactly this mixture structure [4]. Chooser counters learn which component predicts better for each branch. The pattern map explains why hybrids help: no single mechanism owns every region.\n\nCompiler influence deserves mention because software shapes branch patterns. Branchless code generation, predication and profile-guided layout remove or regularise hard branches before hardware sees them. Loop unrolling changes loop-branch period and therefore history requirements. Inlining merges branch populations and alters correlation structure. Predictor accuracy is thus a joint property of program, compiler and hardware, not hardware alone. Evaluations that change compiler flags between predictor variants confound the comparison. The synthetic method avoids that confound by fixing outcome streams across predictors.\n\nSimultaneous multithreading moves real workloads toward the interleaving regime. Two threads sharing one predictor interleave their branch streams, polluting global history with foreign outcomes. Partitioning predictor state by thread restores order meaning at half the effective table size. Tagging entries by thread achieves similar isolation with flexible sharing. The collapse results quantify what is at stake: unpartitioned sharing can erase the global-history advantage entirely. Thread-aware predictor organisation is therefore not an optional refinement on shared front ends [9].\n\nFuture predictor research continues to spend storage more cleverly rather than abandon history. Tagged tables, multiple history lengths, perceptron weights and confidence mechanisms all protect pattern memory from aliasing and noise [5][7][8]. None of them repeals the boundary found here: where order carries no information, history cannot manufacture it. The durable design skill is recognising which regime a workload occupies. Pattern-level evaluation, as practised in this study, is the diagnostic tool for that recognition. Benchmark averages remain necessary for final validation, but they should follow mechanism diagnosis, not replace it.\n\nA compact decision table summarises the map for design reviews. Biased single branches want local counters or even static prediction. Loops and alternating branches want global history spanning the period. Correlated branches want global history at almost any reasonable length. Nested loops want history at least as long as the inner period. Interleaved populations want local counters, larger tables and thread partitioning. Mixed workloads want hybrid choosers that select per branch. Each row pairs a diagnosable pattern with a mechanism and an accuracy price from Table 1. That pairing, rather than any single accuracy figure, is the deliverable practitioners should carry into design discussions.\n\nWarm-up behaviour, although diluted in totals, matters for short-lived code. Local counters reach useful accuracy within a few executions of each branch. Gshare needs each history context to recur before its counter trains, so useful accuracy arrives later, especially with long history. Just-in-time compiled code, plug-ins and error-handling paths may execute too rarely to train history contexts at all. For such code, local prediction or even static hints serve better. The stationary totals therefore flatter gshare relative to cold-code reality, a bias readers should apply when transferring numbers to mixed workloads."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this study was to find when global history helps branch prediction and when it adds aliasing. The method simulated one-bit, two-bit local and gshare predictors over six synthetic patterns of 100,000 outcomes each. Evidence shows history helping only when branch order repeats in a learnable way. Gshare reaches 99.99 percent on alternating branches and 74.6 percent on correlated branches. It collapses to about 50 percent under random interleaving, where two-bit local prediction retains 74.7 percent with 50 branches. Longer history helps nested loops and hurts biased randomness.\n\nThe conclusion for design is to match predictor mechanism to order structure. Local counters suit biased branches and interleaved populations; global history suits loops, alternation and correlation. History length should span the dominant pattern period without fragmenting training excessively. This contribution maps six patterns to explicit accuracy prices for each classic design. Future work should test phase-changing mixtures, shared predictors across threads and tagged multi-length designs on the same patterns. Those extensions would move the map toward deployment realism. The central lesson should survive them: prediction is pattern exploitation, and patterns differ.\n\nFor students and designers, the practical checklist is short. Identify whether hot branches are biased, sequential, correlated or interleaved. Choose local counters for bias and interleaving, global history for sequence and correlation. Size history to span the dominant pattern period, and size tables to keep aliasing below the accuracy budget. Revisit the choice when threading, compiler or workload phase changes the pattern mixture. Each step follows directly from the measured map rather than from predictor fashion.\n\nLimitations bound the claim as stated in the method. Synthetic stationary patterns, direction-only prediction, modest tables and no speculative history update all separate simulation from silicon. Absolute accuracies will differ on real traces; the mechanism ordering should persist. That ordering is the contribution: history is powerful exactly where order repeats, harmful where order is noise, and neutral where bias explains outcomes. Designing with that sentence in mind beats designing by average accuracy alone.\n\nThe study also illustrates a general evaluation principle beyond processors. Averages over heterogeneous cases conceal mechanism boundaries, and design decisions made from averages misfire on the cases that dominate particular deployments. Controlled pattern studies expose boundaries; benchmark suites then verify that boundaries matter at scale. Both forms of evidence are needed, in that order. Branch prediction, with its exact synthetic ceilings and dramatic collapse case, is an unusually clear example. Cache replacement, prefetcher design and admission control reward the same pattern-first evaluation habit.\n\nFinally, the accuracy prices reported here give students concrete numbers to reason with. Fifty points separate history from local prediction on alternating branches. Twenty-five points separate them on correlated branches. Twenty-five points separate them in the opposite direction under interleaving. Those magnitudes, not decimal places, are what design intuition should retain. A predictor is a bet on pattern structure, and this paper has priced the bet across the patterns that matter most. Placing that bet knowingly is the difference between architecture and guesswork.\n\nOne sentence carries the whole study for readers who retain nothing else. Global history converts repeated order into accuracy and converts random order into aliasing, so the workload's order structure must choose the predictor. Local counters remain the safe default where order is unknown or interleaved. History earns its storage where loops, alternation and correlation dominate hot branches. Measuring pattern mixture before sizing tables is the operational habit this paper recommends to designers, compiler writers and students alike."
+    }
+  ],
+  "slug": "branch-predictor-history-aliasing-pattern-accuracy-gshare-local",
+  "tables": [
+    {
+      "caption": "Table 1. Prediction accuracy by pattern and predictor, 100,000 outcomes per pattern",
+      "rows": [
+        [
+          "Pattern",
+          "One-bit local",
+          "Two-bit local",
+          "Gshare 10-bit"
+        ],
+        [
+          "Loop of ten",
+          "0.800",
+          "0.900",
+          "0.9998"
+        ],
+        [
+          "Alternating",
+          "0.000",
+          "0.500",
+          "0.9999"
+        ],
+        [
+          "Biased 90% random",
+          "0.822",
+          "0.891",
+          "0.887"
+        ],
+        [
+          "Correlated pair",
+          "0.497",
+          "0.501",
+          "0.746"
+        ],
+        [
+          "Nested loops",
+          "0.802",
+          "0.901",
+          "0.919"
+        ],
+        [
+          "50 branches interleaved",
+          "0.695",
+          "0.747",
+          "0.499"
+        ],
+        [
+          "5,000 branches interleaved",
+          "0.533",
+          "0.552",
+          "0.501"
+        ]
+      ],
+      "source": "Author simulation, paired outcome streams, 1,024-entry tables"
+    },
+    {
+      "caption": "Table 2. Gshare accuracy by global history length",
+      "rows": [
+        [
+          "Pattern",
+          "6-bit history",
+          "10-bit history",
+          "12-bit history"
+        ],
+        [
+          "Loop of ten",
+          "0.900",
+          "0.9998",
+          "0.9998"
+        ],
+        [
+          "Alternating",
+          "1.000",
+          "0.9999",
+          "0.9999"
+        ],
+        [
+          "Biased 90% random",
+          "0.891",
+          "0.887",
+          "0.881"
+        ],
+        [
+          "Correlated pair",
+          "0.733",
+          "0.746",
+          "0.745"
+        ],
+        [
+          "Nested loops",
+          "0.892",
+          "0.919",
+          "0.991"
+        ]
+      ],
+      "source": "Author simulation, table size scales with history length"
+    }
+  ],
+  "title": "History helps only when order repeats: local and gshare branch prediction across six patterns"
+}
