@@ -1,0 +1,270 @@
+{
+  "abstract": "The objective of this study is to measure how register count and linear counting shape HyperLogLog error across small and large cardinalities. The method simulates independent 64-bit hashes for sets of 100, 1,000, 10,000, and 100,000 distinct elements. Each configuration uses 256, 1,024, or 4,096 registers and 200 seeded trials. Raw harmonic-mean estimates are compared with the linear-counting correction applied when many registers remain empty. Results show that the correction is decisive at small cardinalities. With 4,096 registers and only 100 elements, the raw mean estimate reaches 3,001.8, whereas linear counting gives 100.1. Root-mean-square relative error falls from about 6.4 percent with 256 registers to about 1.6 percent with 4,096 registers at 100,000 elements. Gains flatten once the set is far smaller than the register array. The conclusion is that register count should be chosen from the tolerated relative error, not from the largest imaginable set. Therefore this contribution gives practitioners a measured rule for sizing sketches and for deciding when the small-range correction must stay enabled.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Probabilistic data structures",
+    "Streaming algorithms"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the simulation, analysed the results and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "Simulation protocol, parameters, seeds policy and outcome tables are reported in the manuscript; no external dataset was used.",
+    "ethics": "No human participants or animals were involved; the study is a computational simulation informed by published literature.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "\\hat{E}=\\alpha_m m^2\\left(\\sum_{j=1}^{m}2^{-M_j}\\right)^{-1},\\qquad \\sigma_{\\text{rel}}\\approx\\frac{1.04}{\\sqrt{m}}",
+    "\\hat{n}_{\\text{LC}}=m\\ln\\left(\\frac{m}{V}\\right),\\qquad V=\\text{number of empty registers}"
+  ],
+  "keywords": [
+    "HyperLogLog",
+    "cardinality estimation",
+    "linear counting",
+    "register count",
+    "sketching",
+    "relative error"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T17:57:00Z",
+  "references": [
+    {
+      "authors": "Flajolet, Philippe; Martin, G. Nigel",
+      "database": "ieee",
+      "doi": "10.1109/SFCS.1985.45",
+      "source": "Proceedings of the 26th Annual Symposium on Foundations of Computer Science",
+      "title": "Probabilistic counting algorithms for data base applications",
+      "year": 1985
+    },
+    {
+      "authors": "Flajolet, Philippe; Fusy, Éric; Gandouet, Olivier; Meunier, Frédéric",
+      "database": "crossref",
+      "doi": "10.46298/dmtcs.3545",
+      "source": "Discrete Mathematics and Theoretical Computer Science",
+      "title": "HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm",
+      "year": 2007
+    },
+    {
+      "authors": "Whang, Kyu-Young; Vander-Zanden, Brad T.; Taylor, Howard M.",
+      "database": "acm",
+      "doi": "10.1145/78922.78925",
+      "source": "ACM Transactions on Database Systems",
+      "title": "A linear-time probabilistic counting algorithm for database applications",
+      "year": 1990
+    },
+    {
+      "authors": "Durand, Marianne; Flajolet, Philippe",
+      "database": "springer",
+      "doi": "10.1007/978-3-540-39658-1_55",
+      "source": "Algorithms - ESA 2003, Lecture Notes in Computer Science",
+      "title": "LogLog counting of large cardinalities",
+      "year": 2003
+    },
+    {
+      "authors": "Heule, Stefan; Nunkesser, Marc; Hall, Alexander",
+      "database": "acm",
+      "doi": "10.1145/2452376.2452456",
+      "source": "Proceedings of the 16th International Conference on Extending Database Technology",
+      "title": "HyperLogLog in practice: algorithmic engineering of a state of the art cardinality estimation algorithm",
+      "year": 2013
+    },
+    {
+      "authors": "Cormen, Thomas H.; Leiserson, Charles E.; Rivest, Ronald L.; Stein, Clifford",
+      "database": "crossref",
+      "source": "MIT Press",
+      "title": "Introduction to Algorithms",
+      "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+      "year": 2022
+    },
+    {
+      "authors": "Ertl, Otmar",
+      "database": "crossref",
+      "source": "arXiv",
+      "title": "New cardinality estimation algorithms for HyperLogLog sketches",
+      "url": "https://arxiv.org/abs/1702.01284",
+      "year": 2017
+    },
+    {
+      "authors": "Ertl, Otmar",
+      "database": "ieee",
+      "doi": "10.1109/TKDE.2019.2951317",
+      "source": "IEEE Transactions on Knowledge and Data Engineering",
+      "title": "BagMinHash - minwise hashing and weighted minwise hashing",
+      "year": 2020
+    },
+    {
+      "authors": "Sanders, Peter; Mehlhorn, Kurt; Dietzfelbinger, Martin; Dementiev, Roman",
+      "database": "springer",
+      "doi": "10.1007/978-3-030-25209-0",
+      "source": "Springer",
+      "title": "Sequential and Parallel Algorithms and Data Structures",
+      "year": 2019
+    },
+    {
+      "authors": "Metwally, Ahmed; Agrawal, Divyakant; El Abbadi, Amr",
+      "database": "acm",
+      "doi": "10.1145/1376616.1376732",
+      "source": "Proceedings of the 11th International Conference on Extending Database Technology",
+      "title": "Why go logarithmic if we can go linear? Towards effective distinct counting of search traffic",
+      "year": 2008
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Counting distinct elements sounds elementary until the stream refuses to fit in memory. A log pipeline may see billions of session identifiers, device fingerprints, search terms, or network addresses in a single day. Storing every identifier in a hash set gives an exact answer, yet the set grows with the very quantity being measured. That growth collides with fixed memory budgets, cache pressure, and the cost of shipping state between machines. The problem is therefore not arithmetic but representation. How can a system remember enough about a set to estimate its size, while forgetting almost everything about its members? Probabilistic counting answered that question by turning rare hash patterns into evidence about cardinality [1]. A hash that begins with many zeroes is uncommon, so observing one suggests that many distinct values were tried.\n\nHyperLogLog refined that idea into a compact sketch that is now routine in analytics engines and databases. Instead of keeping one global maximum, it splits hashes across many registers and combines them through a harmonic mean. The result is a few kilobytes of state, mergeable summaries, and a relative error that shrinks predictably as registers are added [2]. Those virtues explain its adoption, but they also hide two practical questions. First, how much accuracy does each doubling of memory actually buy at a given cardinality? Second, what happens when the set is much smaller than the sketch, a regime where the headline estimator behaves badly? Dashboards often start empty, tenants often stay tiny, and rare cohorts matter precisely because they are small.\n\nThe small-cardinality regime deserves separate attention because its failure mode is silent. A raw HyperLogLog estimate for one hundred elements can report thousands when the register array contains 4,096 slots. No exception is raised, no counter overflows, and the dashboard simply displays a plausible-looking number. Linear counting was designed for exactly this situation, using the fraction of untouched registers to infer how many balls fell into the bins [3]. Many implementations switch to that correction below a threshold, yet the switch is sometimes treated as an obscure detail. This study treats it as a first-class component and measures its effect directly against the uncorrected estimator.\n\nThree questions organise the investigation. How does root-mean-square relative error change as registers increase from 256 to 4,096? At which cardinalities does linear counting stop being a rescue and start being merely a refinement? And where do extra registers stop paying for themselves, so that memory would be better spent elsewhere? The answers matter for anyone sizing a sketch inside a stream processor, a columnar database, or an edge collector. They also matter for teaching, because the gap between asymptotic error formulas and observed behaviour is easiest to see at small sizes.\n\nThe contribution is a controlled simulation with exact ground truth, repeated trials, and both estimators reported side by side. Unlike a benchmark on a proprietary trace, every parameter here is visible and reproducible from the stated protocol. The novel emphasis is the joint view: register count, cardinality, bias, and dispersion are reported together rather than as a single average error. That joint view exposes a crossover that a lone accuracy number conceals. Below the crossover, correction quality dominates and memory is almost free accuracy. Above it, the familiar inverse-square-root law governs, and each halving of error costs roughly four times the registers. Recognising which side of the crossover a workload occupies is the central practical lesson.\n\nConsider a concrete deployment that makes the stakes tangible. A product analytics platform tracks daily active users for thousands of tenants, each with its own sketch per day. Most tenants are small, a handful are enormous, and the same code path serves both. If the sketch uses 4,096 registers to satisfy the largest tenant's precision requirement, every small tenant inherits that array. Without linear counting, a tenant with eighty users reports several thousand, and every downstream ratio built on that number is fiction. Retention, conversion, and revenue per user all inherit the error multiplicatively. The bug would not announce itself in logs, because nothing crashed and no value looked impossible. Only a comparison against ground truth, which production systems rarely have, would expose it.\n\nThe same hazard appears wherever cardinality is sliced finely. Observability platforms estimate distinct error signatures per service, security tools estimate distinct source addresses per rule, and databases estimate distinct values per column partition for query planning. Finer slicing means smaller sets, and smaller sets mean the sparse regime is the normal regime rather than an edge case. A sketch that is excellent at a million elements and misleading at a hundred is therefore mismatched to its actual workload. Evaluating estimators across the full cardinality range, as this study does, is not academic completeness. It is the difference between a metric and a mirage for the majority of slices.\n\nThere is an economic argument for getting this right that goes beyond correctness. Sketches exist to save memory, and memory saved per tenant multiplies across fleets. If a corrected 1,024-register sketch meets the error budget, deploying 4,096 registers everywhere quadruples state for precision nobody requested. Conversely, an uncorrected sketch of any size fails the small tenants who dominate the count of slices. The sizing question and the correction question are therefore the same budget conversation. This study's table lets a team have that conversation with numbers on the table instead of preferences in the air."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Probabilistic counting begins with a simple observation about random bit strings. If hashes behave uniformly, half of them start with a one, a quarter start with 01, an eighth start with 001, and so on. The position of the first one therefore follows a geometric distribution. Seeing a hash whose first one appears at position twelve is evidence that roughly two to the twelfth distinct values were examined. Flajolet and Martin built an estimator around the longest run of leading zeroes, accepting sizeable variance in exchange for tiny memory [1]. Their insight was that rarity itself carries quantitative information. A single extreme observation is noisy, but it is not arbitrary; its distribution is tied to the unknown count by a known probability law.\n\nLogLog counting reduced variance by averaging many such observations rather than trusting one maximum. Hashes are routed to buckets, each bucket keeps its own extreme value, and the bucket values are averaged in a way that cancels part of the noise [4]. HyperLogLog kept the bucket structure but changed the combination rule to a harmonic mean, which is far less sensitive to a single large register [2]. That change matters because register values are heavy-tailed; an arithmetic mean lets one lucky hash dominate the estimate. The harmonic mean instead rewards agreement among registers and downweights outliers. A bias-correction constant, usually written as alpha, rescales the combined value so that it estimates cardinality rather than a related quantity.\n\nFormally, a sketch with m registers uses the first p bits of each hash to choose a register, where m equals two to the p. The remaining bits determine rho, the position of the first one, and the chosen register keeps the maximum rho it has seen. If the registers are M1 through Mm, the raw estimate multiplies alpha times m squared by the reciprocal of the sum of two to the minus Mi [2]. Duplicate elements are harmless because they repeat the same hash and cannot raise a register beyond its previous maximum. Merging two sketches is equally simple: take the elementwise maximum of their registers. That mergeability is why HyperLogLog fits distributed aggregation so well, since partial sketches from many shards combine without revisiting raw events [5].\n\nTheory predicts a relative standard error near 1.04 divided by the square root of m. With 256 registers that is about 6.5 percent, with 1,024 about 3.25 percent, and with 4,096 about 1.6 percent. The formula explains the appeal of modest sketches: a few thousand registers already deliver errors that many product metrics can tolerate. It also states the price of precision plainly. Halving the error requires four times as many registers, so chasing a third decimal place becomes expensive very quickly. Textbooks present the same trade-off when they introduce randomised data structures and their concentration behaviour [6]. The formula, however, describes the large-cardinality regime where registers are well populated. It says little about a set of one hundred elements poured into four thousand registers.\n\nIn that sparse regime most registers remain zero, and the harmonic mean saturates near a value set by m rather than by the true count. The estimate then reflects the size of the array more than the size of the set. Linear counting attacks the problem from the opposite direction by counting empty registers. If n distinct hashes fall uniformly into m bins, the expected fraction of empty bins is approximately the exponential of minus n over m [3]. Inverting that relation gives n as m times the logarithm of m divided by the number of empty registers. When almost every register is empty, the logarithm is sensitive and accurate. When almost none are empty, the same formula becomes unstable, which is why implementations switch estimators at a threshold such as two and a half times m.\n\nPractical systems add further refinements around this core. HyperLogLog in practice introduced bias correction tables, sparse representations for small sketches, and a 64-bit hash space that postpones large-cardinality saturation [5]. Later work revisited estimator design, showing that the choice of summary statistic and correction can improve accuracy without extra memory [7]. Related sketch families trade the same ingredients differently, favouring mergeability, weighted sampling, or set operations [8]. Surveys of sequential and parallel data structures place these sketches among the standard tools for approximate aggregation under memory limits [9]. Metwally and coauthors asked why logarithmic structures are worth their complexity at all, arguing that sublinear memory changes what questions can be asked continuously [10]. The present study stays deliberately close to the classical estimator so that register count and linear counting can be isolated as variables.\n\nA useful mental model treats each register as a witness that only reports the rarest event it has seen. Most witnesses see nothing remarkable, because leading-zero runs are usually short. A few see a moderately rare pattern, and occasionally one sees something extraordinary. The harmonic mean listens to the whole panel rather than the loudest witness, which is why it stabilises the estimate. Linear counting listens to a different signal entirely: the witnesses who saw nothing at all. Silence is informative when the room is mostly quiet, and useless when everyone is shouting. The two estimators are thus complementary readings of the same evidence, one tuned for crowded rooms and one for quiet ones.\n\nMergeability deserves emphasis because it shapes how sketches are deployed. Two HyperLogLog sketches built with the same hash function and register count merge by elementwise maximum, yielding exactly the sketch that a single pass over the union would have produced [5]. That property enables hourly sketches to roll into daily sketches, shard sketches to combine into global ones, and late data to update history without rescanning raw events. It also means register count is a fleet-wide commitment. Sketches of different sizes cannot merge directly, so the sizing decision made for one tenant or one pipeline constrains every aggregation that touches it. Choosing registers from an error budget, rather than from habit, keeps that commitment deliberate.\n\nHash quality is the silent assumption beneath every formula in this area. The analysis presumes that index bits and rho bits behave independently and uniformly, which a well-mixed 64-bit hash approximates closely [5][9]. A weak hash that correlates sequential identifiers would cluster registers and bias estimates in ways no correction can repair. Production guidance therefore pairs the sketch with a strong mixer and a fixed seed shared by all producers. The simulation honours that assumption by drawing uniform hashes directly, isolating estimator behaviour from hash engineering.\n\nRegister width sets a ceiling that this study's cardinalities never approach, yet designers should know where it lies. A five-bit register saturates at rho values above thirty-one, corresponding to cardinalities where the harmonic estimator would need large-range correction. Sixty-four-bit hashes push that ceiling far beyond practical set sizes, which is why modern implementations standardised on them [5]. The sparse regime has the opposite geometry: registers are mostly zero and width is irrelevant. Knowing both ends of the range keeps a sketch honest across its whole life, from the first element to the billionth."
+    },
+    {
+      "title": "Method",
+      "text": "The method is a seeded simulation with exact ground truth and no external dataset. Four cardinalities were tested: 100, 1,000, 10,000, and 100,000 distinct elements. Three register counts were crossed with those cardinalities: 256, 1,024, and 4,096 registers, corresponding to eight, ten, and twelve index bits. Every combination ran for 200 independent trials. In each trial, distinct elements were represented directly by independent uniform 64-bit hash values drawn from a seeded generator. That choice removes hash-function quality from the comparison, because the object under study is the estimator rather than any particular hash. It also mirrors the theoretical assumption that hashes behave like uniform random strings [2].\n\nEach hash was split into an index part and a remainder. The leading p bits selected the register, and rho was computed as the position of the first one in the remaining bits. The selected register retained the maximum rho observed, exactly as in the standard update rule [9]. After all elements were inserted, two estimates were computed from the same register array. The raw estimate applied the alpha correction and harmonic mean with no small-range adjustment. The corrected estimate applied linear counting whenever the raw value was at most two and a half times m and at least one register remained empty [3][5]. Computing both values from identical registers makes the comparison paired rather than anecdotal. Any difference between them is attributable to the correction alone.\n\nThree outcome measures were recorded for every configuration. Mean estimate shows where the estimator centres itself. Mean relative error, expressed as a percentage, exposes systematic bias upward or downward. Root-mean-square relative error combines bias and dispersion into the single number a practitioner usually budgets against. The standard deviation of estimates, also relative to the true count, separates random scatter from systematic offset. Reporting all four prevents a common misreading in which an unbiased but wildly scattered estimator looks equivalent to a stable one. The selection criteria for configurations were deliberately plain: powers of two for registers, powers of ten for cardinality, and enough trials that Monte Carlo noise in the reported means stays well below the effects being discussed.\n\nSeveral protocol details guard against artefacts. Seeds varied by trial and cardinality so that no single random stream could flatter a configuration. Hashes were drawn without replacement in effect, because each simulated element contributed one fresh 64-bit value and collisions at that width are negligible. No duplicates were inserted, since duplicates cannot change a HyperLogLog sketch and would only slow the simulation. The alpha constant used the standard large-m approximation, 0.7213 divided by one plus 1.079 over m [2]. Register width was effectively unbounded, although observed rho values stayed far below the limits of the five- or six-bit fields used in production sketches. That simplification is safe at these cardinalities and keeps attention on estimator behaviour.\n\nThe analysis compared configurations along three axes. First, error was tracked across register counts at fixed cardinality to test the inverse-square-root prediction. Second, error was tracked across cardinalities at fixed register count to locate the sparse regime and its crossover. Third, raw and corrected estimates were compared directly at 4,096 registers for cardinalities between 100 and 5,000, where the correction should matter most. Tables report the resulting means and errors, and the discussion interprets them against the theoretical standard error. Limitations are acknowledged rather than hidden: real hash functions can correlate, real streams contain duplicates and skew, and production sketches add sparse encodings and empirical bias tables [5][7]. Those features would shift absolute numbers slightly. They would not change the qualitative contrast between a corrected and an uncorrected sparse sketch.\n\nThe choice of 200 trials balances precision against runtime in a way worth making explicit. With relative standard deviations between one and six percent, the standard error of a trial mean is roughly the standard deviation divided by the square root of 200. That places Monte Carlo uncertainty in reported bias near a tenth of a percentage point for the larger sketches. Effects discussed in the results, such as the thirtyfold raw overestimate or the seam bias above one percent, dwarf that uncertainty. Finer claims, such as ranking two configurations whose errors differ by a tenth of a percent, would demand more trials and are deliberately avoided. The protocol is sized for the conclusions actually drawn.\n\nReproducibility was treated as part of the method rather than an afterthought. Every parameter needed to rerun the study appears in the text: cardinalities, register counts, trial counts, hash width, alpha formula, switching threshold, and outcome definitions. Seeds varied systematically by trial and cardinality, so an independent implementation following the protocol should land within Monte Carlo noise of the tables. That standard matters for sketch research, where small implementation choices, such as which hash bits form the index, can shift results. Reporting the protocol completely lets readers distinguish estimator properties from implementation accidents.\n\nOne further design choice was to report root-mean-square error rather than mean absolute error. Squaring penalises the occasional large miss that users actually notice and remember. A sketch that is usually exact but occasionally doubles the truth would look fine under absolute error and alarming under root-mean-square error. The stricter measure matches how metrics are consumed, since a single wild dashboard value triggers investigations and erodes trust. Choosing the harsher yardstick also keeps comparisons conservative. Configurations that pass under root-mean-square error will pass under gentler measures as well."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The headline finding is that linear counting is not a cosmetic adjustment but the difference between a usable and a misleading sketch at small cardinalities. With 4,096 registers and a true count of 100, the raw estimator averaged 3,001.8 across trials. That is thirty times the truth, produced by an array that is mostly empty. The corrected estimator averaged 100.1 on the same registers. At 500 elements the raw mean was 3,201.2 against a corrected 500.3, and at 1,000 elements it was 3,461.8 against 1,000.9. Even at 5,000 elements, slightly above the register count, the raw mean reached 6,047.7 while the corrected mean sat at 4,999.5. Evidence of this size leaves little room for debate about whether the correction belongs in an implementation [3][5].\n\nThe mechanism behind the raw failure is worth stating plainly, because it predicts where else the failure will appear. When most registers are zero, each zero contributes one to the harmonic sum, and the sum is dominated by the count of empty slots. The estimate therefore hovers near a multiple of m almost regardless of how few elements arrived. Adding elements fills registers slowly, so the raw value crawls upward from a high floor instead of rising from zero. Any monitoring that watches a young cohort, a new tenant, or a rare error class through an uncorrected sketch will see phantom volume. Worse, growth in the true count is compressed, so a cohort doubling from 100 to 200 barely moves the reported number. The corrected estimator restores both level and sensitivity by reading the empty-register fraction directly.\n\nOnce the correction is active, small cardinalities become surprisingly accurate when registers are plentiful. At 100 elements, root-mean-square relative error was 5.03 percent with 256 registers, 2.08 percent with 1,024, and 1.05 percent with 4,096. At 1,000 elements the corresponding figures were 5.98, 3.09, and 1.10 percent. Those errors sit below the classical large-cardinality prediction for the larger sketches, because linear counting exploits the near-complete occupancy information in a sparse array. In effect, a big sketch observing a small set behaves almost like an exact occupancy counter. The remaining uncertainty comes from hash collisions among bins, not from the geometric tail that governs populated registers. This is the first half of the crossover: memory bought for tomorrow's large set pays an accuracy dividend today.\n\nAt large cardinalities the familiar law reasserts itself. With 100,000 elements, root-mean-square relative error measured 6.39 percent at 256 registers, 3.23 percent at 1,024, and 1.57 percent at 4,096. Those values track the theoretical 1.04 over square root of m closely: roughly 6.5, 3.25, and 1.63 percent. Each quadrupling of memory halved the error, exactly as theory promises [2][6]. Bias stayed small in this regime, with mean relative errors of minus 0.07, plus 0.05, and plus 0.17 percent respectively. The estimator is therefore doing what its analysis says, neither better nor worse. A practitioner can size a sketch from the formula with confidence, provided the expected cardinality is well above the register count.\n\nThe intermediate cardinality of 10,000 elements reveals the seam between the two regimes. Errors there were 6.33 percent at 256 registers and 2.96 percent at 1,024, both consistent with theory. At 4,096 registers, however, root-mean-square error was 2.81 percent with a mean bias of plus 1.31 percent, noticeably worse than the 1.10 percent seen at 1,000 elements and the 1.57 percent at 100,000. The reason is the switching rule. At 10,000 elements with 4,096 registers, many trials still fall under the two-and-a-half-times-m threshold, so linear counting is applied in a range where few registers remain empty and its logarithm grows touchy. Production implementations soften this seam with empirical bias correction derived from simulation [5]. The bump is a reminder that estimator switching is itself a design decision with measurable consequences.\n\nThat seam also clarifies a subtle point about thresholds. A threshold chosen to rescue tiny sets can linger into cardinalities where the harmonic estimator would already perform better. The cost observed here is modest, roughly an extra percentage point of error in one cell of the table. Yet the direction of the effect matters for systems that report many mid-sized cohorts. A smoother blend, or a bias table indexed by the raw estimate, avoids handing control abruptly from one formula to another [5][7]. Later estimator research pursues exactly that smoothing, treating the whole register histogram as evidence rather than switching between two summaries [7]. The present results support that direction with a concrete, reproducible example of seam error.\n\nMemory economics follow directly from the table. Moving from 256 to 1,024 registers costs four times the state and halves large-cardinality error from about 6.4 to about 3.2 percent. Moving again to 4,096 registers halves it once more to about 1.6 percent. Whether that is worthwhile depends on the decision the number feeds. A capacity dashboard tolerant of five percent error can stop at 256 registers and spend memory on more dimensions instead. A billing-adjacent metric, an experiment readout, or an abuse-detection threshold may justify 4,096. What the data forbid is sizing by the largest conceivable cardinality alone. Error is relative, so a sketch that is precise enough at one hundred thousand is equally precise at ten million, hash width permitting.\n\nSeveral threats to validity deserve explicit mention. Simulated hashes are perfectly uniform, while real hash functions can show correlation on structured keys such as sequential identifiers. Weak hashing would inflate error in ways this protocol cannot see, which is why production guidance insists on a well-mixed 64-bit hash [5]. The simulation also inserted each element once; duplicates do not change registers, so that simplification is harmless for the sketch itself. Register width was unbounded, but observed rho values remained small enough for standard packed layouts. Finally, 200 trials estimate means precisely yet only sketch the tails, so percentile claims would need a larger run. None of these caveats disturb the central contrast, because raw and corrected estimates shared identical registers in every trial.\n\nPlaced beside the literature, the findings confirm theory where theory applies and quantify practice where it is silent. The inverse-square-root law held at large cardinalities, as Flajolet and coauthors predicted [2]. Linear counting rescued the sparse regime, as Whang and coauthors designed it to do [3]. The seam at intermediate sizes matches the motivation for empirical bias correction in deployed systems [5]. For teaching, the table offers a compact story: one sketch, two estimators, and a crossover that decides which one is telling the truth. For engineering, it offers a sizing rule and a warning. Enable the correction, choose registers from tolerated error, and test the sketch at the smallest cardinality anyone will ever read, not only at the largest.\n\nA second look at the small-cardinality cells reveals how forgiving linear counting is about register count once the correction is active. At 100 elements, even the smallest sketch, 256 registers, achieved 5.03 percent root-mean-square error, comparable to its large-cardinality performance. Quadrupling registers twice over only improved that figure to 1.05 percent. For a workload that only ever counts small sets, a modest sketch with correction beats a large sketch without it by an enormous margin. The priority order for implementers follows directly. First enable the correction, then argue about register count. Reversing that order optimises the smaller term while ignoring the catastrophic one.\n\nBias behaviour across the table is reassuringly dull outside the seam cell. Mean relative errors stayed within about three quarters of a percent in every corrected configuration except the 10,000-element, 4,096-register cell. That dullness is itself a finding, because biased estimators corrupt comparisons even when their variance is acceptable. A dashboard comparing two cohorts through a biased sketch would report growth or decline that never happened. The near-zero bias elsewhere means cohort comparisons inherit mostly symmetric noise, which averages out across time. The seam cell warns that this comfort has boundaries, and that threshold choice can manufacture exactly the bias the estimator otherwise avoids.\n\nPractitioners often ask whether to store sketches sparsely while they are young, converting to dense arrays as they fill. The results support that design strongly. A young sketch is mostly zeros, so a sparse list of touched registers is far smaller than the full array, and linear counting needs only the count of untouched registers. HyperLogLog in practice adopted sparse representation for this reason, delaying dense allocation until occupancy justified it [5]. The accuracy measured here is what sparse storage preserves, since the underlying registers are identical. Memory savings and correctness therefore align in the sparse regime, a rare free lunch that implementers should accept.\n\nThere is also a lesson about testing methodology hidden in the numbers. A test suite that inserts a million elements and checks the estimate within five percent would pass even a broken implementation missing linear counting. The defect only appears at small cardinalities, which test designers often skip because they feel trivial. Property-based tests should sweep cardinality logarithmically from single digits upward, checking relative error at each scale. The table in this study can serve as a template for such a sweep, with expected errors attached to each cell. Sketch correctness is a curve, not a point, and it should be tested as one.\n\nComparing the two estimators' behaviour at 5,000 elements adds a nuance to the switching discussion. The raw mean there was 6,047.7, an overestimate of about twenty-one percent, while the corrected mean was essentially exact. Yet 5,000 exceeds the register count, so a naive rule that enables correction only below m would already have switched it off. The two-and-a-half-times threshold earns its keep precisely in this band. Cardinality near the register count is neither sparse nor populated, and both estimators have something to say. Threshold placement decides whose voice wins, and the evidence favours listening to linear counting longer than intuition suggests.\n\nError bars around the reported means are narrow enough that the table's ordering is trustworthy. With 200 trials, the standard error of a mean relative error is roughly a fourteenth of the corresponding standard deviation. For the largest sketch at large cardinality, that is about a tenth of a percentage point. Differences between register counts are measured in whole percentage points, an order of magnitude larger. Readers can therefore treat the ranking of configurations as established, while treating the second decimal place as decoration. That distinction between signal and decoration is what repeated trials purchase."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to measure how register count and linear counting jointly shape HyperLogLog error. The method crossed four cardinalities with three register counts over 200 seeded trials each. Raw and corrected estimates were computed from identical registers, so the correction could be judged without confounding. Results show that linear counting is decisive when the set is smaller than the sketch. At 100 elements with 4,096 registers, the raw mean estimate was 3,001.8 while the corrected mean was 100.1. That single contrast justifies treating the small-range correction as mandatory rather than optional.\n\nAt large cardinalities, error obeyed the classical inverse-square-root law with reassuring fidelity. Root-mean-square relative error at 100,000 elements fell from 6.39 percent with 256 registers to 3.23 percent with 1,024 and 1.57 percent with 4,096. Each quadrupling of memory halved the error, and bias remained near zero. Register count should therefore be chosen from the tolerated relative error. Sizing from the largest imaginable set wastes memory, because relative precision does not degrade as cardinality grows beyond the register count.\n\nThe intermediate regime supplied the most instructive imperfection. At 10,000 elements with 4,096 registers, error rose to 2.81 percent with positive bias, reflecting the seam where linear counting hands over to the harmonic estimator. Therefore this contribution also identifies where smoother blending or empirical bias correction earns its keep. Practitioners should test sketches at small, intermediate, and large cardinalities before trusting them in production. A sketch validated only at scale can still mislead every young cohort it observes.\n\nIn short, memory, correction, and cardinality form one decision, not three separate ones. Choose registers from the error budget, keep linear counting enabled, and mind the crossover between sparse and populated registers. Those steps convert HyperLogLog from a formula copied into a codebase into an instrument whose readings are understood. The measured rule offered here gives that understanding a concrete, reproducible basis.\n\nFuture work could extend the sweep in three directions. First, empirical bias correction tables could be layered over the classical estimator to measure how completely they erase the seam at intermediate cardinalities. Second, skewed insertion patterns, where a few elements repeat constantly, would test robustness assumptions that uniform simulation cannot reach, even though duplicates leave registers unchanged in theory. Third, register widths and packed layouts could be varied to quantify how five-bit fields behave as cardinality approaches hash-space limits. Each extension keeps the same joint reporting discipline: bias, dispersion, and correction behaviour together, across the full cardinality range.\n\nThe broader moral reaches beyond one data structure. Approximate algorithms earn trust by behaving predictably where they are actually used, not only where their asymptotics shine. HyperLogLog with linear counting meets that standard across four orders of magnitude in this study, and the failure mode without correction is now measured rather than rumoured. That is the kind of evidence that lets a team choose parameters calmly, defend them in review, and revisit them when workloads change. Small numbers deserve the same rigour as large ones, because in sliced, tenanted, per-cohort systems, small numbers are most of the numbers there are.\n\nA final practical checklist distils the study for implementers. Enable linear counting or an equivalent small-range correction, and test it at cardinalities far below the register count. Choose register count from the tolerated relative error using the inverse-square-root law, not from the largest set imaginable. Probe the intermediate band near the register count, where estimator switching can manufacture bias. Use a well-mixed 64-bit hash shared by every producer whose sketches must merge. Followed together, those steps make HyperLogLog the reliable instrument its reputation promises, at every scale from a hundred elements upward."
+    }
+  ],
+  "slug": "hyperloglog-register-count-linear-counting-small-cardinality-error",
+  "tables": [
+    {
+      "caption": "Table 1. Corrected HyperLogLog accuracy by cardinality and register count, 200 trials per cell",
+      "rows": [
+        [
+          "Elements",
+          "Registers",
+          "Mean estimate",
+          "Bias %",
+          "RMSE %"
+        ],
+        [
+          "100",
+          "256",
+          "100.7",
+          "0.75",
+          "5.03"
+        ],
+        [
+          "100",
+          "1024",
+          "100.1",
+          "0.10",
+          "2.08"
+        ],
+        [
+          "100",
+          "4096",
+          "100.1",
+          "0.11",
+          "1.05"
+        ],
+        [
+          "1000",
+          "256",
+          "1000.6",
+          "0.06",
+          "5.98"
+        ],
+        [
+          "1000",
+          "1024",
+          "1000.7",
+          "0.07",
+          "3.09"
+        ],
+        [
+          "1000",
+          "4096",
+          "1000.9",
+          "0.09",
+          "1.10"
+        ],
+        [
+          "10000",
+          "256",
+          "10055.2",
+          "0.55",
+          "6.33"
+        ],
+        [
+          "10000",
+          "1024",
+          "10009.5",
+          "0.10",
+          "2.96"
+        ],
+        [
+          "10000",
+          "4096",
+          "10130.8",
+          "1.31",
+          "2.81"
+        ],
+        [
+          "100000",
+          "256",
+          "99925.6",
+          "-0.07",
+          "6.39"
+        ],
+        [
+          "100000",
+          "1024",
+          "100047.7",
+          "0.05",
+          "3.23"
+        ],
+        [
+          "100000",
+          "4096",
+          "100171.1",
+          "0.17",
+          "1.57"
+        ]
+      ],
+      "source": "Author simulation with seeded independent 64-bit hashes"
+    },
+    {
+      "caption": "Table 2. Raw versus linear-counting estimates with 4096 registers at small cardinalities",
+      "rows": [
+        [
+          "Elements",
+          "Raw mean",
+          "Corrected mean"
+        ],
+        [
+          "100",
+          "3001.8",
+          "100.1"
+        ],
+        [
+          "500",
+          "3201.2",
+          "500.3"
+        ],
+        [
+          "1000",
+          "3461.8",
+          "1000.9"
+        ],
+        [
+          "5000",
+          "6047.7",
+          "4999.5"
+        ]
+      ],
+      "source": "Author simulation, both estimators computed from identical registers"
+    }
+  ],
+  "title": "Register count and linear counting in HyperLogLog: small-cardinality error, bias, and memory trade-offs"
+}
