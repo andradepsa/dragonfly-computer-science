@@ -1,0 +1,310 @@
+{
+  "slug": "school-podcast-feed-guid-duplicate-episode-identity-audit",
+  "title": "Same Episode, Twice Delivered: Auditing Feed GUID Identity in a School Podcast",
+  "abstract": "A school podcast can deliver the same episode twice without recording anything new. The objective of this article is to audit feed GUID identity in a school podcast, separating a stable episode identifier from its title, audio address and publication date. The method specifies a declared scenario with forty episodes, three hundred subscribers and a re-export accident affecting twelve episodes, then tests six identity ledgers against duplicate delivery, silent replacement and host migration. The result shows that twelve changed GUID values create thirty-six hundred duplicate notices, while restoring the original identifiers stops future duplicates without erasing downloads already made. Title edits and enclosure moves remain safe only when the GUID stays fixed, and an audio fingerprint works as evidence of sameness rather than as identity itself. The conclusion is that a collective school production needs an identifier register, a refusal rule for regenerated GUID values and a recovery drill before any platform migration. This contribution gives student editors a novel, checkable way to protect listener trust, download counts and played state across tools they do not control.",
+  "discipline": "Computer Science",
+  "bncc": "EM13LGG703",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "language": "en",
+  "article_type": "theoretical",
+  "published_at": "2026-12-26T15:45:51Z",
+  "keywords": [
+    "school podcast feed GUID identity",
+    "duplicate episode delivery subscribers",
+    "episode identifier register migration",
+    "enclosure address title correction",
+    "collective production digital tools",
+    "feed audit recovery played state"
+  ],
+  "classification": [
+    "School Podcast Feed Audit",
+    "GUID Identity and Duplicate Episodes",
+    "Identifier Register and Migration",
+    "Enclosure Location versus Identity",
+    "Collective Production with Digital Tools",
+    "Recovery and Listener Trust"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The recording ends, the class applauds, and somebody presses publish before the bell. A school podcast feels finished at that moment. Voices were captured, pauses were trimmed, music was lowered under the introduction, and the episode title finally fits on a phone screen. Then the feed travels outward to applications that the class will never see. Those applications decide, quietly and repeatedly, whether an item is new, already heard, corrected or merely moved. Their decision rarely depends on the sound itself. It depends on a short identifier string buried in the feed.\n\nThat string is the GUID, the globally unique identifier attached to each episode item. Listeners almost never read it. Student editors may never have heard its name. Yet when the GUID changes, a familiar episode can return as if it were fresh. When the GUID stays fixed while the audio is replaced, a genuine correction can fail to arrive. The same small field therefore guards against two opposite failures. It must distinguish a new episode from an old one, and it must also recognise an old episode after harmless edits.\n\nComputational thinking begins by naming the object being manipulated before choosing a tool [1]. Here the object is not simply an audio file. An episode is a bundle of recording, title, description, date, artwork, enclosure address and editorial intention. Some parts may change during its life. A spelling mistake in the title should be correctable. A hosting company may move the audio to a new address. A description may gain a transcript link after publication. None of those repairs should manufacture a second episode in a subscriber library.\n\nPodcasting research has long treated the form as more than radio placed online [2]. Its audience relationship depends on subscription, automatic delivery and personal playback queues. Platform studies add a second warning: distribution passes through directories, hosting services and listening applications with their own rules [3]. A school team controls the recording session, but it does not control every later interpretation of its feed. Identity has to survive that journey through systems built by other people.\n\nThe problem studied here is practical and narrow. How can a class prove that each published episode keeps one identity across re-exports, title corrections, audio replacements and host migration? The question matters because the usual reassurance, that the episode still appears on the podcast page, checks the wrong surface. A web page can look perfect while subscribers receive duplicates. Download statistics can rise for the worst possible reason. Played marks can split across two copies, making a finished episode look unfinished. The feed, not the page, carries the promise made to subscribers.\n\nConsider a declared scenario, invented for this audit and stated in full later. A school podcast has forty published episodes and three hundred subscribers. During a tidy-up, an editor exports the catalogue from one tool and imports it into another. Twelve episodes receive freshly generated GUID values during that move. Their titles, dates and recordings remain recognisable to a human reader. Listening applications, however, compare identifiers before they compare meanings. For those twelve items, the catalogue now announces twelve apparently new episodes.\n\nNo malice is required for this accident. A spreadsheet import may omit the GUID column. A hosting dashboard may treat a re-uploaded file as a new release. A student may copy an episode to fix its artwork and delete the original. Each action looks reasonable inside one screen. The damage appears elsewhere, in queues, notifications, storage and statistics. That distance between cause and symptom is exactly why an audit protocol is useful. It forces the team to inspect the identifier layer before listeners become the testing department.\n\nThis article makes three contributions. First, it separates four ideas that school teams often merge: identity, location, description and content. Second, it proposes six evidence ledgers covering minting, immutability, enclosure changes, descriptive edits, duplicate detection and recovery. Third, it quantifies a modest accident so that its cost is visible before anyone dismisses a GUID as technical decoration. The framework is deliberately small enough for a classroom wall chart. It is also strict enough to refuse a migration when identity evidence is missing.\n\nThe Brazilian curricular anchor is EM13LGG703, which concerns collective production with digital tools. A podcast made by a class is a clear case of that production. Students plan, record, edit, publish and maintain a shared cultural object. The computing lesson inside the project is not only audio editing. It is stewardship of a public data structure whose consumers are machines acting for listeners. Learning to protect an identifier is learning that publication creates obligations after the upload button has been pressed.\n\nThree cautions frame the argument. The scenario counts are invented, so they illustrate scale rather than measure a real school. Listening applications differ, so no single client behaviour is treated as universal law. A GUID is also not a security device, a copyright proof or a guarantee of audio quality. It answers one question only: is this the same episode as before? Keeping that question separate from neighbouring questions is the discipline this audit tries to teach.\n\nThe sections that follow build the case in order. Theoretical background explains feed items, identifier design, ordering and replicated state. The approach defines the scenario, the ledgers and the refusal triggers. Development and discussion works through the arithmetic, twelve test cases and the limits of recovery. The conclusion returns to the classroom decision: what must be checked before the next export, import or migration is allowed to touch a living feed.\n\nA useful analogy comes from the school library. A book may receive a new cover, move to another shelf or gain a corrected catalogue description. Its accession number still ties loans, reservations and repair history to one physical copy. Replacing that number during a shelf move would make the catalogue announce a new acquisition. Podcast identity works the same way, except the borrowers are applications acting automatically for hundreds of listeners at once."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A podcast feed is a structured list that software polls for change. In RSS 2.0, each item can carry a guid element whose text identifies that item [4]. The specification also allows an isPermaLink attribute, signalling whether the identifier may be treated as a permanent link. That small attribute already contains the central lesson. An identifier and an address are related in some designs, but they are not the same concept. Confusing them makes every move look like a birth.\n\nAtom, the other major syndication format, makes identity explicit in a different vocabulary. Its entry identifier is intended to remain stable even when other entry content changes [5]. Podcasting mostly grew through RSS, yet the Atom rule states the general principle cleanly. Sameness is declared by the publisher through a durable identifier. Titles may be revised, links may move and summaries may improve. The identifier is the thread that ties those versions to one continuing object.\n\nUniversally unique identifiers offer one way to mint such a thread. RFC 4122 defines UUID formats designed to be unique across space and time without a central registry [6]. Random UUID values make accidental collision vanishingly unlikely in a school catalogue. Their opacity is also useful. A UUID does not contain the episode title, so correcting a title cannot break it. It does not contain the host name, so migrating servers cannot break it either. Opacity, often criticised as unfriendly, becomes a protective feature here.\n\nThe web itself rests on a related separation between naming and retrieval. Berners-Lee and colleagues described a system in which identifiers could point to resources across a distributed network [7]. A name that embeds too much location becomes fragile when the resource moves. Podcast GUID design repeats that old lesson at classroom scale. If the GUID is merely the audio address copied into another field, then a host migration rewrites identity for the whole archive. The feed then announces a new catalogue wearing familiar titles.\n\nOrdering adds a second theoretical layer. Lamport showed that distributed systems cannot always rely on a single shared clock to explain event order [8]. Podcast clients face a humbler version of the same difficulty. Publication dates may be edited, time zones may be mishandled, and imports may stamp old episodes with a new date. If identity depended on date plus title, small corrections would scramble sameness. A stable GUID removes identity from that contest. Date remains useful for sorting, but sorting is not identification.\n\nReplicated data research explains why copies diverge even when everyone acts in good faith. Conflict-free replicated data types study how replicas can merge updates without central coordination [9]. A podcast feed is not a full replicated database, yet each subscriber library is a partial replica of the catalogue. The publisher updates one feed, and hundreds of clients reconcile that feed against local state. Played marks, downloads and queue positions live on the client side. Identity is the key that lets those local facts attach to the right episode.\n\nOverviews of conflict-free replication stress that convergence depends on precise rules for identity and update [10]. Without a stable key, a client cannot know whether two items should merge or coexist. Duplicate GUID changes force coexistence: the old copy keeps its played state, and the new copy arrives unplayed. The opposite error is equally instructive. Reusing one GUID for genuinely different audio forces a merge, so the correction may never surface as new. Both failures come from breaking the mapping between identifier and editorial object.\n\nFour candidate identity rules can now be compared. A title-based GUID is readable but breaks under retitling and collides when two episodes share a name. An address-based GUID is easy to generate but breaks under host migration. A date-based GUID breaks when scheduling or time zone corrections occur. An opaque minted GUID survives all three edits, provided the team stores and reuses it faithfully. The best rule is therefore not the most meaningful string. It is the string with the fewest reasons to change.\n\nContent fingerprints complicate the picture in a productive way. A cryptographic hash of the audio file can show that two enclosures contain identical bytes. That evidence helps detect duplicates after an accident. It should not become the episode identity, however. Re-encoding the same recording at a different bitrate changes the bytes without creating a new episode. Conversely, a corrected recording changes the bytes while remaining the same editorial episode. Fingerprint equality proves file sameness, not episode sameness.\n\nDescriptive metadata sits on the other side of the boundary. Title, subtitle, description, artwork and episode number help humans choose what to play. They are expected to improve over time. A class may add chapter markers, fix a guest name or translate a summary. Those are version changes to one episode, not new episodes. The audit therefore treats descriptive edits as safe only when the GUID and the editorial intention stay constant. Human recognisability alone is never sufficient evidence for a machine consumer.\n\nThe enclosure address deserves its own category. It tells the client where to fetch audio, and it may change for legitimate reasons. A school may leave a free host, adopt a custom domain or move files after storage limits. Clients need the new address, but they do not need a new episode. Keeping the GUID fixed while updating the enclosure expresses exactly that message. Location changed; identity did not. Few sentences summarise good feed stewardship more completely.\n\nFinally, identity governance is a social process wrapped around a technical field. Somebody must mint identifiers, record them, export them and check them after imports. Student teams rotate, passwords change and platforms redesign dashboards. The register of GUID values is therefore part of the production archive, beside scripts and audio masters. Theory supplies the distinction, but routine keeps it alive. The approach section turns that routine into ledgers that a class can actually inspect.\n\nIdentifier persistence also protects accessibility work that arrives after publication. Transcripts, captions, chapter markers and corrected guest names often appear days after the audio. Each improvement should attach to the episode listeners already queued, not to a duplicate they must discover again. When identity breaks, accessibility labour can end up stranded on the copy nobody plays. Stable GUID values therefore support inclusion as well as catalogue hygiene, because later improvements inherit the audience already gathered."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach is a declared scenario audit, not a survey of real school podcasts. Its protocol begins by fixing one catalogue so every claim can be checked against stated numbers. The invented podcast has forty published episodes. Three hundred subscribers follow it through listening applications. Each episode audio file averages eighteen megabytes. A re-export accident changes the GUID values of twelve episodes while leaving their recordings recognisable. Those four numbers drive every calculation in the development section.\n\nThe audit then separates the episode bundle into four layers. Identity is the GUID value assigned at first publication. Location is the enclosure address from which audio is fetched. Description covers title, summary, artwork, date and episode number. Content is the audio itself, evidenced by duration and, when available, a file fingerprint. Each test case changes one layer at a time. That discipline prevents a common classroom confusion, where several edits happen together and nobody can say which edit caused the duplicate.\n\nSix evidence ledgers organise the inspection. The first ledger covers minting: who creates the GUID, by what rule, and where the value is recorded. The second covers immutability: which operations are forbidden from regenerating it. The third covers enclosure separation: how host migration updates addresses without touching identity. The fourth covers descriptive edits: how title and date corrections are versioned. The fifth covers duplicate detection: how the team searches for repeated titles, fingerprints and GUID values. The sixth covers recovery: how original identifiers are restored and listeners are informed.\n\nEach ledger needs evidence, not intention. A minting ledger might hold an exported register with episode number, title, GUID and first publication date. An immutability ledger might hold before-and-after feed snapshots from a test import. An enclosure ledger might list old and new audio addresses side by side. A descriptive ledger might record who approved a retitle and when. A duplicate ledger might store the search results that found no repeated GUID. A recovery ledger might preserve the incident note sent to listeners.\n\nRefusal triggers give the protocol its teeth. Migration is refused when the export omits GUID values. Publication is refused when a copied episode inherits the GUID of a different recording. A host move is refused when the new platform cannot preserve existing identifiers. A correction is refused as a silent replacement when the audio meaning changes but the GUID and date stay untouched. These refusals are not bureaucratic decoration. They stop the exact operations that convert tidy administration into subscriber-facing duplicates.\n\nThe method also specifies a small test feed before any real migration. Students create three dummy episodes with known GUID values in a private feed. They export, import, retitle one item, move one enclosure and replace one audio file. After each operation they diff the feed and record which fields changed. This rehearsal treats the feed as a computational artefact that students can inspect, predict and debug [11]. Prediction matters because students must state expected identity behaviour before the tool reveals its defaults.\n\nProgramming education research describes predict, run, investigate and modify as a productive classroom cycle [12]. This audit uses all three without writing production code. Abstraction separates identity from location and description. Decomposition splits migration into ledgers that different students can own. Algorithmic reasoning appears in the ordered checks: export, compare, refuse, repair, republish, verify. The feed becomes a readable program whose output is subscriber experience, even though no student wrote the client software.\n\nCharacterisations of computational thinking in mathematics education likewise stress modelling and representation [13]. Here the model is a mapping from GUID values to editorial episodes. The representation under inspection is the feed document itself. Students learn that a representation can be syntactically valid and still semantically wrong. A feed may parse perfectly, display beautifully and yet tell every client that twelve old episodes are new. Validity is necessary, but it is not the same as truth.\n\nSampling choices are deliberately modest. Forty episodes approximate a school year of weekly production with holiday gaps. Three hundred subscribers approximate a school community rather than a commercial audience. Eighteen megabytes approximates a half-hour spoken episode at a common bitrate. Twelve affected episodes represent a partial import failure, which is more realistic than total catalogue loss. The point is not forecasting. The point is making consequences countable enough for a class to debate.\n\nAnalysis proceeds by comparison against four identity rules. The audit asks what happens under title-based, address-based, date-based and opaque minted GUID values. Each rule faces the same twelve test cases in the development section. A rule passes a case only when client-visible identity matches editorial intention. Human recognisability does not rescue a failed case, because clients reconcile identifiers first. That strict criterion mirrors the experience of a subscriber whose application has already decided.\n\nThe protocol ends with an archive rule. Every term, the team exports the feed, the GUID register, episode masters and artwork into school-controlled storage. The export is opened and checked, not merely downloaded. A backup that cannot be read is a rumour, not evidence. With that archive, a future class can rebuild the catalogue without inventing new identities for old work. Continuity across student cohorts becomes a designed property rather than a hope.\n\nThe audit records three snapshots for every operation. The first snapshot captures the feed before the change. The second captures the feed immediately after the change. The third captures the feed after any repair, together with the register entries that justify it. Comparing snapshots field by field shows whether identity, location, description or content actually moved. Students sign the comparison, so responsibility is visible inside the team. That signature matters when a later cohort asks why an identifier was restored or replaced."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The arithmetic result is stark. Twelve changed GUID values among forty episodes means thirty percent of the catalogue returns as apparently new. Multiplied by three hundred subscribers, the accident creates thirty-six hundred duplicate episode notices. That figure counts notices, not necessarily downloads, because clients differ in automatic download settings. Even as notices alone, the cost is real. Queues fill with familiar titles, notifications compete with genuinely new work, and trust in the feed weakens [3].\n\nIf every subscriber application auto-downloaded each duplicate, the storage cost would also be countable. Thirty-six hundred downloads at eighteen megabytes each total sixty-four thousand eight hundred megabytes. That is about sixty-four point eight gigabytes moved for audio the audience already possessed. A school podcast would rarely see that bill directly. Listeners would pay in mobile data, device storage and attention. The audit makes that externalised cost visible before a migration is approved.\n\nThe stable portion matters as much as the damaged portion. Twenty-eight of forty episodes kept their identifiers, which is seventy percent of the catalogue. Those episodes prove that the import tool could preserve identity for most items. Partial success is dangerous precisely because it looks reassuring. A quick glance at the podcast page shows forty familiar episodes. Only a GUID diff reveals that twelve of them are strangers to subscriber libraries. Page inspection and feed inspection answer different questions.\n\nCollision risk, by contrast, is not the main threat. With forty episodes there are seven hundred and eighty pairs that could theoretically collide. Against a thirty-two-bit identifier space, the birthday approximation gives a collision chance near one point eight times ten to the minus seven. Against a sixteen-bit classroom code, the same pairs give a chance near one point two percent. Short human codes therefore need a register and duplicate checks. Long opaque identifiers make collision negligible, shifting attention to the real enemy: regeneration.\n\nRegeneration is an operational failure, not a mathematical one. Nobody needs to guess a GUID for damage to occur. A tool only needs to mint a fresh value during import, copy or re-upload. That is why the minting ledger asks where values are recorded outside the platform. If the only copy of identity lives inside a dashboard the school may leave, identity is rented rather than owned. Exporting the register converts a platform detail into school archive.\n\nThe twelve test cases sharpen the rule comparison. Case one retitles an episode to fix a guest name. Title-based GUID values fail, while opaque values pass. Case two moves audio to a new host. Address-based values fail for every moved episode. Case three corrects a publication date after a time zone error. Date-based values fail, although sorting improves. In each case the editorial intention is continuity. Only an identifier independent of the edited field expresses that intention to clients.\n\nCase four replaces audio to remove a wrong name spoken in the introduction. Keeping the GUID and date unchanged risks silent replacement, because clients may never fetch the corrected file. The honest options are a new episode with an explanation, or a documented correction that clients can surface. Case five re-encodes identical audio at a lower bitrate. The fingerprint changes, but the episode remains itself, so the GUID should stay. Content evidence must not overrule editorial identity.\n\nCase six copies an episode as a template for next week. If the copy inherits the original GUID, two different recordings now claim one identity. That is the mirror image of duplication and can hide the new episode entirely. Case seven publishes a trailer and later replaces it with the full episode under the same GUID. The intention may be continuity, yet subscribers who heard the trailer deserve a visible change. Identity rules need editorial judgement at exactly this boundary.\n\nCase eight restores the catalogue from backup after a platform failure. Restoring audio without GUID values recreates the whole archive as new. Case nine changes only artwork. Identity should remain untouched, and any tool that regenerates GUID values during artwork edits fails the audit. Case ten adds a transcript link to the description. Again continuity is intended, and the GUID must not move. Small descriptive improvements are where careless tools do quiet damage.\n\nCase eleven merges two class podcasts into one feed. Both catalogues may contain episode numbers, similar titles and even identical GUID strings if students invented short codes. The merge therefore needs a collision scan before publication, not after complaints. Case twelve splits one podcast into two subject feeds. Episodes moving to the new feed keep their GUID values where possible, while the old feed explains the move. Splitting tests whether identity belongs to the episode or merely to its current container.\n\nAcross the twelve cases, the opaque minted rule passes every continuity case and fails only when humans reuse or regenerate values. That finding aligns with the Atom principle that identifiers should persist through entry changes [5]. It also aligns with UUID design, where uniqueness does not depend on meaningful content [6]. The lesson is not that students must memorise identifier standards. The lesson is that meaningful strings make fragile keys, while boring strings make durable ones.\n\nDuplicate detection needs three searches, because each catches a different failure. Searching repeated GUID values finds identity collisions. Searching repeated titles finds possible duplicates, although legitimate episodes may share a series title. Searching repeated audio fingerprints finds identical files published under different identifiers. No single search is sufficient. Together they triangulate the mapping between editorial episodes, feed items and audio files [4]. The duplicate ledger records all three results before migration.\n\nRecovery begins by restoring the twelve original GUID values in the feed. That repair stops future duplicate notices for subscribers who had not yet synced. It cannot unsend notifications, delete downloaded copies or merge played state inside every client. Recovery is therefore partial by nature, and the audit says so plainly. A short listener note should name the affected episodes and explain that duplicates may be deleted safely. Silence would leave each subscriber to diagnose a school error alone.\n\nStatistics need recovery notes as well. Download counts during the incident mix genuine listening with duplicate delivery. Comparing that week with neighbouring weeks would mislead the class about audience growth. The register should mark the incident window so future students do not celebrate an artefact. This is a data literacy point as much as a computing point. Numbers produced by a broken identity layer describe the breakage, not the audience.\n\nThe six ledgers also redistribute responsibility inside the team. One student owns the GUID register, another rehearses imports on the test feed, and another checks duplicate searches. The editor who uploads audio is not the only person who can cause or catch identity damage. That distribution fits collective production under EM13LGG703. It also mirrors professional practice, where release engineering separates authoring, verification and publication. A classroom version of that separation is achievable with a shared register and a wall chart.\n\nLimits remain clear. This audit does not measure how each listening application handles changed GUID values. Some clients may use enclosure addresses as a secondary signal, softening or worsening the outcome. The scenario also assumes subscribers stay subscribed during the accident. Real churn, platform caching and directory delays would complicate the count. Those limits argue for rehearsal on a test feed, not for ignoring identity. Uncertainty about client behaviour strengthens the case for preserving the one signal designed to declare sameness.\n\nA final discussion point concerns correction ethics. Keeping a GUID fixed is not a licence to rewrite history silently. If audio meaning changes, listeners deserve a visible correction, a new date or a new episode, depending on severity. Identity stability protects continuity; it does not erase accountability. The same register that prevents duplicates should record substantive replacements. Students then learn both halves of publication stewardship: do not duplicate the past, and do not quietly alter it either.\n\nA classroom exercise can make the failure tangible without touching the real feed. Students receive two printed feed extracts for the same twelve episodes. One extract preserves the original GUID values, and the other regenerates them. Working in pairs, they mark which items a client would treat as new and which played marks would survive. The exercise usually surprises students who expected titles to decide sameness. That surprise is pedagogically valuable, because it reveals the machine reader hiding behind the human audience [2].\n\nThe register itself needs protection against ordinary school turnover. A single spreadsheet owned by one graduating student is a fragile archive. The register should live in school-controlled storage with at least two staff or student custodians. Exports should use plain text formats that future tools can read without the original platform. Each term, the team should open the archive and verify that episode count, GUID count and audio count still agree. Continuity is a rehearsed habit, not a file forgotten in a downloads folder.\n\nPlatform choice can then be judged with sharper questions. Does the host export GUID values in a readable form? Can imported episodes keep supplied identifiers, or does the tool always mint new ones? Does copying an episode warn that identity will be duplicated or replaced? Can the team preview the feed before subscribers receive it? A platform that answers those questions clearly deserves preference over one offering only prettier dashboards. Beauty helps listeners, but identity control protects them [6]."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to audit feed GUID identity in a school podcast, separating stable episode identity from title, audio address and publication date. The declared scenario showed how twelve regenerated GUID values among forty episodes can create thirty-six hundred duplicate notices for three hundred subscribers. That result follows from identifier comparison, not from any change in the recordings themselves. A familiar episode becomes new when its identity string is replaced.\n\nThe method contributed six evidence ledgers covering minting, immutability, enclosure separation, descriptive edits, duplicate detection and recovery. Together they convert a hidden feed field into a checkable classroom routine. Refusal triggers stop migrations that omit GUID values, copies that inherit another episode identity and host moves that cannot preserve identifiers. A private test feed lets students rehearse those operations before listeners absorb the consequences.\n\nThe central finding is that identity must be boring to be durable. Title-based, address-based and date-based GUID values break under ordinary editorial repairs. An opaque minted identifier survives retitling, host migration, date correction, artwork changes and transcript additions. Audio fingerprints remain useful evidence for detecting identical files. They should not replace editorial identity, because re-encoding and correction both change bytes without necessarily creating a new episode.\n\nRecovery is necessary but incomplete. Restoring original GUID values prevents further duplicate delivery, yet it cannot withdraw notifications or merge played state across subscriber libraries. Statistics from the incident window must be marked as artefacts of duplicate delivery. A listener note naming affected episodes is part of the repair, not an optional courtesy. Prevention through a GUID register is cheaper than apology after a catalogue-wide accident.\n\nFor collective production under EM13LGG703, the practical rule fits on one line. Mint once, record externally, never regenerate, and diff the feed after every import or migration. Student editors who follow that rule protect listener trust, download counts and playback state across platforms they do not control. The episode is finished only when its identity can survive the tools that carry it.\n\nThree habits carry the audit into ordinary production. First, the GUID register is updated at publication, never reconstructed from memory before a migration. Second, every export and import is followed by a field-by-field feed diff on a test catalogue. Third, duplicate searches run before release, covering GUID values, titles and audio fingerprints together. Those habits cost minutes during calm production weeks. They save hours of apology and repair after a catalogue accident reaches subscribers.\n\nThe wider lesson reaches beyond podcasting. Any collective digital production that publishes items to subscribers, readers or players depends on stable identity. Class wikis, video channels, shared presentations and open code projects all face versions, copies and migrations. Students who learn to ask what makes an item the same item gain a transferable computing insight. Tools will change during their school lives, but the identity question will return in every system that remembers on behalf of its users.\n\nA school podcast earns trust episode by episode, through voices that arrive when promised and remain where listeners left them. Protecting a short identifier string is part of keeping that promise. The recording may be the visible craft, yet the feed is the contract underneath it. Mint once, record externally, never regenerate, and diff after every move. With that discipline, the same episode stays the same episode, however often its title, artwork or hosting address improves."
+    }
+  ],
+  "references": [
+    {
+      "authors": "Wing, J. M.",
+      "year": 2006,
+      "title": "Computational Thinking",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/1118178.1118215"
+    },
+    {
+      "authors": "Berry, R.",
+      "year": 2006,
+      "title": "Will the iPod Kill the Radio Star? Profiling Podcasting as Radio",
+      "source": "Convergence, SAGE Journals",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/",
+      "doi": "10.1177/1354856506066522"
+    },
+    {
+      "authors": "Sullivan, J. L.",
+      "year": 2019,
+      "title": "The Platforms of Podcasting: Past and Present",
+      "source": "Social Media + Society, SAGE Journals",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/",
+      "doi": "10.1177/2056305119880002"
+    },
+    {
+      "authors": "Winer, D.",
+      "year": 2003,
+      "title": "RSS 2.0 Specification",
+      "source": "RSS Advisory Board",
+      "url": "https://www.rssboard.org/rss-specification",
+      "database": "rss advisory board",
+      "source_site": "https://www.rssboard.org/"
+    },
+    {
+      "authors": "Nottingham, M.; Sayre, R.",
+      "year": 2005,
+      "title": "The Atom Syndication Format",
+      "source": "RFC 4287, Internet Engineering Task Force",
+      "url": "https://www.rfc-editor.org/rfc/rfc4287",
+      "database": "ietf",
+      "source_site": "https://www.rfc-editor.org/"
+    },
+    {
+      "authors": "Leach, P.; Mealling, M.; Salz, R.",
+      "year": 2005,
+      "title": "A Universally Unique IDentifier (UUID) URN Namespace",
+      "source": "RFC 4122, Internet Engineering Task Force",
+      "url": "https://www.rfc-editor.org/rfc/rfc4122",
+      "database": "ietf",
+      "source_site": "https://www.rfc-editor.org/"
+    },
+    {
+      "authors": "Berners-Lee, T.; Cailliau, R.; Luotonen, A.; Nielsen, H. F.; Secret, A.",
+      "year": 1994,
+      "title": "The World-Wide Web",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/179606.179671"
+    },
+    {
+      "authors": "Lamport, L.",
+      "year": 1978,
+      "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/359545.359563"
+    },
+    {
+      "authors": "Kleppmann, M.; Beresford, A. R.",
+      "year": 2017,
+      "title": "A Conflict-Free Replicated JSON Datatype",
+      "source": "IEEE Transactions on Parallel and Distributed Systems, IEEE",
+      "url": "https://ieeexplore.ieee.org/",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/",
+      "doi": "10.1109/TPDS.2017.2697382"
+    },
+    {
+      "authors": "Preguica, N.; Baquero, C.; Shapiro, M.",
+      "year": 2018,
+      "title": "Conflict-Free Replicated Data Types: An Overview",
+      "source": "arXiv",
+      "url": "https://arxiv.org/abs/1805.06358",
+      "database": "arxiv",
+      "source_site": "https://arxiv.org/"
+    },
+    {
+      "authors": "Grover, S.; Pea, R.",
+      "year": 2013,
+      "title": "Computational Thinking in K-12: A Review of the State of the Field",
+      "source": "Educational Researcher, SAGE Journals",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/",
+      "doi": "10.3102/0013189X12463051"
+    },
+    {
+      "authors": "Sentance, S.; Waite, J.; Kallia, M.",
+      "year": 2019,
+      "title": "Teaching Computer Programming with PRIMM: A Sociocultural Perspective",
+      "source": "Computer Science Education, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/"
+    },
+    {
+      "authors": "Kallia, M.; van Borkulo, S. P.; Drijvers, P.; Barendsen, E.; Tolboom, J.",
+      "year": 2021,
+      "title": "Characterising Computational Thinking in Mathematics Education: A Literature-Informed Delphi Study",
+      "source": "Research in Mathematics Education, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Six evidence ledgers for feed GUID identity in a school podcast.",
+      "source": "Protocol specified in this article.",
+      "rows": [
+        [
+          "Ledger",
+          "Evidence required",
+          "Refusal trigger"
+        ],
+        [
+          "1 Minting",
+          "Register with episode, GUID and first date",
+          "GUID exists only inside one platform"
+        ],
+        [
+          "2 Immutability",
+          "Before-and-after feed diff from test import",
+          "Import regenerates any GUID value"
+        ],
+        [
+          "3 Enclosure separation",
+          "Old and new audio addresses side by side",
+          "Host move rewrites episode identity"
+        ],
+        [
+          "4 Descriptive edits",
+          "Retitle and date correction log",
+          "Title or date used as the GUID"
+        ],
+        [
+          "5 Duplicate detection",
+          "GUID, title and fingerprint searches",
+          "Repeated GUID or unexplained duplicate file"
+        ],
+        [
+          "6 Recovery",
+          "Restored GUID list and listener note",
+          "Silent repair with no incident record"
+        ]
+      ]
+    },
+    {
+      "caption": "Twelve identity test cases and the required GUID behaviour.",
+      "source": "Declared scenario specified in this article.",
+      "rows": [
+        [
+          "Case",
+          "Change",
+          "GUID behaviour"
+        ],
+        [
+          "1",
+          "Retitle episode",
+          "Keep original GUID"
+        ],
+        [
+          "2",
+          "Move audio host",
+          "Keep original GUID"
+        ],
+        [
+          "3",
+          "Correct publication date",
+          "Keep original GUID"
+        ],
+        [
+          "4",
+          "Replace audio meaning",
+          "Visible correction or new episode"
+        ],
+        [
+          "5",
+          "Re-encode same audio",
+          "Keep original GUID"
+        ],
+        [
+          "6",
+          "Copy episode as template",
+          "Mint a new GUID"
+        ],
+        [
+          "7",
+          "Trailer becomes full episode",
+          "Declare the change visibly"
+        ],
+        [
+          "8",
+          "Restore catalogue backup",
+          "Restore original GUID values"
+        ],
+        [
+          "9",
+          "Change artwork only",
+          "Keep original GUID"
+        ],
+        [
+          "10",
+          "Add transcript link",
+          "Keep original GUID"
+        ],
+        [
+          "11",
+          "Merge two podcast feeds",
+          "Scan GUID collisions first"
+        ],
+        [
+          "12",
+          "Split feed by subject",
+          "Carry GUID values with episodes"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "12/40=0.30",
+    "12\\times300=3600",
+    "3600\\times18=64800",
+    "64800/1000=64.8",
+    "28/40=0.70",
+    "(40\\times39)/2=780",
+    "780/2^{32}\\approx1.82\\times10^{-7}",
+    "780/65536\\approx0.0119"
+  ],
+  "declarations": {
+    "ai_use": "Artificial intelligence assistance was used in drafting and checking this article; the author reviewed the final text and takes responsibility for its content.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available; the school podcast, subscriber counts and re-export accident are invented, declared and fully stated in the text.",
+    "ethics": "No human participants, animals or personal data were involved in this article; the podcast, episodes and subscribers are invented and declared, and name no real school, student or platform account.",
+    "funding": "No external funding was received for this article.",
+    "license": "This article is published under a CC BY 4.0 licence."
+  }
+}
