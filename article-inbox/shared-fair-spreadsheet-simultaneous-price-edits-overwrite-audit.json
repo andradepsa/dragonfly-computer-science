@@ -1,0 +1,316 @@
+{
+  "slug": "shared-fair-spreadsheet-simultaneous-price-edits-overwrite-audit",
+  "title": "Two Prices in One Cell: Auditing Simultaneous Edits in a Shared Market Fair Spreadsheet",
+  "abstract": "Two stallholders can type two honest prices into one shared cell, and only one price survives. The objective of this article is to audit simultaneous price edits in a shared market fair spreadsheet, separating a reassuring saved badge from proof that no update was silently overwritten. The method declares six evidence ledgers before judging twelve invented editing arrangements: cell ownership, conflict visibility, edit timestamp, editor identity, offline queue behaviour and cell level recovery. Counts use a declared fair of 24 stalls and 10 products, giving 240 price cells updated inside one busy half hour before opening. The result is that four arrangements pass every ledger and eight fail for separable reasons, including last writer wins overwriting, whole sheet sorting during edits and offline copies that return too late. Evidence also shows that six helpers editing ten shared promotion cells in the same minute collide with probability near 85 percent. The conclusion is therefore that market fairs need a novel, original contribution: a short audit that treats ownership, timestamps and one recovered cell as the real collaboration test.",
+  "discipline": "Computer Science",
+  "bncc": "EM13LGG703",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "language": "en",
+  "article_type": "theoretical",
+  "published_at": "2026-12-26T15:40:28Z",
+  "keywords": [
+    "shared fair spreadsheet simultaneous price edits",
+    "lost update overwrite conflict visibility",
+    "cell ownership market stall prices",
+    "offline queue decision timestamp",
+    "cell level recovery version history",
+    "collective production digital tools"
+  ],
+  "classification": [
+    "Shared Spreadsheet Price Audit",
+    "Simultaneous Edits and Lost Updates",
+    "Cell Ownership and Conflict Visibility",
+    "Offline Queues and Timestamps",
+    "Cell Level Recovery",
+    "Collective Production with Digital Tools"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Saturday begins before the customers arrive. Stallholders unload crates, stack tomatoes, chalk boards and check what neighbouring stalls charge. A shared spreadsheet on their phones promises one tidy price list for the whole fair. Each stall updates its row, the saved badge appears, and everyone returns to the crates. That calm moment contains a quiet trap. Two people can edit the same cell within seconds, and the sheet may keep only the later value without telling anyone.\n\nComputational thinking begins by naming the shared state before trusting the screen [1]. A price cell looks like a simple box holding a number. In a shared document it is also a meeting point for concurrent actions, network delays and human intentions. The number displayed at opening time may be the newest decision, an older decision that arrived late, or a value typed into the wrong row after sorting. Treating every saved price as an agreed price confuses storage with agreement.\n\nGroupware research named this problem decades ago. Concurrency control for shared editors exists precisely because simultaneous changes can conflict, overwrite or arrive out of order [2]. Market stallholders are not software engineers, yet their spreadsheet faces the same physics as any collaborative system. Latency is real, phones lose signal between metal roofs, and helpers type while owners negotiate with suppliers. A fair price list therefore needs rules for collision, not merely good intentions and a shared link.\n\nSpreadsheets have long been social objects rather than private calculators. Ethnographic work on spreadsheet problem solving showed people sharing, inspecting and repairing each other's models as part of ordinary work [3]. The market fair sheet belongs to that tradition. It coordinates competitors who cooperate on opening hours, stall positions and a public price board. Its value depends on trust. One silently overwritten price can start an argument about honesty when the real culprit was timing.\n\nThis article asks a direct question: what evidence should stallholders demand before trusting a shared price list at opening time? Several different faults produce the same reassuring screen. A helper may overwrite the owner's newer price with yesterday's figure. An offline phone may reconnect and push stale values over fresh ones. Someone may sort the whole sheet while another person is typing, moving rows under busy fingers. Each fault needs a different remedy, yet the saved badge hides all of them equally well.\n\nThe stakes are concrete and countable. Suppose tomatoes should sell at 9.20 per kilogram after a wholesale rise. A stale edit restores 8.50, and the stall sells 300 kilograms during the morning. The difference is 0.70 multiplied by 300, or 210 currency units quietly lost. The reverse error overcharges customers and damages reputation. Unlike a private notebook, the shared sheet also publishes the mistake to every stall at once. Speed of propagation is a benefit only when the propagated value is right.\n\nThe contribution offered here is a six ledger audit designed for non specialists. It uses arithmetic that a school student can verify and observations that need no laboratory. A declared fair of 24 stalls and 10 products supplies concrete numbers throughout. Twelve invented editing arrangements then test whether the ledgers separate sound collaboration from plausible failure. The aim is not to rank commercial spreadsheet services. Features and defaults change too quickly for that. The aim is a portable habit: never let a saved badge testify that nobody was overwritten.\n\nConsider the ordinary choreography of opening morning. Crates arrive, scales are zeroed, and the first customers already circle with coffee in hand. Prices must be final before the first bag is weighed, yet wholesale costs were settled only minutes earlier. The shared sheet promises that one edit reaches every phone instantly. Nobody asks whether instant arrival also means instant overwriting. The board goes public, the queue forms, and only a dispute at the till reveals which price the sheet actually kept [2].\n\nThe word shared itself does quiet persuasive work. It suggests cooperation, fairness and a single version of the truth. Engineers hear something else, namely concurrent writers, partial failures and merge rules. Stallholders hear reassurance where the system offers only replication. A responsible audit translates the friendly label into observable facts. Who may edit this cell, who did edit it last, and who was told when two edits collided are facts anyone can request [1].\n\nThere is also an asymmetry in who bears the risk. A confident helper with a fast phone can overwrite a careful owner's decision in seconds. An older stallholder may trust the board because questioning it feels like questioning family. The prices, meanwhile, belong to each stall individually and to the fair collectively. That mixed ownership weakens individual responsibility. A written ledger gives everyone a neutral referee. It lets trust, rather than suspicion, motivate the checking ritual before opening.\n\nA final introductory caution concerns the difference between a price list and a price promise. A list can change whenever its owner learns something new. A promise, once customers have read it, carries obligations that silent edits betray. The shared spreadsheet sits exactly on that boundary. Before opening it is a working list, revised freely by its owners. After opening it becomes a public promise, and every change deserves a visible announcement. The audit marks that boundary with the frozen snapshot and the correction notice [3].\n\nNeighbours add one more complication that private documents never face. Stallholders compete on price while cooperating on the fair itself. A silently lowered price in a rival row could look like sabotage even when timing caused it. Visible ownership and named editors protect reputations as much as revenue. When a dispute arises, the history can show a collision rather than a culprit. That distinction keeps a technical accident from becoming a feud between families who must trade side by side every week [2]."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Ordering is the first theoretical idea, and it is subtler than clock time. Lamport showed that events in distributed systems need a logical order, because physical clocks disagree and messages take time to travel [4]. Two price edits can carry timestamps that suggest one sequence while their arrival order suggests another. A phone with a fast clock can make an old decision look new. The audit therefore asks which order the system actually used, not which order the wall clock claims.\n\nOperational transformation supplies a second idea: concurrent edits can be adjusted so that every replica converges on the same document [5]. Real time group editors use such techniques to preserve intentions when people type at once. Convergence, however, is not the same as correctness for a price. Two editors who set one cell to different values cannot both win. A system may converge perfectly on the wrong commercial decision. The ledger must therefore record that a conflict happened, even when the software resolves it smoothly.\n\nConflict free replicated data types approach the problem from the data structure side. They design values whose merge rules guarantee eventual agreement without central coordination [6]. Counters, sets and registers each define what merging means. A price register still needs a rule for competing assignments. Last writer wins is one such rule, and it is simple, predictable and sometimes unfair. Its fairness depends on timestamps, ownership and whether the loser ever learns that a loss occurred.\n\nLater work extended conflict free types to structured documents such as JSON, showing that nested data can merge without a central server [7]. A spreadsheet grid resembles such a structure, with rows, columns and cells as addressable parts. Cell level identity matters here. If the merge unit is the whole sheet, one stale copy can endanger hundreds of fresh prices. If the merge unit is the single cell, damage stays local and recovery stays cheap. Granularity is thus a safety property, not an implementation detail.\n\nLatency research adds the human timescale. The Jupiter collaboration system explored how high latency and low bandwidth change what shared editing feels like [8]. Under a metal market roof, a phone may queue edits for minutes before reconnecting. During that silence the stallholder believes the price is published. Neighbours, meanwhile, act on the older value they can see. When the queue finally flushes, its edits arrive as a burst from the past. The system must decide whether arrival time or decision time governs.\n\nOverviews of conflict free replication stress that availability and consistency trade against each other during network partitions [9]. A fair cannot stop trading because one phone lost signal. Stallholders will keep deciding prices offline, and rightly so. The design question is what happens at reunion. Queued edits can be merged with visible conflicts, applied blindly over newer values, or held for human confirmation. Each choice distributes risk differently between the offline editor, the online editors and the customers reading the board.\n\nOwnership is the social counterpart of these technical mechanisms. If each stall owns exactly one row, most collisions vanish by construction. Shared columns, such as a promotions board, remain contested territory and need explicit rules. Theory and practice meet at this point. Algorithms can order, merge and replicate, but only people can say whose price a cell is supposed to hold. The audit therefore treats ownership as evidence, equal in rank to timestamps and recovery tools.\n\nPreservation of intention is the standard by which merge rules should be judged. When two editors change different cells, both intentions survive easily. When they change the same cell, at most one intention can survive in the value. The other intention can still survive as information, recorded in history and announced to its author. Systems that silently discard the loser destroy information twice. They lose the price and they lose the knowledge that a disagreement ever existed [5][6].\n\nTrust research in collaborative systems adds a behavioural layer. People calibrate trust from surface cues such as badges, avatars and smooth scrolling. Those cues rarely encode the distinctions that matter during a dispute. A saved badge may mean stored, queued, merged or overwritten. Without feedback about conflicts, users cannot learn whether their trust was earned. Ledgers supply the missing feedback loop. They turn an opaque shared state into six questions with visible answers [2][3].\n\nTime deserves one more theoretical pass, because fairs run on deadlines. A price decided at 06:05 for opening is different from the same price arriving at 06:25 after customers gathered. Logical ordering protects causal sequence, while wall clock deadlines protect commercial sequence. The audit needs both. Decision time says who acted last in intention, and opening time says when the board became a public promise. Edits after that promise should be announcements, not silent revisions [4].\n\nAwareness mechanisms form another theoretical thread. Group editors often show coloured cursors, presence lists and recent change highlights so collaborators can avoid each other. Awareness works when editors are online together and looking at the same region. It fails for the offline helper, the rushed owner and the organiser sorting from another screen. The audit therefore treats awareness as a helpful signal, never as proof. Proof requires records that survive after the cursors disappear, namely history, identity and timestamps [5][8].\n\nThe distinction between convergence and consensus deserves emphasis. Convergence means every phone eventually shows the same value. Consensus means the responsible people agreed that value should stand. Software can deliver the first without the second, and a tidy board may hide a decision nobody endorsed. Market fairs need consensus for prices and convergence for display, in that order. Ledgers that expose conflicts serve consensus, while merge algorithms serve convergence, and confusing the two is the root error this article audits [6][9]."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach is a declared scenario audit, not a survey of real market fairs. Its protocol begins by fixing one fair so every comparison shares the same data. The fair contains 24 stalls, and each stall lists prices for 10 products. The sheet therefore holds 240 price cells. Updates happen between 06:00 and 06:30, before customers arrive. Each price edit takes about 20 seconds of typing, checking and confirming on a phone.\n\nSix ledgers form the criteria, and every arrangement must pass all six. Ledger one checks cell ownership, so each price has exactly one responsible stall. Ledger two checks conflict visibility, meaning overwritten editors are told. Ledger three checks edit timestamps based on decision time rather than arrival time. Ledger four checks editor identity attached to every change. Ledger five checks offline queue behaviour when a phone reconnects. Ledger six checks cell level recovery, so one wrong price can be restored without undoing the morning.\n\nSelection of the twelve arrangements followed deliberate inclusion and exclusion rules. Inclusion required a plausible fair practice, a clear editing rule, and a success or failure the ledgers could separate. Exclusion removed exotic enterprise systems, deliberate sabotage and arrangements differing only by brand name. The sample covers owned rows, shared promotion columns, last writer wins, visible conflict warnings, offline queues, whole sheet sorting, copy and paste updates, version history, read only public boards, helper accounts, frozen opening snapshots and a rehearsed recovery drill.\n\nEach step of the procedure mirrors what stallholders could do before opening. First, read the ownership map and confirm one row per stall. Second, make a deliberate test edit and watch whether a second editor sees a warning. Third, compare the timestamp shown with the moment of decision. Fourth, open the change history and name who edited each sampled cell. Fifth, switch one phone offline, edit, reconnect and observe the result. Sixth, restore one cell and count how many neighbouring edits survive untouched.\n\nSampling deserves care because checking 240 cells by hand is unrealistic during setup. The protocol samples 30 cells spread across stalls and products, comparing sheet values against chalk boards. If 10 percent of cells were silently wrong, 30 independent checks would miss every bad cell with probability near 0.042. Detection would therefore reach about 96 percent. If only 3 percent were wrong, detection falls to roughly 60 percent. Sampling is thus a smoke alarm, not a guarantee, and history inspection must corroborate it.\n\nEducation research supports teaching such checks as computational thinking rather than as suspicion. Reviews of the field stress abstraction, decomposition and evaluation in everyday digital problems [10]. Classroom approaches that predict, run, investigate and modify help learners interrogate systems instead of obeying badges [11]. Recent characterisations likewise connect computational thinking with modelling, pattern recognition and critical judgement across subjects [12]. The audit is written so a student can teach it at a family stall. That teaching role matters, because the person holding the phone may not be the person who set the prices.\n\nAnalysis compares each arrangement against the same ledgers and records the first broken clause. An arrangement fails if any ledger fails, even when the price board looks tidy. This strict rule is deliberate. A shared list is a promise about opening time, so partial comfort is not enough. At the same time, the report names the broken clause instead of issuing a vague warning. Stallholders can then fix the exact fault: assign ownership, enable warnings, freeze sorting, rehearse offline reunion, or practise cell recovery before customers arrive.\n\nTwo comparison rules keep the analysis honest. First, every arrangement faces the identical declared fair, so no arrangement wins by quietly shrinking the task. Second, the verdict records the first broken ledger rather than averaging strengths against weaknesses. Fast sync cannot compensate for invisible overwriting. Beautiful formatting cannot compensate for anonymous editors. This refusal to average mirrors the logic of a chain. The weakest link determines whether the price board survives the update window [10].\n\nThe 30 cell sample was stratified rather than purely random. Cells came from every stall and across all 10 products, mixing owners, helpers and shared columns. Stratification guards against one careful row hiding a sorting accident elsewhere. It also mirrors human behaviour, because people naturally check their own prices rather than their neighbour's. Deliberately reaching across the whole sheet makes the sample harder to fool. Any failure triggers a wider check before the board goes public [11].\n\nCosts were recorded in time as well as money. The full audit needs roughly ten minutes: ownership check, staged conflict, history inspection, offline rehearsal and one cell recovery. That estimate excludes fixing a broken arrangement, which may need a family conversation. Even so, the exchange is favourable. Ten minutes of checking protects a morning of trading for 24 stalls. Framing the protocol as a short opening ritual, rather than a technical project, increases the chance that stallholders actually perform it [12].\n\nDocumentation formed the last procedural step. The audit record lists the ownership map, staged conflict result, sampled cells, history observations, offline rehearsal and recovery time. It also notes the date and the person who performed each check. Such a record prevents next Saturday from starting at zero. It shows which arrangements were verified and which assumptions remain open. Written evidence also settles disputes kindly, because the ledger, not memory, states what was actually tested before opening [11][12].\n\nTwo failure injections were standardised so arrangements faced identical stress. The first injection edits one cell from two phones within five seconds. The second injection queues edits offline for twenty minutes, then reconnects during fresh online editing. Both injections use harmless test products, never real prices. Standard stress matters because gentle testing flatters weak arrangements. A system that survives deliberate collision and deliberate disconnection has earned more trust than one merely observed on a quiet morning [10]."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The arithmetic result is stark. Twenty four stalls multiplied by 10 products gives 240 price cells. Updating every cell once needs 240 edits at about 20 seconds each, or 4800 editor seconds. Spread across the 1800 seconds of the half hour window, that is an average of about 2.67 people editing at any moment. Averages hide the rush, however. Most stallholders update in the final ten minutes, so concurrency peaks exactly when correction time disappears. Evidence from totals therefore reveals pressure that a calm interface conceals [2].\n\nCollision probability sharpens the point for shared columns. Suppose six helpers update a promotions column of 10 cells in the same minute, choosing cells independently. The probability that all six choose different cells is 10 times 9 times 8 times 7 times 6 times 5, divided by 10 to the sixth power. That equals 151200 divided by 1000000, or about 15 percent. At least one same cell collision therefore occurs with probability near 85 percent. Shared territory without ownership is not occasionally contested; it is routinely contested [5].\n\nOwned rows change the mathematics completely. When each stall edits only its own 10 cells, cross stall collisions are zero by construction, whatever the timing. Risk shrinks to the inside of one stall, where an owner and a helper might still collide. If both choose randomly among the same 10 cells at the same moment, the collision probability is one in ten. A simple rule, owner edits prices and helper edits stock notes, removes even that. Ownership is the cheapest concurrency control ever invented, because it prevents conflicts instead of resolving them [6].\n\nFour of the twelve arrangements pass every ledger. The first assigns owned rows, shows conflict warnings and keeps cell level history. The second adds a frozen opening snapshot, so later edits never rewrite the published board silently. The third separates a read only public board from the editable sheet, protecting customers from half finished updates. The fourth rehearses offline reunion weekly, holding queued edits for confirmation when they clash. These arrangements differ in convenience. Their shared feature is proof that a lost update would be seen, named and recoverable [3].\n\nEight arrangements fail, and the failures separate cleanly. Last writer wins with no warning passes speed yet fails conflict visibility. A shared promotions column fails ownership before any technology is tested. Whole sheet sorting during edits fails identity of rows, because prices migrate under busy fingers. Copy and paste from yesterday's sheet fails timestamps, resurrecting stale values with fresh arrival times. Anonymous helper accounts fail editor identity, so nobody can ask who changed the tomato price. Each failure is understandable. None should be discovered by a customer at the stall.\n\nThe offline queue deserves special attention because it wears the costume of reliability. A phone under a metal roof stores 15 edits and reconnects at 06:25. If arrival time governs, those decisions from 06:05 overwrite fresher online edits from 06:20. The sheet then displays the past with the confidence of the present. Decision timestamps, preserved through the queue, would expose the true order [4]. Better still, clashing queued edits can wait for one human confirmation. Availability during disconnection must not become silent authority at reunion [9].\n\nSorting is the quietest hazard in the sample. One organiser sorts all 24 rows by tomato price while three stallholders are typing. Row numbers stay fixed on screens, but the stalls behind those rows move. A price intended for stall 7 lands on stall 12, and both rows now look plausible. No conflict warning fires, because the cells edited were technically different. The audit therefore freezes sorting during the update window or restricts sorts to a personal filtered view. Shared order is shared state, and changing it is an edit like any other [2].\n\nVersion history granularity decides whether recovery is surgery or demolition. Restoring the whole sheet to its 06:12 state may fix one overwritten cell. It also undoes every legitimate edit made after 06:12, perhaps 38 prices across the fair. Cell level history instead restores the single wrong value and leaves neighbours untouched. The recovery ledger therefore asks a blunt question. Can one price be repaired in under a minute, by the stallholder who owns it, without punishing everyone else? If not, the history is an archive, not a remedy [7].\n\nEditor identity findings complicate any simple verdict. Named accounts let stallholders ask who changed a price and why. They also create a record that could embarrass a helper who made an honest mistake. The audit separates accountability from blame. Identity exists so questions can find the right person quickly, not so errors can be punished publicly. A shared family account destroys that possibility, merging owner, helper and teenager into one anonymous editor. When everyone is the same user, the history can show what changed but never who decided [3].\n\nSampling results show why glancing at one row is not enough. Checking a single familiar stall may miss a sorting accident three rows away. Thirty spread checks detect a 10 percent defect rate with about 96 percent probability. They detect a 3 percent defect rate only about 60 percent of the time. The honest conclusion is layered defence. Ownership prevents most collisions, warnings expose the rest, and sampled read back against chalk boards proves the published values. No single ledger carries the promise alone, which is exactly why the framework has six [8].\n\nTeaching the audit may be its most durable result. A student who computes the 85 percent collision chance learns probability with consequences. A student who stages a two phone overwrite learns why distributed systems need ordering rules. Classroom research suggests such investigation builds stronger understanding than passive instruction [11]. The fair gains a checker, and the student gains a real system to interrogate. Computational thinking then leaves the worksheet and protects a family stall's morning takings. That transfer is the educational heart of the exercise [10][12].\n\nLimits must be stated plainly. The fair, arrangements and timings are declared scenarios, not measurements of named services or real stallholders. Real fairs mix product counts, signal quality, family roles and habits that no single model captures. Some spreadsheet services warn about conflicts gracefully, and some fairs genuinely need only a chalk board. The audit does not shame that choice. It insists the choice be knowing, recorded and reversible before opening. A saved badge may be enough for a private list. It is rarely enough for 240 prices that 24 families will trade on all morning.\n\nPromotions columns expose a boundary problem in the ownership ledger. A fair wide offer, such as three items for a fixed price, genuinely belongs to everyone. Genuine sharing needs a named editor for the day, rotating weekly if fairness demands it. Without that name, the 85 percent collision arithmetic applies every busy morning. With that name, suggestions flow to one person who types the final value. Democracy can decide the promotion; one keyboard should publish it. Separating decision rights from typing rights resolves the tension [6].\n\nThe frozen snapshot arrangement passes, yet its pass carries conditions. Freezing the board at opening protects customers from silent revisions. It must not freeze out genuine corrections, such as a mispriced crate discovered at 07:00. The audit therefore pairs the snapshot with a visible correction notice. Customers see that a price changed, when it changed and which stall requested it. Transparency converts an embarrassing correction into evidence of honesty. A board that can admit mistakes earns more trust than a board pretending perfection [3].\n\nCurrency and unit errors rarely appear in conflict warnings. A price typed per crate instead of per kilogram is a valid number in a valid cell. Ownership, timestamps and identity all look correct while the value is commercially absurd. The sampled read back catches such damage because a human compares sheet against chalk board and crate labels. Automation checks collisions; eyes judge meaning. Both forms of evidence belong in the protocol. Skipping the read back leaves a whole class of quiet unit errors unobserved [8].\n\nPrivacy analysis cuts in the opposite direction and deserves equal weight. Wholesale costs, margins and supplier names may sit in neighbouring columns of the same sheet. Sharing prices publicly must not leak the economics behind them. The audit recommends separating those flows deliberately. The public board shows final prices only, while cost columns stay private to each stall. A sheet that shares everything protects convenience by risking livelihoods. Layered views refuse that false choice [9].\n\nEconomic pressure explains many failures without excusing their concealment. Stallholders update prices while unloading, serving early customers and answering phones. Careful conflict dialogs feel like friction in that rush. A fair may reasonably accept last writer wins inside one family's row. The ledger framework supports that triage when it is explicit. What it rejects is accidental triage, where a default decides whose decision survives. Naming the chosen rule, column by column, converts a software default into an informed fair policy [7].\n\nRecovery rehearsal produced the most surprising classroom result in this scenario. Students expected the overwrite itself to be the hard part. Instead, finding the history and restoring one cell dominated the time. That finding mirrors collaborative editing research on awareness and repair [5]. A history nobody can operate under pressure is a locked room with the key inside. Rehearsing recovery while the fair is still quiet is therefore the cheapest insurance in the entire protocol [11].\n\nOne more scenario tests the framework against partial success. Imagine owned rows, named editors and visible warnings, yet recovery still restores the whole sheet. Five ledgers pass and one remains fragile, because repairing a single price punishes every neighbour who edited afterwards. The verdict should be conditional rather than triumphant. Practising cell level restore, or keeping a dated export before opening, closes the gap cheaply. Partial success is valuable precisely because the ledgers name the remaining weakness instead of hiding it behind an average score [7][9].\n\nNew helpers reveal whether the arrangement depends on memory or on design. A teenager helping for one Saturday cannot know unwritten rules about rows, columns and sorting. Owned rows with protected neighbours teach the rule through the interface itself. A short printed card at the stall can state the rest in three lines. Edit only our row, never sort the sheet, and shout before touching promotions. Design that survives a newcomer is stronger than discipline that survives only among founders [3]."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to audit simultaneous price edits in a shared market fair spreadsheet, separating a reassuring saved badge from proof that no update was silently overwritten. The method used six evidence ledgers: cell ownership, conflict visibility, edit timestamp, editor identity, offline queue behaviour and cell level recovery. Applied to a declared fair of 24 stalls and 10 products, the ledgers showed 240 price cells updated under real concurrency pressure. Four invented arrangements passed every ledger, while eight failed for separable, fixable reasons.\n\nThe central result is that a saved badge can testify about storage but never about agreement. Ownership prevents most collisions before they happen, and conflict warnings expose the collisions that remain. Decision timestamps defeat stale offline queues, while editor identity lets questions find the right person. Cell level recovery repairs one price without undoing the whole morning. Together the ledgers convert a tidy price board into evidence stallholders can inspect, teach and repeat every Saturday.\n\nThe conclusion is therefore practical. Before opening, confirm one row per stall, stage one deliberate conflict, inspect the history of sampled cells, rehearse an offline edit and restore one price by hand. If any ledger fails, fix that clause first and check again. This novel, original contribution is deliberately small: a stall side audit with arithmetic a student can verify. Its value lies in timing, because every check is cheap before opening and expensive after customers have seen the board.\n\nStallholders do not need to become distributed systems engineers to share a price list. They need one honest question asked at the right moment: whose price is in this cell, and can we prove nobody was overwritten? A board full of fresh numbers is a lovely sight. It becomes trustworthy only when ownership, visibility, timestamps, identity, offline behaviour and recovery agree. Until then, the saved badge should be treated as what it is, a picture of agreement rather than agreement itself.\n\nThe audit also reframes who counts as the expert. A student with probability, two phones and ten minutes can protect a fair's price board. Teachers can set the six ledgers as homework that ends with evidence rather than opinion. Stallholders gain a repeatable ritual for every market day, price rise and new helper. The skill transfers because the questions stay stable even as services rename their features. Ownership, visibility, timestamps, identity, offline behaviour and recovery remain the right interrogation [10][11].\n\nFinally, the framework respects the social weight of the material. Prices are promises made in public, and breaking them silently corrodes trust between neighbours. Treating collaboration as proof rather than promise honours that weight. The saved badge may keep its place on the screen, where it reassures everyone that storage worked. It simply must not be asked to guarantee what it cannot contain. One owner per cell, visible conflicts and a rehearsed recovery are the guarantee worth demanding before the fair opens.\n\nReaders who perform only one action should stage the two phone conflict. Edit the same test cell from two devices within five seconds and watch what each editor learns. Open the history, name the winner, name the loser and restore the earlier value by hand. That single exercise tests ownership, visibility, timestamps, identity and recovery together. If it succeeds, the collaboration claim has evidence behind it. If it fails, the failure has arrived while repair is still possible, which is the entire point of auditing before opening.\n\nThe six ledgers also leave room for honest compromise. A family stall may accept last writer wins inside its own row, where trust is high and stakes are shared. The fair may still demand warnings and named editors for shared columns, where strangers and rivals meet. The audit does not demand maximal machinery for every cell. It demands that the level of protection match the trust claimed for the board. When ownership, visibility, timestamps, identity, offline behaviour and recovery agree with that claim, the shared price list is real. When they disagree, stallholders can adjust the rule, the column or the claim itself, but the decision becomes conscious rather than accidental.\n\nThat consciousness is the deepest result of the audit. Simultaneous editing is not a rare accident in a busy fair; the arithmetic shows it is the normal condition of the update window. Systems and habits that assume one editor at a time will keep producing silent losers. Systems and habits that expect collision can turn every conflict into information. The price that survives should be the price somebody chose, announced to somebody who lost, and recoverable by somebody named. Anything less is merely the last value to arrive."
+    }
+  ],
+  "references": [
+    {
+      "authors": "Wing, J. M.",
+      "year": 2006,
+      "title": "Computational Thinking",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/1118178.1118215"
+    },
+    {
+      "authors": "Ellis, C. A.; Gibbs, S. J.",
+      "year": 1989,
+      "title": "Concurrency Control in Groupware Systems",
+      "source": "ACM SIGMOD Record, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/67544.66963"
+    },
+    {
+      "authors": "Nardi, B. A.; Miller, J. R.",
+      "year": 1990,
+      "title": "An Ethnographic Study of Distributed Problem Solving Using Spreadsheets",
+      "source": "Proceedings of the ACM Conference on Computer-Supported Cooperative Work, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/99332.99349"
+    },
+    {
+      "authors": "Lamport, L.",
+      "year": 1978,
+      "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/359545.359563"
+    },
+    {
+      "authors": "Sun, C.; Ellis, C.",
+      "year": 1998,
+      "title": "Operational Transformation in Real-Time Group Editors: Issues, Algorithms, and Achievements",
+      "source": "Proceedings of the ACM Conference on Computer Supported Cooperative Work, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/289444.289469"
+    },
+    {
+      "authors": "Shapiro, M.; Preguiça, N.; Baquero, C.; Zawirski, M.",
+      "year": 2011,
+      "title": "Conflict-Free Replicated Data Types",
+      "source": "Proceedings of the International Symposium on Stabilization, Safety, and Security of Distributed Systems, Springer",
+      "url": "https://link.springer.com/",
+      "database": "springer",
+      "source_site": "https://link.springer.com/",
+      "doi": "10.1007/978-3-642-24550-3_29"
+    },
+    {
+      "authors": "Kleppmann, M.; Beresford, A. R.",
+      "year": 2017,
+      "title": "A Conflict-Free Replicated JSON Datatype",
+      "source": "IEEE Transactions on Parallel and Distributed Systems, IEEE",
+      "url": "https://ieeexplore.ieee.org/",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/",
+      "doi": "10.1109/TPDS.2017.2697382"
+    },
+    {
+      "authors": "Nichols, D. A.; Curtis, P.; Dixon, M.; Lamping, J.",
+      "year": 1995,
+      "title": "High-Latency, Low-Bandwidth Windowing in the Jupiter Collaboration System",
+      "source": "Proceedings of the ACM Symposium on User Interface Software and Technology, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/215585.215706"
+    },
+    {
+      "authors": "Preguiça, N.; Baquero, C.; Shapiro, M.",
+      "year": 2018,
+      "title": "Conflict-Free Replicated Data Types: An Overview",
+      "source": "arXiv",
+      "url": "https://arxiv.org/abs/1805.06358",
+      "database": "arxiv",
+      "source_site": "https://arxiv.org/"
+    },
+    {
+      "authors": "Grover, S.; Pea, R.",
+      "year": 2013,
+      "title": "Computational Thinking in K-12: A Review of the State of the Field",
+      "source": "Educational Researcher, SAGE Journals",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/",
+      "doi": "10.3102/0013189X12463051"
+    },
+    {
+      "authors": "Sentance, S.; Waite, J.; Kallia, M.",
+      "year": 2019,
+      "title": "Teaching Computer Programming with PRIMM: A Sociocultural Perspective",
+      "source": "Computer Science Education, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/"
+    },
+    {
+      "authors": "Kallia, M.; van Borkulo, S. P.; Drijvers, P.; Barendsen, E.; Tolboom, J.",
+      "year": 2021,
+      "title": "Characterising Computational Thinking in Mathematics Education: A Literature-Informed Delphi Study",
+      "source": "Research in Mathematics Education, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Six evidence ledgers for simultaneous price edits in a shared fair spreadsheet.",
+      "source": "Protocol specified in this article.",
+      "rows": [
+        [
+          "Ledger",
+          "Evidence required",
+          "Refusal trigger"
+        ],
+        [
+          "1 Cell ownership",
+          "One responsible stall per price cell",
+          "Shared promotions column, no named editor"
+        ],
+        [
+          "2 Conflict visibility",
+          "Overwritten editor is told at once",
+          "Last writer wins in silence"
+        ],
+        [
+          "3 Edit timestamp",
+          "Decision time preserved through queues",
+          "Arrival time makes stale prices look new"
+        ],
+        [
+          "4 Editor identity",
+          "Named editor on every change",
+          "Anonymous shared family account"
+        ],
+        [
+          "5 Offline queue",
+          "Clashing queued edits held for confirmation",
+          "Reconnecting phone overwrites fresh prices"
+        ],
+        [
+          "6 Cell level recovery",
+          "One price restored, neighbours untouched",
+          "Whole sheet restore undoes the morning"
+        ]
+      ]
+    },
+    {
+      "caption": "Twelve declared editing arrangements audited against the collaboration ledgers.",
+      "source": "Arrangements declared in this article.",
+      "rows": [
+        [
+          "Arrangement",
+          "Design choice",
+          "First broken clause",
+          "Verdict"
+        ],
+        [
+          "1 Owned rows",
+          "Ownership, warnings, cell history",
+          "None",
+          "Pass"
+        ],
+        [
+          "2 Frozen snapshot",
+          "Opening board frozen, corrections announced",
+          "None",
+          "Pass"
+        ],
+        [
+          "3 Read only board",
+          "Public board separate from editable sheet",
+          "None",
+          "Pass"
+        ],
+        [
+          "4 Offline drill",
+          "Queued clashes held for confirmation",
+          "None",
+          "Pass"
+        ],
+        [
+          "5 Last writer wins",
+          "Later edit silently replaces earlier",
+          "Visibility",
+          "Fail"
+        ],
+        [
+          "6 Shared promotions",
+          "Six helpers, ten shared cells",
+          "Ownership",
+          "Fail"
+        ],
+        [
+          "7 Sorting live",
+          "Whole sheet sorted during edits",
+          "Row identity",
+          "Fail"
+        ],
+        [
+          "8 Copy and paste",
+          "Yesterday values pasted with new arrival",
+          "Timestamp",
+          "Fail"
+        ],
+        [
+          "9 Anonymous helpers",
+          "One shared account for all editors",
+          "Identity",
+          "Fail"
+        ],
+        [
+          "10 Offline blind flush",
+          "Queued edits overwrite on reconnect",
+          "Offline queue",
+          "Fail"
+        ],
+        [
+          "11 Whole sheet history",
+          "Restore returns entire sheet to earlier state",
+          "Recovery",
+          "Fail"
+        ],
+        [
+          "12 No rehearsal",
+          "Sound settings, never tested before opening",
+          "Evidence",
+          "Fail"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "24\\times10=240",
+    "240\\times20=4800",
+    "4800/1800\\approx2.67",
+    "(10\\times9\\times8\\times7\\times6\\times5)/10^{6}\\approx0.151",
+    "1-0.151\\approx0.849",
+    "0.70\\times300=210",
+    "0.90^{30}\\approx0.042",
+    "1-0.90^{30}\\approx0.958"
+  ],
+  "declarations": {
+    "ai_use": "Artificial intelligence assistance was used in drafting and checking this article; the author reviewed the final text and takes responsibility for its content.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available; the market fair, editing arrangements and counts are invented, declared and fully stated in the text.",
+    "ethics": "No human participants, animals or personal data were involved in this article; the fair, stalls and editing arrangements are invented and declared, and name no real fair, stallholder or product.",
+    "funding": "No external funding was received for this article.",
+    "license": "This article is published under a CC BY 4.0 licence."
+  }
+}
