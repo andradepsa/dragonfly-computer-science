@@ -1,0 +1,251 @@
+{
+  "abstract": "The objective of this study is to determine how the delay before a hedged request is issued trades tail latency against extra replica load. The method models a single request latency as lognormal with a median of 50 milliseconds, then computes completion time exactly when a second independent replica starts after a chosen delay and the first response wins. Three dispersion regimes are compared, because the same delay means very different things on a calm service and on a volatile one. The results show that hedging is a tail instrument rather than a mean instrument. At moderate dispersion, waiting 100 milliseconds before hedging cuts the 99th percentile from 321.5 to 193.0 milliseconds while adding 19.3 percent extra requests. Waiting 200 milliseconds adds only 4.2 percent extra requests but still cuts the 99.9th percentile from 592.4 to 332.4 milliseconds. At low dispersion the same delays buy almost nothing, because the tail is already short. The conclusion is that hedge delay should be set from a measured latency percentile and an explicit load budget, not copied from another service. A delay near the 90th to 95th percentile captures most tail benefit at a bounded, predictable replica cost.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Distributed systems",
+    "Performance"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the analysis, analysed the results and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "Scenarios, formulas and outcome tables are reported in the manuscript; no external dataset was used.",
+    "ethics": "No human participants or animals were involved; the study is a calculation informed by published literature.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "T=\\min(X,d+Y)",
+    "P(\\mathrm{hedge})=P(X>d)",
+    "P(T>t)=P(X>t)P(Y>t-d)\\ \\mathrm{for}\\ t>d"
+  ],
+  "keywords": [
+    "hedged requests",
+    "tail latency",
+    "replica load",
+    "lognormal latency",
+    "percentiles",
+    "distributed systems"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T16:15:00Z",
+  "references": [
+    {
+      "authors": "Dean, Jeffrey; Barroso, Luiz Andre",
+      "database": "acm",
+      "doi": "10.1145/2408776.2408794",
+      "source": "Communications of the ACM",
+      "title": "The tail at scale",
+      "year": 2013
+    },
+    {
+      "authors": "Barroso, Luiz Andre; Holzle, Urs; Ranganathan, Parthasarathy",
+      "database": "springer",
+      "doi": "10.1007/978-3-031-01761-2",
+      "source": "Synthesis Lectures on Computer Architecture",
+      "title": "The Datacenter as a Computer: Designing Warehouse-Scale Machines",
+      "year": 2018
+    },
+    {
+      "authors": "Harchol-Balter, Mor",
+      "database": "dblp",
+      "source": "Cambridge University Press",
+      "title": "Performance Modeling and Design of Computer Systems: Queueing Theory in Action",
+      "url": "https://www.cs.cmu.edu/~harchol/PerformanceModeling/book.html",
+      "year": 2013
+    },
+    {
+      "authors": "Beyer, Betsy; Jones, Chris; Petoff, Jennifer; Murphy, Niall Richard",
+      "database": "dblp",
+      "source": "O'Reilly Media",
+      "title": "Site Reliability Engineering: How Google Runs Production Systems",
+      "url": "https://sre.google/sre-book/table-of-contents/",
+      "year": 2016
+    },
+    {
+      "authors": "Limpert, Eckhard; Stahel, Werner A.; Abbt, Markus",
+      "database": "oxford academic",
+      "source": "BioScience",
+      "title": "Log-normal distributions across the sciences: keys and clues",
+      "url": "https://doi.org/10.1641/0006-3568%282001%29051%5B0341%3ALNDATS%5D2.0.CO%3B2",
+      "year": 2001
+    },
+    {
+      "authors": "Zaharia, Matei; Konwinski, Andy; Joseph, Anthony D.; Katz, Randy; Stoica, Ion",
+      "database": "usenix",
+      "source": "USENIX Symposium on Operating Systems Design and Implementation",
+      "title": "Improving MapReduce performance in heterogeneous environments",
+      "url": "https://www.usenix.org/legacy/event/osdi08/tech/full_papers/zaharia/zaharia.pdf",
+      "year": 2008
+    },
+    {
+      "authors": "Kleppmann, Martin",
+      "database": "dblp",
+      "source": "O'Reilly Media",
+      "title": "Designing Data-Intensive Applications",
+      "url": "https://dataintensive.net/",
+      "year": 2017
+    },
+    {
+      "authors": "Mitzenmacher, Michael",
+      "database": "ieee",
+      "doi": "10.1109/71.963420",
+      "source": "IEEE Transactions on Parallel and Distributed Systems",
+      "title": "The power of two choices in randomized load balancing",
+      "year": 2001
+    },
+    {
+      "authors": "Vulimiri, Asaf; Michel, Olivier; Godfrey, P. Brighten; Shenker, Scott",
+      "database": "acm",
+      "doi": "10.1145/2390231.2390247",
+      "source": "ACM Workshop on Hot Topics in Networks",
+      "title": "More is less: reducing latency via redundancy",
+      "year": 2012
+    },
+    {
+      "authors": "Ananthanarayanan, Ganesh; Ghodsi, Ali; Shenker, Scott; Stoica, Ion",
+      "database": "usenix",
+      "source": "USENIX Symposium on Networked Systems Design and Implementation",
+      "title": "Effective straggler mitigation: attack of the clones",
+      "url": "https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/ananthanarayanan",
+      "year": 2013
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A distributed service rarely fails by being uniformly slow. It fails at the tail, where one request in a hundred waits many times longer than the median because it landed on a busy machine, crossed a congested link, or queued behind a garbage collection pause [1]. The problem is sharpest in fan-out architectures. A page assembled from one hundred backend calls is as slow as its slowest call, so a one percent tail at each backend becomes the common case at the front end [1][2]. Operators therefore face a question that averages cannot answer. How much extra work should the system spend to avoid waiting for its slowest replica?\n\nHedged requests are one answer. The client sends the request to one replica, waits a short delay, and if no response has arrived it sends the same request to a second replica and accepts whichever answer returns first [1]. The loser is cancelled where cancellation is supported. The technique converts an unlucky draw from the latency distribution into two draws, at the price of duplicated work on the requests that were slow enough to trigger the hedge. Everything depends on the delay. Hedge immediately and every request is duplicated, doubling load for a modest gain. Hedge too late and the second replica starts after the tail has already done its damage.\n\nThe gap this study addresses is quantitative rather than conceptual. Hedging is widely described, yet the delay is often chosen by folklore: a round number of milliseconds, a percentile copied from a blog post, or a timeout borrowed from a different service tier. Those choices hide two numbers that should be explicit. The first is the fraction of requests that will be duplicated, which is simply the probability that latency exceeds the delay. The second is the resulting tail, which depends on the whole latency distribution and not only on its median. A delay that is prudent on a volatile service can be pure waste on a calm one, and the reverse error leaves the tail untouched.\n\nThe objective is therefore to price the delay exactly under a transparent model. Latency is modelled as lognormal, a standard choice for positive, right-skewed response times, with the median fixed at 50 milliseconds and the dispersion parameter varied across three regimes. For each candidate delay the study computes the extra request rate, the mean completion time, and the 95th, 99th and 99.9th percentiles of the hedged completion time. The contribution is a decision rule that connects those quantities: choose the delay from a load budget and a dispersion estimate, and read the tail benefit off the same calculation. The novel element is not the hedge itself but the joint accounting, in which load and tail are reported together for every delay so that neither can be optimised in ignorance of the other.\n\nThree questions organise the analysis. First, how much tail reduction does each increment of extra load buy, and where do returns diminish? Second, how does the answer change when dispersion rises, so that the 99th percentile moves from about twice the median to more than sixteen times the median? Third, which failure modes does the independent-replica model hide, especially correlated slowness and load feedback, where hedging a struggling service makes it slower still? The third question matters because the arithmetic that justifies hedging assumes the second replica is an independent draw. When slowness is shared, that assumption collapses, and the honest conclusion must mark the boundary.\n\nThe remainder of the paper proceeds in four steps. The theoretical background reviews tail latency at scale, tied requests, and the queueing intuition that explains why small utilisation increases produce large tail increases. The method section defines the lognormal model, the completion-time distribution, and the numerical procedure. Results report the delay sweep at moderate dispersion, then the dispersion comparison, then sensitivity to correlation and cancellation cost. The conclusion states the decision rule and its limits for production use.\n\nA concrete service makes the stakes plain. Consider a search tier whose median response is 50 milliseconds and whose 99th percentile, on a volatile day, exceeds 800 milliseconds. Product teams experience that tail as intermittent slowness that no average-based alert catches. Capacity teams experience the obvious remedy, duplicating every request, as a doubling of fleet cost. Hedging with a delay is the middle path, but only if the delay is chosen with both numbers visible. Set it at the median and half the traffic duplicates. Set it near the 95th percentile and duplication falls to about one request in twenty, while the extreme tail still improves because the second draw rescues the worst cases. The difference between those settings is not a detail. It is the difference between an affordable insurance policy and a capacity incident.\n\nThe same reasoning applies wherever a client waits on replicated work: storage reads, cache fills, model inference replicas, and internal microservices with idempotent interfaces. In each setting the latency distribution has a shape, the replica pool has headroom or lacks it, and the cost of a duplicate ranges from trivial to prohibitive. A framework that prices delay against duplication and tail benefit transfers across those settings, even though the right delay does not. That transferability is the reason for studying a clean model rather than reporting one service's tuning exercise. Measured distributions from a real fleet would add realism and subtract generality, because every fleet's tail has local causes.\n\nThere is also a fairness dimension that folklore tuning obscures. Duplicated requests consume shared capacity, so one client's hedge is another client's queueing delay. In a multi-tenant platform, unrestricted hedging lets latency-sensitive tenants tax everyone else. A stated load budget makes that externality governable: each tenant or tier receives a duplication allowance, and the delay is derived from it. The arithmetic in this paper is what makes such a policy implementable, because it converts an allowance in percent into a delay in milliseconds and a predicted tail. Without that conversion, policy debates proceed by anecdote.\n\nOne further motivation is economic. Capacity is usually provisioned for peaks, so a mechanism that spends a few percent of extra requests only during slow episodes can be cheaper than provisioning enough headroom to make the tail short by brute force. The comparison is between permanent capacity and conditional duplication. Hedging pays only when latency is already bad, which is exactly when the insurance is valuable. Pricing that conditionality is impossible with averages and straightforward with the distribution, which is why the model below is built from the distribution rather than from summary statistics."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The canonical account of tail latency is Dean and Barroso's description of warehouse-scale computing, where a request that fans out to many servers inherits the slowest response among them [1]. Their central observation is that variability, not average speed, dominates user-visible latency at scale. Sources of variability include shared resources, background work, power management, and queueing behind unrelated requests. Their remedies include hedged requests and tied requests, in which the client enqueues the request at two servers and cancels the copy that has not started when the other begins. Both techniques spend a small amount of extra work to avoid the worst draws from the latency distribution.\n\nQueueing theory explains why tails grow so quickly under load. As utilisation approaches saturation, waiting time rises nonlinearly, so a service running hot has a long tail even if its service time is stable [2][3]. This has a direct implication for hedging. Extra requests are not free in latency terms, because they raise utilisation on the replica pool. At low utilisation the feedback is negligible and the independent-draw model is a good approximation. Near saturation the hedge traffic lengthens the very queue it is trying to escape. Any deployment rule must therefore include a load budget and, ideally, a circuit breaker that disables hedging when the pool is saturated [4].\n\nThe lognormal distribution is a conventional model for response times because latency is positive, multiplicative in its causes, and right-skewed [5]. A request that passes through several stages, each multiplying delay by a random factor, tends toward lognormality by the central limit theorem applied to logarithms. The two parameters separate scale from shape. The median fixes the typical request, while the dispersion parameter, sigma, controls how far the tail stretches relative to that median. Holding the median constant and varying sigma isolates the effect of volatility, which is exactly the variable that should drive hedge policy.\n\nPercentiles are the natural language for this problem, and also a common source of confusion. A 99th percentile of 321 milliseconds means one request in a hundred waits longer, which sounds rare until fan-out multiplies it. With one hundred parallel calls, the probability that at least one exceeds its own 99th percentile is about 63 percent [1]. Tail percentiles also compose badly: the 99th percentile of a sum is not the sum of 99th percentiles. Hedging analysis must therefore work with the full distribution of the minimum of two draws, not with percentile arithmetic. The method below does exactly that, through the cumulative distribution function of the hedged completion time.\n\nRelated techniques occupy neighbouring points in the design space. Speculative execution in batch systems launches backup copies of straggling tasks, the same idea applied to jobs rather than requests [6]. Retry with backoff and jitter addresses failures rather than slowness, and its load profile is different because retries usually follow errors or timeouts [4]. Request cancellation, deadlines propagated across services, and admission control all complement hedging by bounding the cost of the losing copy [7]. Load balancing that accounts for queue length, such as join-the-shortest-queue or power-of-two-choices, reduces the chance of landing on a busy replica in the first place [8]. Hedging is best understood as the last line of defence after those mechanisms, priced honestly.\n\nRecent systems work has refined when and how to hedge. Adaptive schemes estimate the latency distribution online and set the delay from a target percentile rather than a fixed number of milliseconds [9]. Others hedge selectively, only for requests on the critical path of a user-visible operation, or only when the replica pool reports spare capacity [10]. These refinements share a premise with the present study: the delay is a control knob with a measurable load price, and it should be turned deliberately. The calculations that follow give the static version of that control, against which adaptive schemes can be judged.\n\nThe minimum of two draws has a simple intuition that the formulas formalise. A hedged request is slow only when both replicas are slow, and if slowness is independent, joint slowness is the product of two small probabilities. That multiplication is why the extreme tail improves so much more than the mean. At the 99.9th percentile the relevant event has probability one in a thousand for a single draw. For the hedged request, both draws must land in their own bad regions, an event whose probability is far smaller unless correlation intervenes. Conversely, near the median there is little to gain, because a typical draw is already fast and the delay spent waiting cannot be recovered. Hedging is therefore inherently a tail technique, and evaluating it at the median or the mean systematically understates it [1][9].\n\nDeadline propagation interacts with hedging in a way operators sometimes miss. If the overall request deadline is 300 milliseconds, a hedge issued at 250 milliseconds has almost no chance to help, because the second replica would need to answer within 50 milliseconds. The useful delay window is bounded above by the deadline minus a typical latency. Delays should therefore be set relative to both the latency distribution and the deadline, and a hedge that cannot plausibly beat the deadline should not be issued at all. This constraint is invisible in percentile tables alone, which is one reason the present study reports several percentiles together: the reader can see which part of the tail a given delay can still reach [7].\n\nAdaptive hedging schemes close the loop that this static analysis leaves open. They track recent latency, estimate a percentile, and move the delay as conditions change, sometimes also estimating whether the pool has spare capacity [9][10]. Their risk is feedback instability: a slow period lowers the estimated percentile threshold, triggers more duplication, raises load, and deepens the slowness. Damping, minimum delays and load budgets are the standard guards. The static exchange rates computed here provide the reference point such controllers need, namely how much duplication a given percentile target implies and how much tail it should buy when the model holds. When observed benefit falls short of that reference, correlation or saturation is the likely explanation, and the controller should back off rather than hedge harder.\n\nIt is worth distinguishing hedging from simple replication of every request. Full replication is the zero-delay limit, and its tail is the minimum of two draws for every request, including the half that would have been fast anyway. The delay is what makes hedging economical, by restricting duplication to requests that have already revealed themselves as slow. In statistical terms the delay is a screening device: waiting is information, and the information that a request has survived past the 90th percentile sharply raises the value of a second draw. That screening interpretation also explains the knee in the results. Screening too early wastes duplication on ordinary requests; screening too late leaves no time for the second draw to matter."
+    },
+    {
+      "title": "Method",
+      "text": "The method is an exact calculation under stated assumptions, designed so that every number can be replicated from the formulas alone. Step one fixes the latency model. A single replica latency X is lognormal with median 50 milliseconds and dispersion sigma. Three values of sigma define the regimes: 0.4 for a calm service, 0.8 for a moderately volatile service, and 1.2 for a highly volatile service. The corresponding unhedged 99th percentiles are 126.8, 321.5 and 815.4 milliseconds, so the regimes differ mainly in the tail while sharing the same median.\n\nStep two defines the hedged completion time. The first replica starts at time zero. If it has not responded after delay d, a second replica starts with an independent latency Y drawn from the same distribution. Completion occurs at the minimum of X and d plus Y, and the losing request is cancelled instantly at no cost in the base model. The extra request rate is the probability that X exceeds d, because exactly those requests trigger a second copy. That identity is the load accounting at the heart of the study: the duplication rate is read directly from the latency distribution at the chosen delay.\n\nStep three computes the distribution of completion time. For times up to d, completion requires the first replica to finish, so the cumulative distribution equals that of X. For times beyond d, completion fails only if both replicas are still running, so the survival probability is the product of the two individual survival probabilities, the second evaluated at time minus d. Percentiles are obtained by inverting this distribution by bisection. The mean is obtained by integrating the survival function numerically. Both procedures are deterministic; there is no sampling noise in any reported figure, which matters because 99.9th percentiles estimated by simulation would need very large samples to stabilise.\n\nThe selection criteria for scenarios mirror the decisions an operator actually faces. Delays sweep from 50 to 300 milliseconds, spanning the median to roughly the 99th percentile at moderate dispersion. Inclusion criteria required every scenario to be computable in closed form from the distribution function. Exclusion criteria removed scenarios needing estimated correlations or measured cancellation costs from the base table; those effects are treated separately as sensitivity analysis, with explicit parameters, so that the base results stay exact. The data for each scenario are the median, sigma and delay; the source of the model choices is the literature reviewed above [1][5].\n\nTwo checks validate the arithmetic. With an infinite delay the formulas return the unhedged mean and percentiles, and with zero delay they return the distribution of the minimum of two independent draws, whose median must lie below 50 milliseconds. Monotonicity was also verified: as delay increases, extra load falls, and every percentile of completion time rises toward its unhedged value. A final check concerns interpretation. Extra request rate is reported as a percentage of original requests, so 19.3 percent means 119.3 requests reach the pool for every 100 user requests, before cancellation savings. Where cancellation is cheap and prompt, realised work is lower; where the loser runs to completion, it is not.\n\nThe protocol deliberately excludes three real effects from the base model, and the discussion returns to each. Correlation between replicas, from shared racks, shared downstream dependencies or a common slow query, reduces the benefit of the second draw. Load feedback raises utilisation and stretches the distribution itself. Cancellation cost means the losing copy consumes some resources before it stops. Excluding them from the base calculation is not a claim that they are small. It is a way to price the ideal mechanism first, then ask how much reality can erode before the decision changes.\n\nA worked example fixes the interpretation of every column. At sigma equal to 0.8 and delay 100 milliseconds, the probability that a single latency exceeds 100 milliseconds is 19.3 percent, so 193 of every 1000 user requests spawn a second copy. Completion exceeds 193 milliseconds only if the first replica is still running at 193 and the second, started at 100, is still running after 93 milliseconds of its own. The product of those survival probabilities is one percent, which is why 193.0 appears as the 99th percentile. Nothing in the calculation is simulated. Each percentile is the exact inverse of the stated distribution, rounded to one decimal place for reporting.\n\nSensitivity analysis varies one assumption at a time around that base case. Dispersion varies across the three regimes already defined. Correlation is discussed through its limiting cases, independence and perfect correlation, because any specific correlation structure would need a copula choice that the data-free design cannot justify. Cancellation is treated as a multiplier on realised work between the prompt-cancellation bound and the run-to-completion bound. Load feedback is assessed through utilisation arithmetic rather than a full queueing simulation: a duplication rate r raises offered load by the same proportion, and the discussion identifies the utilisation range where that increase becomes dangerous [3]. These bounds are deliberately honest about what a calculation can and cannot establish.\n\nReplication requires only the formulas and a standard normal distribution function. The lognormal survival function, the product form for hedged survival beyond the delay, bisection for percentiles and numerical integration for the mean are each a few lines in any scientific computing environment. Reporting the median, sigma, delay grid and rounding convention makes the tables fully reproducible. That reproducibility is a methodological choice, not a convenience. Tail-latency claims in production are notoriously hard to verify because the events are rare. A model whose every number can be recomputed gives operators a baseline to compare against their own measurements, and discrepancies then point at specific violated assumptions rather than at noise.\n\nRounding and reporting conventions are stated for completeness. Percentiles and means are rounded to one decimal place in milliseconds, duplication rates to one decimal place in percent, and no figure in the tables is rounded before the comparisons drawn from it in the text. Where the text quotes a percentage reduction, it is computed from the unrounded values and then rounded. These conventions are minor, but tail-latency discussions often founder on exactly such ambiguities, with percentiles computed over different windows or duplication counted against different denominators. Fixing the conventions makes disagreement productive."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The results at moderate dispersion show a steep early return that flattens quickly. With sigma equal to 0.8 and no hedging, mean completion is 68.9 milliseconds, the 95th percentile is 186.4, the 99th is 321.5 and the 99.9th is 592.4 milliseconds. Hedging after 50 milliseconds, the median itself, duplicates half of all requests and cuts the 99th percentile to 165.3 milliseconds. That is a large gain bought at an indefensible load price for most services. Hedging after 100 milliseconds duplicates 19.3 percent of requests and reaches a 99th percentile of 193.0 milliseconds, a 40 percent reduction. Hedging after 150 milliseconds duplicates 8.5 percent and reaches 222.4 milliseconds. Hedging after 200 milliseconds duplicates only 4.2 percent, leaves the 95th percentile unchanged at 186.4 because the hedge starts after it, yet still cuts the 99.9th percentile from 592.4 to 332.4 milliseconds [1][9].\n\nThe mean tells a different and cautionary story. Even aggressive hedging at 50 milliseconds reduces mean completion only from 68.9 to 55.7 milliseconds, and the prudent 200 millisecond delay reduces it to 66.7. Anyone justifying hedging by average latency is using the wrong metric. The technique buys insurance against the worst draws, and insurance is priced against rare events. This finding aligns with the warehouse-scale evidence that tail techniques look unimpressive in averages while transforming user-visible worst cases [1][2]. It also implies that monitoring must track high percentiles, because a dashboard of means will show the load cost of hedging while hiding its benefit entirely.\n\nDispersion decides whether hedging is worthwhile at all. At sigma equal to 0.4 the unhedged 99th percentile is 126.8 milliseconds, barely two and a half times the median. Hedging after 75 milliseconds duplicates 15.5 percent of requests to move that percentile to 118.3 milliseconds, a gain of about 7 percent. Hedging after 100 milliseconds duplicates 4.2 percent and gains almost nothing at the 99th percentile, though the 99.9th improves from 172.1 to 154.4. A calm service should mostly leave hedging off, or reserve it for extreme percentiles. At sigma equal to 1.2 the picture inverts. The unhedged 99th percentile is 815.4 milliseconds and the 99.9th exceeds two seconds. Hedging after 200 milliseconds duplicates 12.4 percent of requests and cuts the 99th percentile to 345.6 milliseconds, while hedging after 300 milliseconds duplicates 6.8 percent and still reaches 411.2. Volatility is precisely the condition hedging exists for [5][10].\n\nExpressed as an exchange rate, the moderate regime offers roughly two milliseconds of 99th-percentile reduction per percentage point of extra load near a 100 millisecond delay, and far less beyond 200 milliseconds. The volatile regime offers much more: moving from no hedge to a 300 millisecond delay spends 6.8 points of load for about 404 milliseconds of 99th-percentile reduction. These exchange rates are the practical output of the study. An operator with a 5 percent load budget and moderate dispersion should set the delay near 190 milliseconds and expect the extreme tail, not the 95th percentile, to improve. An operator who needs the 95th percentile itself to move must accept duplication rates in the tens of percent, or fix the underlying variability instead.\n\nCorrelation erodes the benefit in a way the base model makes easy to bound. If the second replica shares the cause of slowness, its latency is not an independent draw, and in the extreme of perfect correlation hedging gains nothing while still duplicating requests. Partial correlation interpolates between the table values and that null result. The operational implication is placement: hedge across failure domains, racks or availability zones, and avoid hedging requests whose slowness is determined by the request itself, such as an intrinsically expensive query that will be slow everywhere [4][7]. Load feedback is the second erosion. Duplication raises utilisation, and queueing delay grows nonlinearly as utilisation approaches saturation [3]. A 19.3 percent load increase that is harmless at 50 percent utilisation can be destabilising at 85 percent. Hedging therefore belongs behind an admission rule that checks pool headroom, and it should disable itself under overload, when the correct response is shedding or queueing discipline rather than duplication [8].\n\nCancellation quality determines how much of the nominal duplication becomes real work. With prompt cancellation, the losing copy consumes only the resources used before the winner finished, often a fraction of a full request. Without cancellation, every hedge is a full extra request, and the load column of the table is exact rather than an upper bound. Idempotency is a hard prerequisite in either case: a request with side effects cannot be safely duplicated unless the service deduplicates it [7]. These constraints explain why hedging is common for reads, searches and idempotent fetches, and rare for writes. The evidence overall supports a conditional verdict. Hedging is powerful insurance for volatile, read-heavy, well-cancelled services with load headroom, and an expensive superstition elsewhere.\n\nThe delay sweep also reveals where the marginal exchange rate collapses. Between 50 and 100 milliseconds of delay at moderate dispersion, giving up 30.7 points of duplication costs only 27.7 milliseconds at the 99th percentile. Between 200 and 300 milliseconds, saving a further 2.9 points of duplication costs 61.5 milliseconds at the same percentile, because the hedge now starts too late to rescue most of the tail it targets. The efficient frontier is therefore not smooth in any practically useful sense. There is a knee, roughly where the delay crosses the 90th percentile of single-replica latency, and policy should be set near that knee unless the load budget is extremely tight or extremely loose. In the volatile regime the knee sits later in absolute milliseconds but at a similar percentile, which is why percentile-based delay setting transfers across services better than fixed millisecond values [9].\n\nA second finding concerns which percentile a given budget can move. A 4.2 percent duplication budget at moderate dispersion cannot move the 95th percentile at all, because the corresponding delay of 200 milliseconds exceeds that percentile. It nevertheless improves the 99.9th percentile by 44 percent. Teams whose service-level objective is written at the 95th percentile would conclude, correctly for their objective, that cheap hedging does nothing. Teams with objectives at the 99th or 99.9th percentile, or with fan-out that amplifies the tail, reach the opposite conclusion from the same table. The lesson is that hedge policy and service-level objectives must be designed together. Arguing about hedging without naming the target percentile is arguing past the decision.\n\nOperationally, the results suggest a three-step deployment. First, measure the latency distribution and estimate dispersion, checking whether the tail is volatile enough to insure. Second, set a duplication budget from pool headroom, convert it to a delay through the measured distribution, and verify that the delay leaves time to beat the request deadline. Third, guard the mechanism with idempotency checks, prompt cancellation, placement across failure domains, and an automatic disable under saturation or error storms. Each step corresponds to an assumption in the model, which is the practical value of having stated the assumptions explicitly. When a deployment disappoints, the checklist identifies which assumption reality violated, instead of leaving the team to debate whether hedging works in general [4][7][10].\n\nA comparison with full replication sharpens the value of the delay. Duplicating every request at moderate dispersion would spend 100 percent extra load to obtain the zero-delay tail, whose 99th percentile can be derived from the same distribution and lies near 145 milliseconds. The 100 millisecond delay reaches 193.0 milliseconds while spending 19.3 percent. In other words, about four fifths of the duplication of full replication buys only the last portion of tail reduction, because most duplicated requests were never going to be slow. Screening by waiting is doing the economic work. This is also why tied requests, which screen by queue position rather than elapsed time, achieve similar savings in the systems literature [1].\n\nThe findings are robust to the exact median because the model is scale-invariant. Doubling the median to 100 milliseconds doubles every percentile and every sensible delay while leaving duplication rates unchanged, provided sigma is unchanged. Operators should therefore transfer the percentile rule, not the millisecond values, between services. A delay quoted without the distribution it came from is meaningless, which is the precise sense in which copied timeouts fail. The transferable quantities are sigma, the duplication budget, and the target percentile. Everything else is local arithmetic."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The conclusion restates the objective in decision form. Hedge delay trades tail latency against extra replica load, and both sides of the trade are computable from the latency distribution before deployment. The method, a lognormal model with exact completion-time distribution, shows that the extra request rate is simply the probability that latency exceeds the delay. The main result is that moderate dispersion rewards a delay near the 90th to 95th percentile: at 100 milliseconds the 99th percentile falls from 321.5 to 193.0 milliseconds for 19.3 percent extra requests, while at 200 milliseconds only 4.2 percent extra requests still cuts the 99.9th percentile from 592.4 to 332.4. Low dispersion rewards restraint, and high dispersion rewards earlier hedging, because volatility is what the second draw insures against.\n\nThe contribution is the joint accounting. Load budget and tail target should be chosen together, from measured percentiles, with cancellation, idempotency, replica independence and pool headroom verified as preconditions. Extensions follow the limitations: online estimation of dispersion, correlated-replica models, and joint optimisation with load balancing and admission control. None of those refinements changes the central finding. A hedged request is insurance, its premium is the duplication rate, and its payout is concentrated in the extreme tail. Pricing both sides explicitly turns a folklore timeout into an engineering decision.\n\nFor practice, the decision rule compresses to one sentence: measure dispersion, spend a stated duplication budget, and set the delay at the percentile that budget implies. In the moderate regime studied here that means delays around 100 to 200 milliseconds, duplication between about 4 and 19 percent, and tail gains concentrated beyond the 99th percentile. In a calm regime it means mostly not hedging. In a volatile regime it means hedging earlier and accepting higher duplication, because the uninsured tail is measured in seconds. The same rule, applied with local measurements, replaces copied timeouts with a priced choice.\n\nThe broader point extends beyond one technique. Tail latency is where distributed systems keep their hidden costs, and every remedy spends something: capacity, complexity, or duplicated work. Making the exchange rate explicit, as this study does for hedge delay, is what separates engineering from folklore. The numbers will differ on every fleet. The obligation to state both sides of the trade will not.\n\nThree limitations bound the claims. The lognormal model is an approximation, and real latency distributions can be multimodal when distinct request classes share a pool; in that case hedging should be configured per class. Independence between replicas is an engineering achievement, not a default, and must be verified through placement and dependency analysis. Load feedback is bounded here by utilisation arithmetic rather than simulated, so services running near saturation need a fuller queueing treatment before adopting the delays in the tables. Each limitation points at a measurement the operator can actually make, which keeps the conclusion falsifiable rather than rhetorical.\n\nFuture work follows naturally. Estimating dispersion online and adapting the delay under a hard duplication budget would test whether the static exchange rates survive feedback control. A correlated-replica model fitted to placement data would replace the limiting-case bounds with estimates. Joint optimisation with power-of-two-choices load balancing would ask whether better first placement reduces the duplication needed for a given tail. Until those studies are done, the static pricing stands as the baseline: it states what hedging should buy, what it should cost, and which assumption to interrogate when reality disagrees. That is enough to turn a folklore timeout into a defensible engineering decision, which was the objective from the start."
+    }
+  ],
+  "slug": "hedged-requests-delay-threshold-tail-latency-replica-cost",
+  "tables": [
+    {
+      "caption": "Table 1. Hedged completion at median 50 ms, sigma 0.8, by hedge delay",
+      "rows": [
+        [
+          "Delay ms",
+          "Extra requests %",
+          "Mean ms",
+          "p95 ms",
+          "p99 ms",
+          "p99.9 ms"
+        ],
+        [
+          "none",
+          "0.0",
+          "68.9",
+          "186.4",
+          "321.5",
+          "592.4"
+        ],
+        [
+          "50",
+          "50.0",
+          "55.7",
+          "117.8",
+          "165.3",
+          "246.7"
+        ],
+        [
+          "75",
+          "30.6",
+          "59.7",
+          "131.4",
+          "178.9",
+          "260.1"
+        ],
+        [
+          "100",
+          "19.3",
+          "62.3",
+          "145.3",
+          "193.0",
+          "273.8"
+        ],
+        [
+          "150",
+          "8.5",
+          "65.2",
+          "173.2",
+          "222.4",
+          "302.4"
+        ],
+        [
+          "200",
+          "4.2",
+          "66.7",
+          "186.4",
+          "253.2",
+          "332.4"
+        ],
+        [
+          "300",
+          "1.3",
+          "68.0",
+          "186.4",
+          "315.0",
+          "396.2"
+        ]
+      ],
+      "source": "Author calculation, exact lognormal completion distribution"
+    },
+    {
+      "caption": "Table 2. Unhedged tail and a 200 ms hedge across dispersion regimes",
+      "rows": [
+        [
+          "Sigma",
+          "Unhedged p99 ms",
+          "Unhedged p99.9 ms",
+          "Extra % at 200 ms",
+          "Hedged p99 ms",
+          "Hedged p99.9 ms"
+        ],
+        [
+          "0.4",
+          "126.8",
+          "172.1",
+          "0.0",
+          "126.8",
+          "172.1"
+        ],
+        [
+          "0.8",
+          "321.5",
+          "592.4",
+          "4.2",
+          "253.2",
+          "332.4"
+        ],
+        [
+          "1.2",
+          "815.4",
+          "2039.2",
+          "12.4",
+          "345.6",
+          "571.7"
+        ]
+      ],
+      "source": "Author calculation, exact lognormal completion distribution"
+    }
+  ],
+  "title": "Pricing the hedge: delay thresholds, tail latency and replica cost in hedged requests"
+}
