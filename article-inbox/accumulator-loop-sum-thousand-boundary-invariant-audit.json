@@ -1,0 +1,312 @@
+{
+  "slug": "accumulator-loop-sum-thousand-boundary-invariant-audit",
+  "title": "Summing to One Thousand: Auditing an Accumulator Loop by Boundary and Invariant",
+  "abstract": "Adding the integers from one to one thousand is a standard first loop, yet its small size hides several distinct promises. The objective of this article is to audit an accumulator loop that sums to one thousand, testing boundary choices, the loop invariant, termination and numeric range rather than accepting one printed total. The method declares six evidence ledgers before judging twelve invented variants: exact total, iteration count, invariant checkpoints, termination measure, representable range and replayable trace. Counts are anchored to the closed form 1000 times 1001 divided by 2, giving 500500, with checkpoint totals at 10, 100, 255, 500 and 999 additions. The result is that three variants pass every ledger while nine fail for separable reasons. Failures include stopping at 999, adding 1001, seeding the accumulator with one, resetting it inside the loop, stepping by two, freezing the counter, overflowing a sixteen bit accumulator and leaving no trace. Evidence also shows that two different faults can move the answer by only one, so the final number alone cannot identify the broken clause. The conclusion is therefore that a boundary and invariant audit gives learners a novel, original contribution: a checkable contract for trusting even the smallest accumulator loop.",
+  "discipline": "Computer Science",
+  "bncc": "EM13MAT405",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "language": "en",
+  "article_type": "theoretical",
+  "published_at": "2026-12-26T15:24:28Z",
+  "keywords": [
+    "accumulator loop sum one thousand",
+    "boundary condition off by one",
+    "loop invariant checkpoint trace",
+    "termination measure decreasing counter",
+    "integer overflow sixteen bit accumulator",
+    "programming contract evidence ledgers"
+  ],
+  "classification": [
+    "Accumulator Loop Audit",
+    "Loop Invariants and Proof",
+    "Boundary Conditions",
+    "Termination Measures",
+    "Integer Range and Overflow",
+    "Programming Education"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A program that adds the integers from one to one thousand looks almost too small to argue about. The loop body has one addition. The counter climbs by one each turn. The screen eventually shows 500500, and the class moves on. Yet that calm surface rests on several promises that can fail independently. The first value must be included exactly once. The last value must be included exactly once. The accumulator must start from the identity for addition. It must remember every partial sum. The counter must move, the loop must stop, and the chosen number type must be able to hold the result. A single printed total cannot certify all of those clauses at once.\n\nComputational thinking is often introduced through decomposition, pattern recognition, abstraction and algorithm design [1]. Those habits matter here because the accumulator loop is a pattern, not merely a trick for one thousand. The same pattern totals marks, prices, rainfall readings, votes and sensor counts. If a learner copies the pattern without knowing which line protects which promise, the copied code carries silent faults into every later program. Research on notional machines shows that beginners build a mental model of execution, and that model may differ sharply from the machine that actually runs [2]. A student may imagine that a loop knows the intended destination, even when the written condition says something else.\n\nThe problem addressed in this article is therefore a problem of evidence. What should a reader demand before trusting a tiny summing loop? The question is not whether 500500 is the correct sum, since elementary pairing settles that point. The harder question is which observations separate a correct program from nine plausible neighbours that look almost identical. A gap opens between answer checking and program checking. Answer checking compares one number with an expected number. Program checking asks how that number was produced, which values entered, how many turns occurred, and whether the same reasoning survives a change of limit. That gap is the challenge taken up here.\n\nBoundary faults are the most familiar suspects. Writing a strict less than sign where less than or equal was intended drops the final term, 1000. Extending the condition by one turn adds 1001, a value nobody requested. Starting the counter at zero is harmless only when the added zero is recognised as a wasted turn rather than a missing term. Descending from 1000 can also lose the final one if the stopping condition excludes it. Each fault is a one character or one digit edit. Each edit changes the mathematical object being computed. Small textual distance therefore does not imply small semantic distance, a lesson that formal program reasoning made precise long ago [3].\n\nOther faults hide away from the boundary. Seeding the accumulator with one instead of zero shifts every partial sum upward. Resetting the accumulator inside the loop erases the memory that makes accumulation useful. Stepping by two quietly changes the set of addends from all integers to odd integers. Forgetting to advance the counter destroys termination while leaving the addition line looking innocent. Storing the total in a sixteen bit signed integer invites overflow long before the thousandth turn. Design by contract gives a language for separating these concerns into preconditions, postconditions and invariants [4]. This article borrows that language and turns it into an audit that a school learner can actually perform.\n\nThe contribution claimed here is deliberately modest and checkable. It is a novel arrangement of six evidence ledgers for one canonical loop, together with twelve declared variants judged against those ledgers. The original element is not the summation formula, which is ancient, nor the loop itself, which is standard. The advance lies in refusing to collapse six different promises into one final number. Exact total, iteration count, invariant checkpoints, termination measure, representable range and replayable trace each receive their own verdict. A variant may pass five ledgers and still fail the audit, and the report must name the first broken clause rather than merely marking the program wrong.\n\nThree audiences can use the audit. A learner can test a first loop before submitting it, using checkpoints that fit on one notebook page. A teacher can diagnose whether a wrong answer came from a boundary, a seed, a step, a reset, a frozen counter or a narrow type. A reviewer of generated code can ask for the same evidence instead of trusting fluent formatting. In each setting the audit replaces a vague feeling of correctness with observations that another person can repeat. That repeatability matters more than elegance. A beautiful loop with no trace asks for faith, while an ugly loop with honest checkpoints invites verification.\n\nThe article proceeds as follows. The next section sets out the theoretical background: loop invariants, contracts, termination measures, integer range and the pedagogy of tracing. The approach section then declares the six ledgers, the checkpoint values and the twelve variants before any verdict is given. Development and discussion reports the audit variant by variant, compares faults that produce similar totals, and examines what changes when the limit grows beyond one thousand. The conclusion restates the contract in a form suitable for classroom use. Throughout, every program fragment is invented and declared, and every count can be recomputed by hand or by a short script."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A loop invariant is a statement that remains true at a fixed point in every iteration. For the accumulator loop, the cleanest statement is attached to the moment just after an addition. After the counter value k has been added, the accumulator equals k multiplied by k plus one, divided by two. Before the first addition, with k equal to zero, the same formula gives zero, which matches the required seed. The invariant therefore covers initialisation, maintenance and exit in one sentence. Standard algorithm texts use exactly this style of reasoning to prove that a loop does what its author intended [5]. The formula is not decoration. It is a checkpoint generator, because substituting any k predicts the partial sum that a trace must show.\n\nHoare logic expresses correctness through assertions placed before and after commands [3]. Applied to summation, the precondition states that the limit is a non negative integer and that the accumulator starts at zero. The postcondition states that the accumulator equals the triangular number for that limit. Between those assertions, the invariant links the counter and the accumulator at every turn. Dijkstra argued that programs should be developed together with their correctness arguments, rather than proved as an afterthought [6]. That discipline is visible in miniature here. Writing the invariant first forces the programmer to decide whether the counter names the last value added or the next value to add. Many boundary faults are really disagreements between those two readings.\n\nContracts add a social dimension to the same idea. A contract states what a routine requires, what it guarantees and what it preserves [4]. For the summing loop, the requirement is a declared limit and a fresh accumulator. The guarantee is the exact triangular total. The preserved property is that no addend outside the declared range ever enters. Framing the loop as a contract changes the meaning of a failing variant. A program that adds only odd numbers is not a slightly wrong summation. It is a correct program for a different contract, presented under the wrong name. Naming the contract exposes that substitution immediately.\n\nTermination needs its own argument, separate from correctness of the partial sums. A loop can maintain a perfect invariant and still never finish. The usual device is a variant measure: a non negative integer quantity that strictly decreases on every turn. Here the natural measure is the distance from the counter to the limit, or one thousand and one minus the counter when the counter names the next addend. Each turn reduces that distance by exactly one. Because a non negative integer cannot decrease forever, the loop must stop. When the counter is frozen, the measure stops decreasing, and the termination argument collapses even though the addition line still looks plausible. Separating invariant from variant prevents a common classroom confusion between doing the right thing and eventually stopping.\n\nInteger range is the third theoretical pillar, and the one most often omitted in school examples. Mathematical integers are unbounded, but machine integers are not. A signed sixteen bit integer holds values from minus 32768 to 32767. The partial sum reaches 32640 after adding 255, then 32896 after adding 256, which already exceeds that ceiling. An unsigned sixteen bit integer survives longer, reaching 65341 after 361 and crossing 65535 at the next addition. A signed thirty two bit integer comfortably holds 500500, and in fact holds triangular numbers up to the limit 65535. The same source text can therefore be correct in one numeric type and wrong in another. Range is part of the contract, not an implementation detail to be discovered by accident.\n\nPedagogy research explains why these distinctions need explicit teaching. Reviews of computational thinking in school settings warn that exposure to code does not automatically produce transferable understanding [7]. Learners may run a loop, see the expected answer and conclude that every line is right. Structured approaches such as predict, run, investigate, modify and make encourage learners to state an expectation before execution [8]. Checkpoint totals serve that purpose here. Predicting the accumulator after ten additions, then comparing the prediction with a trace, turns passive running into an experiment. The prediction can fail in an informative direction, pointing at the seed, the step or the boundary.\n\nRecent scholarship also connects computational thinking with mathematics education, rather than treating programming as a separate craft [9]. The summation loop is a natural meeting point. Pairing the first and last terms gives the closed form. Induction proves the invariant. Counting iterations exercises careful boundary language. Overflow introduces the difference between mathematical and machine number systems. None of these ideas requires advanced machinery. Together they show that a five line program can carry a surprising amount of mathematics, provided the teacher asks for evidence instead of only an answer. The audit format keeps that evidence organised so that each mathematical idea guards one clause of the contract.\n\nFinally, tracing deserves theoretical respect. A trace is the observable record of state changes: counter values, accumulator values and the order in which they changed. Without a trace, a correct final total might arise from two cancelling faults, such as seeding with one and dropping the final one. With checkpoints, cancelling faults are exposed because intermediate totals disagree with the invariant. The notional machine literature stresses that learners need a model of state and change, not only of syntax [2]. A short checkpoint trace makes state visible at chosen moments. It is the cheapest form of evidence in this article, and several variants fail only because they refuse to provide it."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is an audit, not an experiment with human participants. Twelve program variants were declared in advance, each described by its seed, counter start, condition, step, body and numeric type. Six evidence ledgers were fixed before judging began, so that no variant could be rescued by inventing a friendlier criterion afterwards. This ordering matters. Criteria chosen after seeing results tend to flatter the variants the author already likes. Declaring the protocol first mirrors the discipline of a marking rubric: the same clauses, the same checkpoints and the same refusal triggers apply to every candidate. The selection of variants was guided by faults that teachers actually meet in first loops, not by exotic pathologies.\n\nThe first ledger is exact total. The accumulator at exit must equal 500500, the triangular number for one thousand. The second ledger is iteration count. Exactly one thousand additions of requested values must occur, no more and no fewer. These ledgers are separate because they can disagree. A loop that seeds the accumulator with one and adds one thousand values fails the total while passing the count. A loop that adds zero as an extra first turn may reach the right total with one thousand and one turns. Counting turns therefore catches a class of waste and confusion that the total alone forgives. Both numbers are cheap to record and hard to dispute.\n\nThe third ledger is invariant checkpoints. After 1 addition the trace must show 1, after 2 it must show 3, after 3 it must show 6, and after 10 it must show 55. Later checkpoints are 5050 after 100 additions, 32640 after 255, 32896 after 256, 125250 after 500 and 499500 after 999. Each value comes from the triangular formula, so the expected trace is derived rather than copied from a reference run. Checkpoint choice is deliberate. Early values expose seed and step faults. The pair around 255 and 256 exposes sixteen bit overflow. The value at 999 separates a missing final term from other faults. A variant that cannot produce these numbers, or produces different ones, fails this ledger even if its final total happens to match.\n\nThe fourth ledger is the termination measure. The audit asks for a non negative integer quantity that strictly decreases each turn, together with the bound it implies. For the reference loop the measure falls from one thousand to zero in exactly one thousand steps. A frozen counter fails immediately, because the measure never moves. A step of two terminates quickly, but that speed is not a virtue when the contract demanded every integer. Termination is therefore judged against the declared set of addends, not praised in isolation. This ledger also records whether stopping depends on a hopeful cap, such as breaking after a million turns, which would hide non termination rather than prove its absence.\n\nThe fifth ledger is representable range. The audit records the largest partial sum, 500500, and compares it with the ceiling of the declared numeric type. Signed sixteen bit storage fails at the addition of 256. Unsigned sixteen bit storage fails at the addition of 362. Signed thirty two bit storage passes with a wide margin, since its ceiling exceeds two billion. Floating point storage is treated cautiously. A double represents every integer up to two to the power fifty three exactly, so 500500 is safe, but the audit still asks whether later limits would remain exact. Range analysis turns a hidden assumption into a stated clause. Algorithms texts treat such resource questions as part of correctness in practice [10].\n\nThe sixth ledger is replayable trace. A passing variant must leave a record from which another person can replay the computation: the declared limit, the seed, the checkpoint totals and the final count of additions. Printing every one of the one thousand partial sums is allowed but not required, since checkpoints already pin the invariant at strategic moments. A variant with correct code and no record fails this ledger. That verdict may feel harsh, yet it follows the purpose of the audit. Trust that cannot be inspected is not evidence. Meaning based reasoning about programs, in the tradition of Floyd, depends on assertions that can be checked at named points [11]. The trace ledger is that tradition made practical for a classroom.\n\nVariant selection followed three inclusion rules. First, each variant had to differ from the reference by a small, plausible edit. Second, the twelve variants together had to threaten every ledger at least once. Third, at least two variants had to be genuinely correct alternatives, so that the audit would not merely reward one preferred syntax. Exclusion rules removed variants that changed the problem statement, used libraries that hide the loop entirely, or depended on a specific vendor error message. The resulting sample contains a reference loop, a while loop form, a pairing formula form, and nine faulty neighbours. Each variant is invented, fully declared and small enough to simulate exactly, so no sampling uncertainty enters the verdicts.\n\nAnalysis proceeded variant by variant against the six ledgers in fixed order. The first broken clause was recorded, together with the observed total, the observed iteration count and the earliest checkpoint that disagreed. Recording the earliest disagreement is the diagnostic heart of the method. Two variants can end one unit away from the target for opposite reasons, and only the trace separates them. Comparison across variants then looked for patterns: which faults announce themselves in the total, which hide until a checkpoint, and which threaten termination or range while leaving early checkpoints untouched. Structure and interpretation of programs, as a discipline, insists that such comparisons rest on an explicit model of execution [12]. The ledgers supply that model in elementary form.\n\nTwo limitations are declared before results are presented. The audit judges declared variants, not the intentions of their authors, so a variant that computes the sum of odd numbers is marked against the contract it claimed to fulfil. The audit also fixes the limit at one thousand for verdicts, while using other limits only to test whether reasoning generalises. A variant that passes at one thousand but fails at a larger limit is reported as passing the stated contract with a range warning, not silently failed. These limits keep the verdicts honest. They also mirror classroom practice, where the task statement, not the marker's imagination, defines success."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The results divide cleanly. Three of the twelve variants pass all six ledgers, and nine fail, each at an identifiable first broken clause. The reference loop, adding each counter value from 1 to 1000 into an accumulator seeded with zero, produces 500500 in exactly 1000 additions. Its checkpoints match the triangular formula at every declared point, including 55 after ten additions and 125250 after five hundred. The termination measure falls by one each turn and reaches zero on schedule. Signed thirty two bit storage holds the largest partial sum with room to spare. The trace record completes the evidence. Nothing about this verdict is surprising, which is precisely its value: the audit certifies the ordinary program for stated reasons.\n\nThe while loop variant passes as well, and its success carries a lesson about form. Writing the condition explicitly, advancing the counter inside the body and seeding the accumulator before the loop preserves every clause. The audit does not reward the for loop syntax as such. It rewards inclusion of the first and last values, a zero seed, a moving counter and a recorded trace. Learners who believe that one loop shape is magically correct miss the underlying contract. Evidence shows that two shapes can honour the same promises, while one shape with a single edited character can break them. That finding supports teaching loops through invariants rather than through memorised templates [5][8].\n\nThe pairing formula variant also passes, under a declared condition. Computing one thousand multiplied by one thousand and one, divided by two, yields 500500 with no iteration at all. The audit accepts it because the variant declares the closed form, states the non negative limit requirement, checks that the product fits the numeric type and records the substitution as its trace. Iteration count is recorded as zero additions with a formula justification, not disguised as a loop. This verdict matters for honesty. A formula is not a failed loop, and a loop is not a superior formula. They are different routes to one contract, with different range risks. The product before division reaches 1001000, twice the final total, so range must be checked on the intermediate value as well.\n\nThe first failing variant uses a strict less than condition and stops after adding 999. Its total is 499500, exactly 1000 short of the target, and its iteration count is 999. Every checkpoint up to 999 is correct, which makes the fault easy to miss during casual testing with small limits. A learner who tests the same code with a limit of three would obtain 3 instead of 6, and the missing final term would be obvious. Testing only at the full limit hides the pattern inside a large number. The relative error is about 0.2 percent, small enough to look like rounding to an untrained eye. The ledger verdict is nevertheless clear: boundary clause broken, final addend missing.\n\nIts mirror image extends the condition by one turn and adds 1001. The total becomes 501501, which is 1001 above the target, after 1001 additions. Checkpoints through 1000 are perfect, and the extra turn is visible only because the audit counts iterations and demands a stopping reason. This variant demonstrates why exact total and iteration count are separate ledgers. Either ledger alone catches this fault, but together they identify it precisely. The program did not miscalculate. It calculated a larger problem correctly. Contract language names that distinction, and the distinction guides the repair: fix the condition, not the addition [4].\n\nSeeding the accumulator with one produces 500501 after a correct count of 1000 additions. The error is a single unit, about 0.0002 percent of the total, and a final answer check with loose tolerance would wave it through. Checkpoints expose it instantly, because the trace after one addition shows 2 where the invariant demands 1. The descending variant that stops before adding the final one produces 500499, also one unit away, in the opposite direction, after 999 additions. These two faults are the clearest evidence for the audit design. Similar final numbers arise from unrelated clauses, one concerning initialisation and one concerning the boundary. Without checkpoints and counts, a teacher sees two nearly right answers. With them, the teacher sees two different lessons.\n\nResetting the accumulator inside the loop is more destructive. Each turn erases the memory of previous additions, so the final value is simply the last addend, 1000. Iteration count remains 1000 and termination is impeccable, which shows why those ledgers cannot stand alone. The earliest checkpoint already disagrees if the reset happens before the first addition is recorded, and by ten additions the trace shows 10 instead of 55. This variant attacks the meaning of accumulation itself. A variable that is repeatedly reborn cannot carry history. The notional machine point is sharp here: learners must model the accumulator as persistent state across turns, not as a fresh box each time [2].\n\nStepping by two changes the addend set to the odd integers from 1 to 999. The total is 250000, the square of 500, after 500 additions. The program is internally consistent, terminates quickly and would be correct for a different task. Against the declared contract it fails coverage, a clause captured jointly by iteration count and checkpoints. After ten additions its trace shows 100, the sum of the first ten odd numbers, instead of 55. The result demonstrates that speed is not evidence. Halving the work by skipping half the required values is not optimisation. It is a changed problem wearing the original problem's name, exactly the substitution that contract statements are meant to prevent [4].\n\nThe frozen counter variant never terminates. The condition remains true forever because the counter never advances, and the accumulator grows by the same value without bound, until range or patience gives out. In the declared simulation the audit stops the variant at a safety cap and records the termination ledger as broken, with the measure unchanged across turns. This is the only variant whose failure is not a wrong number but the absence of any final number. It justifies keeping termination as a separate ledger rather than assuming that a plausible body implies progress. Invariant reasoning alone would not catch it, since each addition still follows the pattern. The decreasing measure is the missing witness [6].\n\nOverflow in a signed sixteen bit accumulator produces the most dramatic trace. Checkpoints match the invariant through 255 additions, reaching 32640. Adding 256 should give 32896, beyond the ceiling of 32767. Under the declared wrap around model the stored value becomes negative, and continued wrapping leaves a final stored value of minus 23788, even though the mathematical total is 500500. Real languages differ: some wrap, some trap, and some leave the behaviour undefined. The audit verdict does not depend on that choice. Every behaviour breaks the exact total clause, because the type cannot represent the required partial sums. Range checking before coding would have refused this type immediately, since 500500 exceeds 32767 by more than a factor of fifteen.\n\nThe final failing variant is correct code with no trace. Its total, count, invariant, termination and range are all sound, yet it leaves no checkpoint record for another person to replay. The audit marks the evidence ledger as broken. This verdict is a deliberate statement about trust. In a classroom the cost is small, since the learner can rerun the program. In generated code, shared notebooks or assessed work, the absence of a record forces every reviewer to repeat the execution or accept the claim. Research on computational thinking assessment faces the same issue: a final answer alone underdetermines the reasoning that produced it [7][9]. Demanding checkpoints is a cheap way to make reasoning visible.\n\nComparing across variants reveals three families of fault. Boundary faults, including the strict condition, the extra turn and the descending stop, preserve early checkpoints and betray themselves in count or final total. State faults, including the wrong seed, the reset and the step of two, corrupt checkpoints early while sometimes preserving count or termination. Resource faults, including the frozen counter and the narrow type, threaten whether an answer exists or can be represented at all. The families need different repairs and different teaching responses. A single mark of wrong would flatten those differences. The ledger report preserves them, which is the practical value of the method for feedback.\n\nGeneralising the limit tests whether the audit scales. At a limit of ten the target is 55, and every fault in the sample is visible to mental arithmetic. At a limit of one hundred thousand the target is 5000050000, which exceeds signed thirty two bit range, so the reference loop itself would need a wider type. The largest limit whose triangular number fits signed thirty two bit storage is 65535, giving 2147450880, while 65536 already overflows. The pairing formula faces the intermediate product, which is twice the total, so its range ceiling arrives earlier unless division is arranged first. These observations show that a contract proved at one thousand does not automatically travel. The ledgers travel, but each clause must be rechecked at the new limit [10].\n\nSeveral objections deserve answers. One objection says the audit is heavy machinery for a five line program. The reply is that the machinery is the lesson: invariants, boundaries, termination and range are exactly the ideas that later programs need, introduced where the arithmetic is transparent. Another objection says checkpoints duplicate the formula, so the loop adds nothing. The reply is that duplication is the point of verification, since an independent prediction is what makes a trace informative [3][11]. A third objection says the no trace variant should pass because its code is right. The reply distinguishes correctness from evidence. The audit certifies warranted trust, and unwarranted trust is what allowed the other nine variants to look plausible.\n\nThe findings also speak to code generation tools. Fluent code with confident comments can still drop a final term, seed an accumulator wrongly or choose a narrow type. Asking a generator for the six ledgers is a compact review protocol. What is the exact total, how many additions occur, what are the checkpoints, what measure decreases, what type holds the largest partial sum, and where is the trace? A generator that answers those questions correctly has done more than produce plausible syntax. A human reviewer can check each answer independently. That division of labour, generation on one side and ledger based verification on the other, extends the contract tradition into current practice [4][12]."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this article was to audit an accumulator loop that sums the integers to one thousand, testing boundary choices, the loop invariant, termination and numeric range. The method declared six evidence ledgers and judged twelve invented variants against them. The result is that three variants pass every ledger and nine fail for separable reasons, from a missing final term to a frozen counter and a sixteen bit overflow. Evidence from checkpoints shows that faults moving the total by only one can arise from opposite clauses. The conclusion is that trust in even the smallest loop should be earned clause by clause.\n\nThe contribution can be carried into a classroom on one page. State the exact total before running the code. Count the additions. Predict checkpoints from the invariant and compare them with a trace. Name the measure that decreases and therefore guarantees stopping. Check that the numeric type can hold the largest partial sum. Keep the record so another person can replay the reasoning. This novel arrangement of familiar ideas, and the original refusal to collapse them into one printed number, is the advance claimed here. It extends contract based reasoning [4] and invariant based proof [3][5] into a routine that beginners can perform.\n\nBoundary and invariant auditing also changes feedback. Instead of telling a learner that 499500 is wrong, a teacher can say that every checkpoint was right and only the final addend was missing. Instead of accepting 500501 as nearly right, the teacher can point to the first checkpoint and the wrong seed. Instead of praising a fast program that totals 250000, the teacher can ask which integers were skipped. Each comment names a clause, a piece of evidence and a repair. That precision respects the learner's work while refusing to certify a broken promise. It also models the professional habit of separating what a program did from what it was asked to do.\n\nThe audit also leaves a reusable habit for larger programs. Whenever a loop accumulates money, marks, measurements or votes, the same six questions can be asked before the result is trusted. What exact total or aggregate is promised, and over precisely which values? How many contributions should enter, and how will that count be observed? Which invariant links the processed prefix with the stored aggregate at checkpoints? What measure decreases, proving that processing ends rather than merely pausing? Can the chosen numeric type represent the largest intermediate value, not only the final answer? Where is the trace that lets another person replay the evidence? A program that answers those questions has a contract. A program that cannot answer them has only an output. The distinction between contract and output is the central lesson of the one thousand case, and it grows more important, not less, as systems become larger and their outputs harder to check by eye.\n\nTherefore the accumulator loop deserves its place at the start of programming education, not as a trivial warm up but as a complete small contract. Its arithmetic is elementary, its faults are instructive and its evidence fits on a notebook page. A learner who can audit this loop owns tools that transfer to totals over marks, money, measurements and votes, and to loops far larger than one thousand turns. The final number 500500 remains satisfying. The deeper satisfaction is being able to prove, checkpoint by checkpoint, why no other number could honestly appear. That proof, repeated at checkpoints and preserved in a trace, is what turns a routine exercise into trustworthy computational evidence for every later reader."
+    }
+  ],
+  "references": [
+    {
+      "authors": "Wing, J. M.",
+      "year": 2006,
+      "title": "Computational Thinking",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/1118178.1118215"
+    },
+    {
+      "authors": "Sorva, J.",
+      "year": 2013,
+      "title": "Notional Machines and Introductory Programming Education",
+      "source": "ACM Transactions on Computing Education, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/2483710.2483713"
+    },
+    {
+      "authors": "Hoare, C. A. R.",
+      "year": 1969,
+      "title": "An Axiomatic Basis for Computer Programming",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/363235.363259"
+    },
+    {
+      "authors": "Meyer, B.",
+      "year": 1992,
+      "title": "Applying Design by Contract",
+      "source": "IEEE Computer, IEEE",
+      "url": "https://ieeexplore.ieee.org/",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/",
+      "doi": "10.1109/32.161279"
+    },
+    {
+      "authors": "Cormen, T. H.; Leiserson, C. E.; Rivest, R. L.; Stein, C.",
+      "year": 2022,
+      "title": "Introduction to Algorithms",
+      "source": "MIT Press",
+      "url": "https://mitpress.mit.edu/",
+      "database": "mit press",
+      "source_site": "https://mitpress.mit.edu/"
+    },
+    {
+      "authors": "Dijkstra, E. W.",
+      "year": 1976,
+      "title": "A Discipline of Programming",
+      "source": "Prentice Hall, Pearson",
+      "url": "https://www.pearson.com/",
+      "database": "pearson",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "Grover, S.; Pea, R.",
+      "year": 2013,
+      "title": "Computational Thinking in K-12: A Review of the State of the Field",
+      "source": "Educational Researcher, SAGE Journals",
+      "url": "https://journals.sagepub.com/",
+      "database": "sage journals",
+      "source_site": "https://journals.sagepub.com/",
+      "doi": "10.3102/0013189X12463051"
+    },
+    {
+      "authors": "Sentance, S.; Waite, J.; Kallia, M.",
+      "year": 2019,
+      "title": "Teaching Computer Programming with PRIMM: A Sociocultural Perspective",
+      "source": "Computer Science Education, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/"
+    },
+    {
+      "authors": "Kallia, M.; van Borkulo, S. P.; Drijvers, P.; Barendsen, E.; Tolboom, J.",
+      "year": 2021,
+      "title": "Characterising Computational Thinking in Mathematics Education: A Literature-Informed Delphi Study",
+      "source": "Research in Mathematics Education, Taylor & Francis",
+      "url": "https://www.tandfonline.com/",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com/"
+    },
+    {
+      "authors": "Sedgewick, R.; Wayne, K.",
+      "year": 2011,
+      "title": "Algorithms",
+      "source": "Addison-Wesley, Pearson",
+      "url": "https://www.pearson.com/",
+      "database": "pearson",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "Floyd, R. W.",
+      "year": 1967,
+      "title": "Assigning Meanings to Programs",
+      "source": "Proceedings of Symposia in Applied Mathematics, American Mathematical Society",
+      "url": "https://www.ams.org/",
+      "database": "american mathematical society",
+      "source_site": "https://www.ams.org/"
+    },
+    {
+      "authors": "Abelson, H.; Sussman, G. J.",
+      "year": 1996,
+      "title": "Structure and Interpretation of Computer Programs",
+      "source": "MIT Press",
+      "url": "https://mitpress.mit.edu/",
+      "database": "mit press",
+      "source_site": "https://mitpress.mit.edu/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Six evidence ledgers for an accumulator loop summing to one thousand.",
+      "source": "Protocol specified in this article.",
+      "rows": [
+        [
+          "Ledger",
+          "Evidence required",
+          "Refusal trigger"
+        ],
+        [
+          "1 Exact total",
+          "Final accumulator equals 500500",
+          "499500 or 501501 accepted as close"
+        ],
+        [
+          "2 Iteration count",
+          "Exactly 1000 requested additions",
+          "999 or 1001 additions unnoticed"
+        ],
+        [
+          "3 Invariant checkpoints",
+          "Trace matches triangular totals",
+          "Seed of one shifts every checkpoint"
+        ],
+        [
+          "4 Termination",
+          "Measure decreases each turn to zero",
+          "Frozen counter with hopeful cap"
+        ],
+        [
+          "5 Representable range",
+          "Type holds largest partial sum",
+          "Sixteen bit accumulator overflows"
+        ],
+        [
+          "6 Replayable trace",
+          "Limit, seed, checkpoints recorded",
+          "Correct code with no record"
+        ]
+      ]
+    },
+    {
+      "caption": "Twelve declared accumulator variants audited against the summation contract.",
+      "source": "Variants declared in this article.",
+      "rows": [
+        [
+          "Variant",
+          "Design choice",
+          "First broken clause",
+          "Verdict"
+        ],
+        [
+          "1 Reference loop",
+          "Seed zero, adds 1 to 1000, trace",
+          "None",
+          "Pass"
+        ],
+        [
+          "2 While loop",
+          "Explicit condition, counter advances",
+          "None",
+          "Pass"
+        ],
+        [
+          "3 Pairing formula",
+          "Closed form, range and trace declared",
+          "None",
+          "Pass"
+        ],
+        [
+          "4 Strict condition",
+          "Stops after adding 999",
+          "Boundary",
+          "Fail"
+        ],
+        [
+          "5 Extra turn",
+          "Adds 1001 as well",
+          "Boundary",
+          "Fail"
+        ],
+        [
+          "6 Seed of one",
+          "Accumulator starts at 1",
+          "Invariant",
+          "Fail"
+        ],
+        [
+          "7 Reset inside",
+          "Accumulator erased each turn",
+          "Invariant",
+          "Fail"
+        ],
+        [
+          "8 Step of two",
+          "Adds odd integers only",
+          "Coverage",
+          "Fail"
+        ],
+        [
+          "9 Frozen counter",
+          "Counter never advances",
+          "Termination",
+          "Fail"
+        ],
+        [
+          "10 Sixteen bit type",
+          "Signed accumulator wraps",
+          "Range",
+          "Fail"
+        ],
+        [
+          "11 Descending stop",
+          "Misses final one",
+          "Boundary",
+          "Fail"
+        ],
+        [
+          "12 No trace",
+          "Correct code, no checkpoints",
+          "Evidence",
+          "Fail"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "1000\\times1001/2=500500",
+    "999\\times1000/2=499500",
+    "1001\\times1002/2=501501",
+    "500\\times500=250000",
+    "255\\times256/2=32640",
+    "256\\times257/2=32896",
+    "65535\\times65536/2=2147450880",
+    "500500-500499=1"
+  ],
+  "declarations": {
+    "ai_use": "Artificial intelligence assistance was used in drafting and checking this article; the author reviewed the final text and takes responsibility for its content.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available; the accumulator variants, counts and checkpoints are invented, declared and fully stated in the text.",
+    "ethics": "No human participants, animals or personal data were involved in this article; the program variants are invented and declared, and name no real school, family or product.",
+    "funding": "No external funding was received for this article.",
+    "license": "This article is published under a CC BY 4.0 licence."
+  }
+}
