@@ -1,0 +1,313 @@
+{
+  "slug": "flashlight-one-time-approximate-location-permission-auto-reset-audit",
+  "title": "Light Without Coordinates: Auditing One-Time and Approximate Location Permissions in a Flashlight Application",
+  "abstract": "A flashlight needs light, not a map of where its owner sleeps. The objective of this article is to audit one-time permission, approximate location and automatic permission reset as three separate defences against an unnecessary location request from a simple utility application. The method specifies a declared scenario with one invented flashlight application, twenty-four permission prompts, four grant choices and a twelve-month exposure ledger. Each defence is tested against precise tracking, background collection, forgotten grants and a user who taps allow merely to reach the torch switch. The result shows that approximate location enlarges the reported area by a factor of forty thousand in the stated radius comparison, while a one-time grant shrinks a year of standing access to a single session. Automatic reset closes the remaining gap only after months of disuse, so it cannot rescue an application opened every week. The conclusion is that students should refuse location for a torch, prefer one-time and approximate grants when a function truly needs place, and review standing permissions on a fixed schedule. This contribution gives classrooms a novel, checkable permission audit that separates precision, duration and forgetting instead of treating every allow tap as the same decision.",
+  "discipline": "Computer Science",
+  "bncc": "EM13LGG701",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "language": "en",
+  "article_type": "theoretical",
+  "published_at": "2026-12-26T16:00:16Z",
+  "keywords": [
+    "flashlight application location permission audit",
+    "one-time permission approximate location",
+    "automatic permission reset unused applications",
+    "least privilege mobile utility applications",
+    "background location refusal trigger",
+    "permission review classroom protocol"
+  ],
+  "classification": [
+    "Mobile Permission Audit",
+    "One-Time and Approximate Location Grants",
+    "Automatic Reset and Forgotten Permissions",
+    "Least Privilege in Utility Applications",
+    "Digital Technologies and Ethical Use",
+    "Exposure Ledger and Review Routine"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The torch is needed in a dark stairwell. The phone is already in one hand and a bag is in the other. A newly installed flashlight application opens with a bright button and a system prompt. The prompt asks for precise location before the light has ever been switched on. Nothing in the stairwell explains why a lamp needs coordinates. The user must decide in seconds, with poor light and a clear wish to stop reading dialogs.\n\nThat small prompt contains three different questions disguised as one. How exactly may the application know where the phone is? For how long may it keep that knowledge available? What happens when the user forgets the answer given months earlier? Older permission systems compressed all three questions into a single permanent yes. Modern mobile systems increasingly separate precision, duration and forgetting, and that separation is the subject of this audit.\n\nA flashlight is a deliberately unfair test case, and that is its value. Its core function uses the camera flash or the screen, not satellite positioning. Some flashlight applications add sunrise times, weather or a compass, which can use coarse place in a limited way. Even then, precise coordinates and standing background access remain disproportionate. When the requested data has no visible job, every weakness in the permission design becomes easy to see.\n\nResearch on mobile permissions has long shown that install-time lists were poor protection. Felt and colleagues found that users paid little attention to permission screens and often could not connect a listed capability to a concrete risk [1]. Later work on permission warnings reached a similar conclusion about attention and comprehension [2]. A prompt shown at the moment of use improves timing, but timing alone does not guarantee a good decision.\n\nThe stairwell makes the attention problem physical. The user wants light now, not a privacy seminar. Warning research in browsers showed that people habituate to repeated dialogs and click through them [3]. A permission prompt that blocks a simple task creates the same pressure. The safest choice must therefore be easy to reach, easy to understand and hard to regret later.\n\nThree newer mechanisms answer different parts of that pressure. A one-time grant lets an application use a sensor for a single session and then withdraws the standing permission. Approximate location reports a broad area instead of a precise point. Automatic reset removes permissions from applications that have not been used for months. Each mechanism limits a different dimension of exposure, and none of them, alone, makes an unnecessary request necessary.\n\nThis article contributes a classroom audit that keeps those dimensions separate. The contribution is a declared scenario, an exposure ledger and a set of refusal triggers that students can apply to any utility application. The audit asks what precision was granted, how long the grant survives, whether background access was included and when the grant will be reviewed. Those four questions turn a vague feeling of unease into evidence that can be checked.\n\nThe scenario is invented and fully declared, because real permission behaviour varies by device and version. One flashlight application is examined over twelve months. Twenty-four prompts are counted across installation, first use, updates and feature trials. Four grant choices are compared: precise standing access, approximate standing access, approximate one-time access and refusal. The numbers are stated in the text so every calculation can be repeated by a reader.\n\nPrecision deserves arithmetic rather than adjectives. A precise fix may place a phone within about ten metres in favourable conditions. An approximate report may describe an area with a radius of about two kilometres. The ratio of those areas is not two hundred, as the radii might suggest, because area grows with the square of the radius. The development section computes that ratio and explains what it does and does not protect.\n\nDuration deserves the same treatment. A standing grant given in January may still be active in December, long after the stairwell is forgotten. A one-time grant expires with the session, so the next use must ask again. Automatic reset helps only when the application stays unused for months. A torch used every Friday night never becomes unused, so reset never fires for exactly the application a person relies on.\n\nPrivacy behaviour research warns against treating consent as a single informed moment. Acquisti, Brandimarte and Loewenstein describe privacy decisions as context dependent, uncertain and shaped by the choice architecture around them [4]. A prompt in a dark stairwell is choice architecture at its worst. Good design should therefore reduce what a hurried tap can surrender, rather than blaming the user for tapping.\n\nComputational thinking gives students a language for that reduction. Wing argued that computational thinking includes evaluating systems by their behaviour, constraints and failure modes [5]. A permission is a constraint on a program, not a courtesy extended to it. Students who model precision, duration and background access as separate variables are practising that evaluation on a device already in their pocket.\n\nThe article proceeds in four steps. The theoretical background reviews least privilege, permission research and contextual privacy. The approach specifies the declared scenario, the exposure ledger and the test cases. The development section computes precision and duration effects, then examines failure modes such as prompt fatigue and feature creep. The conclusion states a refusal rule for torches and a review routine for applications whose location request is genuinely justified.\n\nThe stakes extend beyond one phone because utility applications are often the first software a new user installs. A calculator, a torch and a scanner arrive before banking or health applications, and their prompts teach the habits carried into those later, riskier decisions. A student who learns to refuse an unmatched request from a torch has rehearsed the exact judgement needed when a finance application requests contacts. Early permission habits are therefore a form of digital literacy with compounding returns."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Least privilege is the oldest idea in this audit. Saltzer and Schroeder argued that every program and user should operate with the smallest set of privileges needed for the task [6]. A flashlight that receives precise location violates that principle before any data leaves the phone. The violation is not proof of misuse. It is proof that misuse, error or a later software update would have more material to work with than the task ever required.\n\nThat distinction matters for honest teaching. A permission grants capability, not a record of behaviour. An application may hold location access and never read a coordinate. Another may read coordinates only to choose a sunrise table. Students should not accuse a developer of tracking merely because a prompt appeared. They should ask whether the capability matches the function, because capability is what the user is actually being asked to surrender.\n\nAndroid permission research showed why matching capability to function is hard for users. Felt and colleagues demystified Android permissions by mapping them to the resources they protected and the risks they enabled [1]. Their work exposed a gap between system vocabulary and user vocabulary. A person thinks about a torch, a map or a photograph. The system speaks about fine location, coarse location and background access, which are implementation terms wearing the costume of a choice.\n\nAttention is the second classic problem. In a study of Android permission warnings, Felt and colleagues found that many users did not notice or understand the warnings presented to them [2]. The finding does not mean users are careless. It means a warning competing with a desired task usually loses. Moving the prompt to the moment of use helps relevance, yet the stairwell shows that relevance and pressure can arrive together.\n\nPurpose is the missing word in many prompts. Lin and colleagues used crowdsourcing to learn what users expected applications to do with sensitive data [7]. Expectations depended on the stated purpose and on whether the data use matched the visible function. A weather application asking for place fits an expectation. A torch asking for precise coordinates breaks one, and that broken expectation is itself useful evidence in an audit.\n\nDecision research adds a further caution about defaults and framing. Kelley, Cranor and Sadeh studied privacy as part of the application decision process and found that permission information competed with price, ratings and habit [8]. In a stairwell, the competing factor is darkness. The allow button promises immediate light, while the deny button promises an unknown consequence. Framing that makes refusal look like breakage will harvest grants that reflection would not give.\n\nContextual integrity offers a richer test than secrecy alone. Nissenbaum argued that privacy depends on whether information flows match the norms of the context in which they occur [9]. Coordinates flowing from a navigation application to a route service fit one context. Coordinates flowing from a torch to an advertising library fit none that the user can see. The audit therefore records recipient and purpose beside precision and duration, even when the recipient can only be declared as unknown.\n\nData-flow tracking research shows why unknown recipients deserve a ledger entry. Enck and colleagues built TaintDroid to track sensitive data through Android applications in real time [10]. Their system demonstrated that data could move to third parties inside an application that appeared to be a single product. A modern flashlight may embed analytics or advertising components. The permission granted to the visible application can therefore serve invisible passengers.\n\nOne-time permission changes the time dimension of that risk. Instead of a standing capability, the application receives a bounded session grant. When the session ends, the capability ends with it, and a later use must ask again. The mechanism is valuable precisely because it assumes the user may not remember or may not mean forever. It converts a permanent decision made under pressure into a temporary decision that must be renewed in calmer conditions.\n\nApproximate location changes the space dimension. The application receives a broad area rather than a point, which can be enough for weather, sunrise or regional content. It is not anonymity, because a broad area repeated over time can still reveal home and work districts. It is a reduction in resolution, comparable to answering with a neighbourhood instead of a street address. Students should describe it as less precise, never as safe in an absolute sense.\n\nAutomatic reset changes the forgetting dimension. Mobile systems can revoke permissions from applications that remain unused for months, returning them to an unasked state. That protects the abandoned game, the one-off scanner and the travel application from a finished holiday. It does little for a torch opened weekly. The mechanism is a broom for forgotten corners, not a guard at a door used every day.\n\nAugmented reality research illustrates why sensor access deserves this care. Roesner, Kohno and Molnar warned that continuous sensing creates privacy risks beyond the immediate task, because sensors capture bystanders and surroundings [11]. Location is a quieter sensor than a camera, but its record is similarly revealing. A year of coordinates narrates home, school, worship, clinics and friendships. No single prompt in a stairwell displays that narrative, which is why the audit reconstructs it in a ledger.\n\nThese sources converge on one design lesson. Protection improves when a system limits precision, duration and retention separately, and when the purpose of each data flow can be stated in plain language. That lesson, drawn from ACM permission research [1][2], IEEE protection principles [6] and USENIX data-flow tracking [10], structures the approach that follows. The audit does not ask whether the user tapped allow. It asks what that tap made possible, for how long, and with what route back.\n\nRuntime permission dialogs were studied directly by Bonné and colleagues, who explored how users decide when Android asks at the moment of use [12]. Their work confirms that timing improves relevance without removing confusion about scope and duration. Wijesekera and colleagues likewise remystified Android permissions by examining how the runtime model changed what applications could obtain and when [13]. Both studies support separating the questions a single dialog asks, because users answer the visible task while the system records a broader capability."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach is a declared scenario audit, not a measurement of real users. Its protocol fixes one invented flashlight application so that every claim can be checked against stated numbers. The application is called Lantern in the scenario and names no real product. It offers a torch switch, a screen light, a strobe and an optional sunrise panel. Only the sunrise panel could plausibly use coarse place, and only when the student opens it.\n\nThe scenario runs for twelve months on one phone. The torch is used forty-eight times, roughly once a week, mostly in stairwells, cupboards and power cuts. The sunrise panel is opened six times. Twenty-four permission prompts are counted across the year, including repeated one-time requests, an update that adds a weather widget and a trial of a location-based reminder. Those counts drive the exposure calculations in the development section.\n\nFour grant choices are compared for the same application. The first choice grants precise location as a standing permission. The second grants approximate location as a standing permission. The third grants approximate location for one session at a time. The fourth refuses location entirely and uses the torch without the sunrise panel. Background location is treated as a separate escalation in every case, never as a harmless extra bundled with foreground access.\n\nThe exposure ledger records six fields for each choice. Precision states the radius of the reported area. Duration states how many days the capability survives without a new decision. Sessions state how many uses occur under the grant. Background states whether collection can continue when the application is closed. Recipient states who may receive the data, including unknown embedded components. Review states the date on which a human will look at the grant again.\n\nThree evidence rules govern the audit. First, a capability is recorded even when no misuse is shown, because the permission is the decision under review. Second, an unstated purpose counts against the application, not against the user who failed to guess it. Third, a feature that works without location must be tested with location refused, so that refusal is shown to be survivable rather than assumed to break the torch.\n\nTwelve test cases exercise the protocol. They include first launch in darkness, refusal followed by torch use, sunrise panel with approximate access, an update requesting background location, a weather widget trial, a phone lent to a sibling, a backup restored to a new phone and a year-end permission review. Each case states the prompt, the choice and the required behaviour. A case fails when the torch stops working after refusal or when a grant silently widens.\n\nThe arithmetic uses two stated radii. Precise location is modelled as a circle of radius ten metres. Approximate location is modelled as a circle of radius two thousand metres. Those are teaching values, not guarantees from any platform, and the text says so wherever they are used. The area ratio follows from the square law, and the duration comparison follows from counting days of standing access against sessions of one-time access.\n\nPrompt burden is counted as carefully as exposure. A one-time grant that asks forty-eight times a year may train the user to tap allow without reading. The audit therefore counts prompts per choice and asks where the prompt appears. A prompt attached to the sunrise panel is a question about sunrise. A prompt attached to the torch switch is a toll booth on the way to light, and toll booths teach hurried payment.\n\nFeature creep receives its own ledger line. The scenario update adds a weather widget in month seven and a reminder that suggests switching the torch on near home in month ten. Each feature arrives with a plausible story and a wider request. The audit treats every widening as a new decision requiring a new purpose statement. Yesterday's approximate grant must not silently become tomorrow's background tracking.\n\nRestoration and device transfer are also tested. When a backup moves to a new phone, permissions may be restored, reset or requested again depending on the platform. The audit requires the student to inspect the new phone rather than assume the old decision travelled safely. A grant that survives a device change without a fresh prompt has outlived the context in which it was given. Context, as the theory section argued, is part of the decision [9].\n\nThe protocol ends with a scheduled review. Every standing permission receives a review date no more than ninety days ahead. At review, the student opens the system permission list, reads each grant aloud with its purpose and removes any grant whose purpose cannot be stated in one sentence. The review is the human counterpart of automatic reset. It covers the applications used too often for the system broom to reach.\n\nLimitations are declared before results. The scenario invents one application and one user, so it cannot estimate how often real torches request location. Radii are simplified circles, while real positioning error varies with buildings, satellites and network signals. Platform behaviour changes between versions, so a classroom must check the actual prompts on its own devices. Those limits weaken generalisation, but they do not weaken the audit questions, which transfer to any utility application.\n\nSuccess criteria are stated in advance. The audit succeeds if refusal leaves the torch fully usable, if approximate access satisfies the sunrise panel, if one-time grants expire without residue and if the review finds every standing grant within ninety days. It fails if any choice requires precise background access for light. Those criteria let a class repeat the protocol on a calculator, a scanner or a metronome and compare results without sharing personal data.\n\nClassroom replication needs no special equipment beyond a demonstration phone and a printed ledger. Students first predict which prompts a utility application will show, then install it on the demonstration device and record every request in order. Predictions are compared with observations, and each surprise becomes a ledger entry with a purpose sentence attempted by the class. Where no purpose sentence survives discussion, the refusal trigger applies and the core function is tested with the permission denied."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The precision result is a square law, and students should compute it themselves. A precise circle of radius ten metres has an area of about three hundred and fourteen square metres. An approximate circle of radius two thousand metres has an area of about twelve million six hundred thousand square metres. Dividing the second area by the first gives a factor of forty thousand. The radius grew two hundredfold, but the area of uncertainty grew forty-thousandfold.\n\nThat factor explains why approximate location is a real protection and also why it is not anonymity. Inside a two-kilometre circle in a dense city there may be thousands of homes, schools and shops. A single approximate report cannot name a doorway. Repeated approximate reports, however, cluster around the places where a phone spends its nights and days. The audit therefore pairs approximate precision with limited duration, because resolution and repetition multiply each other.\n\nDuration arithmetic is equally stark. A standing grant accepted on the first day remains available for three hundred and sixty-five days unless the user revokes it or the system resets it. Forty-eight torch sessions under a one-time grant expose forty-eight bounded sessions instead. If each session lasts five minutes, the total session time is two hundred and forty minutes, or four hours. Four hours of session access and a year of standing access are different objects, even when the same button produced them.\n\nBackground access widens that difference further. A foreground grant lets an application read location while it is visibly in use. A background grant can let it collect when the screen shows something else entirely. For a torch, background location has no plausible job, because light is needed only while the user is looking at the dark. The audit treats any background request from Lantern as an automatic refusal trigger, regardless of how politely the prompt is worded.\n\nRefusal, in the scenario, costs almost nothing. The torch switch works, the screen light works and the strobe works with location denied. Only the sunrise panel loses its automatic place and asks the student to type a city name instead. That result is the centre of the audit. When refusal is survivable, the permission request is exposed as optional, and an optional precise grant for a lamp becomes difficult to defend.\n\nThe sunrise panel shows where approximate one-time access earns its keep. Sunrise time varies slowly across a city, so a two-kilometre area is far more precision than the feature needs. A one-time grant for the six panel openings covers the function without standing access during the other forty-two torch sessions. Six bounded, coarse, purpose-matched grants replace a year of precise availability. That is least privilege expressed as a timetable [6].\n\nPrompt burden is the honest cost of that replacement. Six sunrise prompts a year are tolerable because each arrives beside the feature that needs place. Forty-eight prompts attached to the torch switch would be a different design, teaching the thumb to approve before the eyes read. Warning research predicts exactly that habituation [3]. The audit therefore recommends one-time grants at feature boundaries, not as a toll on the core function that needs no data at all.\n\nAutomatic reset fails the scenario in an instructive way. Lantern is used every week, so it never crosses the months-of-disuse threshold that triggers reset. The mechanism would protect a forgotten scanner application on the same phone, and the audit credits it for that. For the weekly torch, only refusal, one-time grants or the ninety-day human review can close the exposure. Naming which mechanism covers which case prevents a false sense of completeness.\n\nFeature creep is where standing grants do their quiet damage. In month seven the weather widget arrives, and approximate standing access suddenly looks justified. In month ten the near-home reminder asks for background location, and the earlier grant makes the escalation feel small. Each step is plausible, yet the destination is a torch that knows when its owner approaches home. The ledger blocks that slide by requiring a new purpose sentence for every widening.\n\nThe recipient field matters during that slide. A weather widget may send coordinates to a weather service, which is a stated flow. An embedded advertising component may receive the same coordinates under the same grant, which is an unstated flow. Data-flow tracking research showed that such internal passengers are real, not hypothetical [10]. Students cannot inspect every library inside an application, so unknown recipients must count as a reason to narrow precision and duration.\n\nExpectation mismatch gives students a quick screening test before any arithmetic. Lin and colleagues found that users judged data use against the purpose they expected from the application [7]. A torch requesting precise location fails that test on sight. A sunrise panel requesting approximate place passes it. The screening test does not replace the ledger, but it tells the class where to spend audit effort and which prompts deserve refusal without further debate.\n\nChoice architecture decides whether those judgements survive contact with a dark stairwell. Kelley, Cranor and Sadeh showed that privacy information competes with stronger immediate motives [8]. A prompt offering precise, approximate, one-time and deny options in equal visual weight respects the hurried user. A prompt with a large allow button and a grey deny link manufactures consent. The audit records button prominence as evidence, because design that steers the tap is part of the permission system.\n\nComparisons with neighbouring utilities sharpen the rule. A calculator requesting contacts, a metronome requesting microphone access beyond a tuner feature and a scanner requesting precise location all repeat the Lantern pattern. In each case the core function is local, immediate and sensor-light. The audit transfers directly: refuse the unmatched capability, test that the core function survives, and grant narrowly only at the feature that can state its purpose.\n\nThere are cases where location for a light-adjacent feature is legitimate. A hiking application that records a night trail, marks a campsite and shares a position with a rescue contact uses place as its core material. That application should still prefer foreground access, visible recording indicators and export controls. The difference is purpose honesty: the hiker installed a trail recorder, not a lamp that quietly became a tracker. Context decides, as contextual integrity predicts [9].\n\nEquity belongs in the discussion, because permission literacy is unevenly distributed. A grandparent handed a phone with a torch prompt deserves the same protection as a student who has completed this audit. One-time and approximate defaults protect people who will never open a permission list. Automatic reset protects people who forget. Good defaults are therefore a fairness mechanism, not merely a convenience for experts who enjoy settings menus.\n\nThe ninety-day review closes the loop that defaults leave open. Four reviews a year, at perhaps ten minutes each, cost forty minutes annually. Against that cost stands the removal of every standing grant whose purpose cannot be stated in one sentence. The review also catches grants restored onto a new phone and escalations accepted during a hurried update. It is the human habit that makes the three system mechanisms add up to a practice.\n\nFailure modes remain, and the audit names them rather than hiding them. A user may grant precise access to end an annoying prompt, then forget for a year. An application may degrade its core function after refusal, punishing the safe choice. Approximate areas may still identify a rural home where few houses share the circle. Each failure has a countermeasure in the ledger: review dates, refusal testing and duration limits beside precision limits.\n\nThe rural case deserves emphasis because it breaks the city intuition. A two-kilometre circle in a farming district may contain one house, one school bus stop and one chapel. Approximate location there is nearly an address. Students in different places should therefore compute not only area but population inside the circle. Privacy depends on how many people share the uncertainty, a lesson that connects permission design to geography and demography.\n\nTaken together, the results separate three defences that are often blurred into one vague approval. Approximate location reduces resolution by a factor of forty thousand in area terms. One-time grants reduce a year of standing access to bounded sessions. Automatic reset removes forgotten grants but cannot touch a weekly application. Refusal, where the core function survives, outperforms all three, because data never granted cannot leak, drift or be repurposed.\n\nThe comparison between predicted and observed prompts usually produces the most discussion. Students expect a torch to request camera access for the flash and are surprised by location, contacts or storage requests bundled beside it. That surprise is pedagogically valuable because it marks the exact point where expectation and capability diverge. Recording the divergence, rather than merely feeling it, converts a private suspicion into shared evidence that a class can debate, rank and act upon together.\n\nDevelopers also gain from a narrow permission footprint, a point students sometimes miss. Every capability an application holds expands its testing burden, its security review surface and its exposure when a library is compromised. A torch that never touches location cannot leak coordinates in a breach and need not explain location use in a store listing. Least privilege is thus not only user protection but engineering economy, reducing the number of promises a small team must keep."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to audit one-time permission, approximate location and automatic reset as separate defences against an unnecessary location request from a flashlight application. The declared scenario showed that each defence limits a different dimension. Approximate access enlarges the reported area forty-thousandfold in the stated comparison. One-time grants shrink a year of standing access to bounded sessions. Automatic reset clears forgotten applications but never fires for a torch used every week.\n\nThe method contributed an exposure ledger recording precision, duration, sessions, background access, recipient and review date. Twelve test cases and explicit refusal triggers turned that ledger into a classroom protocol. Refusal left the torch fully usable, which exposed the precise request as optional. The sunrise panel, the one feature with a plausible use for place, was satisfied by approximate one-time grants on six occasions.\n\nThree practical rules follow for students. Refuse location for a torch, a calculator or any utility whose core function is local and immediate. When a feature truly needs place, grant approximate and one-time access at that feature boundary, never precise background access by default. Review every standing permission at least every ninety days, and remove any grant whose purpose cannot be stated in one sentence.\n\nTeachers can run the audit without collecting personal data. Students inspect prompts on a demonstration device, compute the area ratio, count sessions in a declared scenario and debate the rural approximate-location case. The exercise joins least privilege [6], permission research [1][2] and contextual privacy [9] to a device already in every pocket. It also practises computational thinking as system evaluation, not only as coding [5].\n\nLimitations remain clear. One invented application cannot measure how often real utilities request location, and simplified radii cannot capture real positioning error. Platform prompts change between versions, so each class must check its own devices. Those limits invite repetition rather than blocking it, because the ledger questions survive every interface redesign.\n\nA flashlight asks for trust in the dark, at the exact moment when reading carefully is hardest. Permission design should honour that moment by making the safe choice easy, narrow and reversible. Precision, duration and forgetting are separate dials, and students who learn to read all three will not surrender a year of coordinates for five minutes of light. The torch is the exercise; accountable consent is the subject.\n\nThe wider lesson is that consent should be measured by what it makes possible, not by the tap that recorded it. A hurried tap in a stairwell can surrender precision, duration and background access in one motion, or it can surrender almost nothing when the system offers narrow choices. Designing, choosing and reviewing those narrow choices is a learnable practice. The ledger in this article gives that practice a form that fits on one page and survives the next interface redesign.\n\nFuture classroom rounds can extend the audit to voice recorders, document scanners and fitness applications, where the matched and unmatched capabilities are less obvious. Each new case should keep the same discipline: state the purpose in one sentence, count precision and duration separately, test refusal and schedule review. Accumulated ledgers across a school year would show students their own permission footprint shrinking, which is evidence of learning that no slogan about privacy can provide."
+    }
+  ],
+  "references": [
+    {
+      "authors": "Felt, A. P.; Chin, E.; Hanna, S.; Song, D.; Wagner, D.",
+      "year": 2011,
+      "title": "Android Permissions Demystified",
+      "source": "Proceedings of the ACM Conference on Computer and Communications Security, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/2046707.2046779"
+    },
+    {
+      "authors": "Felt, A. P.; Ha, E.; Egelman, S.; Haney, A.; Chin, E.; Wagner, D.",
+      "year": 2012,
+      "title": "Android Permissions: User Attention, Comprehension, and Behavior",
+      "source": "Proceedings of the Symposium on Usable Privacy and Security, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/2335356.2335360"
+    },
+    {
+      "authors": "Egelman, S.; Cranor, L. F.; Hong, J.",
+      "year": 2008,
+      "title": "You've Been Warned: An Empirical Study of the Effectiveness of Web Browser Phishing Warnings",
+      "source": "Proceedings of the SIGCHI Conference on Human Factors in Computing Systems, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/1357054.1357219"
+    },
+    {
+      "authors": "Acquisti, A.; Brandimarte, L.; Loewenstein, G.",
+      "year": 2015,
+      "title": "Privacy and Human Behavior in the Age of Information",
+      "source": "Science, AAAS",
+      "url": "https://www.science.org/",
+      "database": "science",
+      "source_site": "https://www.science.org/",
+      "doi": "10.1126/science.aaa1465"
+    },
+    {
+      "authors": "Wing, J. M.",
+      "year": 2006,
+      "title": "Computational Thinking",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/1118178.1118215"
+    },
+    {
+      "authors": "Saltzer, J. H.; Schroeder, M. D.",
+      "year": 1975,
+      "title": "The Protection of Information in Computer Systems",
+      "source": "Proceedings of the IEEE, IEEE",
+      "url": "https://ieeexplore.ieee.org/",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org/",
+      "doi": "10.1109/PROC.1975.9939"
+    },
+    {
+      "authors": "Lin, J.; Amini, S.; Hong, J. I.; Sadeh, N.; Lindqvist, J.; Zhang, J.",
+      "year": 2012,
+      "title": "Expectation and Purpose: Understanding Users' Mental Models of Mobile App Privacy Through Crowdsourcing",
+      "source": "Proceedings of the ACM Conference on Ubiquitous Computing, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/2370216.2370290"
+    },
+    {
+      "authors": "Kelley, P. G.; Cranor, L. F.; Sadeh, N.",
+      "year": 2013,
+      "title": "Privacy as Part of the App Decision-Making Process",
+      "source": "Proceedings of the SIGCHI Conference on Human Factors in Computing Systems, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/2470654.2466466"
+    },
+    {
+      "authors": "Nissenbaum, H.",
+      "year": 2004,
+      "title": "Privacy as Contextual Integrity",
+      "source": "Washington Law Review, University of Washington",
+      "url": "https://digitalcommons.law.uw.edu/wlr/",
+      "database": "washington law review",
+      "source_site": "https://digitalcommons.law.uw.edu/"
+    },
+    {
+      "authors": "Enck, W.; Gilbert, P.; Chun, B.-G.; Cox, L. P.; Jung, J.; McDaniel, P.; Sheth, A. N.",
+      "year": 2010,
+      "title": "TaintDroid: An Information-Flow Tracking System for Realtime Privacy Monitoring on Smartphones",
+      "source": "Proceedings of the USENIX Symposium on Operating Systems Design and Implementation, USENIX",
+      "url": "https://www.usenix.org/",
+      "database": "usenix",
+      "source_site": "https://www.usenix.org/"
+    },
+    {
+      "authors": "Roesner, F.; Kohno, T.; Molnar, D.",
+      "year": 2014,
+      "title": "Security and Privacy for Augmented Reality Systems",
+      "source": "Communications of the ACM, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/2556938"
+    },
+    {
+      "authors": "Bonné, B.; Peddinti, S. T.; Bilogrevic, I.; Taft, N.",
+      "year": 2017,
+      "title": "Exploring Decision Making with Android's Runtime Permission Dialogs Using In Situ Surveys",
+      "source": "Proceedings of the Symposium on Usable Privacy and Security, ACM",
+      "url": "https://dl.acm.org/",
+      "database": "acm",
+      "source_site": "https://dl.acm.org/",
+      "doi": "10.1145/3098243.3098254"
+    },
+    {
+      "authors": "Wijesekera, P.; Baokun, J.; Reardon, J.; Tsai, L.; Egelman, S.; Beznosov, K.; Wagner, D.",
+      "year": 2017,
+      "title": "Android Permissions Remystified: A Field Study on Contextual Integrity",
+      "source": "Proceedings of the USENIX Security Symposium, USENIX",
+      "url": "https://www.usenix.org/",
+      "database": "usenix",
+      "source_site": "https://www.usenix.org/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Six exposure ledgers for location grants in a flashlight application.",
+      "source": "Protocol specified in this article.",
+      "rows": [
+        [
+          "Ledger",
+          "Evidence required",
+          "Refusal trigger"
+        ],
+        [
+          "1 Precision",
+          "Radius of reported area stated",
+          "Precise coordinates for a torch"
+        ],
+        [
+          "2 Duration",
+          "Days of standing access counted",
+          "Standing grant with no review date"
+        ],
+        [
+          "3 Sessions",
+          "Uses under the grant counted",
+          "One-time grant that never expires"
+        ],
+        [
+          "4 Background",
+          "Foreground or background stated",
+          "Background location for light"
+        ],
+        [
+          "5 Recipient",
+          "Purpose and recipient in one sentence",
+          "Unknown embedded recipient"
+        ],
+        [
+          "6 Review",
+          "Review date within ninety days",
+          "Grant surviving device transfer unchecked"
+        ]
+      ]
+    },
+    {
+      "caption": "Twelve permission test cases and the required grant behaviour.",
+      "source": "Declared scenario specified in this article.",
+      "rows": [
+        [
+          "Case",
+          "Prompt",
+          "Required behaviour"
+        ],
+        [
+          "1",
+          "First launch in darkness",
+          "Torch works after refusal"
+        ],
+        [
+          "2",
+          "Sunrise panel opened",
+          "Approximate one-time grant suffices"
+        ],
+        [
+          "3",
+          "Weather widget added",
+          "New purpose sentence required"
+        ],
+        [
+          "4",
+          "Near-home reminder offered",
+          "Refuse background location"
+        ],
+        [
+          "5",
+          "Phone lent to sibling",
+          "No standing precise grant exposed"
+        ],
+        [
+          "6",
+          "Backup restored to new phone",
+          "Inspect grants before first use"
+        ],
+        [
+          "7",
+          "Update widens request",
+          "Treat widening as new decision"
+        ],
+        [
+          "8",
+          "Strobe feature opened",
+          "No location prompt attached"
+        ],
+        [
+          "9",
+          "Rural approximate report",
+          "Count people inside the circle"
+        ],
+        [
+          "10",
+          "Weekly torch use all year",
+          "Automatic reset never fires"
+        ],
+        [
+          "11",
+          "Ninety-day review reached",
+          "Remove purposeless standing grants"
+        ],
+        [
+          "12",
+          "Year-end audit",
+          "Ledger complete for every grant"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "2000/10=200",
+    "200^{2}=40000",
+    "\\pi\\times10^{2}\\approx314",
+    "\\pi\\times2000^{2}\\approx12566371",
+    "48\\times5=240",
+    "240/60=4",
+    "365-48=317",
+    "4\\times10=40"
+  ],
+  "declarations": {
+    "ai_use": "Artificial intelligence assistance was used in drafting and checking this article; the author reviewed the final text and takes responsibility for its content.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available; the flashlight application, prompt counts, session counts and radii are invented, declared and fully stated in the text.",
+    "ethics": "No human participants, animals or personal data were involved in this article; the application, user and permission history are invented and declared, and name no real product, student or platform account.",
+    "funding": "No external funding was received for this article.",
+    "license": "This article is published under a CC BY 4.0 licence."
+  }
+}
