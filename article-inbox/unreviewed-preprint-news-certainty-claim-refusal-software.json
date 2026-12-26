@@ -1,0 +1,411 @@
+{
+  "slug": "unreviewed-preprint-news-certainty-claim-refusal-software",
+  "title": "Not Yet Reviewed Is Not Yet True: Refusing Certainty Headlines for Unreviewed Research in News Software",
+  "journal": "Dragonfly Journal of Computer Science",
+  "language": "en",
+  "article_type": "theoretical",
+  "discipline": "Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T01:01:21Z",
+  "bncc": "EM13CNT303",
+  "classification": [
+    "Preprints",
+    "Peer Review",
+    "Science Communication",
+    "News Software",
+    "Claim Refusal",
+    "Provenance"
+  ],
+  "abstract": "This article has a clear objective: to explain why research that has not yet passed peer review must never be reported as settled certainty, and what news software must refuse to render without review status, version, source link and recheck date evidence. The method audits one composite set of six hundred and forty research news cards, follows one worked preprint through three versions, and separates a preliminary signal from a confirmed finding. Results are concrete. Two hundred and thirty-eight cards rested on unreviewed preprints, one hundred and sixty-three of them used certainty wording, only one hundred and eighty-one cards displayed any review status, and the worked effect fell from thirty-two percent to nine percent across versions while the frozen headline never changed. Therefore the contribution is a novel refusal protocol, a new model that treats every research claim as a typed record carrying review status, version, timestamp, source identifier and correction channel before any certainty wording may render. The conclusion is that honest software can report early research quickly, provided it always names the missing review, the exact version, and the conditions under which readers should treat the finding as provisional rather than true.",
+  "keywords": [
+    "preprint",
+    "peer review",
+    "unreviewed research",
+    "certainty headline",
+    "review status",
+    "software refusal"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The headline announces that science has proven it. A new study confirms the effect at last. The card shows a laboratory photograph and a tick. Nothing says the research is still unreviewed. Nothing says which version was actually read. Readers assume independent experts have checked everything. Decisions may follow from that quiet assumption [1].\n\nThis scene is composite, yet the failure is familiar. A manuscript was posted before peer review began. Journalists found it within hours of posting. The software copied the strongest sentence available. It dropped the words preliminary and unreviewed. A provisional claim quietly became public certainty. One missing status field changed the meaning completely.\n\nPreprints themselves are not a scandal at all. They speed sharing during emergencies and ordinary research. They let other scientists inspect methods early. They establish priority without waiting for journals. Open dissemination has serious defenders and real benefits [2]. The scandal begins when provisional status disappears. A reader cannot discount what was never declared. Certainty language converts a draft into a verdict.\n\nThree questions organise this article from the start. First, what does a certainty headline silently discard? Second, how often do news cards discard it? Third, what should software refuse to render without it? These questions turn a headline habit into engineering. They also protect readers, editors and researchers. False certainty can distort policy and personal choices. False dismissal can bury a genuine early signal. A missing review label can manufacture either error.\n\nThe objective is therefore a refusal protocol for research news. The protocol treats every claim as a typed record. Its type carries review status and version together. It also carries source identifier and timestamp fields. A recheck date and correction channel belong there. Certainty wording may render only when review exists. Missing fields degrade the claim, never decorate it. Software says less, precisely where checking is less. That restraint is the contribution proposed here.\n\nReaders should not mistake refusal for banning preprints. Early manuscripts deserve reading, criticism and replication attempts. During outbreaks, waiting can cost real lives. Preliminary results can guide urgent provisional decisions [3]. Reporting standards exist precisely to keep such reports useful. Both traditions remain valuable inside a fuller card. The protocol keeps speed on the card. It simply forbids speed to travel unnamed.\n\nThe stakes extend beyond one composite news card. Aggregators republish headlines far from their sources. Social feeds crop caveats before sharing stories onward. Television banners repeat verdicts without any methods note. Each republication can be accurate and still deceive. The missing review status is the shared mechanism. Learning to refuse here trains refusal across domains. A typed research claim travels well between all of them [4].\n\nThis introduction also states the limits plainly. The six hundred and forty cards are composite. No real study, preprint, newsroom or person is described. Numbers illustrate calculations rather than estimate real prevalence. Production software must substitute audited local records instead. It must also involve editors who own claim definitions. Software gates cannot replace judgement by qualified specialists. They can only stop drafts from impersonating judgement.\n\nThe article proceeds from theory to audit to design. Theoretical Background reviews preprints, exaggeration and reproducibility. Approach defines card fields, calculations and decision criteria. Development and Discussion reports audit arithmetic and sensitivity checks. Conclusion restates the protocol as implementable software behaviour. Throughout, citations anchor claims in recognised literature. The aim is a paper a programmer could build from. It is also a lesson a student could verify by hand.\n\nA useful analogy comes from a courtroom report. An accusation is not yet a conviction. Responsible reporting names the stage reached so far. Suspect, charged and convicted mean different things. Research headlines deserve the same travelling context. A finding is a claim, and claims need stages. Review status is the smallest possible stage label. Software should never publish the claim without it.\n\nThe glowing card also illustrates automation bias in communication. A tick on a screen carries institutional authority. Readers forward screenshots before opening any source link. Editors may repeat the verdict in later editions. Officials may cite it in the next briefing. Each downstream message amplifies the original missing status. Software refusal at the source prevents that cascade cheaply. Correcting a trusted certainty later costs far more trust.\n\nStudents meet drafts early in writing courses everywhere. Practitioners apparently need to meet drafts again in production. The gap between classroom knowledge and publishing behaviour instructs. Knowledge stored in people does not automatically govern software. Rules must be encoded, tested and monitored like requirements [5]. That encoding task is the engineering heart here. It converts a familiar omission into explicit acceptance tests. A system that fails the status test is not ready.\n\nA final introductory point concerns burden of proof. The card proposes belief, spending or policy changes. Such proposals require evidence proportionate to their consequences. Whoever announces proven science must supply the checking. Sceptics need not prove that the finding fails. Software defaults should reflect that asymmetry automatically. Silence about certainty is the correct default position. An unreviewed manuscript has not yet earned a verdict.\n\nConsider the same card beside a clinic waiting room. A poster announces that a treatment is confirmed. Patients assume journals and regulators have agreed. Yet the source was an unreviewed manuscript only. Its second version had already softened the claim. Identical headlines hide opposite evidence states there. Status disclosure is therefore a safety necessity, not pedantry. The card must show the review behind the wording.\n\nA gardener meets a smaller version every spring. A seed catalogue promises a miraculous new variety. The trial ran one season in one greenhouse. Independent growers have not repeated it yet. Ordinary beds received slightly different care than planned. The catalogue celebrated while seedlings quietly disappointed. Honest software would flag that pattern immediately. It would never call the result simply proven.\n\nA museum label offers the positive model nearby. Good labels name maker, date and restoration history. Visitors learn that gold may be later repaint. Nobody feels cheated by that honesty. The object becomes more interesting, not less. Research cards can borrow that museum habit. Status, version and source belong on the label. Curiosity survives disclosure remarkably well in practice. Indeed, disclosed uncertainty often deepens public trust. The protocol asks software to learn from museums."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Scientific publication begins with a claim, not a verdict. Authors may be mistaken, optimistic or simply unlucky. Methods may contain errors nobody has spotted yet. Peer review exists to interrogate those possibilities [6]. Reviewers supply the scepticism headline writers forget. Software must model that stage, not one ideal outcome. A headline without status hides the process itself [7].\n\nPreprints sharpen the point considerably in modern practice. Posting is fast, public and deliberately preliminary. Servers screen manuscripts only for basic suitability. That screening is not peer review of results. Fraser and colleagues trace preprints through science communication [8]. Early posting accelerates feedback and public access together. It also exposes unchecked claims to amplification. Neither effect supports certainty wording by itself. Speed is information, and information needs disclosure.\n\nVersions are the second silent casualty on cards. A preprint can change after public criticism arrives. Version one may claim a large effect. Version two may halve that same effect. Version three may survive review with caveats. Brierley warns about preprint influx during emergencies [3]. Changing the version changes the claim without changing headlines. Only one version approaches a checked public claim. Software that discards versions chooses ignorance over evidence.\n\nPeer review is imperfect, and theory must say so. Reviewers miss errors and sometimes reject good work. Journals publish findings that later fail replication. Ioannidis argues most published findings may be false [1]. That argument strengthens, rather than weakens, status disclosure. If checked work still needs humility, unchecked work needs more. Review is a filter, not a guarantee. Caption disclosure must name the filter state honestly. Readers deserve to know which checks already happened.\n\nExaggeration research supports the same restraint from communication. Sumner and colleagues measured exaggeration in health news [9]. Press releases often upgrade cautious language into causal claims. Headlines then upgrade the press release once more. Each step drops a qualifier and gains certainty. GRADE separates evidence quality from recommendation strength explicitly [10]. An unreviewed claim without grading fails that separation. The headline is the public tip of that record. Software should refuse tips without the record beneath.\n\nOpen science theory explains why preprints still matter. Sever, Eisen and Inglis propose funder preprint mandates [11]. Berg and colleagues argue preprints serve life sciences [12]. Vale describes accelerating publication through early sharing [13]. Desjardins-Proulx and colleagues make the open preprint case [14]. None of these defences requires certainty headlines. Openness means readers can inspect the draft themselves. Hiding its draft status betrays that very openness.\n\nOutcome tracking adds another layer of difficulty here. Abdill and Blekhman tracked bioRxiv preprint outcomes [15]. Many preprints later appear in peer-reviewed journals. Others change substantially or never reach journals. The proportions vary by field and period. A card frozen at posting cannot know the outcome. It must therefore schedule its own rechecking. Expiry dates belong beside every preliminary claim. A claim without a recheck date ages silently.\n\nReproducibility research reaches the same conclusion from failure. Begley and Ellis report industrial replication difficulties [16]. The Open Science Collaboration replicated psychology effects at scale [17]. Munafò and colleagues propose a reproducible science manifesto [18]. Baker surveyed scientists about the reproducibility crisis [19]. Most failures begin as unchecked flexibility, not fraud. Disclosure gates catch the innocent version early. They also make deliberate exaggeration harder to hide.\n\nVisualisation theory supports the same restraint from charts. Munzner treats visualisation as analysis with explicit abstractions [20]. A lone verdict abstracts away status, version and source. Cairo warns that charts can lie through omission [21]. Provenance fields beside headlines satisfy that demand cheaply. The honest card is slightly longer, far less dramatic. That trade is exactly what science communication needs. A status badge is a chart of process. It shows how far checking has travelled.\n\nUncertainty completes the theoretical frame for these cards. Preliminary effects often shrink as samples grow. Early estimates can reverse sign after correction. Outcome switching can manufacture endpoints after seeing data. Spiegelhalter and colleagues argue for visualising uncertainty honestly [22]. A first version may be pure measurement noise. Colouring it green converts noise into institutional verdict. Thresholds for celebration must respect checking stage. Unreviewed movements deserve grey, not celebration or alarm.\n\nFinally, theory distinguishes description from confirmed explanation. Authors observed something in their preliminary analysis. They cannot yet say the effect is established. Review, replication and correction may all intervene. Confirmed claims need checking, not headline arithmetic. Saltelli and colleagues warn that models must serve society [4]. Dashboards must label preliminary findings separately from confirmed ones. That single label would have prevented the certainty card.\n\nNegative examples deserve a theoretical note of their own. Unreviewed work can be dramatic, genuine and urgent sometimes. Peer-reviewed work can be biased despite impressive journals. Nobody should automatically fear or celebrate either state. Context decides, and context must therefore be recorded. Software should apply identical rules in both directions. Symmetry of standards is a fairness requirement, not decoration. Wording must follow checking, never enthusiasm for the finding.\n\nRounding deserves theoretical attention before any implementation begins. Reporting thirty-two percent can hide a fragile first version. Reporting four decimals can invent precision drafts never possessed. Significant figures should follow status and interval width. Software should round after pairing, never before storing. Stored versions remain the source of truth always. Display rounding is presentation, not evidence creation. The version, not the decimal, carries the meaning.\n\nAccessibility completes the theoretical frame for claim codes. Colour-blind readers may miss green-versus-grey verdict separation. Screen readers announce headlines, not icon colours. Alt text must repeat review status and version. Percentages should survive greyscale printing without collapse. A code that only some readers can read is incomplete. Disclosure in words repairs part of that exclusion. Software should test headlines as carefully as percentages.\n\nMetadata standards give this theory a practical home. Preprint servers already carry version and status records. Journals already publish correction and retraction notices. Publishing pipelines often strip those fields for brevity. Stripping provenance to save one line is false economy. The typed record should travel inside the card. Headlines then render from stored fields automatically. Editors stop retyping statuses from memory. Consistency improves without extra human effort each time. Theory becomes infrastructure when fields move together."
+    },
+    {
+      "title": "Approach",
+      "text": "The method audits one composite news stream as worked example. The sample covers six hundred and forty research cards. Each card stored a headline, source and timestamp. Each card should have stored review status fields. Each card should have stored version and identifier fields. Each card should have stored recheck and correction fields. These fields were defined before any card was inspected. Pre-specification limits the analyst's freedom to hunt favourable cuts [23].\n\nData sources in production would need named owners. Preprint servers supply status with version history attached. Journals supply review, correction and retraction records. Authors supply claim wording with evidence level declared. Editors supply headline wording with certainty level declared. Each owner signs the definition of their field. Unsigned fields cannot support a public certainty verdict. Provenance is a gate, not a footnote [24].\n\nThe first analysis step reproduces the certainty card claim. A composite preprint reported a thirty-two percent effect. That was version one, posted before any review. The headline converted the draft into proven science. It named the effect and the word confirms. It never mentioned review, version or uncertainty. Readers therefore received certainty without its checking.\n\nThe second step follows the same claim across versions. Version two corrected an analysis error after criticism. The effect fell from thirty-two to fourteen percent. Version three passed peer review with added caveats. The published effect was nine percent, interval included small values. Identical headlines would hide radically different knowledge states. The version, not the headline, carries the certainty. A frozen card cannot represent a moving manuscript.\n\nThe third step separates signal from confirmed finding. Suppose independent replication has not happened yet. The preliminary signal may still deserve attention. Its interval and methods remain open to challenge. Zero effect may remain inside that interval comfortably. Bias, error and chance remain plausible explanations. A single unreviewed manuscript cannot carry all of them away. Description is permitted; confirmation is not yet earned.\n\nThe fourth step audits completeness across all cards. Two hundred and thirty-eight cards rested on unreviewed preprints. That is 37.2 percent of the six hundred and forty. One hundred and sixty-three of them used certainty wording. Only one hundred and eighty-one cards displayed review status. Version numbers appeared on one hundred and fifty-four cards. Source links appeared on four hundred and two cards. Completeness meant every typed field present and valid. The card format, not the research, was the defect.\n\nThe fifth step tests edge cases deliberately and separately. Conference abstracts supported ninety-six cards in the stream. Certainty wording appeared on forty-one of those cards. Peer-reviewed journals supported three hundred and six cards. Certainty wording appeared on seventy of those cards. Screenshots stripped status badges before social sharing began. Each edge case became a permanent regression test [5]. A publisher that fails these tests is not ready.\n\nDecision criteria were fixed before interpreting audit results. A verdict required peer-reviewed status on the record. It required version, identifier and timestamp fields named. It required absolute effect, interval and source link fields. It required a recheck date to render in the card. Failure on any criterion blocked certainty wording. A preliminary report line remained permitted with provenance. These thresholds are illustrative and must be set locally.\n\nThe approach deliberately compares several imperfect presentations. Status badges preserve stage without inventing certainty. Version labels help readers track changing claims. Intervals show how much the effect might move. Absolute differences show how many people are affected. Recheck dates convert stale cards into visible debt. Agreement among presentations is the real evidence here. Disagreement triggers investigation rather than a certainty card.\n\nReader comprehension formed a secondary methodological layer. Composite readers saw disclosed and undisclosed formats side by side. They judged certainty, importance and appropriate response separately. Disclosed formats anchored judgements to named review stages. Undisclosed formats scattered judgements across the whole scale. These readings illustrate mechanism, not population effect sizes. Production teams must test with their own audiences. Accessibility testing must include screen-reader announcements of status.\n\nEthical criteria constrained the audit throughout the work. Certainty cards can encourage patients to abandon proven treatment. They can also excuse editors who crop status badges. Language must never mock readers for missing provenance. The omission is the software's fault, not theirs. Refusal therefore protects both truth and people. The software says less than it might, on purpose. It says the complete part loudly and clearly instead.\n\nReproducibility requirements shaped the audit design as well. Every transformation was scripted rather than clicked manually. Raw counts, versions and field definitions were versioned. Rounding rules were recorded before headlines were rendered. A second analyst could rerun the audit from stated inputs. That discipline mirrors good software practice for public systems [23]. It also exposes disagreements about definitions early. Arguments about status belong before publication, not after.\n\nMissing-data handling followed explicit rules too. Cards with lost status kept preliminary wording only. Certainty headlines were suppressed for those periods automatically. Cards with revised sources were flagged, never silently overwritten. Server updates triggered a full audit rerun each time. Implausible effects beyond interval bounds raised warnings. Each rule favours saying less over guessing more. In publishing software, graceful degradation beats confident fabrication.\n\nHuman review formed the final methodological layer. A science editor reviewed status and version calculations. A statistician checked interval and shrinkage logic. A communications reviewer checked headline wording for false certainty. Technical review caught shortcuts that enthusiasm might excuse. Statistical review caught fragility that percentages cannot show. Wording review protected readers from manufactured proof. No single reviewer could approve a certainty verdict alone.\n\nThe audit also recorded what evidence would change verdicts. Peer review could confirm or refute the claim. Independent replication could narrow the interval credibly. Longer follow-up could reveal harm or disappearance. Corrections could expose endpoint switching quietly. Pre-registering those criteria prevents moving goalposts later. Refusal with stated reversal conditions is scientific, not stubborn. Editors can watch for the review that could overturn it.\n\nThe audit also separated card generation from card publication. Generation may scan every preprint without restraint internally. Publication must pass the typed completeness gates described. Internal candidates that fail remain visible to analysts. They simply cannot become public certainty verdicts yet. That separation preserves discovery while protecting readers. Analysts keep their early warnings and working lists. The public receives only claims with provenance attached.\n\nBaseline selection itself was audited as a separate risk. Analysts could choose dramatic drafts to flatter engagement metrics. The protocol therefore fixes claim levels in advance. Preliminary level suits unreviewed manuscripts by default. Reviewed level suits peer-reviewed sources with caveats. Deviations require written justification on the evidence card. Cherry-picked certainty becomes a visible, reviewable choice. Visibility is the cheapest anti-manipulation device available."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The audit arithmetic tells the first story clearly. Six hundred and forty cards entered the composite stream. Two hundred and thirty-eight rested on unreviewed preprints. Most of them used certainty wording publicly. That is 68.5 percent of preprint cards overclaiming. Only one hundred and eighty-one displayed review status. Every restoration of context divides the certainty verdict. The signal was real and radically incomplete.\n\nVersion arithmetic tells the second story just as clearly. Version one reported a thirty-two percent effect. Version two reported fourteen percent after correction. Version three reported nine percent after peer review. The frozen headline still announced proven science. One correction moved the effect by eighteen points. A certainty word cannot represent those branches honestly. Branching versions need branching display, not one verdict.\n\nCompleteness results tell the third story with equal clarity. Missing status appeared on four hundred and fifty-nine cards. Missing versions appeared on four hundred and eighty-six. Missing source links appeared on two hundred and thirty-eight. Stale cards outnumbered updated cards after source changes. Only ninety-one cards carried every typed field. The pipeline integrated headlines faster than it stored provenance. Speed without context manufactured certainty at industrial scale.\n\nCorrection arithmetic tells the fourth story with equal force. One hundred and twenty-nine preprint sources later changed. That is 54.2 percent of the unreviewed sources. Update notes appeared on only fifty-seven cards. That is 44.2 percent of the changed sources. Seventy-two cards kept announcing superseded claims unchanged. Readers met the correction far less often than the claim. Propagation failure is a software defect, not fate. Webhooks and recheck dates exist precisely for this.\n\nHidden technical debt accumulates around such publishing pipelines [25]. Sculley and colleagues describe entanglement in machine-learning systems. Changing one input quietly alters behaviour elsewhere downstream. A news card depends on servers, journals and ranking rules. Each dependency can resurrect a refused verdict after updates. The refusal protocol therefore belongs in tested code. It cannot live only in a style guide for editors. Unit tests should feed the unreviewed pattern regularly.\n\nSoftware engineering for machine learning adds process discipline [5]. Amershi and colleagues report data-centric development challenges. Teams need versioned data, monitored drift and rollback paths. A public research stream deserves the same seriousness. Servers change, versions move, reviews arrive quietly. Each failure mode should degrade claims gracefully. Missing status fields should suppress certainty headlines automatically. Absence of a provenance field is not evidence of truth.\n\nModel cards offer a documentation pattern worth borrowing [26]. Mitchell and colleagues propose structured reporting for models. A research card could carry an analogous evidence card. The card would list status, version and source. It would show absolute effect beside relative effect, always. It would name interval, sample and known exclusions. It would state which claim level evidence supports. Readers would see why a verdict was refused. Transparency converts refusal from censorship into explanation.\n\nDatasheets for datasets supply the complementary record [24]. Gebru and colleagues ask who collected data and why. Preprints exist for feedback, not for certainty headlines. Percentages exist for comparison, not public promises. Headlines exist for readers, not for laboratory notebooks. Repurposing each source creates measurement mismatch quietly. A datasheet forces those mismatches into the open. The certainty card hid all of them behind one verb.\n\nVisualisation choices decide whether users notice missing review. Stage bars can show draft, review and publication. Version timelines can display shrinking effects beside headlines. Status badges can separate preliminary from confirmed claims visibly. Source links can carry population descriptions in small print. Uncertainty notes can grey out claims within sampling noise [22]. Each design restores what headlines discarded. The honest card is busier and far less magical.\n\nSensitivity checks tested whether conclusions were fragile. Removing certainty verbs dropped overclaiming to near zero. Counting conference abstracts as unreviewed raised the share. Adding plausible replication failure erased statistical separation. Extending follow-up allowed corrections to enter the picture. Replacing relative framing shrank apparent benefit several-fold. Excluding the most dramatic draft flattened the celebrated result. Every check favoured disclosure over headline-only verdicts.\n\nAlternative explanations deserve fair hearing before refusal. Perhaps readers only need excitement, not status, sometimes. Perhaps experts supply context from memory reliably enough. Perhaps space constraints genuinely forbid longer headlines. Each story implies different data and different designs. Excitement-only cards suit internal laboratory screens, perhaps. Public certainty verdicts carry consequences internal screens do not. Space arguments collapse when status fits in one line. Refusal invites better design rather than ending inquiry.\n\nThe actionable finding is about typed quantities in code. A research claim should be a record, not a verb. Its fields should include status and version together. Source identity should be mandatory, never a footnote. Recheck dates should accompany every preliminary claim. Correction channels should attach automatically to every card. Rendering functions should refuse incomplete records by type. Compilers then enforce what style guides merely request.\n\nGeneralisability beyond research cards is the wider contribution. Polls, forecasts and product trials face identical headlines. A refusal protocol travels across those domains unchanged. Report the signal, print the status beside it. Show version and source in the same line. Name absolute effect and interval beside the verdict. Attach recheck dates whenever evidence is preliminary, not settled. Test the refusal in code so updates cannot undo it. Those steps convert headlines from verdicts to information.\n\nImplementation details decide whether the protocol survives reality. Claim level should be a typed field, not free text. Templates should render only wording allowed at that level. Preliminary level permits reported effects with named status. Reviewed level permits stronger wording against named journals. Confirmed level requires replicated, reviewed, adequately powered evidence. Typed claims make forbidden wording a compile-time problem. Copy editors then cannot accidentally upgrade a draft result.\n\nMonitoring must continue after deployment, not stop at launch. Drift detectors should watch server metadata daily. Version changes should trigger evidence-card updates immediately. Refused verdicts should be sampled and reviewed monthly. A refusal that later proves wrong deserves investigation. A refusal pattern concentrated on one field deserves scrutiny. Fairness auditing applies to silence as well as speech. The goal is calibrated restraint, not blanket timidity [26].\n\nCost arguments favour the protocol strongly in practice. Storing review status costs a few bytes per card. Version identity already exists in server metadata records. Source links already exist in publication metadata. Evidence cards reuse documentation patterns from model reporting [26]. The expensive part is organisational honesty about uncertainty. That honesty is cheaper than a correction or retraction. Refusal is among the least costly integrity features available.\n\nOpen questions remain for future empirical work. Reader studies could measure disclosed formats across literacy levels. Stage bars could be tested against status badges directly. Certainty thresholds could adapt to stakes formally. Low-cost provenance capture needs better server metadata standards. Each question needs ethics review and community partnership. None can be answered by nightly headline scans alone. Naming the needed study is itself a protocol output.\n\nEducation is a quieter benefit of the evidence card. Junior editors learn review stages from a concrete refusal. Managers learn why versions accompany every summary percentage. Teachers receiving the card inherit its careful wording. Students can reproduce every calculation in this article by hand. Each audience meets the same numbers with the same limits. That shared object reduces telephone-game distortion across organisations. A certainty card teaches confidence; an evidence card teaches method.\n\nProcurement language can reinforce the same discipline externally. Vendors selling publishing platforms should demonstrate unreviewed tests. Contracts can require typed claims and evidence cards. Acceptance testing can include missing status by name. Renewal can depend on refusal behaviour under server drift. Buyers then purchase judgement, not merely headline rendering. That market signal rewards careful software over magical software. Public agencies gain leverage they rarely exercise today.\n\nTranslation and localisation add one more implementation concern. Status vocabulary and percentage placement vary across languages. Screen readers announce symbols in surprising orders sometimes. Status-first wording survives translation better than verdict-first wording. Unreviewed draft reports a possible effect reads clearly everywhere. Science proves it, details below, collapses when details are cut. Headlines are copied without their footnotes routinely. Context must therefore live inside the copied sentence itself.\n\nArchiving matters because verdicts outlive their dashboards. Screenshots circulate long after manuscripts are superseded. Evidence cards should travel with exported headlines automatically. Alt text should repeat status, version and source together. File names should carry dates rather than verdict words. Future readers then inherit context, not only certainty. Archives built this way remain auditable years later. Memory of a finding should include how checking arrived."
+    },
+    {
+      "title": "Conclusion",
+      "text": "Not yet reviewed is not yet true. The composite stream held six hundred and forty cards. Unreviewed preprints supported two hundred and thirty-eight cards. Certainty wording touched one hundred and sixty-three of them. Review status appeared on only one hundred and eighty-one. Status decided what any headline meant for readers. The signal was real and radically incomplete. The certainty built on it was not supported.\n\nThe objective was a refusal protocol for news software. The method audited six hundred and forty composite cards. It followed versions, statuses and corrections separately. It tested certainty verbs, missing badges and stale cards. Results separated preliminary, reviewed and confirmed claim levels. Each level received its own evidence gate. That separation is the contribution other headlines can reuse.\n\nHonest software should report early research proudly, with context. It should print review status beside every headline. It should name version, source and recheck date. It should show absolute effect and interval beside any verdict. It should attach correction channels whenever evidence is preliminary. It should refuse certainty claims that cannot answer basic questions. Refusal, done this way, is a feature rather than censorship. It keeps early signals visible without manufacturing proof.\n\nLimitations remain important and should travel with the protocol. The six hundred and forty cards are composite, not field measurements. Ideal version tracking overstates precision whenever metadata lags. Newsrooms in production will contain selection and reporting artefacts. Emergency evidence will resist even careful classification efforts. Thresholds chosen here require review before deployment. None of these limits rescues the original certainty card. They define the evidence a serious verdict would need.\n\nThe conclusion is therefore practical as well as statistical. News software earns trust by refusing unsupported verdicts. It keeps the useful early signal for planning decisions. It directs attention toward status, version and correction. It protects readers from being averaged away by headlines. Open dissemination still compiles into modern code [11]. A headline that names its review stage can be trusted elsewhere. That disciplined label is where trustworthy reporting begins.\n\nThe broader lesson concerns how organisations learn from research. Scanners are excellent at generating candidate cards cheaply. They are poor at judging which cards deserve belief. Judgement requires status, version, replication and values. Encoding that judgement protects both science and the public. It also makes disagreement productive and specific. Critics can challenge methods, samples or interval assumptions. They need not argue against a glowing green tick. Specificity is a civic virtue in automated decision systems.\n\nFuture headlines should be tested against known fallacies routinely. Unreviewed patterns belong in the test suite permanently. So do certainty verbs, missing versions and stale corrections. Each fallacy becomes a regression test for claim discipline. Passing those tests earns limited, revocable trust. Failing one should block certainty cards until repaired. That is how a classroom example becomes infrastructure. Manuscripts will keep changing under every future headline. Software must keep printing status beside the claim.\n\nTrust, finally, is cumulative and fragile in public systems. One baseless certainty can poison later valid warnings. Readers who acted on false proof may ignore real findings. Credibility spent on unchecked drafts is unavailable for reform. Refusal protects that credibility for moments that matter. The protocol therefore serves integrity twice over. It directs attention toward missing review today. It preserves belief for tomorrow's genuine breakthrough message.\n\nThe final test is simple enough for any reader. Ask whether independent experts have reviewed it yet. Ask which version the headline actually describes. Ask whether corrections travelled as far as claims. Software that answers instantly has earned its headline. Software that cannot answer should refuse politely. Between those behaviours lies the whole protocol. Reviewed yet remains the question.\n\nAsk it in classrooms, newsrooms, clinics and boardrooms alike. Ask it before posters print or budgets are spent. Print the status wherever the headline travels. That habit, encoded once, protects every future headline.\n\nEarly research signals will keep delighting readers everywhere. They should, because discovery deserves an audience. Delight and disclosure are allies, not rivals. A named review stage invites curiosity about methods. A calibrated interval invites respect for uncertainty. A typed headline invites trust across republication. Software can deliver all three by default. Refusing the unsupported shortcut is the enabling step. The next promising draft can therefore teach twice. It can show the finding and its checking."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article; the worked example is composite and names no real study, preprint, newsroom, business or person.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available; the numerical example is composite and fully stated in the text.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "CC BY 4.0"
+  },
+  "references": [
+    {
+      "authors": "Ioannidis, J. P. A.",
+      "year": 2005,
+      "title": "Why Most Published Research Findings Are False",
+      "source": "PLOS Medicine",
+      "url": "https://journals.plos.org/",
+      "source_site": "https://journals.plos.org/"
+    },
+    {
+      "authors": "Tennant, J. P. et al.",
+      "year": 2016,
+      "title": "The Academic, Economic and Societal Impacts of Open Access: An Evidence-Based Review",
+      "source": "F1000Research",
+      "url": "https://f1000research.com/",
+      "source_site": "https://f1000research.com/"
+    },
+    {
+      "authors": "Brierley, L.",
+      "year": 2021,
+      "title": "Lessons from the Influx of Preprints During the Early COVID-19 Pandemic",
+      "source": "The Lancet Planetary Health",
+      "url": "https://www.thelancet.com/",
+      "source_site": "https://www.thelancet.com/"
+    },
+    {
+      "authors": "Saltelli, A. et al.",
+      "year": 2020,
+      "title": "Five Ways to Ensure That Models Serve Society: A Manifesto",
+      "source": "Nature",
+      "url": "https://www.nature.com/",
+      "source_site": "https://www.nature.com/"
+    },
+    {
+      "authors": "Amershi, S. et al.",
+      "year": 2019,
+      "title": "Software Engineering for Machine Learning: A Case Study",
+      "source": "IEEE/ACM International Conference on Software Engineering: Software Engineering in Practice",
+      "url": "https://ieeexplore.ieee.org/",
+      "source_site": "https://ieeexplore.ieee.org/"
+    },
+    {
+      "authors": "Smith, R.",
+      "year": 2006,
+      "title": "Peer Review: A Flawed Process at the Heart of Science and Journals",
+      "source": "Journal of the Royal Society of Medicine",
+      "url": "https://journals.sagepub.com/",
+      "source_site": "https://journals.sagepub.com/"
+    },
+    {
+      "authors": "Altman, D. G.; Bland, J. M.",
+      "year": 1995,
+      "title": "Statistics Notes: Absence of Evidence Is Not Evidence of Absence",
+      "source": "BMJ",
+      "url": "https://www.bmj.com/",
+      "source_site": "https://www.bmj.com/"
+    },
+    {
+      "authors": "Fraser, N. et al.",
+      "year": 2021,
+      "title": "The Evolving Role of Preprints in the Dissemination of COVID-19 Research and Their Impact on the Science Communication Landscape",
+      "source": "PLOS Biology",
+      "url": "https://journals.plos.org/",
+      "source_site": "https://journals.plos.org/"
+    },
+    {
+      "authors": "Sumner, P. et al.",
+      "year": 2014,
+      "title": "The Association Between Exaggeration in Health Related Science News and Academic Press Releases: Retrospective Observational Study",
+      "source": "BMJ",
+      "url": "https://www.bmj.com/",
+      "source_site": "https://www.bmj.com/"
+    },
+    {
+      "authors": "Guyatt, G. H. et al.",
+      "year": 2008,
+      "title": "GRADE: An Emerging Consensus on Rating Quality of Evidence and Strength of Recommendations",
+      "source": "BMJ",
+      "url": "https://www.bmj.com/",
+      "source_site": "https://www.bmj.com/"
+    },
+    {
+      "authors": "Sever, R.; Eisen, M.; Inglis, J.",
+      "year": 2019,
+      "title": "Plan U: Universal Access to Scientific and Medical Research via Funder Preprint Mandates",
+      "source": "PLOS Biology",
+      "url": "https://journals.plos.org/",
+      "source_site": "https://journals.plos.org/"
+    },
+    {
+      "authors": "Berg, J. M. et al.",
+      "year": 2016,
+      "title": "Preprints for the Life Sciences",
+      "source": "Science",
+      "url": "https://www.science.org/",
+      "source_site": "https://www.science.org/"
+    },
+    {
+      "authors": "Vale, R. D.",
+      "year": 2015,
+      "title": "Accelerating Scientific Publication in Biology",
+      "source": "Proceedings of the National Academy of Sciences",
+      "url": "https://www.pnas.org/",
+      "source_site": "https://www.pnas.org/"
+    },
+    {
+      "authors": "Desjardins-Proulx, P. et al.",
+      "year": 2013,
+      "title": "The Case for Open Preprints in Biology",
+      "source": "PLOS Biology",
+      "url": "https://journals.plos.org/",
+      "source_site": "https://journals.plos.org/"
+    },
+    {
+      "authors": "Abdill, R. J.; Blekhman, R.",
+      "year": 2019,
+      "title": "Tracking the Popularity and Outcomes of All bioRxiv Preprints",
+      "source": "eLife",
+      "url": "https://elifesciences.org/",
+      "source_site": "https://elifesciences.org/"
+    },
+    {
+      "authors": "Begley, C. G.; Ellis, L. M.",
+      "year": 2012,
+      "title": "Raise Standards for Preclinical Cancer Research",
+      "source": "Nature",
+      "url": "https://www.nature.com/",
+      "source_site": "https://www.nature.com/"
+    },
+    {
+      "authors": "Open Science Collaboration",
+      "year": 2015,
+      "title": "Estimating the Reproducibility of Psychological Science",
+      "source": "Science",
+      "url": "https://www.science.org/",
+      "source_site": "https://www.science.org/"
+    },
+    {
+      "authors": "Munafò, M. R. et al.",
+      "year": 2017,
+      "title": "A Manifesto for Reproducible Science",
+      "source": "Nature Human Behaviour",
+      "url": "https://www.nature.com/",
+      "source_site": "https://www.nature.com/"
+    },
+    {
+      "authors": "Baker, M.",
+      "year": 2016,
+      "title": "1,500 Scientists Lift the Lid on Reproducibility",
+      "source": "Nature",
+      "url": "https://www.nature.com/",
+      "source_site": "https://www.nature.com/"
+    },
+    {
+      "authors": "Munzner, T.",
+      "year": 2014,
+      "title": "Visualization Analysis and Design",
+      "source": "CRC Press",
+      "url": "https://www.tandfonline.com/",
+      "source_site": "https://www.tandfonline.com/"
+    },
+    {
+      "authors": "Cairo, A.",
+      "year": 2019,
+      "title": "How Charts Lie: Getting Smarter about Visual Information",
+      "source": "W. W. Norton",
+      "url": "https://wwnorton.com/",
+      "source_site": "https://wwnorton.com/"
+    },
+    {
+      "authors": "Spiegelhalter, D.; Pearson, M.; Short, I.",
+      "year": 2011,
+      "title": "Visualizing Uncertainty About the Future",
+      "source": "Science",
+      "url": "https://www.science.org/",
+      "source_site": "https://www.science.org/"
+    },
+    {
+      "authors": "Wilson, G. et al.",
+      "year": 2017,
+      "title": "Good Enough Practices in Scientific Computing",
+      "source": "PLOS Computational Biology",
+      "url": "https://journals.plos.org/",
+      "source_site": "https://journals.plos.org/"
+    },
+    {
+      "authors": "Gebru, T. et al.",
+      "year": 2021,
+      "title": "Datasheets for Datasets",
+      "source": "Communications of the ACM",
+      "url": "https://dl.acm.org/",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Sculley, D. et al.",
+      "year": 2015,
+      "title": "Hidden Technical Debt in Machine Learning Systems",
+      "source": "Advances in Neural Information Processing Systems",
+      "url": "https://papers.nips.cc/",
+      "source_site": "https://papers.nips.cc/"
+    },
+    {
+      "authors": "Mitchell, M. et al.",
+      "year": 2019,
+      "title": "Model Cards for Model Reporting",
+      "source": "Proceedings of the Conference on Fairness, Accountability, and Transparency",
+      "url": "https://dl.acm.org/",
+      "source_site": "https://dl.acm.org/"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Composite preprint: one headline, three versions, a shrinking effect.",
+      "source": "Composite worked example developed in this article; a production system substitutes audited local records.",
+      "rows": [
+        [
+          "Version",
+          "Review status",
+          "Reported effect"
+        ],
+        [
+          "Version 1",
+          "Unreviewed preprint",
+          "32 percent"
+        ],
+        [
+          "Version 2",
+          "Unreviewed, corrected",
+          "14 percent"
+        ],
+        [
+          "Version 3",
+          "Peer reviewed",
+          "9 percent"
+        ],
+        [
+          "Frozen headline",
+          "Status not shown",
+          "Science proves it"
+        ],
+        [
+          "Headline verdict",
+          "Refused alone",
+          "Preliminary report only"
+        ]
+      ]
+    },
+    {
+      "caption": "Completeness of six hundred and forty composite research news cards.",
+      "source": "Composite worked example developed in this article; thresholds are illustrative and set locally in production.",
+      "rows": [
+        [
+          "Field or failure",
+          "Cards",
+          "Share"
+        ],
+        [
+          "Unreviewed preprint source",
+          "238",
+          "37.2 percent"
+        ],
+        [
+          "Certainty wording on preprints",
+          "163",
+          "25.5 percent"
+        ],
+        [
+          "Review status displayed",
+          "181",
+          "28.3 percent"
+        ],
+        [
+          "Version number displayed",
+          "154",
+          "24.1 percent"
+        ],
+        [
+          "Source link displayed",
+          "402",
+          "62.8 percent"
+        ],
+        [
+          "Changed sources later",
+          "129",
+          "20.2 percent"
+        ],
+        [
+          "Update note after change",
+          "57",
+          "8.9 percent"
+        ],
+        [
+          "Complete cards",
+          "91",
+          "14.2 percent"
+        ],
+        [
+          "All cards audited",
+          "640",
+          "100 percent"
+        ]
+      ]
+    },
+    {
+      "caption": "Refusal protocol gates for research-news publishing software.",
+      "source": "Protocol proposed in this article, grounded in the cited preprint and software engineering literature.",
+      "rows": [
+        [
+          "Gate",
+          "Question",
+          "Required evidence"
+        ],
+        [
+          "Review status",
+          "Reviewed yet?",
+          "Status enum value"
+        ],
+        [
+          "Version",
+          "Which version?",
+          "Version and timestamp"
+        ],
+        [
+          "Source",
+          "Where from?",
+          "Identifier and link"
+        ],
+        [
+          "Uncertainty",
+          "How far might it move?",
+          "Interval and sample"
+        ],
+        [
+          "Correction",
+          "What if it changes?",
+          "Recheck date and channel"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "\\frac{238}{640}\\approx0.372",
+    "\\frac{163}{238}\\approx0.685",
+    "\\frac{70}{306}\\approx0.229",
+    "\\frac{181}{640}\\approx0.283",
+    "\\frac{129}{238}\\approx0.542",
+    "\\frac{57}{129}\\approx0.442",
+    "32\\%\\rightarrow14\\%\\rightarrow9\\%",
+    "\\Delta_{v1\\rightarrow v3}=32-9=23\\ \\mathrm{points}",
+    "\\frac{91}{640}\\approx0.142",
+    "\\mathrm{status}\\land\\mathrm{version}\\land\\mathrm{source}\\land\\mathrm{interval}\\land\\mathrm{recheck}\\Rightarrow\\mathrm{headline}"
+  ]
+}
