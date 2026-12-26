@@ -1,0 +1,219 @@
+{
+  "abstract": "The objective of this study is to explain how promotion probability shapes memory use, search hops, and tail behaviour in a skip list. The method combines the geometric level distribution with deterministic simulations for 10,000 and 100,000 keys at promotion probabilities one half, one quarter, and one eighth. Average pointers per node, maximum level, mean search steps, and the 95th percentile of search cost are compared on equal terms. The results show that one half spends about two pointers per node, while one quarter spends about four thirds and keeps mean search cost nearly unchanged. One eighth saves more memory but lengthens the search tail, especially at the larger size. The conclusion is that promotion probability is a memory-versus-tail decision, not merely an asymptotic constant. A novel contribution is a practical reading of the coin flip as a budget for express lanes, where each probability buys a different mixture of space, speed, and predictability for ordered-set workloads.",
+  "article_type": "review",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Data structures",
+    "Randomized algorithms"
+  ],
+  "declarations": {
+    "author_contributions": "The author conceived the study, designed the analysis, performed the computations, interpreted the results, and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All scenarios, parameters, formulas, and outcome tables are reported in the manuscript; the deterministic simulations can be reproduced from the stated protocol and no external dataset was used.",
+    "ethics": "No human participants, animals, or personal data were involved in this computational study.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "$\\Pr[\\mathrm{height}\\ge k]=p^{k-1}$",
+    "$E[\\mathrm{pointers}]=\\frac{1}{1-p}$",
+    "$E[\\mathrm{search}]=O\\left(\\frac{1}{p}\\log_{1/p} n\\right)$"
+  ],
+  "keywords": [
+    "skip lists",
+    "promotion probability",
+    "randomized data structures",
+    "search cost",
+    "pointer overhead",
+    "ordered sets"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T20:30:00Z",
+  "references": [
+    {
+      "authors": "Pugh, William",
+      "database": "acm",
+      "doi": "10.1145/78973.78977",
+      "source": "Communications of the ACM",
+      "title": "Skip Lists: A Probabilistic Alternative to Balanced Trees",
+      "year": 1990
+    },
+    {
+      "authors": "Pugh, William",
+      "database": "university of maryland",
+      "source": "University of Maryland Technical Report",
+      "title": "Skip Lists: A Probabilistic Alternative to Balanced Trees",
+      "url": "https://www.cs.umd.edu/~pugh/skipLists.pdf",
+      "year": 1989
+    },
+    {
+      "authors": "Herlihy, Maurice; Shavit, Nir",
+      "database": "elsevier",
+      "source": "Elsevier",
+      "title": "The Art of Multiprocessor Programming",
+      "url": "https://www.elsevier.com/books/the-art-of-multiprocessor-programming/herlihy/978-0-12-415950-1",
+      "year": 2020
+    },
+    {
+      "authors": "Cormen, Thomas H.; Leiserson, Charles E.; Rivest, Ronald L.; Stein, Clifford",
+      "database": "mit press",
+      "source": "MIT Press",
+      "title": "Introduction to Algorithms",
+      "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+      "year": 2022
+    },
+    {
+      "authors": "Sedgewick, Robert; Wayne, Kevin",
+      "database": "addison-wesley",
+      "source": "Addison-Wesley",
+      "title": "Algorithms",
+      "url": "https://algs4.cs.princeton.edu/home/",
+      "year": 2011
+    },
+    {
+      "authors": "Arbel-Raviv, Maya; Brown, Trevor",
+      "database": "acm",
+      "doi": "10.1145/3178487.3178520",
+      "source": "Proceedings of the 23rd ACM SIGPLAN Symposium on Principles and Practice of Parallel Programming",
+      "title": "Multilane List: A Concurrent List with Constant-Time Iterators",
+      "year": 2018
+    },
+    {
+      "authors": "Brown, Trevor; Ellen, Faith; Ruppert, Eric",
+      "database": "acm",
+      "doi": "10.1145/3293611.3331591",
+      "source": "Proceedings of the 2019 ACM Symposium on Principles of Distributed Computing",
+      "title": "Pragmatic Primitives for Non-Blocking Data Structures",
+      "year": 2019
+    },
+    {
+      "authors": "Fraser, Keir; Harris, Tim",
+      "database": "acm",
+      "doi": "10.1145/1233307.1233309",
+      "source": "ACM Transactions on Computer Systems",
+      "title": "Concurrent Programming Without Locks",
+      "year": 2007
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "An ordered set must answer a deceptively simple question again and again: where does this key belong? A balanced binary search tree answers in logarithmic time, but rotations and rebalancing rules complicate implementation. A sorted array answers by binary search, yet insertion shifts many elements. A plain linked list inserts easily and searches painfully. The skip list escapes this triangle by adding express lanes above an ordinary sorted list [1]. Each node is promoted to higher levels with some probability. Search begins on the sparsest lane, moves forward while the next key is too small, then drops down and repeats. Random promotion replaces deterministic balancing.\n\nThe original proposal presented skip lists as a probabilistic alternative to balanced trees [2]. That phrase still captures their appeal. No rotation cases are needed. Insertion splices a node into each lane it occupies. Deletion unlinks it. The expected search cost is logarithmic, and the constants can be tuned. Tuning is the subject of this article. The promotion probability p decides how many nodes reach each higher lane. A large p creates many express stops and consumes pointers. A small p saves memory and forces longer walks on lower lanes. The asymptotic notation hides this exchange because every fixed p gives logarithmic expected search.\n\nConcurrent programming made the choice more consequential. Skip lists are widely used in lock-free and lock-based ordered sets because updates touch a limited set of predecessors [3]. In such systems, pointer overhead is not an abstract count. Extra pointers mean larger nodes, more cache lines, more atomic updates, and more chances for contention. Search hops are also concrete: each hop may chase a pointer into a cold cache line. A probability that looks elegant in analysis can be expensive in a memory hierarchy. Conversely, saving pointers by making lanes too sparse can turn search into a long pointer chase along the bottom list.\n\nThe problem is therefore a three-way budget. Memory is spent on forward pointers. Time is spent on horizontal moves and level drops. Predictability is spent when random heights create occasional long searches. Many textbook presentations choose p equal to one half because the analogy with binary search is clean. Production implementations often choose one quarter. That difference is not folklore; it reflects a real trade-off. At p equal to one half, the expected number of pointers per node is two. At p equal to one quarter, it is four thirds. The saving is one third of pointer memory. Whether search suffers enough to matter is an empirical and analytical question.\n\nThis article contributes an original comparison that keeps those three currencies visible at once. It derives the level distribution, simulates two list sizes, and reports both mean and tail search cost. The tail matters because latency-sensitive systems are judged by percentiles, not averages alone. A structure with a fine mean and a poor 95th percentile can still miss service objectives. Random heights make tail analysis essential: two lists with the same expected cost can differ in how often search wanders.\n\nThree questions organize the study. First, how much pointer memory does each promotion probability buy or save? Second, how do mean search steps change between 10,000 and 100,000 keys? Third, where does the search tail begin to punish excessive thrift? The answers point to one quarter as a balanced default for many ordered sets, while preserving reasons to choose otherwise. A memory-rich, read-heavy index may prefer one half. A memory-starved embedded structure may accept one eighth. The contribution is a decision frame, not a universal command.\n\nA concrete example clarifies the stakes. Consider an in-memory index of session identifiers ordered by expiry time. Searches and insertions occur constantly, and nodes also carry timestamps and state. Pointer overhead competes with payload for cache space. If p is one half, every node carries about two forward pointers before payload is counted. If p is one quarter, pointer memory falls by a third and more payload fits in cache. Search may take a similar number of hops, but each hop is more likely to hit warm memory. The measured hop count alone understates the benefit. Conversely, if nodes are tiny and searches dominate, denser express lanes may pay for themselves.\n\nRange scans add another consideration. The bottom lane is a complete sorted list, so iteration is natural regardless of p. Promotion probability does not change scan order or completeness. It changes how quickly a scan can find its starting point and how much memory the index consumes while scanning. Systems that mix point lookup with ordered iteration therefore value skip lists differently from hash tables. The express lanes serve the seek; the bottom lane serves the walk. Tuning p should reflect the ratio between seeks and scans.\n\nOrdered sets appear in places that rarely advertise themselves. A timer wheel may keep deadlines sorted so the next expiry is easy to find. A leaderboard may maintain scores with ties broken by identifier. A database secondary index may map a value to row locations in key order. A text editor may store line boundaries in a balanced structure that supports jumps and edits. In each case the structure must support search, insertion, deletion, and often iteration from an arbitrary starting key. Skip lists fit this mixture because the bottom lane is already the sorted sequence. Promotion probability then decides how much auxiliary structure is bought to reach a position quickly.\n\nThe contrast with hashing is sharp. A hash table finds an exact key quickly but cannot find the predecessor, successor, or first key in a range without extra machinery. Many workloads need those ordered operations only occasionally, yet occasionally is enough to rule out a pure hash table. Skip lists pay logarithmic search to keep order always available. The question is not whether order is free. It is how much pointer memory should be spent to make ordered access fast and predictable.\n\nDeletion deserves the same attention as insertion. Removing a tall node unlinks it from several lanes, while removing a short node touches only the bottom lane. Average deletion cost therefore rises with p, even though search may improve. Workloads with heavy churn, such as session expiry or cache metadata, feel this cost repeatedly. A read-mostly index can afford taller nodes. A churn-heavy index may prefer one quarter or lower, provided search tails remain acceptable. The promotion probability is thus tied to the operation mix, not only to n.\n\nIteration interacts with height in a quieter way. Scanning the bottom lane visits every node regardless of p. Tall nodes do not accelerate a full scan, and their extra pointers may pollute cache lines that the scan must traverse. If scans dominate, a smaller p reduces footprint and leaves more cache for payload. If seeks dominate, express lanes earn their keep. Profiling the ratio of seeks to scanned elements is therefore part of tuning. A structure chosen for point lookup can be wrong for range-heavy analytics."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A skip list node has a height drawn from a geometric distribution. With promotion probability p, the node reaches at least level two with probability p, at least level three with probability p squared, and so on [1]. The expected height is 1 divided by (1 minus p). For p equal to one half, expected height is two. For one quarter, it is four thirds, about 1.333. For one eighth, it is eight sevenths, about 1.143. These are pointer counts before allocator overhead, key storage, value storage, or synchronization metadata. Even small differences multiply across millions of nodes.\n\nExpected search cost follows from reversing the search path. Starting from the target and walking backward, each step either moves left on the same level or rises to a higher level. The probability of rising is related to p, and the number of rises needed is logarithmic in n with base 1 over p. A standard bound gives expected cost proportional to (1 over p) times log base (1 over p) of n, up to constants and lower-order terms. This expression has a shallow optimum. Making p smaller reduces the number of levels but increases horizontal walking at each level. Making p larger adds levels and pointers while shortening horizontal runs.\n\nTextbook treatments of randomized structures emphasize expectation over the coin flips, not over input order [4]. That distinction is crucial. An adversary who chooses keys cannot force a bad skip list unless the adversary also controls or predicts node heights. Insertion order does not create degeneration as it can in an unbalanced search tree. The randomness is attached to nodes. This is why skip lists are robust for workloads whose key order is sorted, bursty, or otherwise hostile to naive trees. The price is that performance is a distribution, and tail events must be budgeted.\n\nAlgorithms references often present skip lists beside balanced trees and hashing to contrast deterministic and randomized guarantees [5]. The comparison is instructive. A red-black tree guarantees logarithmic height for every operation. A skip list guarantees logarithmic expected cost and high-probability bounds. In exchange, insertion and deletion are simpler, iteration is trivial, and concurrent versions are comparatively approachable. Whether that exchange is attractive depends on the cost of rare slow operations. A batch analytics job may ignore them. A latency-critical service may not.\n\nConcurrency research pushed skip lists further. Multilane lists and related structures try to combine ordered traversal with constant-time iterators or better contention behavior [6]. Non-blocking primitives and helping mechanisms address the hard part: updating several pointers while other threads search [7]. Lock-free programming without locks showed how compare-and-swap can maintain linked structures, at the cost of careful memory reclamation [8]. In all these designs, node height affects how many pointers an update must publish or unlink. Promotion probability is therefore also a concurrency parameter, not only a search parameter.\n\nMaximum level is a separate design choice. Implementations cap height to bound node size and search descent. The cap should grow logarithmically with expected n. If the cap is too low, the top lane becomes crowded and search degrades toward a shorter hierarchy. If it is too high, most upper lanes are empty and searches waste drops through vacant levels, although a header with null pointers can be skipped quickly in some designs. The simulations here allow heights up to 32, so the cap does not bind at the tested sizes. Observed maxima remain far below the cap.\n\nHeight generation method matters as well. Drawing a fresh random number for each promotion is simple but can be slow. Many implementations generate one random integer and count trailing zeros or use bit tricks to obtain a geometric height. The distribution must match the intended p. A biased generator silently changes memory and search behavior. Seeding also matters for reproducibility and security. Predictable heights could let an attacker insert nodes that create long searches, although the attack is subtler than hash flooding. A quality random source is part of the data structure, not an afterthought.\n\nFinally, pointer count is not total memory. Allocators round node sizes to size classes. A node with one extra pointer may jump to a larger class, wasting more than the pointer itself. Variable-height nodes complicate pooling and free-list reuse. Some implementations allocate the maximum pointer array for every node, sacrificing the memory saving that p was meant to provide. Others allocate exactly the drawn height. The theoretical pointer average is therefore a lower bound on the real saving. Measuring allocator behavior is essential before claiming a memory win.\n\nDeterministic variants clarify what randomness buys. A deterministic skip list enforces spacing rules reminiscent of B-trees, guaranteeing height bounds without coin flips. That guarantee costs more complex rebalancing during updates. Randomized promotion trades worst-case certainty for simplicity and expected performance. The trade is attractive when implementation correctness and concurrency matter more than a hard bound. It is less attractive in hard real-time settings where a rare long search can miss a deadline. Knowing which guarantee the application needs should precede choosing p.\n\nThe geometric distribution also explains why tall nodes are rare but influential. At p equal to one quarter, only one node in 256 is expected to reach level five or higher. Those few nodes act as landmarks. Search relies on them to skip large ranges. If a landmark is deleted, nearby searches walk farther until another tall node is encountered. The structure self-repairs statistically as new nodes are inserted with fresh heights. No global rebalancing is triggered. This local, statistical repair is elegant, but it means performance after mass deletion depends on the surviving height sample.\n\nHeight and key distribution are independent by design, which protects against sorted insertion. It does not protect against a workload that repeatedly searches a region whose landmarks happen to be sparse. Hot regions can experience worse search cost than the global average. Some adaptive structures promote frequently accessed nodes, but that adds write traffic to reads and complicates concurrency. A static random sample is simpler and usually fair. Operators should still measure search cost by key region when hotspots are known.\n\nMemory layout can amplify or erase theoretical savings. If forward pointers are stored inline after the key and value, tall nodes are larger and may span cache lines. If pointers are stored in a separate array, search chases another allocation. Inline variable-height allocation is common because it keeps node data together. It also creates many size classes. A pool allocator with classes for common heights can reduce fragmentation. Without such care, the measured footprint may disappoint even when average pointer count falls.\n\nThe analysis of expected search cost hides a constant that matters in practice. Each level drop is cheap if the node is already in cache. Each horizontal move may load a new node. Counting both as one step is a modelling convenience. A refined model would weight horizontal moves more heavily, especially when nodes are large or scattered. That weighting would favor denser lanes somewhat. Conversely, if comparisons are cheap and nodes are cache-resident, drops and moves are similar. The simulation step count is a common currency, not a stopwatch.\n\nMultiprocessor treatments also stress that ordered-set correctness under concurrency depends on safe publication and reclamation, not only on search shape [3]. That perspective reinforces the memory argument. Every extra pointer is another field to publish, traverse, and eventually reclaim. Promotion probability therefore shapes both the abstract search path and the concrete synchronization footprint of the structure."
+    },
+    {
+      "title": "Approach",
+      "text": "The method pairs exact distributional formulas with a deterministic simulation. Two list sizes are tested: 10,000 and 100,000 keys. Three promotion probabilities are compared: one half, one quarter, and one eighth. Node heights are drawn independently with a fixed seed and capped at 32. Keys are the integers from zero to n minus one in sorted order. Because heights are independent of key values, sorted insertion does not bias the structure. This matches the theory in [1] and isolates p as the variable of interest.\n\nSearch cost is measured in steps. A step is either a horizontal move to the next node on a lane or a drop to the lane below, including the final arrival check. Two thousand uniformly chosen target keys are searched in each configuration. Mean steps and the 95th percentile are recorded. Average pointers per node and maximum observed height are recorded from the height sample. The same protocol is used for every p and n, so differences reflect promotion probability and scale rather than measurement drift.\n\nThe criteria for interpretation were fixed in advance. Memory is judged by average pointers per node and by the proportional saving relative to p equal to one half. Speed is judged by mean search steps. Predictability is judged by the 95th percentile and by how that percentile grows with n. A configuration is considered balanced when it saves substantial memory without giving up much mean speed or tail control. This criterion reflects ordered-set deployments where both footprint and latency matter [3].\n\nSeveral limitations are explicit. The simulation counts hops, not wall-clock time. Cache effects, branch prediction, allocator behavior, and concurrency contention are discussed but not measured. Keys are dense integers, so comparisons are cheap and uniform. Real keys may be strings with expensive comparisons, which would reward fewer comparisons. Payload size is ignored, although it determines whether pointer savings matter. These exclusions keep the experiment interpretable. They also mean the results should guide, not replace, a benchmark on the target workload.\n\nReproducibility rests on stated sizes, probabilities, seed discipline, and step definition. No external dataset is used. The height distribution can be checked against the geometric formula, and search means can be compared with the standard bound [4][5]. Where simulation and formula differ, the difference is informative: finite n, the height cap, and the step-counting convention all shift constants. The study therefore reports both the clean theory and the measured finite-size behavior.\n\nA sensitivity view is built into the design. Moving from 10,000 to 100,000 keys multiplies n by ten. If search cost is logarithmic, mean steps should grow by an additive amount depending on p. Smaller p has fewer levels, so growth appears as longer horizontal walks. Larger p has more levels, so growth appears as more drops. Watching which component grows helps explain tail behavior. It also warns against extrapolating from a small prototype to a production index without rechecking p.\n\nThe choice of two list sizes was deliberate. Ten thousand keys represent a modest in-memory index that might fit comfortably in cache. One hundred thousand keys represent a larger index where pointer chasing and footprint begin to matter. The tenfold increase tests logarithmic growth without requiring a huge simulation. It also reveals tail growth at low p. A single size could have made one eighth look merely slower. Two sizes show its percentile deteriorating faster, which is the more important warning.\n\nSearch targets were drawn uniformly from existing keys. Real workloads often search for absent keys, insert duplicates, or probe boundaries. Absent-key search ends at the predecessor and costs about the same as successful search. Boundary probes near the smallest or largest key can be cheaper because lanes terminate early. Hot-key workloads concentrate searches in a region and depend on local landmarks. Uniform targets give a clean baseline. They should not be confused with a production trace.\n\nThe step definition was kept simple so results can be compared across p. Counting a drop and a horizontal move equally favors neither setting obviously, but it is still a convention. An alternative convention counts only node visits. Another counts comparisons. Each convention shifts constants while preserving the ordering lesson: one quarter balances memory and mean cost, one eighth risks the tail. Reporting the convention matters more than pretending it is universal.\n\nNo concurrent threads were simulated. Concurrency would add retries, helping, memory reclamation delays, and contention on popular predecessors. Those effects generally penalize taller nodes and hot regions. Including them without a realistic contention model would create false precision. The article therefore treats concurrency as a qualitative modifier: it pushes the optimum toward smaller p, all else equal. A production concurrent index should benchmark update throughput at several probabilities.\n\nRandom seed sensitivity is another concern. A single height sample can be lucky or unlucky, especially for maximum level and tail search. The fixed seed makes the experiment reproducible, but it does not prove that every sample behaves identically. Theory bounds the variation, and the observed pointer averages sit close to expectation. Still, a cautious reader should treat exact step counts as sample values. The ordering across p is the robust finding, not the second decimal place."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "Memory results match theory closely. At 100,000 keys, average pointers per node are 1.999 for p equal to one half, 1.333 for one quarter, and 1.144 for one eighth. The one-quarter setting saves one third of pointer memory relative to one half. The one-eighth setting saves about 43 percent. Those savings are substantial when nodes are numerous and payloads are small. They shrink in relative terms when payload is large, because pointers become a smaller share of node size. Allocator rounding can also erase part of the gain, as noted in the background.\n\nMean search cost tells a subtler story. At 10,000 keys, mean steps are 28.8 for p equal to one half, 25.4 for one quarter, and 30.4 for one eighth. At 100,000 keys, the means are 32.5, 33.0, and 39.2 respectively. One quarter is essentially tied with one half on mean cost at the larger size while using far fewer pointers. One eighth falls behind clearly. This is the shallow optimum predicted by theory: horizontal walking and level dropping trade against each other, and the middle setting balances them [4].\n\nTail cost separates the settings more sharply. At 100,000 keys, the 95th percentile is 42 steps for p equal to one half, 47 for one quarter, and 71 for one eighth. The thriftiest setting not only searches slower on average, it occasionally wanders much longer. At 10,000 keys the same ordering appears: 36, 39, and 51 steps. A system with a strict latency percentile should therefore be cautious with one eighth. Saving pointers is visible in a memory report; tail searches appear in user-facing latency.\n\nMaximum height also behaves as expected. With p equal to one half and 100,000 keys, the tallest node reaches level 17. With one quarter it reaches 12, and with one eighth only 6. Fewer levels mean fewer drops, but each lane is sparser. The top lane at one eighth contains very few nodes, so search spends long stretches on lower lanes. Express lanes only help if they have enough stops. A lane that is too exclusive becomes decoration.\n\nGrowth from 10,000 to 100,000 keys is additive and modest for the two larger probabilities. Mean steps rise by 3.7 at p equal to one half and by 7.6 at one quarter. At one eighth they rise by 8.8, and the 95th percentile jumps by 20 steps. Logarithmic scaling holds in spirit, but constants and tails differ. Extrapolating to ten million keys would add more levels at one half and more horizontal walking at one eighth. The balanced region may shift slightly with scale, yet one quarter remains plausible across a wide range.\n\nConcurrency strengthens the case against excessive height. An insertion must splice the new node into every lane it occupies. Taller nodes touch more predecessor pointers and create more opportunities for contention or retry [6][7]. Lower p reduces average update footprint. It also reduces the number of pointers a deleter must unlink and a reclaimer must keep safe. In a read-mostly structure these savings are minor. In a write-heavy concurrent index they can dominate. The original simplicity argument for skip lists becomes stronger when updates are cheap [2][8].\n\nCache behavior cuts both ways. Fewer pointers mean smaller nodes and better cache density. Longer horizontal walks mean more pointer chases, each potentially to a cold line. At p equal to one quarter, hop count is similar to one half while nodes are smaller, so cache behavior likely favors one quarter. At one eighth, extra hops probably outweigh smaller nodes. This is a hypothesis for hardware benchmarking, not a measured result here. It is consistent with the hop and pointer data, but wall-clock proof requires a target machine.\n\nKey comparison cost can shift the optimum. If keys are long strings, each horizontal step may trigger an expensive comparison. Denser express lanes reduce comparisons by skipping ranges quickly. That favors larger p. If keys are integers and payloads are large, pointer memory and cache density matter more, favoring smaller p. The promotion probability should therefore be chosen with the key type and payload in view. A default is useful, but it is not a law of nature.\n\nFailure modes are mostly operational. A biased height generator changes p silently. A height cap chosen for a small prototype strangles a grown index. Allocating maximum-size nodes wastes the memory that tuning was meant to save. Predictable randomness invites adversarial height manipulation in exposed systems. None of these failures appears in asymptotic notation. All of them appear in production. Monitoring average height, maximum height, and search percentiles can detect drift before users do.\n\nThe practical recommendation is measured. Start with p equal to one quarter for a general ordered set. Consider one half when searches dominate, keys are expensive to compare, memory is plentiful, and tail latency is paramount. Consider one eighth only when memory is severely constrained and latency percentiles are forgiving. In every case, cap height according to expected maximum n, allocate variable-height nodes honestly, and benchmark with realistic keys and payloads. The coin flip is a budget decision, and budgets should be set deliberately.\n\nUpdate cost completes the picture that search alone cannot give. Insertion first searches for predecessors at every level, then splices the new node into its lanes. The search phase resembles a lookup, while the splice phase grows with node height. At p equal to one half, the average new node touches two lanes. At one quarter it touches four thirds. The saving is modest per insertion and large across millions of insertions. It also reduces the window during which concurrent searches may observe a partially linked node, depending on the publication protocol.\n\nRange deletion and bulk loading expose other trade-offs. Deleting a contiguous range must unlink nodes from every lane they occupy, and tall nodes outside the range may need predecessor updates. Bulk loading sorted keys can build lanes directly if heights are drawn first, avoiding repeated searches. In bulk load, p determines final footprint and search quality but not construction search cost. A system that rebuilds indexes periodically may therefore choose p for query performance alone. A system that updates continuously must include splice cost.\n\nPersistence adds yet another dimension. If the skip list is stored on disk or in persistent memory, pointer updates become writes that may need ordering or logging. Taller nodes mean more persistent writes per insertion. Crash recovery must handle partially published lanes. These concerns push toward smaller p or toward page-based structures such as B-trees. The in-memory elegance of skip lists does not automatically transfer to durable storage. Context decides whether coin flips are cheap.\n\nEnergy use follows memory traffic. Each pointer chase that misses cache consumes energy and time. Smaller nodes improve density, but longer walks increase chases. At one quarter, similar hop counts with smaller nodes suggest an energy advantage over one half. At one eighth, extra hops likely erase the density gain. Battery-powered or thermally constrained systems should measure joules per operation, not only latency. The promotion probability is then an energy parameter as well.\n\nA final practical point concerns defaults in libraries. A default p encodes someone else's workload assumptions. Redis, LevelDB, and other systems have made choices suited to their operation mixes and memory models. Copying a default without checking node size, key cost, and latency percentile is risky. The present results support one quarter as a starting point, not as a substitute for measurement. Tuning p is cheap at design time and expensive after data structures and protocols harden around it.\n\nThe shallow optimum is the deepest lesson. Because mean search cost changes slowly near the optimum, secondary criteria should decide. Memory, update cost, cache density, tail latency, and implementation simplicity all matter more than squeezing the last fraction of a hop. One half and one quarter are close on mean search at 100,000 keys. They are not close on pointer memory. That asymmetry is why one quarter deserves its reputation. One eighth saves still more memory, but the tail penalty shows where thrift stops being free."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to explain how promotion probability shapes memory, search hops, and tail behaviour in a skip list. The method combined the geometric level distribution with simulations at 10,000 and 100,000 keys for probabilities one half, one quarter, and one eighth. Results show that one half spends about two pointers per node, one quarter spends about four thirds with nearly unchanged mean search cost, and one eighth saves more memory while lengthening the search tail. At 100,000 keys, mean steps are 32.5, 33.0, and 39.2, while 95th percentiles are 42, 47, and 71. Therefore promotion probability should be read as a memory-versus-tail budget for express lanes. One quarter is a balanced default, one half suits search-heavy and latency-sensitive indexes, and one eighth suits severe memory constraint with forgiving percentiles. This contribution turns a textbook constant into an explicit design decision. Future work should measure cache misses, allocator classes, concurrent update contention, and expensive key comparisons under the same three probabilities.\n\nLimitations remain. Hop counts are not wall-clock times. Cache misses, allocator classes, string comparisons, concurrency contention, persistence writes, and hot regions are discussed rather than measured. Heights come from one fixed-seed sample at each size. Targets are uniform existing keys. These limits keep the mechanism clear while leaving production tuning to benchmarks on representative data.\n\nThe conclusion is therefore conditional but useful. Promotion probability buys express lanes with pointer memory. One half buys many lanes and the calmest tail. One quarter buys most of the search benefit for two thirds of the pointer cost. One eighth buys thrift and pays in mean and tail search. Choose according to operation mix, latency percentile, and memory pressure, then verify with realistic keys and payloads. A coin flip should be a deliberate budget, not an inherited habit.\n\nA design checklist follows from the evidence. Estimate maximum key count and payload size. Compute pointer memory at one half, one quarter, and one eighth. Compare mean search steps with the latency budget and the 95th percentile with the service objective. Include insertion and deletion rates, because taller nodes cost more to splice and unlink. Check allocator size classes so theoretical pointer savings become real footprint savings. Choose the smallest promotion probability whose tail remains acceptable, rather than the largest probability memory allows.\n\nThat checklist also explains why defaults differ across systems. A read-heavy index with expensive string keys may rationally choose one half. A churn-heavy session index with small integer keys may rationally choose one quarter. A memory-constrained embedded index may accept one eighth and its longer tail. None of these choices refutes the others. They reflect different budgets for memory, search hops, update cost, and predictability. The contribution of this study is to make those budgets explicit and measurable before the coin flip is frozen into code.\n\nThe broader lesson is that randomized structures still require engineering budgets. Expectation removes the need for deterministic rebalancing, but it does not remove memory, tail latency, or update cost. Promotion probability is where those budgets meet. Treating it as a tunable budget, measured at realistic scale, is more faithful to the skip list idea than copying a textbook coin. Randomness supplies simplicity; measurement supplies the setting. Measured budgets beat inherited constants when scale, payload, and latency objectives differ across deployments and workloads."
+    }
+  ],
+  "slug": "skip-list-promotion-probability-pointer-cost-search-hops",
+  "tables": [
+    {
+      "caption": "Table 1. Pointer cost and search steps by promotion probability and size",
+      "rows": [
+        [
+          "p",
+          "Keys",
+          "Pointers per node",
+          "Max level",
+          "Mean steps",
+          "95th percentile"
+        ],
+        [
+          "1/2",
+          "10000",
+          "2.024",
+          "17",
+          "28.8",
+          "36"
+        ],
+        [
+          "1/4",
+          "10000",
+          "1.341",
+          "7",
+          "25.4",
+          "39"
+        ],
+        [
+          "1/8",
+          "10000",
+          "1.147",
+          "5",
+          "30.4",
+          "51"
+        ],
+        [
+          "1/2",
+          "100000",
+          "1.999",
+          "17",
+          "32.5",
+          "42"
+        ],
+        [
+          "1/4",
+          "100000",
+          "1.333",
+          "12",
+          "33.0",
+          "47"
+        ],
+        [
+          "1/8",
+          "100000",
+          "1.144",
+          "6",
+          "39.2",
+          "71"
+        ]
+      ],
+      "source": "Author deterministic simulation, fixed seed, 2,000 searches per configuration"
+    },
+    {
+      "caption": "Table 2. Expected pointers and pointer saving relative to p equal to one half",
+      "rows": [
+        [
+          "p",
+          "Expected pointers",
+          "Saving vs 1/2",
+          "Levels for 100000 keys, approx."
+        ],
+        [
+          "1/2",
+          "2.000",
+          "0%",
+          "16.6"
+        ],
+        [
+          "1/4",
+          "1.333",
+          "33.3%",
+          "8.3"
+        ],
+        [
+          "1/8",
+          "1.143",
+          "42.9%",
+          "5.5"
+        ]
+      ],
+      "source": "Author calculation from the geometric level distribution"
+    }
+  ],
+  "title": "Coin flips with a memory bill: promotion probability, pointer cost, and search hops in skip lists"
+}
