@@ -1,0 +1,233 @@
+{
+  "abstract": "Objective: this article examines group commit in write-ahead logging as a controlled exchange between flush batching, commit latency, and sustainable throughput. Method: the analysis builds a small queueing model from flush service time, commit arrival rate, deliberate waiting, and closed-loop client concurrency, then evaluates the model across storage speeds that differ by a factor of twenty-five. Result: the evidence shows that batching is nearly free once arrivals during one flush already form the next group, whereas a timer mainly helps when flush service is the scarce resource and spare latency exists. A square-root waiting rule balances waiting against flush work, but its prescription shrinks below one flush time at high load. Conclusion: therefore, group commit tuning should start from measured flush time and offered concurrency, not from a universal delay. The contribution is a compact decision procedure for choosing immediate flushing, bounded waiting, or admission control while preserving durability. This new framework is novel in separating natural batching from purchased waiting with explicit load thresholds for operators.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Database systems",
+    "Transaction recovery"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the analysis, performed the calculations, and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All model parameters, worked examples, and outcome tables are reported in the manuscript; no external dataset was used.",
+    "ethics": "No human participants or animals were involved; the study is an analytical comparison informed by published literature.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "g \\approx \\max(1, \\lambda F)",
+    "\\mathrm{throughput} \\leq g / F",
+    "W^{\\star} = \\sqrt{2F / \\lambda}",
+    "\\mathrm{throughput}_{closed} = N / (Z + L)"
+  ],
+  "keywords": [
+    "group commit",
+    "write-ahead logging",
+    "flush batching",
+    "commit latency",
+    "throughput",
+    "durability"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T19:21:40Z",
+  "references": [
+    {
+      "authors": "Haerder, Theo; Reuter, Andreas",
+      "database": "acm",
+      "doi": "10.1145/289.291",
+      "source": "ACM Computing Surveys",
+      "title": "Principles of transaction-oriented database recovery",
+      "year": 1983
+    },
+    {
+      "authors": "Mohan, C.; Haderle, Don; Lindsay, Bruce; Pirahesh, Hamid; Schwarz, Peter",
+      "database": "acm",
+      "doi": "10.1145/128765.128770",
+      "source": "ACM Transactions on Database Systems",
+      "title": "ARIES: a transaction recovery method supporting fine-granularity locking and partial rollbacks using write-ahead logging",
+      "year": 1992
+    },
+    {
+      "authors": "Mohan, C.; Levine, Frank",
+      "database": "acm",
+      "doi": "10.1145/130283.130338",
+      "source": "Proceedings of the 1992 ACM SIGMOD International Conference on Management of Data",
+      "title": "ARIES/IM: an efficient and high concurrency index management method using write-ahead logging",
+      "year": 1992
+    },
+    {
+      "authors": "Arulraj, Joy; Pavlo, Andrew; Dulloor, Subramanya R.",
+      "database": "acm",
+      "doi": "10.1145/2723372.2749441",
+      "source": "Proceedings of the 2015 ACM SIGMOD International Conference on Management of Data",
+      "title": "Let's talk about storage and recovery methods for non-volatile memory database systems",
+      "year": 2015
+    },
+    {
+      "authors": "Arulraj, Joy; Perron, Matthew; Pavlo, Andrew",
+      "source": "Proceedings of the VLDB Endowment",
+      "title": "Write-behind logging",
+      "url": "http://www.vldb.org/pvldb/vol10/p337-arulraj.pdf",
+      "year": 2016
+    },
+    {
+      "authors": "PostgreSQL Global Development Group",
+      "source": "PostgreSQL Documentation",
+      "title": "Write Ahead Log: commit_delay and commit_siblings",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-wal.html",
+      "year": 2025
+    },
+    {
+      "authors": "Oracle Corporation",
+      "source": "MySQL 8.4 Reference Manual",
+      "title": "InnoDB startup options and system variables",
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html",
+      "year": 2025
+    },
+    {
+      "authors": "Prasaad, Anurag; Chandramouli, Badrish; Kossmann, Donald",
+      "database": "acm",
+      "doi": "10.1145/3299869.3300090",
+      "source": "Proceedings of the 2019 International Conference on Management of Data",
+      "title": "Concurrent prefix recovery: performing CPR on a database",
+      "year": 2019
+    },
+    {
+      "authors": "Balmau, Oana; Didona, Diego; Guerraoui, Rachid; Zwaenepoel, Willy; Yuan, Huijun; Arora, Aashray; Gupta, Karan",
+      "database": "usenix",
+      "source": "2019 USENIX Annual Technical Conference",
+      "title": "SILK: preventing latency spikes in log-structured merge key-value stores",
+      "url": "https://www.usenix.org/conference/atc19/presentation/balmau",
+      "year": 2019
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A database can acknowledge a transaction only after the record that proves its commit survives a crash. That simple durability rule creates a surprisingly sharp performance problem. The log append itself is usually cheap, because records are written sequentially into a buffer. The expensive step is forcing those bytes through the operating system and storage device so that a later power failure cannot erase them. If every transaction pays for its own synchronous flush, throughput is capped near the reciprocal of flush latency, however many processors the server owns. A one millisecond flush then permits roughly one thousand durable commits per second through a single log stream. Faster processors merely queue behind the same device barrier.\n\nWrite-ahead logging separates the order of recovery information from the order in which data pages reach storage. Classical recovery theory explains why log records must precede the page images they describe [1]. ARIES turned that principle into a practical recovery method with log sequence numbers, physiological records, and restart analysis [2]. The same log stream also defines the commit point. A transaction may modify pages in memory and may even see those pages stolen to disk before commit, provided recovery can undo it. What it cannot do is report success before its commit record is durable. Group commit exploits exactly that gap between appending a record and proving that the record survives.\n\nThe central question is not whether batching works. It plainly does, because one flush can cover every record appended before the flush began. The harder question is when a system should wait deliberately for partners, when it should flush immediately, and when waiting merely converts a storage bottleneck into a latency problem. Those choices depend on arrival rate, flush service time, client concurrency, and the shape of the workload. A delay that rescues a saturated disk can punish a lightly loaded service. Conversely, immediate flushing can waste device capacity when thousands of small transactions arrive during every synchronization.\n\nThis article treats group commit as a queueing and control problem rather than as a folklore setting. The objective is to derive usable thresholds from first principles and to test those thresholds against contrasting storage regimes. Three policies are compared throughout. Immediate flushing starts synchronization as soon as a leader finds pending records. Greedy pipelining flushes again without artificial delay whenever the previous flush finishes and new records are waiting. Timed batching holds a group for a bounded interval so that additional committers can join it. A fourth lever, admission control, limits concurrency when neither waiting nor flushing can protect tail latency.\n\nThe contribution is deliberately narrow and operational. First, the article separates natural batching, created by arrivals during a flush, from purchased batching, created by an intentional timer. Second, it derives a square-root rule for the timer and identifies the load at which that rule stops recommending a wait longer than the flush itself. Third, it connects open-loop arrival models with closed-loop clients, whose next request depends on the latency of the previous one. That distinction matters because many benchmarks and applications do not offer an independent stream of commits. They offer a fixed pool of workers, each blocked until durability is acknowledged.\n\nSeveral neighbouring designs clarify the boundaries of the problem. Index recovery methods show how log records support fine-grained structures without forcing whole pages at commit [3]. Non-volatile memory research asks whether the log can record less, or even trail the data, when persistence becomes byte-addressable [4][5]. Those approaches change the amount or order of durable work. Group commit instead accepts the write-ahead rule and changes only the scheduling of synchronization. It is therefore available to ordinary engines on ordinary storage, which explains its persistence in production systems.\n\nThe argument proceeds from mechanism to arithmetic and then to policy. The theoretical background defines durability, flush coverage, leaders, followers, and the difference between throughput and response time. The approach section states the model, its variables, its selection criteria, and the numerical cases used for comparison. The development section reports the resulting thresholds, examines timer behaviour, and discusses failure modes such as thundering herds, oversized batches, and misleading benchmarks. The conclusion restates the decision rule in terms a system operator can measure. Throughout, durability is treated as a constraint, never as a variable to be traded silently for speed.\n\nA useful way to see the stakes is to compare two failures of tuning. In the first, an operator adds a generous commit delay because a benchmark showed higher throughput on a saturated test rig. Production traffic is lighter, clients are fewer, and every transaction now waits for partners that rarely arrive. Latency rises, connection pools empty more slowly, and throughput falls despite the larger theoretical batch. In the second failure, an operator disables waiting entirely on a system whose storage flush is slow and whose clients are plentiful. Each flush still forms a natural group, so the system survives, but scheduler wakeups and device queue behaviour remain unexamined. Both failures come from copying a setting without measuring the regime that made it sensible.\n\nThe article therefore treats configuration as a hypothesis about load. A delay asserts that partners will arrive soon enough to repay waiting. Immediate flushing asserts that device capacity is sufficient or that latency matters more than flush efficiency. Greedy pipelining asserts that concurrency already supplies partners during service. Admission control asserts that offered load exceeds durable capacity and must be shaped before queues destroy tail latency. Each assertion can be tested with four measurements: flush-time distribution, commit arrival rate, active client count, and latency at the percentile promised to users. Without those measurements, group commit tuning is superstition dressed as engineering."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Recovery theory begins with a distinction between the database as materialized on storage and the database as reconstructed after failure. Haerder and Reuter organized recovery schemes around propagation, checkpoints, and the information needed to undo or redo work [1]. In a steal and no-force design, uncommitted pages may reach disk while committed pages may remain only in memory. That combination is efficient because buffer management stays flexible and commit does not force data pages. It is safe only because the log contains enough information to remove loser transactions and repeat winner updates. The log is thus both a recovery script and the authority for commit durability.\n\nARIES gives that authority a precise address. Each log record receives a log sequence number, and each page records the sequence number of its latest applied update [2]. During restart, analysis identifies dirty pages and active transactions, redo repeats history, and undo rolls back transactions that never committed. A commit record has special status because its presence in durable log storage decides whether the transaction belongs to the winners. If the record was appended only to volatile memory, the client must not yet have been told that the transaction succeeded. Group commit never relaxes that condition. It merely allows several commit records to cross the durability boundary together.\n\nFlush coverage is the key mechanism. Suppose a leader snapshots the current end of the log and asks the device to synchronize all bytes up to that point. Every transaction whose commit record lies at or before the snapshot becomes durable when the operation completes. Transactions that append during the flush are not covered, even if their records entered the operating system buffer before completion. They must wait for a later synchronization whose snapshot includes them. This coverage rule explains both the benefit and the latency pattern. Followers arriving just after a snapshot wait for the remainder of the current flush and then for their own flush. Their response time can approach two flush durations, although the average residual wait is smaller.\n\nA leader-follower protocol implements the idea without a dedicated thread in every design. The first committer to find no active flush becomes leader, captures the log tail, and performs synchronization. Later committers register their sequence numbers and sleep. When the leader finishes, it advances the durable watermark and wakes every waiter at or below that mark. If more records accumulated meanwhile, one of the awakened or newly arriving committers leads the next round. Correct implementations must handle leader failure, spurious wakeups, and records appended while the watermark is being published. They must also prevent a follower from returning early merely because its bytes were copied to the kernel.\n\nProduction engines expose variations of the same mechanism. PostgreSQL documents commit delay and commit siblings as controls that can improve group commit throughput while adding latency [6]. The sibling condition is important because waiting is pointless when too few transactions are active to supply partners. MySQL exposes related durability and binary log synchronization controls, although its architecture separates storage-engine redo from binary logging [7]. These knobs confirm that batching is not automatic in every regime. Natural groups form under concurrency, but an engine may still purchase a larger group with a short, conditional delay.\n\nThe storage device determines what a flush costs. On a rotating disk, synchronization may require cache flushing and rotational delay. On solid-state storage, the fixed cost is lower but still includes command processing, flash translation, capacitor-backed cache policy, and file-system metadata work. Non-volatile memory research shows how the balance changes when persistence latency approaches memory latency [4]. Write-behind logging goes further by tracking changed tuples and flushing data before recording them in a smaller log [5]. Those designs reduce the fixed barrier that group commit amortizes. Until such hardware and protocols are universal, however, the fixed cost remains large enough to schedule carefully.\n\nThroughput and latency respond differently to batch size. If a flush takes F seconds and covers g transactions, the log stream can sustain at most g divided by F commits per second, ignoring append and wakeup costs. Increasing g raises that ceiling almost linearly. Latency, by contrast, includes waiting for a group to form, waiting for any earlier flush, and waiting for the covering flush. A policy can therefore raise maximum throughput while making the median transaction slower. At low load this is a poor exchange, because the device already has idle capacity. At high load the exchange can improve both measures relative to a saturated queue, since larger batches drain backlog faster than solo flushes.\n\nQueueing theory supplies the vocabulary for that reversal. Utilization is the fraction of time the flush mechanism is busy. As utilization approaches one, small bursts create long queues and tail latency grows nonlinearly. Batching reduces service demand per transaction, so it pulls utilization away from saturation. The cost is an added holding delay before service begins. Optimal control balances those two delays rather than minimizing either one alone. This is analogous to bulk service queues, where a server processes several customers together and the release rule determines both efficiency and waiting.\n\nRecent recovery research also warns against treating the log as an isolated stream. Concurrent prefix recovery coordinates checkpointing and log truncation so that recovery work does not stall foreground transactions [8]. Silk addresses latency spikes in log-structured merge stores by coordinating background compaction with foreground requests [9]. The common lesson is that durable writes compete with other storage work. A group commit timer tuned on an idle device may fail when checkpoints, compaction, replication, or page writeback share the same queue. Flush time should therefore be measured as a distribution under load, not as a single idle benchmark number.\n\nFinally, durability levels must not be confused with batching. Asynchronous commit acknowledges before the covering flush and accepts possible loss of recent transactions. Synchronous replication waits for another node and changes the failure model. Group commit preserves the same local durability promise while sharing its cost. That distinction is ethically and operationally important. A benchmark that disables synchronization is not evidence that a timer is unnecessary. It has simply removed the constraint that made the problem interesting. The model below keeps the constraint fixed and varies only scheduling, concurrency, and device speed.\n\nThe durable watermark deserves separate attention because it converts device completion into client-visible truth. Records below the watermark may be acknowledged. Records above it may not, even if their bytes reached the operating system or the device cache. Implementations usually maintain the watermark as a log sequence number and a queue of waiters ordered by that number. Advancing the watermark releases a prefix of the queue. That prefix property is important: group commit does not reorder commit acknowledgement across the log, although transactions may execute and append in many orders. Recovery still sees a single durable prefix, which simplifies reasoning about which transactions survived.\n\nFile-system semantics add another layer. Writing log bytes and synchronizing the file are distinct operations, and synchronization may also need to persist file size or directory entries when segments are created. Preallocating log segments reduces metadata work during steady operation. Direct input and output can bypass page-cache copies but does not remove device flush cost. A storage device with power-loss-protected cache may acknowledge synchronization quickly because cached writes are already safe. A device without that protection must destage data before acknowledgement. The same software policy therefore faces different F values on different hardware, reinforcing the need to measure rather than assume."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach uses a deliberately small analytical model so that every number can be checked by hand. Let F denote the service time of one log flush, measured in seconds. Let lambda denote the offered commit arrival rate in transactions per second. Let W denote an intentional waiting interval before a leader starts flushing. Let g denote the mean number of transactions covered by one flush. The first selection criterion is feasibility: a policy must sustain lambda without an ever-growing queue. The second criterion is latency: among feasible policies, lower mean and tail response time are preferred. The third criterion is robustness: the policy should not collapse when arrival rate or flush time shifts by a moderate factor.\n\nThe protocol under study has five steps. First, each committer appends its record and publishes its log sequence number. Second, committers check whether a flush is already active. Third, if none is active, a leader either flushes immediately or waits for the configured interval, subject to a sibling or queue-size condition. Fourth, the leader snapshots the log tail and synchronizes through that point. Fifth, the durable watermark advances and all covered committers are released, after which the next group is considered. This procedure mirrors the mechanism described in recovery literature [2] and the conditional delay exposed by production documentation [6].\n\nNatural batching is estimated from arrivals during service. When the flush mechanism is continuously busy, about lambda times F new committers arrive during one flush. Those committers form the next group, so the steady batch size is approximately lambda F, provided that value exceeds one. Flush frequency is then lambda divided by g, which simplifies to one divided by F. In words, the device flushes back to back, but each flush carries more transactions as load rises. Mean latency in this regime is approximated by the residual wait for the current flush plus the covering flush. With uniform arrival phase, that sum is about one and a half times F. The approximation ignores wakeup storms and append contention, which are treated later as corrections.\n\nAt low load, the same formula must be capped. If lambda F is below one, most flushes cover a single transaction and the device is often idle. Batch size is near one, flush frequency is near lambda, and latency is near F plus small queueing delay. The threshold lambda equals one divided by F is therefore the natural transition. Below it, solo flushing is feasible and waiting buys little. Above it, solo flushing cannot keep up, while greedy pipelining creates groups automatically. This threshold is the first decision point in the analysis.\n\nTimed batching is modelled as a holding cost plus an amortized flush cost. A transaction arriving uniformly during a waiting window waits about W divided by two before service. The group gathered during the window contains about lambda W transactions, so flush service attributable to each transaction is F divided by lambda W. Minimizing the sum of those two terms gives a square-root rule. The derivative sets W squared equal to two F divided by lambda. This is the same economic shape as lot-sizing problems, where setup cost favours large batches and holding cost favours small ones. The model is intentionally simple, but it exposes the scaling law: optimal waiting falls with the square root of arrival rate and rises only with the square root of flush time.\n\nThree flush regimes are compared. A fast device flushes in 0.2 milliseconds, a middle device in 1 millisecond, and a slow device in 5 milliseconds. Arrival rates span 100, 1,000, 10,000, and 50,000 commits per second. These values are not presented as measurements of a named product. They are a parameter sweep designed to reveal thresholds across plausible storage classes. For each case the analysis computes solo capacity, natural batch size, flush frequency, and approximate latency. A separate sweep evaluates the square-root timer at a one millisecond flush. A closed-loop sweep then fixes client count and think time to show why offered load cannot always be treated as independent.\n\nClosed-loop behaviour uses Little's law. If N clients each spend Z seconds thinking or executing between commits and L seconds waiting for durability, throughput is N divided by Z plus L. The sample uses five milliseconds of non-commit time and one and a half milliseconds of commit latency. Client counts of 1, 4, 16, and 64 then produce a bounded throughput curve. This calculation matters because a timer that increases L also reduces the arrival rate that was supposed to justify the timer. Open-loop formulas can therefore overstate the benefit of waiting in connection-pool workloads. The analysis compares both views before recommending a policy.\n\nSeveral exclusions keep the model honest. Log record size is held constant, so bandwidth does not dominate fixed flush cost. Replication is excluded because remote acknowledgement adds network and follower terms. Checkpoint and compaction interference enter only through a larger effective F. Crash recovery time is not optimized, although larger batches do not change the logical contents of the log. Security and isolation are unchanged because batching does not merge transaction identities. Each transaction still commits or aborts according to its own record, a point consistent with classical recovery semantics [1][8].\n\nThe comparison also records qualitative risks. A timer can synchronize clients into cohorts that arrive together and overload later stages. Very large groups can create wakeup bursts and scheduler contention. A leader that waits while holding a latch can block appenders and destroy the concurrency it hoped to gather. Implementations should therefore wait without holding the append lock, cap batch size and waiting time, and release followers in a way that avoids a single contended counter. These implementation criteria accompany the numerical criteria, because an arithmetically sound policy can still fail through synchronization overhead.\n\nSensitivity analysis is part of the method because point estimates can mislead. If flush time doubles during checkpointing, solo capacity halves and the natural-batching threshold moves to a lower arrival rate. A timer chosen for idle storage may then be too short to gather partners or too long for the latency budget, depending on load. The analysis therefore recommends evaluating policies at median flush time and at a high percentile. A robust policy should remain feasible when F rises temporarily, even if latency degrades. It should also recover without oscillation when F falls again. Hysteresis in adaptive controllers serves the same purpose as hysteresis in data-structure thresholds.\n\nMeasurement protocol matters as much as the equations. Commit latency should be timed from the point where the transaction is ready to commit, not from transaction start, because execution time would hide the durability component. Flush time should be timed around the synchronization call and reported with batch size. Arrival rate should count transactions that reach commit, not statements executed. Client concurrency should count workers that can actually be blocked in commit, not idle connections. Those definitions align the measured variables with the model variables. Misaligned measurement is a common reason a sound model appears to fail in practice."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first result is a clean threshold. With a one millisecond flush, solo commit capacity is 1,000 transactions per second. At 100 arrivals per second, utilization is only ten percent and a timer would add delay to save flushes that are already cheap in aggregate. At 1,000 arrivals per second, the system sits at the edge of saturation. At 10,000 arrivals per second, greedy pipelining forms groups of about ten and still flushes only 1,000 times per second. At 50,000 arrivals per second, groups reach about fifty while flush frequency remains near 1,000 per second. The device has not become faster. The fixed barrier is simply being shared by more beneficiaries.\n\nStorage speed moves the threshold rather than removing it. A 0.2 millisecond flush supports 5,000 solo commits per second, so natural batching begins only above that rate. At 10,000 arrivals per second the mean group is about two, and at 50,000 it is about ten. A five millisecond flush supports only 200 solo commits per second. Even 1,000 arrivals per second then create groups of five, and 10,000 arrivals create groups of fifty. The evidence shows why a single recommended delay cannot fit all systems. The same arrival rate is light load for one device and heavy overload for another. Flush time must be measured before tuning begins.\n\nLatency in the greedy regime is bounded by a small multiple of flush time in the model. A committer arriving during an active flush waits on average half a flush for that operation to finish, then one full flush for coverage. The resulting mean is about 0.3 milliseconds for the fast device, 1.5 milliseconds for the middle device, and 7.5 milliseconds for the slow device. Those numbers exclude execution time and queueing from bursts. They nevertheless refute the intuition that batching necessarily makes each transaction wait for the whole batch to accumulate from an empty queue. In steady overload, the previous flush is the waiting room. Partners gather while useful synchronization work is already in progress.\n\nThe timer calculation tells a different story at moderate load. For a one millisecond flush and 100 arrivals per second, the square-root rule recommends waiting 4.47 milliseconds. That wait gathers only 0.45 additional transactions on average, so most groups remain tiny while latency rises several-fold. The arithmetic optimum balances an abstract per-transaction cost, but it violates a practical latency budget. At 1,000 arrivals per second, recommended waiting falls to 1.41 milliseconds and gathers about 1.41 transactions. At 10,000 arrivals per second, waiting falls to 0.45 milliseconds and gathers about 4.47 transactions. The rule becomes more plausible as load rises, precisely when natural batching is already available.\n\nThat last observation yields the second result. The recommended wait is shorter than one flush when lambda exceeds two divided by F. For a one millisecond flush, the crossover is 2,000 arrivals per second. Beyond that point, waiting for partners is less important than pipelining flushes efficiently, because arrivals during service already exceed the timer's target group. A small delay may still smooth scheduler behaviour or align with device queues. It should not be justified as necessary for batch formation. The burden of proof shifts to measurement: the timer must show a throughput or tail-latency gain that greedy release does not already provide.\n\nClosed-loop clients strengthen the caution. With five milliseconds of work between commits and 1.5 milliseconds of commit latency, one client sustains about 154 commits per second. Four clients sustain about 615, sixteen about 2,462, and sixty-four about 9,846. If a timer adds one millisecond to latency, the denominator grows from 6.5 to 7.5 milliseconds and throughput falls by about thirteen percent unless batching removes a larger queueing delay. In an open-loop test, arrivals keep coming and the timer looks better. In a connection pool, delayed clients cannot supply the partners the timer is waiting for. Benchmark design therefore changes the apparent optimum.\n\nSibling conditions are a practical guard against that trap. PostgreSQL applies commit delay only when enough other transactions are active [6]. The condition does not guarantee that siblings will commit during the delay, but it avoids the worst case of waiting alone. A stronger implementation can wait only when the pending queue is non-empty, when recent arrival rate predicts partners, or when flush utilization is high. Adaptive policies can estimate lambda and F continuously and set W from the square-root rule with strict caps. They should also disable waiting when latency objectives are being missed. Adaptivity is valuable because storage latency changes with checkpointing, compaction, thermal state, and neighbouring tenants [8][9].\n\nBatch size caps deserve equal attention. Unlimited groups maximize amortization but create three costs. First, the leader may spend significant time waking thousands of followers. Second, released clients can stampede the next stage of processing and create a periodic overload. Third, a very large flush may transfer enough bytes that bandwidth, not fixed cost, dominates service time. The model can be extended by writing flush time as a fixed term plus a per-record term. Once the per-record term matters, larger batches no longer reduce service demand per transaction. They only delay release. A cap based on bytes, count, and maximum wait keeps the policy in the region where amortization still pays.\n\nFailure behaviour also changes with group size. A crash before the covering flush loses the acknowledgement for every member of the group, but no member was told that it committed. That is correct, although clients may retry together and create a recovery thundering herd. Idempotency keys and retry jitter belong in the application protocol. A leader crash during flush is more delicate. Followers must learn whether the watermark advanced or elect a new leader to repeat synchronization. Repeating a flush is safe because durability is monotone. Returning success without proof is not. The watermark, not the leader's intention, is the source of truth.\n\nAlternative logging designs change the constants rather than abolishing scheduling. Write-behind logging reduces log volume when non-volatile memory makes data flushing cheap [5]. Storage and recovery methods for non-volatile memory similarly attack the gap between memory and persistence [4]. If flush time falls from one millisecond to ten microseconds, solo capacity rises to 100,000 commits per second and group commit matters only at extreme rates. Yet the threshold logic survives. Whatever the barrier cost, arrivals during the barrier form natural groups, and deliberate waiting needs a load-based justification. Faster hardware moves the operating point; it does not repeal queueing.\n\nThe discussion therefore supports a layered policy. Flush immediately when utilization is low or latency budget is tight. Use greedy pipelining as the default under concurrency, because it harvests natural groups without purchased delay. Add a bounded, conditional timer only when measurements show flush saturation, spare latency, and enough active siblings. Cap group size and waiting time, monitor flush-time distribution, and use admission control when offered load exceeds even batched capacity. This ordering respects durability, protects tail latency, and reserves tuning for the regime where arithmetic says it can help.\n\nTail latency requires a separate check because mean batching arithmetic can hide percentile damage. A transaction arriving just after a flush snapshot waits for almost two flush durations. A transaction arriving just before the snapshot waits for about one. The distribution therefore has a sawtooth shape even before device variability is added. Timers widen the distribution by adding a holding interval whose benefit accrues to throughput rather than to the waiting transaction. If the service promise is written at the ninety-ninth percentile, policy evaluation must use that percentile. A configuration that improves mean throughput while pushing the tail beyond the promise is not an optimization for the user who pays the tail cost.\n\nReplication and distributed commit extend the same logic with additional barriers. A synchronous replica must receive and perhaps flush the log before acknowledgement, so the effective barrier includes network delay and follower storage. Batching can amortize network messages as well as local flushes. It can also delay the moment at which a leader learns that a follower is slow. The local model remains useful if F is reinterpreted as the full acknowledgement barrier, but failure modes multiply. Leader election, follower lag, and quorum size then interact with batch size. Operators should not transfer a local timer to a replicated system without remeasuring the barrier that clients actually wait for.\n\nOne further distinction prevents a common misreading of batch size. A large group is not automatically a sign of health. It may indicate that clients waited through a long flush, that a checkpoint stalled the device, or that admission control failed and a backlog accumulated. A small group is not automatically wasteful. It may indicate low load, fast storage, or a latency-sensitive workload that should not wait. Batch size must be read together with flush time, queue length, and latency percentile. The same number can describe efficient amortization in one regime and distress in another. Operators should therefore dashboard the variables jointly rather than celebrating group size in isolation.\n\nThe model also clarifies why adding clients can improve throughput without improving latency. More clients supply more partners during each flush, raising group size and durable throughput. Each client still waits about one to two flush durations for acknowledgement. System throughput rises because the barrier is shared, not because the barrier became shorter. That distinction matters for capacity planning. If the business requirement is lower commit latency, the answer is faster storage, a different durability protocol, or less work before commit. If the requirement is more durable transactions per second at similar latency, concurrency and batching are the correct levers."
+    },
+    {
+      "title": "Conclusion",
+      "text": "Group commit in write-ahead logging is best understood as flush batching under a durability constraint. The objective of this article was to separate natural batching from purchased waiting and to connect both with commit latency and sustainable throughput. The method combined a queueing model, a square-root timer rule, storage-speed sweeps, and a closed-loop client calculation. The result is a threshold account rather than a universal delay recommendation. Once arrivals during one flush form the next group, greedy pipelining already amortizes the barrier. A timer mainly helps when flush service is scarce, partners are present, and the latency budget can pay for a larger group.\n\nThe numerical evidence makes the threshold concrete. A one millisecond flush supports about 1,000 solo commits per second, groups of ten at 10,000 arrivals per second, and mean commit latency near 1.5 milliseconds in the pipelined regime. A five millisecond flush reaches batching far earlier, while a 0.2 millisecond flush postpones it. The square-root waiting rule falls from 4.47 milliseconds at low load to 0.45 milliseconds at high load. That decline shows why waiting should shrink as concurrency rises. Closed-loop arithmetic adds the final caution: delaying clients reduces the very arrival stream that batching hopes to gather.\n\nTherefore, tuning should begin with measured flush time, offered concurrency, and latency objectives. Immediate flushing fits light load. Greedy group commit fits concurrent load. Bounded conditional waiting fits saturated flush service with spare latency. Admission control fits overload that batching cannot cure. This conclusion contributes a compact decision procedure while preserving the write-ahead rule that makes recovery possible. Durability remains the constraint, batching shares its cost, and waiting is purchased only when the evidence shows that the purchase pays.\n\nThe practical sequence is short enough to apply during an incident or a design review. Measure flush time under load, including a high percentile rather than only a median. Count commits reaching durability per second and clients capable of waiting concurrently. Compare arrival rate with the reciprocal of flush time to locate the natural-batching threshold. If load is below that threshold, remove deliberate waiting and investigate execution or device latency directly. If load is above it, confirm that greedy pipelining forms groups and that wakeup cost is not consuming the gain. Add a bounded conditional timer only when flush saturation persists, siblings are present, and latency headroom is documented. Cap batch size, waiting time, and queue length so that overload becomes admission control rather than unbounded delay.\n\nThat sequence also clarifies what evidence would change the recommendation. A faster device moves the threshold upward and may make waiting unnecessary. More clients move the operating point toward natural batching. A stricter latency promise shrinks the timer budget even when throughput would benefit. A checkpoint or compaction change that raises flush time can make a previously harmless delay harmful. Group commit is therefore not a setting to choose once. It is a control policy whose inputs drift with hardware, workload, and neighbouring storage work. The contribution of the threshold model is to make those drifts visible before they become outages.\n\nA final boundary concerns correctness testing. Group commit code should be tested with crash injection at every point in the leader protocol: before append, after append, during flush, after flush but before watermark publication, and after watermark publication but before follower wakeup. Each crash point has a different set of transactions that may be acknowledged. The invariant is constant. No client receives success unless its commit record is in the durable prefix. Tests that only kill the process during idle periods will miss the races that matter. Deterministic fault injection around the watermark is therefore part of implementing the policy, not an optional hardening step."
+    }
+  ],
+  "slug": "group-commit-write-ahead-log-flush-batching-latency-throughput",
+  "tables": [
+    {
+      "caption": "Table 1. Natural group size and flush frequency by flush time and arrival rate",
+      "rows": [
+        [
+          "Flush time (ms)",
+          "Arrival rate (/s)",
+          "Solo capacity (/s)",
+          "Mean group size",
+          "Flushes (/s)",
+          "Approx. latency (ms)"
+        ],
+        [
+          "0.2",
+          "1000",
+          "5000",
+          "1",
+          "1000",
+          "0.2"
+        ],
+        [
+          "0.2",
+          "10000",
+          "5000",
+          "2",
+          "5000",
+          "0.3"
+        ],
+        [
+          "1",
+          "100",
+          "1000",
+          "1",
+          "100",
+          "1.0"
+        ],
+        [
+          "1",
+          "10000",
+          "1000",
+          "10",
+          "1000",
+          "1.5"
+        ],
+        [
+          "1",
+          "50000",
+          "1000",
+          "50",
+          "1000",
+          "1.5"
+        ],
+        [
+          "5",
+          "1000",
+          "200",
+          "5",
+          "200",
+          "7.5"
+        ],
+        [
+          "5",
+          "10000",
+          "200",
+          "50",
+          "200",
+          "7.5"
+        ]
+      ],
+      "source": "Author queueing model reported in the Approach section"
+    },
+    {
+      "caption": "Table 2. Square-root waiting rule at a one millisecond flush",
+      "rows": [
+        [
+          "Arrival rate (/s)",
+          "Recommended wait (ms)",
+          "Transactions gathered",
+          "Interpretation"
+        ],
+        [
+          "100",
+          "4.47",
+          "0.45",
+          "Latency cost dominates"
+        ],
+        [
+          "1000",
+          "1.41",
+          "1.41",
+          "Conditional timer may help"
+        ],
+        [
+          "10000",
+          "0.45",
+          "4.47",
+          "Natural batching dominates"
+        ]
+      ],
+      "source": "Author calculation from W squared equals 2F divided by lambda"
+    }
+  ],
+  "title": "Group commit in write-ahead logging: flush batching, latency and throughput trade-offs"
+}
