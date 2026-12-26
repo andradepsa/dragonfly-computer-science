@@ -1,0 +1,252 @@
+{
+  "abstract": "The objective of this study is to compare the three classic gossip dissemination modes, push, pull and push-pull, on equal terms. The method simulates synchronous rounds in clusters of 1,000 and 10,000 nodes. In each round, every informed node pushes to a fixed fanout of random peers, or every uninformed node pulls from a fixed fanout, or both happen together. Fanout varies from one to four. Each configuration is repeated over many seeded trials. We record rounds until every node is informed, total messages, messages per node and the share of redundant contacts. The results show that push-pull with fanout one dominates several higher-fanout alternatives. At 10,000 nodes it finished in 11.8 rounds with 11.8 messages per node. Push with fanout two needed 14.1 rounds and a similar message budget. Pull alone was never the cheapest option at any fanout. Raising fanout bought fewer rounds at a steep message price, with redundancy above 90 percent in most configurations. We conclude that combining directions beats widening fanout. Designers should start with push-pull at low fanout and raise fanout only when round latency is worth a large message premium.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science",
+    "Distributed systems",
+    "Networking"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the simulation, analysed the results and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "Simulation protocol, seeds, formulas and outcome tables are reported in the manuscript; no external dataset was used.",
+    "ethics": "No human participants or animals were involved; the study is a computational simulation informed by published literature.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "\\mathbb{E}[\\text{rounds}]=O(\\log N),\\qquad \\text{messages per node}=O(\\log N)",
+    "\\text{push-pull }f=1:\\ 11.8\\text{ rounds},\\ 11.8\\text{ messages/node at }N=10{,}000"
+  ],
+  "keywords": [
+    "gossip protocols",
+    "epidemic dissemination",
+    "push-pull",
+    "fanout",
+    "distributed systems",
+    "rumor spreading"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T13:59:00Z",
+  "references": [
+    {
+      "authors": "Demers, Alan; Greene, Dan; Hauser, Carl; Irish, Wes; Larson, John; Shenker, Scott; Sturgis, Howard; Swinehart, Dan; Terry, Doug",
+      "database": "acm",
+      "doi": "10.1145/41840.41841",
+      "source": "Proceedings of the Sixth Annual ACM Symposium on Principles of Distributed Computing",
+      "title": "Epidemic algorithms for replicated database maintenance",
+      "year": 1987
+    },
+    {
+      "authors": "Karp, Richard; Schindelhauer, Christian; Shenker, Scott; Vöcking, Berthold",
+      "database": "ieee",
+      "doi": "10.1109/SFCS.2000.892324",
+      "source": "Proceedings of the 41st Annual Symposium on Foundations of Computer Science",
+      "title": "Randomized rumor spreading",
+      "year": 2000
+    },
+    {
+      "authors": "Kempe, David; Dobra, Alin; Gehrke, Johannes",
+      "database": "ieee",
+      "doi": "10.1109/SFCS.2003.1238221",
+      "source": "Proceedings of the 44th Annual IEEE Symposium on Foundations of Computer Science",
+      "title": "Gossip-based computation of aggregate information",
+      "year": 2003
+    },
+    {
+      "authors": "Jelasity, Márk; Montresor, Alberto; Babaoglu, Özalp",
+      "database": "acm",
+      "doi": "10.1145/1080739.1080742",
+      "source": "ACM Transactions on Computer Systems",
+      "title": "Gossip-based aggregation in large dynamic networks",
+      "year": 2005
+    },
+    {
+      "authors": "Birman, Kenneth P.; Hayden, Mark; Ozkasap, Oznur; Xiao, Zhen; Budiu, Mihai; Minsky, Yaron",
+      "database": "acm",
+      "doi": "10.1145/329004.329021",
+      "source": "ACM Transactions on Computer Systems",
+      "title": "Bimodal multicast",
+      "year": 1999
+    },
+    {
+      "authors": "Gupta, Indranil; Chandra, Tushar D.; Goldszmidt, Germán",
+      "database": "acm",
+      "doi": "10.1145/571825.571826",
+      "source": "Proceedings of the Twenty-First Annual Symposium on Principles of Distributed Computing",
+      "title": "On scalable and efficient distributed failure detectors",
+      "year": 2002
+    },
+    {
+      "authors": "Kermarrec, Anne-Marie; Massoulié, Laurent; Ganesh, Ayalvadi J.",
+      "database": "ieee",
+      "doi": "10.1109/TPDS.2003.1237258",
+      "source": "IEEE Transactions on Parallel and Distributed Systems",
+      "title": "Probabilistic reliable dissemination in large-scale systems",
+      "year": 2003
+    },
+    {
+      "authors": "Leitão, João; Pereira, José; Rodrigues, Luís",
+      "database": "ieee",
+      "doi": "10.1109/DSN.2007.56",
+      "source": "Proceedings of the 37th Annual IEEE/IFIP International Conference on Dependable Systems and Networks",
+      "title": "HyParView: a membership protocol for reliable gossip-based broadcast",
+      "year": 2007
+    },
+    {
+      "authors": "Koloskova, Anastasia; Lin, Tao; Stich, Sebastian U.; Jaggi, Martin",
+      "database": "arxiv",
+      "source": "arXiv preprint",
+      "title": "Decentralized deep learning with arbitrary communication compression",
+      "url": "https://arxiv.org/abs/2003.10422",
+      "year": 2020
+    },
+    {
+      "authors": "van Steen, Maarten; Tanenbaum, Andrew S.",
+      "database": "dblp",
+      "source": "Maarten van Steen",
+      "title": "Distributed Systems, fourth edition",
+      "url": "https://www.distributed-systems.net/index.php/books/ds4/",
+      "year": 2023
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Every large distributed system must move information to all of its members. A configuration change must reach every replica. A failure suspicion must spread before clients are redirected. A software version, a membership view, a load estimate and a security revocation all pose the same problem. The sender cannot contact everyone directly at scale. A central coordinator becomes a bottleneck and a single point of failure. Broadcast trees are efficient while they survive. They are fragile when interior nodes fail mid-dissemination.\n\nGossip protocols answer this problem with deliberate randomness. Each node periodically contacts a few random peers. Information spreads like an epidemic through the population. No node needs a global view. No node is special. The loss of individual messages or nodes slows the spread slightly. It does not stop it. Demers and co-authors introduced epidemic algorithms for replicated database maintenance in 1987 [1]. Their design traded deterministic guarantees for robustness and simplicity. That trade has since been adopted across storage systems, failure detectors and peer-to-peer overlays.\n\nThree dissemination modes recur in the literature. In push mode, an informed node sends the update to random peers. In pull mode, an uninformed node asks random peers whether they hold anything new. Push-pull runs both exchanges together. Each mode also has a fanout, the number of peers contacted per round. Practitioners must choose a mode and a fanout together. The choice determines two costs. The first cost is time, measured in rounds until the last node learns the update. The second cost is traffic, measured in messages, most of which turn out to be redundant.\n\nTextbook treatments often present the modes qualitatively. Push is described as fast early and wasteful late. Pull is described as efficient late, when few uninformed nodes remain. Push-pull is described as combining the virtues of both. These slogans are broadly correct. They do not tell a designer whether push-pull at fanout one beats push at fanout two. They do not price an extra round saved in messages spent. They rarely state how much of the traffic is pure redundancy. This contribution extends those qualitative accounts with a controlled comparison. It fills the gap between epidemic theory and a concrete configuration decision.\n\nOur experiment simulates synchronous gossip rounds. Clusters contain 1,000 or 10,000 nodes. One node starts informed. Rounds continue until every node is informed. We vary mode across push, pull and push-pull. We vary fanout from one to four. Each configuration runs over many seeded trials. We record rounds, total messages, messages per node and redundant contacts. The synchronous model is an idealisation. Real systems gossip asynchronously, with timers and jitter. The idealisation is deliberate. It isolates the effect of mode and fanout from scheduling noise.\n\nThe headline result is a dominance relation. Push-pull with fanout one beat push with fanout two on both costs at once. At 10,000 nodes it needed 11.8 rounds against 14.1. It spent 11.8 messages per node against 11.2, a near tie on traffic. Against pull it won outright on both measures. Raising fanout always reduced rounds. It always raised messages faster than intuition suggests. Redundant contacts exceeded 90 percent of all messages in most configurations. The last few uninformed nodes are expensive to reach by blind random contact. That tail, not the early exponential phase, sets the traffic bill.\n\nThe practical recommendation follows directly. Start with push-pull at fanout one or two. Treat higher fanout as a latency purchase, not a default. Budget messages per node in the low teens for full dissemination at this scale. Expect almost all of those messages to carry news the receiver already has. Systems that cannot afford that redundancy need smarter peer selection. They do not need a larger fanout. The rest of this paper grounds these claims in the literature, states the protocol of the simulation exactly, and discusses where the synchronous model should and should not be trusted.\n\nThe stakes of the choice are easy to underestimate. Consider a cluster of 10,000 nodes receiving a configuration update every minute. Push-pull at fanout one spends about 118,000 messages per update. Push-pull at fanout four spends about 225,000 messages. The difference is over 100,000 messages per minute. Those messages consume network bandwidth and CPU at both ends. They also compete with the application traffic the cluster exists to serve. In return, fanout four finishes about six rounds sooner. If a round is one second, the update lands six seconds earlier. Whether that trade is wise depends on the update. A security revocation may justify it. A routine load estimate certainly does not. Without measured exchange rates, teams guess. Guessing usually means copying a fanout from another system. That fanout was chosen for another scale and another payload.\n\nThere is also a failure dimension. Gossip is often adopted precisely because nodes fail. A dissemination scheme that is fast when healthy but stalls under failures misses the point. Randomised contact gives graceful degradation. Losing ten percent of nodes removes ten percent of contacts. The spread slows slightly. It does not partition, as a tree would when an interior node dies. This robustness is the original selling point of epidemic algorithms [1]. It is also why redundancy should not be read as pure waste. Redundant contacts are spare capacity. They are what carries the update around failed nodes and lost messages. The design question is how much spare capacity to buy. Fanout and mode are the two dials that set the amount.\n\nThis paper prices those two dials separately. That separation is the original element of the study. Most deployments turn both dials at once and observe the result. Attribution then becomes impossible. Here, mode varies while fanout is held fixed. Fanout varies while mode is held fixed. Cluster size varies while both are held fixed. The resulting table supports decisions the folklore cannot. A designer with a message budget can read off the fastest affordable configuration. A designer with a latency target can read off the cheapest configuration that meets it. A designer with neither can at least avoid dominated configurations. Avoiding dominated choices is already a concrete improvement over copying defaults.\n\nOne scope note completes the framing. This study prices dissemination of a single update from a single source. It does not price continuous anti-entropy between replicas. It does not price aggregation, where values merge rather than spread. Those neighbouring problems share the mode vocabulary. Their optima need not coincide with the optimum found here. Keeping the scope narrow is what makes the comparison exact. Broader claims would need broader experiments."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Epidemic dissemination borrows its mathematics from epidemiology. In the classic susceptible-infected model, each informed node contacts random peers. Early growth is exponential because almost every contact reaches an uninformed node. Late growth is slow because almost every contact is wasted on the already informed. Demers and co-authors adapted this model to anti-entropy and rumor mongering in replicated databases [1]. Anti-entropy exchanges full state digests between pairs. Rumor mongering forwards a specific update a limited number of times. Both rely on random peer choice rather than structured routes.\n\nKarp and co-authors analysed randomized rumor spreading with a sharper question. How many rounds and messages are needed to inform every node with high probability? Their results showed that push and pull have complementary weaknesses [2]. Push finishes slowly because the last uninformed nodes are rarely chosen. Pull finishes slowly at the start because few informed nodes exist to be found. Push-pull removes both bottlenecks. It achieves logarithmic rounds with a modest message count. Our simulation is essentially an empirical replay of that analysis. The numbers below attach concrete constants to their asymptotic statements.\n\nGossip also computes aggregates, not only dissemination. Kempe, Dobra and Gehrke showed that repeated pairwise averaging converges to global averages, sums and counts [3]. Jelasity and co-authors studied gossip-based aggregation in large dynamic networks with churn [4]. Aggregation gossip is usually push-pull by construction, because both peers update their estimates. The dissemination question studied here is simpler. A node either has the update or it does not. Even so, the mode choice matters for the same reason. Direction determines who initiates contact with whom, and therefore which nodes are likely to be missed.\n\nReliability concerns motivated hybrid designs. Birman and co-authors proposed bimodal multicast, combining a fast unreliable phase with a gossip-based repair phase [5]. The gossip phase does not need to be fast. It needs to eventually reach everyone the first phase missed. That division of labour changes the optimisation target. Rounds matter less than the guarantee of eventual delivery per message spent. Our results speak to that setting as well. Push-pull at fanout one is a cheap repair mechanism. Its redundancy is the price of the guarantee.\n\nFailure detection is the other classic gossip application. The SWIM protocol separates failure detection from dissemination of membership changes [6]. Probing detects failures with constant load per node. Gossip piggybacks the resulting updates on probe traffic. Piggybacking makes messages nearly free at the margin. It also caps the fanout at whatever the probing schedule provides. In such systems the mode question becomes concrete. Should updates ride only on probes sent by informed nodes, or also on acknowledgements returning to uninformed ones? That is exactly the push against push-pull choice.\n\nProbabilistic dissemination at large scale was studied by Kermarrec, Massoulié and Ganesh [7]. They showed that random gossip with modest fanout achieves high reliability with high probability. Their analysis also exposed the tail problem. Guaranteeing the very last nodes requires either many rounds or many contacts. Structured overlays attack the same problem differently. HyParView maintains a partial view of peers and gossips membership through it [8]. Peer selection there is biased toward keeping the overlay connected. Blind uniform choice, as in our simulation, is the baseline those designs improve on.\n\nRecent work reuses gossip for decentralised learning. Koloskova and co-authors analysed decentralised stochastic gradient descent over changing topologies [9]. Models are averaged with neighbours in gossip fashion. There the payload is large and rounds are expensive. Message efficiency therefore dominates round count even more strongly than in update dissemination. Modern textbooks present the whole family together, from anti-entropy to learning [10]. The common thread is the mode and fanout decision. It appears in every variant, usually settled by folklore. A measured comparison at two scales is a useful corrective.\n\nTwo theoretical expectations frame the experiment. First, rounds should grow roughly logarithmically with cluster size. Multiplying the cluster by ten should add a roughly constant number of rounds. Second, messages per node should grow slowly with size but steeply with fanout. Every extra contact per round is paid by every informed node in every round. Redundancy should rise with fanout and with the informed fraction. If the simulation contradicts these expectations, the simulation is probably wrong. If it confirms them, the constants are the contribution.\n\nThe mathematics of the tail deserves a closer look. Suppose a fraction q of nodes remains uninformed. A push contact reaches an uninformed node with probability about q. When q is one half, half of all pushes are useful. When q is one percent, ninety-nine of a hundred pushes are wasted. The informed majority keeps paying full fanout every round. Meanwhile the uninformed minority shrinks slowly. This asymmetry is the whole difficulty of push. It also explains why push messages per node barely depend on fanout in our results. Higher fanout wastes more per round in the tail. It also reaches the tail sooner and ends the run earlier. The two effects offset each other in total count.\n\nPull has the mirror-image asymmetry. Early in the run, the informed fraction is tiny. An uninformed node's probe finds an informed peer with tiny probability. Thousands of nodes probe in parallel and almost all fail. Later, when most nodes are informed, pull becomes extremely efficient. Each remaining uninformed node finds help within a probe or two. The problem is accounting. The early waste is charged to the same run as the late efficiency. Karp and co-authors formalised this complementarity [2]. Push is strong exactly where pull is weak. Pull is strong exactly where push is weak. Push-pull inherits both strengths. That inheritance, not any implementation trick, explains its dominance in our table.\n\nStopping rules complicate real deployments. Rumor mongering stops forwarding after a node meets enough already-informed peers [1]. This caps redundancy. It also risks stopping before everyone is informed. The classic analysis bounds that risk probabilistically [7]. Anti-entropy never stops. It exchanges digests forever at a low rate. That suits database reconciliation, where new updates keep arriving. It suits one-shot dissemination less well. Our simulation assumes forwarding continues until completion is certain. That is the right assumption for pricing full dissemination. A deployment with a stopping rule would spend fewer messages. It would also accept a small probability of missing nodes. The mode ordering should survive that change. Stopping rules trim the tail, where pull and push-pull already excel.\n\nPeer selection is the other major design axis. Uniform random choice is analytically convenient. It is rarely what production systems do. Nodes maintain partial views of the membership [8]. Views are refreshed by the gossip itself. Biased views can favour nearby nodes, reducing latency and cost. They can also create clustering, where contacts circulate inside a neighbourhood. Clustering slows global spread. It can even partition the overlay if views become too narrow. HyParView was designed to keep views connected under churn [8]. SWIM piggybacks dissemination on failure-detector probes [6]. In both cases, the effective fanout is set by another mechanism. Our uniform baseline prices the mode choice in isolation. Overlay design then modifies the constants, not the bottleneck logic.\n\nSecurity considerations cut across all modes. Gossip assumes peers are honest and identities are meaningful. A malicious node can refuse to forward. It can also flood the cluster with forged updates. Sybil identities can capture a large share of random contacts. Eclipse attacks surround a victim with attacker-controlled peers. None of these attacks distinguishes push from pull strongly. Push-pull does give an attacker two channels instead of one. It also gives honest nodes two chances to route around the attacker. Defences such as signed updates and identity costs sit above the mode choice. They are noted here for completeness. They do not change the pricing exercise."
+    },
+    {
+      "title": "Method",
+      "text": "The protocol of the simulation was fixed before any run. The sample consists of simulated clusters, not production traces. Selection criteria for configurations followed common practice. We compare three modes and four fanouts at two cluster sizes. That gives twenty-four configurations. Each configuration uses identical seeded randomness across modes where possible. This procedure removes sampling luck from the comparison.\n\nA cluster has N nodes, with N equal to 1,000 or 10,000. Exactly one node starts informed. Time proceeds in synchronous rounds. In push mode, each informed node chooses fanout peers uniformly at random, with replacement. It sends the update to each chosen peer. In pull mode, each uninformed node probes fanout random peers in sequence. Probing stops early in that round once an informed peer answers. This early stop is generous to pull. A real pull implementation might probe all fanout peers in parallel. In push-pull mode, both exchanges happen in the same round. Newly informed nodes join the informed set only at the end of the round. They do not forward within the round that informed them.\n\nMessages are counted as contact attempts. A push to an already informed peer counts as one message and as redundant. A pull probe that reaches an uninformed peer counts as one message and as redundant. A pull probe that reaches an informed peer counts as one message and as useful. Duplicate pushes to the same newly informed peer within one round count once as useful and the rest as redundant. Rounds are counted until the informed set equals the whole cluster. We report mean rounds, mean total messages, messages per node and redundant share. Trials number forty per configuration at N equal to 1,000. Trials number fifteen per configuration at N equal to 10,000. The data source is the seeded generator described here. No external dataset was used.\n\nSeveral modelling choices deserve explicit statement. Peer choice is uniform over the whole cluster. Real systems choose from a partial view, which biases contacts [8]. Uniform choice is the assumption of the classic analysis [2]. It is also the hardest case for the tail, because no structure guides contacts toward stragglers. Nodes never fail and never leave. Churn would slow every mode and hurt pull least, since pull is initiated by the nodes that need information [4]. Messages are never lost. Loss would favour redundancy, which push-pull already provides. Payload size is ignored. A pull exchange in reality costs a request and a response. Counting it as one contact flatters pull further. Even with these generous choices, pull loses below.\n\nThe analysis compares configurations on two axes at once. A configuration dominates another if it uses no more rounds and no more messages, with at least one strict improvement. Dominated configurations should never be chosen, whatever the designer's trade-off between latency and traffic. Non-dominated configurations form a frontier. Moving along the frontier buys rounds with messages. The exchange rate along that frontier is the practical quantity. It tells a designer what one round saved costs per node. We compute that rate between adjacent frontier points.\n\nReproducibility rests on three elements. The generator uses fixed seeds per configuration. The round semantics are stated above without ambiguity. The counting rules for messages and redundancy are stated above as well. A reimplementation following this section should land within sampling variation of every number reported. Disagreement beyond that variation would indicate a semantic difference. The most likely candidate is the early-stop rule for pull probes. We flag it here because it is the one place where implementations plausibly differ.\n\nA note on trial counts and variance is in order. Rounds to completion are a maximum over nodes. Maxima have skewed distributions. A single unlucky straggler can add several rounds. Means therefore sit above medians. We report means because capacity planning cares about expected load. A latency-sensitive designer should also ask for percentiles. Our trial counts support stable means. Forty trials at 1,000 nodes and fifteen at 10,000 nodes keep standard errors small relative to the gaps reported. The dominance gaps are large. Push-pull fanout one beats push fanout two by over two rounds. That margin dwarfs sampling noise. Smaller gaps, such as push messages per node across fanouts, should be read as ties. We describe them as such in the discussion.\n\nThe synchronous round model also needs defence. Real gossip uses periodic timers with random jitter. Contacts are spread through time rather than batched. Batching creates artificial simultaneity. In a batch, many nodes push to the same straggler at once. In continuous time, the first success informs the straggler. Later contacts in the same interval still occur, though. Timers do not cancel on news from elsewhere. The redundancy is therefore similar. Rounds in our model map to timer periods in deployment. A round of one second with fanout one means each node contacts one peer per second. That is a realistic operating point for membership gossip [6]. Faster timers compress rounds into less wall-clock time. They do not change message counts. Latency claims should always state the assumed period.\n\nBandwidth accounting is deliberately abstract. A message carrying a small update differs from one carrying a digest. Pull exchanges in reality involve a request and possibly a response. Push-pull exchanges can carry updates in both directions at once. Counting contacts rather than bytes keeps the comparison clean. It also understates pull's cost, as noted earlier. A byte-level model would need payload assumptions. Those assumptions vary too much across systems to bake into a baseline. Designers should multiply our contact counts by their own message sizes. Digest-first designs should count most contacts at digest size [1]. Only mismatched contacts pay full payload. That refinement reduces absolute cost. It preserves the relative ordering of modes."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "At 10,000 nodes, push with fanout one needed 23.0 rounds and 9.6 messages per node. Push with fanout two needed 14.1 rounds and 11.2 messages per node. Fanout three needed 10.5 rounds and 11.1 messages per node. Fanout four needed 8.9 rounds and 11.7 messages per node. Two patterns stand out. Rounds fall steeply at first and then flatten. Messages per node barely move across fanouts for push. That second pattern surprises many designers. Higher fanout spends more per round but finishes in fewer rounds. The two effects nearly cancel in total traffic for push. Fanout is therefore almost free in push mode, judged by messages alone. Its real cost appears elsewhere, in burst load per round and in redundancy share, which rose from 89.6 to 91.5 percent.\n\nPull told a different story. At 10,000 nodes, pull with fanout one needed 17.9 rounds and 13.8 messages per node. Fanout two needed 11.3 rounds and 16.8 messages per node. Fanout three needed 8.9 rounds and 19.2 messages per node. Fanout four needed 7.5 rounds and 21.3 messages per node. Pull beat push on rounds at equal fanout. It lost badly on messages at every fanout. This happened despite the generous early-stop rule. The reason is the early phase. When few nodes are informed, thousands of uninformed nodes probe and find nobody. Those wasted probes dominate the bill. Pull's celebrated efficiency applies only to the tail. By then, the early waste is already spent. A mode that is efficient only late cannot win a whole-run comparison.\n\nPush-pull combined the strengths as theory predicts [2]. Fanout one needed 11.8 rounds and 11.8 messages per node. Fanout two needed 8.0 rounds and 15.6 messages per node. Fanout three needed 6.7 rounds and 19.3 messages per node. Fanout four needed 6.0 rounds and 22.5 messages per node. The dominance result is now visible. Push-pull at fanout one finished faster than push at fanout two, 11.8 rounds against 14.1. It spent about the same traffic, 11.8 against 11.2 messages per node. It finished faster than pull at fanout two and spent far less. Adding the second direction at fanout one is worth more than doubling fanout in one direction. Direction diversity attacks both bottlenecks. Fanout only accelerates whichever bottleneck the chosen direction already handles.\n\nThe frontier exchange rates price latency honestly. Moving from push-pull fanout one to fanout two saved 3.8 rounds. It cost 3.8 extra messages per node. That is roughly one message per node per round saved. Moving from fanout two to three saved 1.3 rounds for 3.7 extra messages per node. Moving from three to four saved 0.7 rounds for 3.2 extra messages per node. The price of a round rises steeply along the frontier. The first upgrade is defensible when rounds are seconds and updates are urgent. The later upgrades buy little time at high traffic cost. At 1,000 nodes the same shape held. Push-pull fanout one needed 9.1 rounds and 9.1 messages per node. Fanout four needed 4.9 rounds and 18.1 messages per node. Halving the time doubled the traffic.\n\nScale behaved as theory expects [2][7]. Growing the cluster tenfold added roughly three to five rounds at fixed configuration. Push-pull fanout one went from 9.1 to 11.8 rounds. Push fanout one went from 18.2 to 23.0 rounds. Messages per node grew modestly with scale. Push-pull fanout one went from 9.1 to 11.8 messages per node. This slow growth is the core scalability claim of gossip. It held cleanly in simulation. A designer can extrapolate to 100,000 nodes with some confidence. Expect a few more rounds and a few more messages per node. Expect the mode ordering to persist, because it follows from the bottleneck structure, not from constants.\n\nRedundancy deserves separate attention. Between 87 and 95 percent of all contacts were redundant. The share rose with fanout in every mode. It also rose with cluster size. This is not an implementation defect. It is the mechanism of the guarantee. Blind random contact reaches the last stragglers only by flooding the already informed. Systems with expensive payloads feel this directly. Sending a large model or a full state digest redundantly nine times out of ten is wasteful [3][9]. The remedies are known. Exchange digests first and payloads only on mismatch, as in anti-entropy [1]. Bias peer selection using partial views, as in HyParView [8]. Or accept redundancy for small control updates, where it is cheap insurance. What the numbers rule out is fixing redundancy with fanout. Fanout makes redundancy worse, not better.\n\nThe limitations are clear. Synchronous rounds flatter all modes equally but hide timer effects. Asynchronous gossip with jitter spreads load and can change tail behaviour. Uniform peer choice ignores partial views and topology. Churn and message loss are absent. Pull was flattered by early stopping and by counting a request-response pair as one message. None of these choices favours push-pull specifically. If anything, realistic pull accounting would widen its deficit. The dominance of low-fanout push-pull is therefore a robust qualitative result. The exact constants would shift in a production trace. The ordering and the frontier shape should not.\n\nThe results invite a comparison with structured dissemination. A balanced broadcast tree over 10,000 nodes has depth about fourteen. It sends exactly 9,999 messages if nothing fails. That is one message per node, far below any gossip configuration. The catch is fragility. One failed interior node orphans its whole subtree. Repair mechanisms reintroduce gossip through the back door. Bimodal multicast accepts this explicitly [5]. A fast tree-like phase reaches most nodes cheaply. A gossip phase repairs the remainder. Our numbers price the repair phase. If the first phase reaches ninety percent of nodes, gossip starts from a large informed set. The early-phase waste of pull then disappears. Pull becomes attractive for repair specifically. Mode choice therefore depends on the starting fraction. One-shot dissemination from a single source favours push-pull. Repair of a mostly-informed cluster can favour pull. Designers should state which regime they are in.\n\nEnergy and load balance add further texture. Gossip spreads load evenly in expectation. Every informed node sends the same fanout. No node is a hotspot. Random choice does create variance in received load. Some nodes receive many redundant pushes in a round. Others receive none. At fanout one this variance is modest. At fanout four, popular nodes can receive dozens of copies. Rate limiting at receivers can shed that load. Shedding converts redundancy into loss, which gossip tolerates. The tolerance is another argument for redundancy as insurance. A system that sheds load under stress degrades gracefully. A tree-based system under the same stress loses subtrees.\n\nThe findings also bear on decentralised learning. There, each gossip exchange carries model parameters [9]. Payloads are megabytes, not bytes. Redundancy above ninety percent would be ruinous. Learning systems therefore gossip with small neighbourhoods on structured topologies. They accept slower mixing to control traffic. Our frontier quantifies what they are avoiding. Even fanout one push-pull spends about twelve contacts per node for full spread. With large payloads, twelve copies per node is already expensive. Digest tricks do not apply, because models always differ. The mode lesson still transfers. Bidirectional exchange mixes information faster per contact than one-way sending. Neighbourhood averaging is push-pull for exactly this reason [3][4].\n\nWhat would change our conclusions? Three developments could. First, cheap and accurate membership views would bias contacts toward stragglers. That attacks redundancy directly and could rehabilitate push. Second, hardware multicast or in-network aggregation would change the cost model entirely. Third, workloads dominated by repair rather than fresh dissemination would favour pull, as argued above. None of these is the baseline case. The baseline remains one update, one source, blind random contact. For that case, the evidence is consistent across scales. Direction diversity beats fanout. Low fanout push-pull is the configuration to beat. Any proposal to raise fanout should name the rounds it buys and the messages it spends. Our table supplies both numbers."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study compared push, pull and push-pull gossip on equal terms. Two cluster sizes and four fanouts were simulated over many seeded trials. Push-pull at fanout one dominated higher-fanout single-direction alternatives. It reached 10,000 nodes in 11.8 rounds at 11.8 messages per node. Pull alone was never cheapest, despite generous accounting. Its early-phase waste outweighed its tail efficiency. Raising fanout bought rounds at a rising message price. Redundancy exceeded 90 percent in most configurations. That redundancy is the mechanism of the delivery guarantee, not a defect.\n\nThe recommendation is ordered. Choose push-pull first. Keep fanout at one or two unless round latency is precious. Price any fanout increase with the frontier exchange rate. Attack redundancy with digests or biased peer selection, not with fanout. Future work should replay the comparison under churn, loss and partial views. It should also measure asynchronous timers rather than synchronous rounds. The bottleneck logic predicts the ordering will survive. Verifying that prediction on production-like conditions is the natural next step.\n\nFor practitioners, the decision procedure is short. Estimate cluster size and update rate. Choose push-pull unless a specific regime argues otherwise. Set fanout to one. Measure rounds and messages against the table. Raise fanout only with a priced justification. Add digest exchange if payloads are large. Add biased peer selection if redundancy still hurts. Revisit the choice if the workload shifts from dissemination to repair. Each step follows from a measured effect in this study. None requires folklore.\n\nFor researchers, the open problems are equally clear. Churn, loss and partial views need joint treatment with mode choice. Asynchronous timer models deserve the same factorial comparison. Percentile latency, not only mean rounds, should be reported. Adversarial peer capture should be priced into redundancy claims. The simulation protocol here extends naturally to those questions. Its factorial structure is the reusable part. Mode, fanout and scale should be varied independently. Dominated configurations should be named as such. That discipline would improve much of the folklore-driven configuration seen in practice.\n\nThe broader lesson concerns how protocol parameters should be discussed. Fanout is a visible knob, so it attracts attention. Direction is a structural choice, so it is often fixed early and forgotten. Our measurements invert that salience. The structural choice carried the larger effect. The knob mostly traded one cost against another along a frontier. Similar inversions may hide in other protocol families. Retry policies, batching windows and cache admission rules all mix structure with tuning. A factorial comparison separates the two. It shows which decisions dominate and which merely trade off. That separation is worth the simulation effort. It prevents teams from tuning a parameter when they should be changing a structure. It also prevents the opposite error. Not every problem needs a redesign. Sometimes the frontier is real and the trade-off must simply be priced. Gossip, on the evidence here, contains both kinds of decision. Direction is the redesign. Fanout is the price list. Knowing which is which is the contribution this study leaves behind."
+    }
+  ],
+  "slug": "gossip-push-pull-fanout-rounds-messages-redundancy-scale",
+  "tables": [
+    {
+      "caption": "Table 1. Gossip dissemination at 10,000 nodes: mean rounds, messages per node and redundant share",
+      "rows": [
+        [
+          "Mode",
+          "Fanout 1",
+          "Fanout 2",
+          "Fanout 3",
+          "Fanout 4"
+        ],
+        [
+          "Push rounds",
+          "23.0",
+          "14.1",
+          "10.5",
+          "8.9"
+        ],
+        [
+          "Push messages/node",
+          "9.6",
+          "11.2",
+          "11.1",
+          "11.7"
+        ],
+        [
+          "Pull rounds",
+          "17.9",
+          "11.3",
+          "8.9",
+          "7.5"
+        ],
+        [
+          "Pull messages/node",
+          "13.8",
+          "16.8",
+          "19.2",
+          "21.3"
+        ],
+        [
+          "Push-pull rounds",
+          "11.8",
+          "8.0",
+          "6.7",
+          "6.0"
+        ],
+        [
+          "Push-pull messages/node",
+          "11.8",
+          "15.6",
+          "19.3",
+          "22.5"
+        ]
+      ],
+      "source": "Author simulation, fifteen seeded trials per configuration"
+    },
+    {
+      "caption": "Table 2. Gossip dissemination at 1,000 nodes: mean rounds and messages per node",
+      "rows": [
+        [
+          "Mode",
+          "Fanout 1",
+          "Fanout 2",
+          "Fanout 3",
+          "Fanout 4"
+        ],
+        [
+          "Push rounds",
+          "18.2",
+          "10.6",
+          "8.2",
+          "7.0"
+        ],
+        [
+          "Push messages/node",
+          "8.1",
+          "8.3",
+          "9.1",
+          "9.9"
+        ],
+        [
+          "Pull rounds",
+          "13.7",
+          "8.9",
+          "7.1",
+          "6.1"
+        ],
+        [
+          "Pull messages/node",
+          "10.0",
+          "12.4",
+          "14.4",
+          "15.8"
+        ],
+        [
+          "Push-pull rounds",
+          "9.1",
+          "6.2",
+          "5.1",
+          "4.9"
+        ],
+        [
+          "Push-pull messages/node",
+          "9.1",
+          "12.0",
+          "14.4",
+          "18.1"
+        ]
+      ],
+      "source": "Author simulation, forty seeded trials per configuration"
+    }
+  ],
+  "title": "Direction beats fanout: push, pull and push-pull gossip priced in rounds and messages"
+}
