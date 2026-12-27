@@ -1,0 +1,321 @@
+{
+  "title": "Too Fast to Read: Auditing Caption Reading Speed, Dwell and Resegmentation in a Lesson Video",
+  "slug": "lesson-video-caption-reading-speed-resegmentation-dwell-audit",
+  "discipline": "Computer Science",
+  "bncc": "EM13LGG701",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T03:00:44Z",
+  "language": "en",
+  "article_type": "theoretical",
+  "abstract": "The objective of this article is to audit whether the captions of a short lesson video stay on screen long enough to be read. The method enumerates twelve declared caption cues exactly, measuring characters, speech duration, silent gap and reading speed for every cue. Each cue is then tested against a twenty characters per second ceiling, a two-line display limit and a guarded extension into the following gap. The results show that five of the twelve cues exceed the speed ceiling, although the weighted mean speed of 19.47 characters per second hides that failure. Borrowing the available gap repairs none of the five fast cues, because their gaps are the shortest in the sequence. Resegmentation alone also creates no extra time, since splitting a cue only divides the same characters across the same seconds. Meeting the ceiling therefore requires cutting 72 of the 405 characters carried by the fast cues, or accepting a declared lag into later speech. The conclusion is that caption quality checks must report the worst cues, the required cuts and the line overflow, never a reassuring average alone.",
+  "keywords": [
+    "lesson video captions",
+    "subtitle reading speed",
+    "characters per second",
+    "resegmentation",
+    "dwell time",
+    "deaf accessibility"
+  ],
+  "classification": [
+    "Computer Science"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A lesson video without captions excludes a deaf classmate from the spoken explanation. Adding captions is therefore necessary, but presence alone does not prove access. A caption that vanishes before it can be read is a locked door with a welcome sign. The problem examined here is narrower and measurable. How fast must a viewer read each caption, and what repair actually fixes a caption that moves too fast? Accessibility guidance requires captions for prerecorded audio content in synchronised media [1]. Professional subtitle guidance then adds limits on line length, display time and reading speed [2]. Those two layers answer different questions. The first asks whether text exists. The second asks whether a person can use that text in the time allowed.\n\nThis distinction matters most in teaching material. A lesson carries new vocabulary, numbers, names and instructions that cannot be guessed from the picture. Missing one fast cue can mean missing the definition on which the next five minutes depend. Hearing students recover that definition from the soundtrack without noticing the loss. A deaf student has no second channel for the same words. Equal access therefore depends on the worst caption, not on the typical caption. A quality report that averages reading speed across a whole video can certify a lesson that fails at its hardest moment. The audit below is built to expose exactly that masking effect.\n\nThe research question is direct. In a declared twelve-cue lesson extract, which cues exceed a reading speed of twenty characters per second, and which repair brings them back under the ceiling? Three candidate repairs are tested on identical numbers. The first extends each caption into the silent gap that follows it. The second resegments long captions into shorter sequential cues. The third edits the caption text itself, cutting characters while preserving the teaching point. Each repair is judged by the same arithmetic, so no option wins by changing the ruler. The contribution is a small, fully recountable audit that separates three repairs often treated as interchangeable. It shows that only one of them changes the quantity that causes the failure.\n\nAll numbers in this article are declared composite teaching constructions invented for the audit. No real lesson, teacher, student or caption file was measured. That declaration is a strength for the question being asked. Exact enumeration on declared cues lets every reader recount every speed, deficit and cut. Nothing depends on a hidden sample, a proprietary player or an unreported rounding rule. The scenario is deliberately ordinary rather than extreme. Twelve cues cover 37.9 seconds of speech, a fragment smaller than one minute of teaching. If masking and failed repairs appear in such a fragment, they deserve attention in longer material too. The aim is not to estimate how common fast captions are. The aim is to prove what an honest check must compute before calling captions readable.\n\nThe article proceeds in four steps. First, the theoretical background explains why reading speed, dwell time and line limits are separate constraints. Second, the approach states the cue table, the formulas and the repair rules before any result appears. Third, the development applies those rules cue by cue and compares the three repairs. Finally, the conclusion states the reporting standard that follows from the numbers. Readers who only need the verdict can take it now. Five of twelve cues are too fast, gap borrowing fixes none of them, and resegmentation without editing fixes none either. The remaining sections prove that verdict and show its limits.\nA further reason to audit speed is that captions are often produced last. Slides, recording and editing consume the production schedule first. Caption text is then fitted into whatever timing the finished video already has. That workflow treats dwell time as leftover rather than as a designed resource. The student who depends on captions inherits the leftover. Measuring speed exposes the workflow problem in units a producer can act on. Seconds can be added during recording far more cheaply than after publication. Pauses after definitions, slower delivery of numbers and planned silence around diagrams all create caption time. None of those choices requires new technology. They require knowing, before recording, that reading time is part of teaching time.\n\nThe audit also speaks to automatic caption tools. Speech recognition can produce text quickly, but recognition accuracy is only one quality dimension. A perfectly transcribed caption can still flash past too fast to read. Tools that segment by breath or by fixed character counts may create the failures counted here. Checking their output with the present arithmetic takes minutes. That check protects the student from a polished-looking but unusable text track. It also gives the teacher a concrete revision list instead of a vague worry. Each failing cue arrives with its deficit and its required cut already computed.\n"
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Caption reading is a race between two clocks. One clock is the soundtrack, which decides when the next sentence begins. The other clock is the reader, who must decode the displayed text before it disappears. Reading speed in characters per second joins those clocks in one number. Szarkowska and colleagues studied how presentation rate and text editing affect comprehension and reading patterns among deaf, hard of hearing and hearing viewers [3]. Their work treats rate as an experimental variable, not as a cosmetic preference. Faster presentation forces different eye movements and leaves less time for the image. A caption can therefore be linguistically perfect and still fail as access. The failure is temporal before it is verbal.\n\nEye-tracking research gives that claim a mechanism. Kruger and Steyn examined subtitles, eye tracking, reading and performance together [4]. Viewers must divide attention between text, faces, diagrams and action. Every extra character competes with the visual material that the lesson is trying to teach. In a classroom video the competition is sharper than in drama. The board, the experiment or the map often carries information that the caption does not repeat. Reading the caption slowly means missing the demonstration. Watching the demonstration means missing the caption. A speed ceiling is thus a budget for divided attention, not a test of reading talent. It protects time for looking away from the text.\n\nOlder caption research already warned against treating viewers as passive receivers. Jensema and colleagues recorded eye movement patterns of captioned television viewers [5]. Their measurements showed structured scanning rather than uniform reading of every word. Readers sample, skip and return, especially when text changes quickly. That behaviour is adaptive, but adaptation has a cost in missed detail. Technical terms and numbers are precisely the details that sampling tends to drop. A lesson caption containing a formula name or a date cannot rely on gist reading. The audit therefore counts every character, including spaces, as part of the reading load. Spaces separate words and guide the eye, so excluding them would flatter the result.\n\nThe classic subtitling literature adds a further constraint. d'Ydewalle, Van Rensbergen and Pollet studied reading a message when the same message was available auditorily in another language [6]. Even viewers who could hear still read subtitles, often automatically. For a deaf viewer the text is not a supplement but the only verbal channel. That asymmetry justifies judging captions by the reader who depends on them completely. Designing for the hearing viewer who glances at text underestimates the load. The correct reference reader is the student for whom the caption is the lesson. Every rule in this audit follows from that choice of reference reader.\n\nProfessional practice converts the research into numeric guardrails. The BBC subtitle guidance limits line length and relates display time to the amount of text [2]. A two-line caption of about forty-two characters per line is a common broadcast envelope. Text beyond that envelope must be split, shortened or shown longer. Díaz Cintas and Remael describe subtitling as a constrained practice where space, time and language negotiate continuously [7]. Their account explains why no single fix is free. Extending time steals from the next cue. Splitting text adds cue changes that the eye must catch. Cutting words risks losing meaning. The audit prices each of those trades in seconds and characters.\n\nCaptioning for deaf audiences also differs from translation subtitling in content duties. Zárate's work on captioning and subtitling for deaf and hard of hearing audiences stresses speaker identification and relevant sound information [8]. Those additions increase character count while serving access. A speed audit must therefore never reward deleting a speaker label merely to pass a ceiling. The cuts computed later are a budget to be spent on wording, not an instruction to strip access features. Where a label is essential, the honest repair may be slower speech or a longer pause. Arithmetic identifies the size of the problem. Editorial judgement decides where the seconds or characters come from.\n\nQuality assessment frameworks complete the background. Ofcom's work on measuring live subtitling quality shows that accuracy, latency and speed must be reported together [9]. A fast but accurate caption and a slow but wrong caption fail in different ways. Pedersen's FAR model likewise assesses subtitling quality through functional equivalence, acceptability and readability [10]. Readability in that model is not a vague compliment. It depends on segmentation, line breaks and the time available for reading. The present audit isolates the readability component and makes it exactly countable. That isolation is declared, not hidden. Accuracy and speaker labelling are held constant so that time can be judged on its own.\nReading speed research also distinguishes edited from verbatim captions. Verbatim text preserves every false start, repetition and filler. Edited text removes redundancy while keeping the proposition intact. Szarkowska and colleagues found that editing interacts with presentation rate rather than acting as simple loss [3]. That finding matters for lessons, where spoken explanations circle back and repeat themselves. A caption editor can often remove the circling without removing the concept. The 72 character budget computed later should be spent first on such redundancy. Only when redundancy is exhausted does editing begin to threaten content. At that point production time, not wording, is the honest currency.\n\nDwell time has a lower bound as well as an upper speed limit. Very short captions can disappear before the eye finds them. Guidance therefore also sets minimum display durations for brief cues [2]. The present scenario contains no cue shorter than 2.4 seconds. Minimum dwell is consequently not the binding constraint here. Naming that fact matters for method honesty. An audit that only checked speed would miss flash captions in other material. A complete checker tests speed, minimum dwell, line length and gap guard together. Each test corresponds to a different way a caption can fail a reader. Passing one test never excuses failing another.\n"
+    },
+    {
+      "title": "Approach",
+      "text": "The approach is exact enumeration of a declared composite scenario. Twelve caption cues were invented to resemble one short teaching explanation. Each cue has three declared values. The first value is its character count, including spaces and punctuation. The second value is its speech duration in seconds, which is also its initial display duration. The third value is the silent gap before the next cue begins. No cue overlaps another cue, and no gap is negative. The twelve cues contain 738 characters in total. Their speech durations sum to 37.9 seconds. Their following gaps sum to 6.9 seconds. These totals are stated here so that every later percentage can be checked against them.\n\nReading speed for a cue is its character count divided by its display duration. The ceiling is twenty characters per second. That ceiling is a declared audit rule drawn from professional practice [2]. It is not presented as a law of human reading. A stricter seventeen characters per second line is also computed for sensitivity. The stricter line shows how many borderline cues depend on the chosen ceiling. Two cues sit exactly at twenty characters per second. They pass the main ceiling and fail the stricter one. Reporting both lines prevents a single threshold from hiding that fragility. Every speed is rounded to two decimal places only for display. Pass and fail decisions use the unrounded division.\n\nThe line limit is audited separately from speed. A cue may occupy at most two lines of forty-two characters. Its display envelope is therefore eighty-four characters. A cue above eighty-four characters overflows the envelope even if its speed passes. A cue at exactly eighty-four characters fills the envelope with no margin. Line overflow and speed failure are different defects with different repairs. Splitting can cure overflow by creating two sequential cues. Splitting cannot cure speed unless total display time also grows. Keeping the defects separate is central to the method. A single quality score would blur exactly the distinction the audit exists to prove.\n\nThree repairs are then applied to the same twelve cues. Repair one is gap borrowing. Each caption may extend into its following gap, but a guard of 0.12 seconds must remain before the next cue. The guard prevents captions from touching and preserves a visible change. Extended duration equals speech duration plus the usable part of the gap. Repair two is resegmentation. A long cue is split into two sequential cues at a phrase boundary. The split divides characters and time in the same proportion as the original cue. No character is deleted and no second is created. Repair three is text editing. Characters are cut until the cue fits the ceiling inside its guarded extended duration. The maximum allowed characters equal twenty multiplied by that duration, rounded down.\n\nThe criteria for success are fixed before the results. A repair succeeds for a cue only if the repaired speed is at most twenty characters per second. It must also respect the eighty-four character envelope after any split. It must not borrow time from the next cue's speech. It must not delete speaker labels or sound information by assumption [8]. The sample is the full declared set of twelve cues, with no exclusion. Selection bias is therefore impossible inside the scenario. Inclusion and exclusion rules are trivial because every invented cue is analysed. The protocol is deliberately simple enough to repeat in a spreadsheet. Any teacher with a caption file can apply the same steps to real cues.\n\nTwo summary statistics are computed to test masking. The first is the weighted mean speed, total characters divided by total speech duration. The second is the share of cues and characters that exceed the ceiling. If the mean passes while many cues fail, the mean is proven unsafe as a certificate. The worst cue speed is also reported. Accessibility depends on that worst moment for the student who needs every cue. The analysis compares repairs by cues repaired, characters cut and seconds borrowed. Those three counts form the evidence base for the conclusion. No statistical inference is attempted, because the scenario is declared rather than sampled. Exact counting is the correct tool for a constructed audit of this kind.\nRounding rules are declared to keep recounting exact. Character counts are integers and durations carry one decimal place. Speeds are displayed to two decimal places. Deficits are computed from unrounded required durations. Maximum kept characters use rounding down, never rounding to nearest. Rounding down guarantees that the repaired cue truly meets the ceiling. A cue kept one character above the maximum would fail by a fraction. The guard of 0.12 seconds is likewise applied before any maximum is computed. These small rules prevent borderline repairs that pass on paper only. They also make disagreement productive, because any rival count must name the rule it changes.\n\nThe audit treats the twelve cues as a complete declared population. No confidence interval is reported, because nothing was sampled. Percentages describe the scenario itself, not a wider world of lessons. Generalisation is limited to the mechanism, which is arithmetic rather than statistical. Wherever fast cues leave short gaps, gap borrowing will disappoint in the same way. Wherever a mean mixes slow and fast cues, masking remains possible. Those mechanism claims travel beyond the scenario. Frequency claims do not, and none are made. This separation between mechanism and frequency is the methodological core of the article.\n"
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The results begin with the masking effect. Total characters divided by total speech duration gives 738 divided by 37.9, which is 19.47 characters per second. That weighted mean sits below the twenty ceiling. A report showing only the mean would declare the lesson readable. The cue-by-cue count tells a different story. Five of the twelve cues exceed twenty characters per second. Those five cues are numbers 2, 4, 6, 8 and 10. They carry 405 of the 738 characters, which is 54.9 percent of all caption text. More than half the words of the lesson therefore arrive too fast. The mean passes because slow cues lend their spare time on paper. A reader cannot spend that spare time, because it occurred during earlier sentences.\n\nThe five fast cues are not marginal. Cue 2 shows 68 characters in 2.8 seconds, which is 24.29 characters per second. Cue 4 shows 84 characters in 3.2 seconds, which is 26.25 characters per second. Cue 6 shows 91 characters in 3.6 seconds, which is 25.28 characters per second. Cue 8 shows 74 characters in 3.0 seconds, which is 24.67 characters per second. Cue 10 shows 88 characters in 3.4 seconds, which is 25.88 characters per second. The worst cue exceeds the ceiling by 31.3 percent. Required duration at the ceiling exposes the same gap in seconds. Cue 4 needs 4.20 seconds but receives 3.20, a deficit of exactly 1.00 second. Cue 10 also lacks exactly 1.00 second. These are not rounding artefacts. Each fast cue needs roughly one extra second that the soundtrack does not contain.\n\nSensitivity analysis widens the concern. At a stricter ceiling of seventeen characters per second, seven cues fail instead of five. Cues 7 and 12 join the failure list, each sitting at exactly 20.00 characters per second. They pass the main audit only because the ceiling was set at twenty. A younger class, a second-language reader or denser terminology could justify the stricter line [3]. The audit does not decide that pedagogical question. It proves that two further cues have zero margin. Any report that hides borderline cues invites false confidence. The honest summary is five failures, two borderline passes and five comfortable passes. That three-part summary costs one extra sentence and prevents a misleading binary verdict.\n\nLine overflow adds a second defect on top of speed. Cues 6 and 10 contain 91 and 88 characters, above the eighty-four character envelope. They cannot be shown as two lines of forty-two characters. A player must shrink the font, add a third line or split the cue. Each option changes the reading task that the speed number assumed. Cue 4 contains exactly 84 characters and fills the envelope completely. Its two lines must both be perfectly balanced at forty-two characters. Any longer word forcing an early break pushes text beyond the envelope. So three of the five fast cues also strain or break the display envelope. Speed and space failures travel together because both come from too much text in too little time. Treating them as one defect would still miss the different repairs they need.\n\nGap borrowing, the first repair, fails completely on the fast cues. Their following gaps are 0.2, 0.3, 0.2, 0.4 and 0.3 seconds. After the 0.12 second guard, usable extensions are only 0.08 to 0.28 seconds. Cue 2 improves from 24.29 to 23.61 characters per second and still fails. Cue 4 improves from 26.25 to 24.85 and still fails. Cue 6 improves from 25.28 to 24.73 and still fails. Cue 8 improves from 24.67 to 22.56 and still fails. Cue 10 improves from 25.88 to 24.58 and still fails. The pattern is structural, not unlucky. Fast speech leaves short pauses, so the cues needing most time have least gap to borrow. Slow cues hold the long gaps, with 1.2 and 1.5 seconds after cues 3 and 7. Borrowing redistributes nothing from where time is spare to where time is needed.\n\nResegmentation, the second repair, cures overflow but not speed. Splitting cue 6 into parts of 45 and 46 characters fits each part inside the envelope. Giving the parts 1.8 seconds each preserves the original proportion. Each part then reads at 25.00 and 25.56 characters per second, still above the ceiling. The arithmetic is unavoidable. Dividing characters and seconds by the same factor leaves their ratio unchanged. A split can even add cost, because the eye must catch an extra cue change [4]. That cost is real but small beside the main point. Resegmentation is a layout repair, not a time repair. Software that auto-splits long captions may therefore report success while reading speed stays impossible. The audit separates the two claims so that each can be verified on its own terms.\n\nText editing, the third repair, is the only one that meets the ceiling. Inside guarded extended durations, maximum characters at twenty per second are strict. Cue 2 may keep 57 of 68 characters, so 11 must be cut. Cue 4 may keep 67 of 84 characters, so 17 must be cut. Cue 6 may keep 73 of 91 characters, so 18 must be cut. Cue 8 may keep 65 of 74 characters, so 9 must be cut. Cue 10 may keep 71 of 88 characters, so 17 must be cut. Total cuts equal 72 characters from the 405 carried by fast cues. That is a 17.8 percent reduction of the fast text. The finding agrees with research showing that edited subtitles can support comprehension when rate is controlled [3]. Editing is not cosmetic shortening here. It is the measured price of readable time.\n\nThe size of that price deserves honest discussion. Cutting nearly one character in five from the hardest sentences risks losing precision. Díaz Cintas and Remael warn that subtitling choices negotiate meaning under constraint, never delete for free [7]. The audit therefore presents 72 characters as a budget, not as an order. A teacher may instead slow the recording, insert pauses or split the explanation across two takes. Those production repairs create real seconds rather than deleting words. What the numbers forbid is pretending that layout changes alone solved the problem. They also forbid deleting speaker labels to reach the budget, since identification is part of access [8]. Filler words, repeated phrases and throat-clearing are the legitimate first targets. Technical terms, numbers and names should be the last.\n\nA declared lag is the remaining alternative, and it must be priced too. Keeping every character at the ceiling needs deficits of 0.60, 1.00, 0.95, 0.70 and 1.00 seconds. Those deficits sum to 4.25 seconds across the five fast cues. Letting captions run late by that amount desynchronises text from speech and picture. Ofcom's quality work treats latency as a defect beside speed and accuracy [9]. A small lag into a following pause is exactly gap borrowing, already counted and insufficient. A larger lag means reading about the previous diagram while the next appears. For a deaf student that mismatch can be worse than edited text. Lag may still be the right choice for a formula that cannot be shortened. The audit only insists that the lag be declared in seconds, not absorbed silently.\n\nThe comparison of repairs is now exact. Gap borrowing repairs zero of five fast cues and borrows at most 0.28 seconds where 1.00 is needed. Resegmentation repairs two overflow cues and zero speed failures. Text editing repairs all five speed failures at a cost of 72 characters. Production changes such as slower speech repair all five at a cost of 4.25 extra seconds. Each option has a different currency, which is why a single score misleads. Pedersen's readability component likewise depends on segmentation and time together [10]. A useful caption checker should therefore output four numbers per failing cue. Those numbers are speed, deficit seconds, overflow characters and required cuts. With those numbers, a teacher can choose the currency consciously.\n\nLimitations bound every claim in this section. The cues are invented, so nothing here estimates real classrooms or real caption software. The twenty ceiling is a declared rule, and the seventeen sensitivity line shows verdicts moving with that choice. Character count ignores word frequency, syntax and prior knowledge. A familiar phrase reads faster than a new technical term of equal length. Eye-tracking studies capture those effects in ways counting cannot [4] [5]. The audit also holds accuracy constant, although real captions contain errors that compound speed. None of these limits rescues the mean as a certificate. They argue for reporting worst cues and margins, which is the conclusion the numbers support.\nA cue-by-cue reading of the comfortable passes sharpens the contrast. Cues 1, 3 and 5 each read at exactly 14.00 characters per second. Cue 9 reads at 13.00 and cue 11 at 13.86 characters per second. Those five cues leave generous time for looking at the picture. Their spare capacity is real, but it is locked inside their own seconds. A student cannot borrow reading time backwards from a slow introduction. Nor can spare time be saved like money for a later definition. This non-transferability is why the weighted mean misleads. Time in captions is perishable, and each cue must be readable inside its own window. The audit's worst-cue reporting follows directly from that perishability.\n\nThe borderline cues deserve a second look as design warnings. Cue 7 carries 48 characters in 2.4 seconds, exactly at the ceiling. Cue 12 carries 52 characters in 2.6 seconds, also exactly at the ceiling. One added word, one speaker label or one number would push either cue into failure. Speaker labels are not optional decoration when voices change [8]. A robust caption therefore needs margin below the ceiling, not equality with it. Planning to exactly twenty characters per second plans to fail after the first correction. The five comfortable cues show what margin looks like in practice. Their speeds near fourteen leave room for labels, corrections and slower readers. Margin is not waste in access design. Margin is where real readers live.\n\nProduction repair costs can be compared with editing costs cue by cue. Cue 8 needs either 0.70 extra seconds or 9 characters cut. A short pause after that sentence is probably cheaper than rewriting it. Cue 6 needs 0.95 extra seconds or 18 characters cut, the largest cut in the set. Re-recording that sentence more slowly may protect a definition that editing would damage. The audit does not choose between these options for the teacher. It prices both so the choice is informed rather than accidental. That pricing role is the practical contribution of exact enumeration. Vague advice to slow down or shorten becomes a list of seconds and characters.\n"
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to audit whether lesson captions stay on screen long enough to be read. The method enumerated twelve declared cues, their characters, durations, gaps and reading speeds exactly. The results show a weighted mean of 19.47 characters per second hiding five failing cues. Those five cues carry 54.9 percent of all caption characters. Two more cues sit exactly at the ceiling with zero margin. Gap borrowing repairs none of the fast cues, because fast speech leaves the shortest pauses. Resegmentation repairs line overflow in two cues but creates no reading time. Only editing, slower production or a declared lag can meet the ceiling. The measured prices are 72 characters cut, 4.25 extra seconds, or an equivalent declared desynchronisation.\n\nThe conclusion for practice is a reporting standard. Never certify lesson captions by average reading speed alone. Report the worst cue, the count above the ceiling and the borderline cues. Report deficit seconds and required character cuts for every failing cue. Report line overflow separately from speed failure. State whether speaker labels and sound information were protected during editing. Such a report lets a teacher choose between cutting words, slowing speech and accepting lag. It also lets a deaf student see that access was measured from the reader's side. Presence of captions opens the door. Dwell time decides whether anyone can walk through it.\n\nFuture work can apply the same enumeration to real caption files with consent. Real files would add accuracy errors, speaker changes and terminology density to the count. Comparing ceilings across age groups would test where twenty characters per second stops being generous. Until then, the declared audit stands as a recountable warning. Averages comfort producers. Worst cues decide access. Caption quality begins when the fastest caption is finally counted.\nThe standard proposed here is deliberately cheap to apply. A spreadsheet, a caption file and the four formulas in this article are enough. No eye-tracking laboratory is required for the first pass. Eye tracking remains valuable for studying comprehension and attention [4]. Counting remains valuable for catching impossible timing before students meet it. The two methods answer different questions and strengthen each other. A lesson that passes counting can still be improved by reader testing. A lesson that fails counting should not wait for reader testing to be repaired. Arithmetic failure is sufficient reason to act.\n\nTeachers also gain a production lesson from the numbers. Pauses after definitions are caption time, not dead air. Slower delivery of numbers and names protects the cues that carry the most new information. Planning those pauses costs nothing at recording time. Repairing their absence costs editing, lag or exclusion after publication. The cheapest accessible caption is the one whose seconds were designed in advance. That sentence summarises the audit for anyone who records lessons. Design the dwell, count the worst cue, and let the average look after itself.\n\nOne final distinction protects the whole argument from misreading. This audit never claims that slower is always better. Captions that linger far beyond speech create their own confusion. The goal is a window, not a maximum delay. Inside that window the reader finishes the text and returns to the picture. Outside it, on either side, access degrades. Counting speed, dwell, overflow and margin keeps captions inside the window. That is the modest, measurable promise of the method. It will not make a bad lesson good. It will stop a good lesson from excluding the student who reads it.\n"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Declared twelve caption cues with characters, speech duration, following gap and reading speed.",
+      "source": "Author's exact enumeration of declared composite cues invented for this audit; no real lesson, student or caption file was measured.",
+      "rows": [
+        [
+          "Cue",
+          "Characters",
+          "Duration seconds",
+          "Gap seconds",
+          "Characters per second",
+          "Verdict at 20"
+        ],
+        [
+          "1",
+          "42",
+          "3.0",
+          "0.4",
+          "14.00",
+          "pass"
+        ],
+        [
+          "2",
+          "68",
+          "2.8",
+          "0.2",
+          "24.29",
+          "fail"
+        ],
+        [
+          "3",
+          "35",
+          "2.5",
+          "1.2",
+          "14.00",
+          "pass"
+        ],
+        [
+          "4",
+          "84",
+          "3.2",
+          "0.3",
+          "26.25",
+          "fail"
+        ],
+        [
+          "5",
+          "56",
+          "4.0",
+          "0.8",
+          "14.00",
+          "pass"
+        ],
+        [
+          "6",
+          "91",
+          "3.6",
+          "0.2",
+          "25.28",
+          "fail"
+        ],
+        [
+          "7",
+          "48",
+          "2.4",
+          "1.5",
+          "20.00",
+          "borderline"
+        ],
+        [
+          "8",
+          "74",
+          "3.0",
+          "0.4",
+          "24.67",
+          "fail"
+        ],
+        [
+          "9",
+          "39",
+          "3.0",
+          "0.6",
+          "13.00",
+          "pass"
+        ],
+        [
+          "10",
+          "88",
+          "3.4",
+          "0.3",
+          "25.88",
+          "fail"
+        ],
+        [
+          "11",
+          "61",
+          "4.4",
+          "1.0",
+          "13.86",
+          "pass"
+        ],
+        [
+          "12",
+          "52",
+          "2.6",
+          "0.0",
+          "20.00",
+          "borderline"
+        ]
+      ]
+    },
+    {
+      "caption": "Repair outcomes for the five fast cues under gap borrowing, resegmentation and text editing.",
+      "source": "Author's exact counting on the declared cues with a 0.12 second guard before the next cue.",
+      "rows": [
+        [
+          "Cue",
+          "Deficit seconds",
+          "Speed after gap borrowing",
+          "Characters to cut",
+          "Overflow characters"
+        ],
+        [
+          "2",
+          "0.60",
+          "23.61",
+          "11",
+          "0"
+        ],
+        [
+          "4",
+          "1.00",
+          "24.85",
+          "17",
+          "0"
+        ],
+        [
+          "6",
+          "0.95",
+          "24.73",
+          "18",
+          "7"
+        ],
+        [
+          "8",
+          "0.70",
+          "22.56",
+          "9",
+          "0"
+        ],
+        [
+          "10",
+          "1.00",
+          "24.58",
+          "17",
+          "4"
+        ],
+        [
+          "Total",
+          "4.25",
+          "none repaired",
+          "72",
+          "11"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "Reading speed = characters / display duration; cue 4: 84 / 3.2 = 26.25 characters per second",
+    "Weighted mean speed = 738 / 37.9 = 19.47 characters per second, below the ceiling of 20",
+    "Required duration at ceiling = characters / 20; cue 4: 84 / 20 = 4.20 seconds; deficit = 4.20 - 3.20 = 1.00 second",
+    "Maximum kept characters = floor(20 x guarded duration); cue 6: floor(20 x 3.68) = 73; cut = 91 - 73 = 18 characters",
+    "Total editing price = 11 + 17 + 18 + 9 + 17 = 72 characters; 72 / 405 = 0.178, or 17.8 percent of fast-cue text"
+  ],
+  "references": [
+    {
+      "authors": "World Wide Web Consortium",
+      "year": 2023,
+      "title": "Web Content Accessibility Guidelines (WCAG) 2.2",
+      "source": "W3C Recommendation",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "database": "w3c",
+      "source_site": "https://www.w3.org"
+    },
+    {
+      "authors": "British Broadcasting Corporation",
+      "year": 2023,
+      "title": "BBC Subtitle Guidelines",
+      "source": "BBC Accessibility Guidelines",
+      "url": "https://www.bbc.co.uk/accessibility/forproducts/guides/subtitles/",
+      "database": "bbc",
+      "source_site": "https://www.bbc.co.uk"
+    },
+    {
+      "authors": "Szarkowska, A.; Krejtz, I.; Pilipczuk, O.; Dutka, L.; Kruger, J.-L.",
+      "year": 2016,
+      "title": "The effects of text editing and subtitle presentation rate on the comprehension and reading patterns of interlingual and intralingual subtitles among deaf, hard of hearing and hearing viewers",
+      "source": "Across Languages and Cultures",
+      "url": "https://doi.org/10.1556/084.2016.17.2.5",
+      "database": "akademiai kiado",
+      "source_site": "https://akjournals.com"
+    },
+    {
+      "authors": "Kruger, J.-L.; Steyn, F.",
+      "year": 2014,
+      "title": "Subtitles and eye tracking: Reading and performance",
+      "source": "Reading Research Quarterly",
+      "url": "https://doi.org/10.1002/rrq.63",
+      "database": "wiley",
+      "source_site": "https://onlinelibrary.wiley.com"
+    },
+    {
+      "authors": "Jensema, C. J.; Sharkawy, S. M.; Danturthi, R. S.; Burch, R.; Hsu, D.",
+      "year": 2000,
+      "title": "Eye movement patterns of captioned television viewers",
+      "source": "American Annals of the Deaf",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10972446/",
+      "database": "pubmed",
+      "source_site": "https://pubmed.ncbi.nlm.nih.gov"
+    },
+    {
+      "authors": "d'Ydewalle, G.; Van Rensbergen, J.; Pollet, J.",
+      "year": 1987,
+      "title": "Reading a message when the same message is available auditorily in another language: The case of subtitling",
+      "source": "Eye Movements: From Physiology to Cognition, Elsevier",
+      "url": "https://www.elsevier.com/books/eye-movements",
+      "database": "elsevier",
+      "source_site": "https://www.elsevier.com"
+    },
+    {
+      "authors": "Diaz Cintas, J.; Remael, A.",
+      "year": 2021,
+      "title": "Subtitling: Concepts and Practices",
+      "source": "Routledge",
+      "url": "https://www.routledge.com/Subtitling-Concepts-and-Practices/Diaz-Cintas-Remael/p/book/9780367430468",
+      "database": "taylor francis",
+      "source_site": "https://www.routledge.com"
+    },
+    {
+      "authors": "Zarate, S.",
+      "year": 2021,
+      "title": "Captioning and Subtitling for d/Deaf and Hard of Hearing Audiences",
+      "source": "UCL Press",
+      "url": "https://www.uclpress.co.uk/products/127292",
+      "database": "ucl press",
+      "source_site": "https://www.uclpress.co.uk"
+    },
+    {
+      "authors": "Ofcom",
+      "year": 2015,
+      "title": "Measuring live subtitling quality: Results from the first sampling exercise",
+      "source": "Ofcom Research Report",
+      "url": "https://www.ofcom.org.uk/research-and-data/tv-radio-and-on-demand/tv-research/subtitling",
+      "database": "ofcom",
+      "source_site": "https://www.ofcom.org.uk"
+    },
+    {
+      "authors": "Pedersen, J.",
+      "year": 2017,
+      "title": "The FAR model: assessing quality in interlingual subtitling",
+      "source": "The Journal of Specialised Translation",
+      "url": "https://www.jostrans.org/issue28/art_pedersen.pdf",
+      "database": "jostrans",
+      "source_site": "https://www.jostrans.org"
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved. All caption cues are declared composite teaching constructions analysed by exact enumeration; no real lesson or student was measured.",
+    "funding": "This work received no external funding.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every declared cue character count, duration, gap, speed, deficit and cut is stated in full and can be recounted exactly.",
+    "author_contributions": "The author conceived the audit, performed the exact enumeration analysis and wrote the article.",
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact counting.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  }
+}
