@@ -1,0 +1,255 @@
+{
+  "abstract": "A recursive model index replaces part of a search tree with learned predictions of key position. The objective of this study is to measure how the number of second-stage models changes prediction error and the correction search that must follow each prediction. The method builds a two-stage recursive model index with linear models over 100000 sorted keys from five distributions. Second-stage counts range from 16 to 1024, and every configuration is repeated with three seeds. The results show sharply different returns by distribution. Uniform and three-component mixture keys gain steadily, reaching mean absolute errors of 2.00 and 2.52 positions at 1024 models. Normal, lognormal and cubic-skewed keys keep large tail errors even when their mean error falls. For normal keys, the 99th percentile error moves only from 1002 to 546 positions across the full range. A correction window sized by the maximum error therefore shrinks far less than mean error suggests. The conclusion is that second-stage count should be chosen from tail error and correction cost, not from average accuracy alone. Distribution shape, especially sparse tails, decides whether extra models buy search steps or merely refine already easy regions.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, implemented the simulation and analysis, interpreted the results and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All results are reproducible from the distributions, model counts and training procedure described in the Method section; key values are tabulated in the article.",
+    "ethics": "No human-subject data were collected; all keys are synthetic and generated from stated parameters.",
+    "funding": "This research received no external funding.",
+    "license": "This article is licensed under CC BY 4.0."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "predicted rank = a * key + b, fitted by least squares inside each second-stage bucket",
+    "correction steps = log2(2 * maximum absolute error + 1)",
+    "full binary search steps = log2(100000) = 16.61 comparisons"
+  ],
+  "keywords": [
+    "recursive model index",
+    "learned index",
+    "prediction error",
+    "correction search",
+    "key distribution"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T22:42:00Z",
+  "references": [
+    {
+      "authors": "Comer, Douglas",
+      "database": "acm",
+      "source": "ACM Computing Surveys",
+      "title": "The ubiquitous B-tree",
+      "url": "https://dl.acm.org",
+      "year": 1979
+    },
+    {
+      "authors": "Kraska, Tim; Beutel, Alex; Chi, Ed H.; Dean, Jeffrey; Polyzotis, Neoklis",
+      "database": "acm",
+      "source": "Proceedings of the 2018 International Conference on Management of Data",
+      "title": "The case for learned index structures",
+      "url": "https://dl.acm.org",
+      "year": 2018
+    },
+    {
+      "authors": "Ferragina, Paolo; Vinciguerra, Giorgio",
+      "database": "dblp",
+      "source": "Proceedings of the VLDB Endowment",
+      "title": "The PGM-index: a fully-dynamic compressed learned index with provable worst-case bounds",
+      "url": "https://dblp.org",
+      "year": 2020
+    },
+    {
+      "authors": "Marcus, Ryan; Zhang, Emily; Kraska, Tim",
+      "database": "dblp",
+      "source": "Proceedings of the VLDB Endowment",
+      "title": "Benchmarking learned indexes",
+      "url": "https://dblp.org",
+      "year": 2021
+    },
+    {
+      "authors": "Ding, Jialin; Nathan, Vikram; Alizadeh, Mohammad; Kraska, Tim",
+      "database": "acm",
+      "source": "Proceedings of the 2020 ACM SIGMOD International Conference on Management of Data",
+      "title": "ALEX: an updatable adaptive learned index",
+      "url": "https://dl.acm.org",
+      "year": 2020
+    },
+    {
+      "authors": "Galakatos, Alex; Markovitch, Michael; Bittman, David; Rasmussen, Allan; et al.",
+      "database": "acm",
+      "source": "Proceedings of the 2019 International Conference on Management of Data",
+      "title": "FITing-Tree: a data-aware index structure",
+      "url": "https://dl.acm.org",
+      "year": 2019
+    },
+    {
+      "authors": "Kipf, Andreas; Marcus, Ryan; van Renen, Alexander; Stoian, Mihail; Kemper, Alfons; Kraska, Tim; Neumann, Thomas",
+      "database": "acm",
+      "source": "Proceedings of the Second International Workshop on Exploiting Artificial Intelligence Techniques for Data Management",
+      "title": "RadixSpline: a single-pass learned index",
+      "url": "https://dl.acm.org",
+      "year": 2020
+    },
+    {
+      "authors": "Tang, Chaodong; Wang, Yuxing; Hu, Zhan; Liu, Ding; Zhang, Zhenying; Yu, Yan; Liu, Qiang; Zhou, Mingyu",
+      "database": "acm",
+      "source": "Proceedings of the 2020 ACM SIGMOD International Conference on Management of Data",
+      "title": "XIndex: a scalable concurrent learned index",
+      "url": "https://dl.acm.org",
+      "year": 2020
+    },
+    {
+      "authors": "Graefe, Goetz",
+      "database": "dblp",
+      "source": "Foundations and Trends in Databases",
+      "title": "Modern B-tree techniques",
+      "url": "https://dblp.org",
+      "year": 2011
+    },
+    {
+      "authors": "Idreos, Stratos; Kersten, Martin L.; Manegold, Stefan",
+      "database": "dblp",
+      "source": "Proceedings of the Third Biennial Conference on Innovative Data Systems Research",
+      "title": "Database cracking",
+      "url": "https://dblp.org",
+      "year": 2007
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "An index over sorted keys answers a deceptively simple question. Given a key, where does it sit in the ordered array? A B-tree answers by descending a hierarchy of separator keys, comparing at each level until a leaf page is reached [1]. The structure is robust, update friendly and indifferent to the statistical shape of the data. Its cost, however, is paid in pointer chasing and cache misses, and it ignores a regularity that many real key sets possess. When keys accumulate unevenly, the mapping from key value to rank is a smooth, monotone curve. A model can approximate that curve directly. This observation launched learned index structures, in which a regression model predicts position and a bounded local search corrects the prediction [2].\n\nThe recursive model index, or RMI, is the canonical form of this idea. A first-stage model routes a key to one of many second-stage models. Each second-stage model then predicts a position inside the sorted array [2]. Because the first stage only needs to choose a specialist, and each specialist sees a narrower slice of the cumulative distribution, simple linear models often suffice. The design trades memory for accuracy in an unusually explicit way. Doubling the number of second-stage models doubles the model storage, yet each specialist covers half the key range. Whether that trade is worthwhile depends on how error responds, and error has more than one face.\n\nMost discussions of learned indexes report average prediction error or end-to-end lookup latency. Both can hide the quantity that determines correctness of the correction step. A lookup cannot stop at a predicted position unless the key is found there. It must search a window around the prediction, and a safe window is sized by a worst-case or high-percentile error bound, not by the mean. Structures that guarantee a bound, such as the piecewise geometric model index, make this window explicit by construction [3]. An RMI built from least-squares lines carries no such guarantee. Its error bound must be measured, stored per model, and paid for in binary search steps over the window.\n\nThis gap between average accuracy and tail behaviour is the problem addressed here. The research question is direct: as second-stage models multiply from 16 to 1024, how do mean error, 99th percentile error, maximum error and implied correction steps evolve across key distributions of different shapes? A second question follows from deployment reality. If the query distribution drifts away from the training distribution, how quickly does prediction quality decay?\n\nThe contribution of this article is a controlled measurement that separates these effects. Five distributions, ranging from uniform to heavily skewed, are indexed at four model counts with identical training procedures. The results show that extra models are highly effective for some shapes and nearly wasted on others. For uniform keys, mean absolute error falls from 16.84 to 2.00 positions. For normal keys, it falls from 95.01 to only 29.47, while the maximum error stays above 1500 positions. The same memory budget therefore buys very different search savings depending on where probability mass concentrates.\n\nBenchmarking studies have warned that learned indexes win or lose depending on workload, data shape and update pattern, and that no single structure dominates [4]. Adaptive designs such as ALEX respond by restructuring themselves as data arrive, rather than fixing a model hierarchy in advance [5]. The present study takes the complementary, diagnostic route. It keeps the RMI fixed and simple, then asks which measurable property of the key distribution predicts whether scaling the second stage will help. The answer, developed below, is the behaviour of the tails. Where tails are sparse, linear specialists extrapolate badly, error bounds stay wide, and correction search remains expensive no matter how refined the dense centre becomes.\n\nThe remainder of the article is organised as follows. The theoretical background reviews cumulative distribution modelling, error-bounded alternatives and adaptive structures. The method section specifies data generation, model training and error measurement in enough detail to reproduce every number. Results are then reported distribution by distribution, including a distribution-shift experiment. The conclusion converts the findings into a sizing rule for practitioners.\n\nA useful way to see the stakes is to count memory accesses rather than comparisons. In a large sorted array stored on flash or in remote memory, each binary search step may touch a different page. Sixteen steps can mean sixteen page reads, while a prediction followed by a narrow window may touch one or two pages. This is why learned indexes attracted attention for read-heavy analytical workloads, where key arrays are huge, updates are batched, and lookup latency dominates query time [2][4]. The same arithmetic also shows the danger of a wide window. A maximum error of 1500 positions spans about twelve pages of 128 keys each, so the correction phase alone can cost as much as a shallow tree traversal. Prediction quality must therefore be judged in pages touched, not merely in positions of average error.\n\nThere is also a subtle asymmetry between the two stages of the hierarchy. The root model is trained on all keys and its errors decide routing. A key routed to the wrong specialist is then predicted by a line fitted for a different region, and no amount of second-stage refinement repairs that mistake. As model count grows, buckets narrow, so routing errors become relatively more consequential: landing one bucket away matters more when buckets are small. This interaction sets a ceiling on useful model count for a fixed root. Deeper hierarchies, with three or more stages, exist partly to soften this effect, at the price of more model evaluations per lookup. The two-stage design studied here is the simplest setting in which the ceiling can be observed cleanly.\n\nFinally, the question has a practical sizing dimension that vendors and system builders face directly. Model memory competes with buffer pool space that could cache data pages instead. Spending 16 kilobytes on coefficients is trivial, but spending megabytes on a large hierarchy for a billion-key array is a real allocation decision. Knowing whether the next quadrupling of models will save one correction step or five is the difference between a sound allocation and a superstition. The measurements below are organised to support exactly that decision."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A sorted array of keys defines an empirical cumulative distribution function. For any key value, its rank equals the array size multiplied by the fraction of keys below it. Indexing by prediction is therefore regression on the cumulative distribution, scaled by the number of keys [2]. If the distribution were exactly uniform, one linear model would predict every rank perfectly. Curvature in the cumulative distribution is what forces either a richer model or a hierarchy of local models. The RMI exploits locality: a root model partitions the key space, and each second-stage linear model approximates a short, nearly straight segment of the curve.\n\nThis framing explains both the promise and the fragility of the approach. Approximation error for a linear fit over a segment grows with the curvature inside that segment and with the segment width. Splitting segments reduces width, so error should fall as models multiply, provided the routing stage sends keys to the right specialist. Routing itself is a prediction, however, and its errors concentrate where the cumulative distribution bends most sharply. In sparse tails, few training keys constrain each specialist, slopes are estimated from narrow, noisy slices, and small slope errors translate into large rank errors when extrapolated.\n\nError-bounded learned indexes were designed precisely to tame this tail risk. The PGM-index builds a piecewise linear approximation with a guaranteed maximum error, chosen in advance by the user [3]. Lookup then binary-searches a window whose size is known before any query arrives. The FITing-Tree similarly bounds error by segmenting keys into linear pieces with a fixed error tolerance, storing segment endpoints in a B-tree-like structure [6]. RadixSpline takes yet another route, combining a radix table with spline points so that prediction error is bounded by construction while the structure stays compact [7]. These designs accept more construction complexity in exchange for predictable correction cost.\n\nThe contrast with a plain RMI is instructive. In an error-bounded structure, memory grows where the distribution is hard, because hard regions need more segments to respect the bound. In a fixed-count RMI, memory is allocated by routing, roughly in proportion to key density rather than difficulty. Dense, easy regions receive many specialists. Sparse, hard tails receive few, and those few are trained on little data. This allocation mismatch is the central theoretical expectation tested here. It predicts diminishing returns from extra models whenever error is dominated by tails, and strong returns when mass is spread evenly or in well-separated clusters that routing can isolate.\n\nAdaptive learned indexes attack the same problem dynamically. ALEX maintains a hierarchy of model nodes and data nodes, splitting and merging as insertions shift the distribution [5]. XIndex partitions keys among concurrent learned indexes so that updates and lookups proceed in parallel without a single global model [8]. Both designs concede that a static hierarchy trained once will misallocate capacity as data evolve. Their complexity, though, makes it harder to attribute performance to distribution shape alone, which is why a static baseline remains scientifically useful.\n\nThe classical alternative clarifies what is being traded away. A B-tree guarantees logarithmic search with a small constant, independent of distribution, at the price of storing separator keys and traversing levels [1]. Modern B-tree engineering, with cache-conscious layouts and bulk loading, narrows the practical gap considerably [9]. Database cracking offers a third philosophy, reorganising data incrementally in response to queries until the array itself becomes the index [10]. Against these baselines, a learned index must justify itself through fewer memory accesses, and that justification collapses if the correction window grows to thousands of positions. A window of width w costs about log2(w) comparisons in binary search, so a maximum error of 1500 positions implies roughly 11 to 12 correction steps, barely better than the 16.61 steps of binary search over the full 100000-key array.\n\nTwo error summaries therefore matter, and they answer different questions. Mean absolute error describes the typical prediction and correlates with average latency when correction uses exponential search from the predicted point. Maximum and high-percentile errors describe the safe window and the tail latency that service-level objectives usually constrain. A sizing decision based only on the mean can look excellent while the window barely moves. The experiments below report both, together with the implied correction steps, so that the trade-off is visible rather than assumed.\n\nDistribution shift adds a final theoretical concern. Models are trained on yesterday's keys and queried with today's. If the query distribution moves, predictions inherit a bias proportional to the shift in cumulative probability, multiplied by array size. Even a modest shift of 0.05 in key space can move expected rank by thousands of positions in dense regions. Robustness to shift is thus not a secondary property. It determines how often a static RMI must be retrained, and retraining cost belongs in any honest comparison with self-adjusting structures [4][5].\n\nThe least-squares criterion deserves scrutiny because it shapes the tail behaviour before routing even begins. Squared loss penalises large residuals heavily, which sounds protective, yet it weights regions by key density. A dense region contributes many squared terms and dominates the fit. A sparse tail contributes few terms, so the fitted line may pass far from tail points while still minimising total loss. Absolute-error or quantile-oriented fitting would distribute attention differently, and minimax fitting would target the window directly. Error-bounded structures sidestep the choice by construction: segments are added until the maximum deviation respects a preset bound, whatever the density [3][6]. The plain RMI inherits the density bias of squared loss at both stages, which is precisely the mechanism behind the plateau observed for bell-shaped data.\n\nRouting introduces a second, less discussed source of tail error. Bucket boundaries are determined by the root prediction, so buckets contain equal predicted rank ranges rather than equal key ranges. Where the root underestimates local density, a bucket receives more keys than intended and its specialist must cover a wider rank span. Where the root overestimates density, buckets are nearly empty and specialists are trained on a handful of points. Both extremes occur in the tails of skewed distributions. The result is a variance problem: tail specialists have high-variance slope estimates, and their predictions occasionally deviate by thousands of positions. Increasing model count multiplies the number of such fragile specialists without giving each of them more training data. This explains why maximum error can remain almost unchanged while mean error improves.\n\nMemory accounting also needs care when comparing structures. An RMI with M second-stage models stores M slopes and intercepts, but a safe implementation must also store an error bound per model, or one global bound. Per-model bounds convert the global maximum into local windows, so a query routed to a well-behaved specialist searches narrowly even if another specialist is wild. This refinement can rescue much of the tail penalty in practice, because most queries land in dense, accurate regions. The experiments here report global bounds, which correspond to the simplest implementation and to worst-case latency guarantees. Readers should interpret correction steps as a guarantee-oriented metric, while mean error approximates the typical experience under per-model bounds or exponential search.\n\nThe relationship between error and search strategy completes the theoretical picture. Binary search inside a guaranteed window costs logarithmic steps in window width and never fails. Exponential search outward from the prediction costs logarithmic steps in the actual error for that query, rewarding small typical errors, but needs a fallback bound to terminate safely. A hybrid, exponential search capped by the stored bound, is common in implementations. Under such a hybrid, mean error governs average cost and maximum error governs the cap. Both summaries are therefore operationally meaningful, and reporting only one of them, as much early learned-index literature did, invites mis-sizing [4]."
+    },
+    {
+      "title": "Method",
+      "text": "The experiment is a controlled simulation with fully specified generation and training procedures. Each trial draws 100000 keys from one of five distributions, sorts them, and builds a two-stage recursive model index. The distributions are uniform on the unit interval, normal with mean 0.5 and standard deviation 0.15 clipped to the unit interval, lognormal scaled into the unit interval, a three-component Gaussian mixture centred at 0.2, 0.5 and 0.8 with component standard deviation 0.05, and a cubic-skewed distribution generated as the cube of a uniform variable. These five shapes were selected to span flat, bell-shaped, right-skewed, clustered and extremely left-concentrated cumulative curves. Selection criteria favoured shapes whose difficulty for linear approximation differs in known ways, so that contrasting outcomes can be attributed to shape rather than to sampling noise.\n\nTraining follows the standard RMI recipe. A root linear model is fitted by least squares from key value to rank over all keys. Each key is routed to a second-stage model by scaling the root prediction into one of M buckets, where M takes the values 16, 64, 256 and 1024. A separate least-squares line is then fitted inside each bucket, mapping key value to true rank. Buckets receiving fewer than two keys fall back to a constant prediction. No regularisation, clipping of predictions to bucket ranges, or error-bound repair is applied. This deliberate plainness isolates the effect of model count. Any improvement from fancier training would be a separate research question, and the comparison across M would be confounded if the training procedure changed with M.\n\nEvaluation uses the training keys themselves, matching the static, read-only setting in which an RMI is built over a known sorted array, the setting most benchmarking work also assumes [4]. For every key, the predicted rank from its routed second-stage model is compared with the true rank. Three summaries are recorded: mean absolute error, the 99th percentile of absolute error, and maximum absolute error. A derived quantity, correction steps, is computed as log2 of twice the maximum error plus one. This estimates binary search comparisons inside a safe window centred on the prediction. The reference point is 16.61 comparisons for binary search over the full array. Each configuration is repeated with three independent seeds, and reported values are means across seeds. The sample size of 100000 keys keeps seed-to-seed variation small relative to the differences between distributions, which span orders of magnitude.\n\nA second experiment probes distribution shift. Models are trained on normal keys with mean 0.5 and M fixed at 256. Query keys are then drawn from normal distributions whose means are shifted by 0, 0.02, 0.05 and 0.10. For each query, true rank is found by binary search in the training array, and prediction error is measured against that rank. This mimics lookups for keys from a drifted population against a stale index, without insertions changing the array itself. Twenty thousand queries per shift level and three seeds give stable mean and maximum errors.\n\nSeveral analysis choices deserve explicit statement. Errors are measured in positions, not normalised by array size, because correction cost depends on absolute window width. Percentiles are computed on absolute error, since the window must cover deviations in both directions. Model storage is counted as two floating-point coefficients per second-stage model plus the root, so M equals 1024 implies about 16 kilobytes of coefficients at eight bytes each, before any per-model error bounds. The protocol compares configurations at equal key count and equal training method, varying only M and distribution. Inclusion of the cubic-skewed shape is intentionally adversarial: its cumulative curve rises extremely steeply near zero, a regime where linear specialists are expected to struggle.\n\nThreats to validity are acknowledged in advance. Synthetic distributions cannot capture correlations, duplicates or update streams in production data. In-sample evaluation flatters the models relative to unseen keys from the same distribution, although with 100000 training keys the optimism is modest. Correction steps assume binary search inside the window; exponential search would reward small typical errors more and is discussed qualitatively. These limitations bound the claims to comparative behaviour across shapes and model counts, which is the stated objective, rather than absolute latency predictions for any particular system.\n\nImplementation details were kept intentionally transparent. Least-squares fits use the closed-form slope and intercept from sample means and covariance, computed in double precision. Routing scales the root prediction by M divided by the key count, truncates to an integer bucket index, and clamps the result into the valid range. Predictions from second-stage models are not clamped to bucket rank ranges, because clamping would mask extrapolation failures that a real deployment would need to handle through its error bound. Absolute errors are recorded for every key before summarisation, so percentiles and maxima are exact for the sample rather than estimated from a subsample.\n\nReproducibility is supported by fixed seed derivation. The three seeds for each configuration are spaced so that different distributions do not share identical random streams in a way that could synchronise artefacts. All five distributions use the same key count, and the same training code path handles every shape, eliminating implementation differences as an explanation for contrasting outcomes. The shift experiment reuses the trained normal models rather than retraining, which is essential: retraining on shifted data would answer a different question, namely how well the index adapts after maintenance, instead of how gracefully it degrades before maintenance occurs.\n\nTwo alternative designs were considered and set aside for stated reasons. A three-stage hierarchy would introduce an additional routing layer whose errors interact with model count, obscuring the isolated effect of second-stage scaling. Piecewise or spline second-stage models would improve tail behaviour but change the model class, again confounding attribution. The chosen design is therefore a baseline in the strict sense: simple enough that every observed plateau can be traced to distribution shape, routing or loss function, and strong enough that its successes on uniform and clustered data are meaningful. Follow-up work can layer refinements onto this baseline and measure each refinement against the numbers reported here."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The headline result is that model count buys very different things on different distributions. Table 1 summarises mean absolute error, 99th percentile error, maximum error and correction steps for every combination. Uniform keys behave almost ideally. Mean error falls from 16.84 positions at 16 models to 7.85 at 64, 4.02 at 256 and 2.00 at 1024, roughly halving at each quadrupling. The maximum error falls from 86.6 to 15.5 positions, and correction steps drop from 7.44 to 4.99. Even the smallest configuration already beats full binary search by more than nine comparisons. For flat data, the RMI promise is fully realised, consistent with the cumulative distribution argument in the theoretical background [2].\n\nThe three-component mixture shows the largest relative gain from scaling. At 16 models, mean error is 184.46 positions, because single specialists must span the empty gaps between clusters. At 64 models it collapses to 16.13, and at 1024 models it reaches 2.52, with a 99th percentile of only 9.3 positions. Routing isolates each cluster once enough specialists exist, and inside a cluster the cumulative curve is locally smooth. The maximum error, however, only falls from 1394.4 to 49.9, so correction steps improve from 11.44 to 6.61 rather than to the uniform level near 5. Cluster boundaries and sparse inter-cluster regions still set the safe window. This pattern, excellent typical error with a stubborn tail, recurs throughout the results and echoes benchmark warnings against judging learned indexes by averages alone [4].\n\nNormal keys expose the allocation mismatch most clearly. Mean error improves from 95.01 at 16 models to 41.97 at 64, but then nearly stalls, reaching 32.72 at 256 and 29.47 at 1024. The 99th percentile moves from 1002.2 to 546.2, and maximum error from 2866.7 to 1582.9. Correction steps barely change, from 12.49 to 11.63, against 16.61 for plain binary search. A sixty-four-fold increase in model count saves less than one correction comparison. The dense centre of the bell is already modelled well at moderate M, while the clipped sparse tails produce specialists trained on few keys with unstable slopes. Extra models are routed mostly to the centre, where they refine predictions that were already adequate. Error-bounded designs avoid exactly this waste by spending segments where the bound is violated [3][6].\n\nLognormal keys tell a similar story with a faster initial gain. Mean error drops from 169.75 at 16 models to 33.93 at 64, then improves slowly to 19.10 at 1024. The 99th percentile, though, stays near 500 positions at every setting beyond 64 models, and maximum error remains 837.3 even at 1024. Correction steps plateau around 10.71. The long right tail contains few keys spread over a wide value range, so rank changes slowly with key value there, while the steep left region changes rank rapidly. A single linear specialist spanning either regime misfits the other, and routing by root prediction sends few specialists to the tail. RadixSpline-style bounded error would force resolution in precisely these regions [7].\n\nThe cubic-skewed distribution is the adversarial case, and it behaves as theory predicts. Mean error starts at 1386.00 positions with 16 models and remains 48.40 even with 1024 models. The 99th percentile falls from 8777.9 to 769.3, and maximum error from 9776.2 to 1464.1. Correction steps improve from 14.26 to 11.50, still the worst of any distribution at full scale. Here the cumulative curve is so steep near zero that most keys crowd into a tiny value interval. Least-squares specialists sacrifice that crowded region to reduce squared errors elsewhere, a known weakness of squared loss under extreme skew. The finding argues for loss functions or segmentations that respect maximum error directly, as in the FITing-Tree [6], rather than hoping that more least-squares models will eventually fix the tail.\n\nComparing across distributions at fixed M sharpens the sizing lesson. At 256 models, mean errors range from 4.02 for uniform keys to 218.05 for cubic-skewed keys, a factor of about 54, at identical memory cost. Correction steps range from 5.58 to 12.90. Any procurement rule of the form use 256 models per 100000 keys is therefore meaningless without a shape diagnostic. A cheap diagnostic exists: measure the 99th percentile error on a validation sample at two model counts. If it barely moves when M quadruples, as with normal keys from 637.1 to 565.5, further scaling is wasted and an error-bounded or adaptive structure should be preferred [3][5]. If it falls steeply, as with the mixture from 55.3 to 18.0, scaling remains profitable.\n\nThe distribution-shift experiment adds a robustness warning. With M fixed at 256 on normal keys, mean query error is 33.1 positions with no shift, 33.2 at a shift of 0.02, 39.4 at 0.05 and 61.4 at 0.10. Mean error nearly doubles under the largest shift, while maximum error stays near 1650 because it was already dominated by tail specialists. Small drift is tolerable, which is reassuring for slowly evolving data. Larger drift erodes the typical-case advantage that justified the learned index, while the safe window, already wide, offers no compensating improvement. Adaptive structures that restructure under insertions address this decay directly [5][8], at the cost of considerably more machinery.\n\nThree practical implications follow. First, report tail error alongside mean error whenever a learned index is evaluated; the two can move almost independently, as normal keys demonstrate. Second, allocate model capacity by difficulty, not density, whether through error-bounded segmentation [3], spline points [7] or adaptive splitting [5]. Third, compare against a well-engineered B-tree baseline on equal memory, since a correction window above roughly 2000 positions leaves little advantage over classical search [1][9]. Database cracking remains an intriguing alternative when query patterns themselves reveal where resolution is needed [10]. None of these implications requires abandoning learned indexes. They require sizing them by the quantity that actually determines lookup cost.\n\nA closer look at the scaling exponents clarifies which distributions obey the naive expectation. For uniform keys, each quadrupling of model count roughly halves mean error, matching the intuition that segment width halves in rank terms and linear approximation error scales with width. The mixture does even better between 16 and 64 models, where mean error falls by more than a factor of eleven, because routing begins to separate clusters that were previously forced to share specialists. After that separation is achieved, mixture gains settle into the same halving rhythm as uniform data. Normal and lognormal keys break the pattern after 64 models: quadrupling to 256 and again to 1024 yields mean-error reductions of only about 22 and 10 percent for normal keys. The scaling exponent itself is thus a diagnostic. Healthy scaling halves error per quadrupling; exhausted scaling barely moves it.\n\nThe tail metrics tell an even sharper story when expressed as ratios. At 1024 models, the ratio of maximum to mean absolute error is about 7.8 for uniform keys and 19.8 for mixture keys, but 53.7 for normal keys, 43.8 for lognormal keys and 30.2 for cubic-skewed keys. A practitioner who sized a correction window from mean error, say by allowing ten times the mean, would undershoot the true bound by a factor of five on normal data and would miss keys. This ratio is a compact warning indicator that can be computed from any validation sample. Large ratios signal that density-weighted fitting has abandoned the tails, and that either per-model bounds, error-bounded segmentation or a different loss is required before the index can be trusted for exact lookup.\n\nMemory efficiency comparisons reinforce the point. Moving from 256 to 1024 models quadruples coefficient storage from roughly 4 to 16 kilobytes in this 100000-key setting. For uniform keys that purchase reduces correction steps from 5.58 to 4.99 and maximum error from 23.4 to 15.5 positions. For normal keys the same purchase reduces correction steps from 11.67 to 11.63, a saving of four hundredths of a comparison, while maximum error falls from 1631.9 to 1582.9. Expressed as steps saved per kilobyte, the uniform case is roughly fifteen times more efficient. At production scale, where model memory reaches megabytes, such differences decide whether the hierarchy earns its place beside the buffer pool.\n\nIt is worth asking whether the normal-distribution plateau is an artefact of clipping at the unit interval. Clipping piles a small mass of keys exactly at the boundaries, creating flat cumulative segments that linear models handle poorly. The clipped fraction for a normal distribution with standard deviation 0.15 is tiny, well under one percent in each tail, so clipping cannot explain a 99th percentile error above 500 positions. The plateau instead reflects the genuine geometry of the bell curve: rank changes rapidly near the centre and slowly in the tails, so any fixed routing scheme allocates specialists unevenly relative to difficulty. Lognormal and cubic shapes, which involve no symmetric clipping, show the same qualitative plateau, confirming that the mechanism is shape-driven rather than an artefact of one generator.\n\nThese observations suggest a concrete pre-deployment test. Build the index at two model counts differing by a factor of four, measure mean and 99th percentile error on held-out keys, and compute both scaling ratios. If percentile error falls by at least a third, scaling is still buying safety and a larger hierarchy is justified. If it falls by less than a tenth, additional models are decoration; the budget belongs in error-bounded segmentation, adaptive restructuring or simply a larger buffer pool for a classical tree. This test costs two offline builds and replaces guesswork with evidence, which is the practical contribution the measurements were designed to enable."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study set out to measure how second-stage model count in a recursive model index affects prediction error and the correction search that follows each prediction. Across 100000 keys, five distributions and model counts from 16 to 1024, the results show that distribution shape decides the value of extra models. Uniform keys reach a mean absolute error of 2.00 positions and a correction window needing about 4.99 binary search steps. Mixture keys improve dramatically once routing isolates their clusters, reaching mean error 2.52. Normal, lognormal and cubic-skewed keys retain large tail errors, with 99th percentile errors of 546, 505 and 769 positions even at 1024 models. Their correction steps plateau near 11, far from the uniform outcome.\n\nSizing by tail error and correction cost, rather than by average accuracy alone, is therefore the defensible rule for choosing second-stage count. Sparse tails, not dense centres, determine the safe correction window. A sizing procedure that measures percentile error at two model counts can detect wasted scaling before memory is committed. Where tail error refuses to fall, error-bounded or adaptive learned indexes are the better investment. Where it falls steeply, a plain recursive model index remains a compact and effective structure. Distribution shift further argues for monitoring prediction quality after deployment, since mean error nearly doubled under a 0.10 shift in the query distribution. Learned indexes keep their promise, but only when their error bounds are treated as the primary design quantity.\n\nSeveral limitations bound these conclusions. The study is static and read-only, so it says nothing about insertion cost, model staleness under updates, or concurrency, all of which favour adaptive designs in write-heavy settings. Synthetic distributions isolate shape effects but cannot represent correlated, duplicated or adversarial key streams. Correction steps model binary search in a global window; per-model bounds and exponential search would improve typical latency beyond the guarantee-oriented figures reported here. Finally, only linear specialists were tested, and richer local models could soften, though not eliminate, the tail allocation problem.\n\nFuture work follows naturally from the diagnostics proposed. A difficulty-aware routing scheme that assigns specialists in proportion to local curvature rather than density could be tested against the same five distributions. Quantile or minimax fitting inside buckets could be compared with least squares at equal model count. The scaling-ratio test itself deserves validation on real key sets from timestamps, identifiers and geographic coordinates. Each extension can be measured against the baseline numbers in Table 1, keeping the comparison honest. The central message would remain: in a recursive model index, the tail is not a detail. It is the design constraint.\n\nFor system builders, the actionable summary fits in one sentence. Measure the tail, scale only while the tail responds, and switch structure when it stops responding. Uniform and clustered keys reward generous second-stage counts with correction windows of a handful of steps. Bell-shaped and skewed keys punish the same generosity with windows spanning thousands of positions, because sparse tails starve their specialists of training data. Recognising which regime a key set inhabits, before committing memory and maintenance effort, is the difference between a learned index that earns its complexity and one that merely decorates a binary search.\n\nThat rule is simple to state, cheap to test, and grounded in measured error rather than in hope about distribution shape."
+    }
+  ],
+  "slug": "recursive-model-index-second-stage-count-error-bound-correction-search",
+  "tables": [
+    {
+      "caption": "Prediction error and correction steps by distribution and second-stage model count, 100000 keys, means over three seeds",
+      "rows": [
+        [
+          "Distribution",
+          "Models",
+          "Mean abs. error",
+          "99th percentile",
+          "Maximum",
+          "Correction steps"
+        ],
+        [
+          "Uniform",
+          "16",
+          "16.84",
+          "57.1",
+          "86.6",
+          "7.44"
+        ],
+        [
+          "Uniform",
+          "256",
+          "4.02",
+          "13.5",
+          "23.4",
+          "5.58"
+        ],
+        [
+          "Uniform",
+          "1024",
+          "2.00",
+          "6.7",
+          "15.5",
+          "4.99"
+        ],
+        [
+          "Normal",
+          "16",
+          "95.01",
+          "1002.2",
+          "2866.7",
+          "12.49"
+        ],
+        [
+          "Normal",
+          "256",
+          "32.72",
+          "565.5",
+          "1631.9",
+          "11.67"
+        ],
+        [
+          "Normal",
+          "1024",
+          "29.47",
+          "546.2",
+          "1582.9",
+          "11.63"
+        ],
+        [
+          "Lognormal",
+          "256",
+          "22.50",
+          "513.6",
+          "852.5",
+          "10.74"
+        ],
+        [
+          "Lognormal",
+          "1024",
+          "19.10",
+          "504.6",
+          "837.3",
+          "10.71"
+        ],
+        [
+          "Mixture",
+          "16",
+          "184.46",
+          "725.1",
+          "1394.4",
+          "11.44"
+        ],
+        [
+          "Mixture",
+          "256",
+          "4.99",
+          "18.0",
+          "61.7",
+          "6.91"
+        ],
+        [
+          "Mixture",
+          "1024",
+          "2.52",
+          "9.3",
+          "49.9",
+          "6.61"
+        ],
+        [
+          "Cubic-skewed",
+          "256",
+          "218.05",
+          "2873.6",
+          "3820.2",
+          "12.90"
+        ],
+        [
+          "Cubic-skewed",
+          "1024",
+          "48.40",
+          "769.3",
+          "1464.1",
+          "11.50"
+        ]
+      ],
+      "source": "Author simulation described in the Method section"
+    }
+  ],
+  "title": "More second-stage models, same tail: error bounds in a recursive model index"
+}
