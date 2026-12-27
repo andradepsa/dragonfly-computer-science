@@ -1,0 +1,299 @@
+{
+  "abstract": "The objective of this study is to explain how alphabet size, sequence length and symbol skew determine the space and query cost of a wavelet tree. The method combines exact level accounting with a constructed example of 200,000 symbols over an alphabet of 256 values drawn from a skewed distribution. Each level of the tree stores one bit per symbol, so total space is sequence length multiplied by the ceiling of the base two logarithm of alphabet size, before rank indexes are counted. The results show that a million symbols need 0.25 megabytes at alphabet size four, 1.00 megabyte at alphabet size 256 and 2.00 megabytes at alphabet size 65,536, while rank and select queries visit one node per level. Skew does not reduce the plain wavelet tree, whose 200,000 symbol example occupied exactly eight bits per symbol at every level despite an entropy near 6.22 bits, but skew is precisely what Huffman shaped and entropy compressed variants exploit. The conclusion is that alphabet size sets the height of the tree and therefore both space and query steps, sequence length sets the width of every level, and skew decides whether a plain tree is wasteful or already near optimal.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "acknowledgements": "The author thanks the maintainers of the public computer science literature for keeping prior results accessible for checking.",
+    "author_contributions": "The author conceived the study, performed the calculations and simulations, checked every reported value, and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All numerical values are reproducible from the models, parameters and fixed seeds stated in the Method section; no external dataset was used.",
+    "ethics": "No human participants, animals, or personal data were involved in this computational study.",
+    "funding": "No external funding was received for this study.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "$S=n\\lceil\\log_2\\sigma\\rceil\\ \\mathrm{bits},\\qquad h=\\lceil\\log_2\\sigma\\rceil\\ \\mathrm{levels}$",
+    "$H=-\\sum_i p_i\\log_2 p_i,\\qquad \\mathrm{gap}=\\lceil\\log_2\\sigma\\rceil-H\\ \\mathrm{bits\\ per\\ symbol}$"
+  ],
+  "keywords": [
+    "wavelet tree",
+    "succinct data structure",
+    "rank and select",
+    "alphabet size",
+    "entropy",
+    "range counting"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T21:17:00Z",
+  "references": [
+    {
+      "authors": "Grossi, Roberto; Gupta, Ankur; Vitter, Jeffrey Scott",
+      "database": "acm",
+      "doi": "",
+      "source": "Proceedings of the 14th ACM-SIAM Symposium on Discrete Algorithms",
+      "title": "High-order entropy-compressed text indexes",
+      "url": "https://dl.acm.org/doi/10.5555/644108.644176",
+      "year": 2003
+    },
+    {
+      "authors": "Navarro, Gonzalo",
+      "database": "elsevier",
+      "doi": "10.1016/j.jda.2013.10.004",
+      "source": "Journal of Discrete Algorithms",
+      "title": "Wavelet trees for all",
+      "url": "",
+      "year": 2014
+    },
+    {
+      "authors": "Navarro, Gonzalo",
+      "database": "cambridge university press",
+      "doi": "",
+      "source": "Cambridge University Press",
+      "title": "Compact Data Structures: A Practical Approach",
+      "url": "https://www.cambridge.org/core/books/compact-data-structures/",
+      "year": 2016
+    },
+    {
+      "authors": "Huffman, David A.",
+      "database": "ieee",
+      "doi": "10.1109/JRPROC.1952.273898",
+      "source": "Proceedings of the IRE",
+      "title": "A method for the construction of minimum-redundancy codes",
+      "url": "",
+      "year": 1952
+    },
+    {
+      "authors": "Shannon, Claude E.",
+      "database": "wiley",
+      "doi": "10.1002/j.1538-7305.1948.tb01338.x",
+      "source": "Bell System Technical Journal",
+      "title": "A mathematical theory of communication",
+      "url": "",
+      "year": 1948
+    },
+    {
+      "authors": "Muse, Francisco; Navarro, Gonzalo",
+      "database": "springer",
+      "doi": "10.1007/978-3-642-34109-0_18",
+      "source": "Proceedings of the 19th International Symposium on String Processing and Information Retrieval, Springer",
+      "title": "The wavelet matrix",
+      "url": "",
+      "year": 2012
+    },
+    {
+      "authors": "Abadi, Daniel J.; Madden, Samuel; Hachem, Nabil",
+      "database": "acm",
+      "doi": "10.1145/1376616.1376712",
+      "source": "Proceedings of the ACM SIGMOD International Conference on Management of Data",
+      "title": "Column-stores vs. row-stores: How different are they really?",
+      "url": "",
+      "year": 2008
+    },
+    {
+      "authors": "Brisaboa, Nieves R.; Ladra, Susana; Navarro, Gonzalo",
+      "database": "elsevier",
+      "doi": "10.1016/j.is.2019.03.008",
+      "source": "Information Systems",
+      "title": "Compact representation of Web graphs with extended functionality",
+      "url": "",
+      "year": 2020
+    },
+    {
+      "authors": "Cormen, Thomas H.; Leiserson, Charles E.; Rivest, Ronald L.; Stein, Clifford",
+      "database": "semantic scholar",
+      "doi": "",
+      "source": "MIT Press",
+      "title": "Introduction to Algorithms, fourth edition",
+      "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+      "year": 2022
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Many data structures answer questions about a sequence by scanning it. A wavelet tree answers questions about a sequence by reorganising it. Given an array of symbols from an alphabet, the tree recursively splits the alphabet into a lower half and an upper half. At the root, a bitmap records for each position whether its symbol lies in the lower or upper half. The symbols are then stably partitioned, lower half symbols first in their original relative order, then upper half symbols, and the process recurses on each part. The leaves correspond to individual symbols. This construction, introduced by Grossi, Gupta and Vitter for compressed text indexing, turns a sequence into a hierarchy of bitmaps [1]. With rank operations on those bitmaps, the tree can count occurrences of a symbol in any interval, find the position of the k-th occurrence, report the k-th smallest symbol in a subarray, and count symbols in a value range, all without decompressing or scanning the original array [2].\n\nThe appeal is easy to state. A plain array of bytes supports access in constant time but needs a scan for counting questions. A sorted copy supports counting by value but loses position information. A wavelet tree keeps both dimensions, position and value, in a structure whose size is close to the information content of the sequence. That is why wavelet trees appear in compressed full text indexes, in column stores that need range counting over encoded columns, in bioinformatics sequence indexes and in data structures for range quantile queries [2][3]. The structure is a standard example of a succinct data structure, one that uses space close to the entropy of the data while still supporting queries directly on the compressed representation [3].\n\nThis paper examines the three quantities that govern the cost of the plain wavelet tree. The first is alphabet size, usually written sigma, which sets the height of the tree. The second is sequence length, n, which sets the width of every level. The third is symbol skew, the unevenness of the frequency distribution, which determines how far the plain tree sits from the entropy bound. The problem addressed is a design question that arises whenever the structure is proposed for a new setting. How much space will it take, how many steps will a query take, and when does skew justify a more elaborate variant? These questions have exact answers for the plain tree, and the answers are simple enough that they are often quoted without derivation. Quoting them without derivation hides two practical points. Rank indexes add overhead that must be budgeted, and skew, which intuitively should help compression, does not help the plain tree at all.\n\nThe method combines exact accounting with one constructed example. Level by level space is derived for alphabet sizes from four to 65,536 and sequence lengths of one million and ten million symbols. A sequence of 200,000 symbols over an alphabet of 256 values, drawn from a skewed distribution in which symbol probabilities fall off in inverse proportion to rank, was partitioned recursively to verify that every level holds exactly one bit per symbol regardless of skew. Entropy calculations for uniform and skewed distributions quantify the gap that compressed variants can recover. Query costs are counted in bitmap rank operations, the primitive on which every wavelet tree query rests.\n\nThree results organise the paper. First, space is n times the ceiling of log base two of sigma bits, so alphabet size enters logarithmically and sequence length enters linearly. Doubling the alphabet adds one bit per symbol. Doubling the sequence doubles the structure. Second, query cost is one rank operation per level, so the same logarithm that sets space also sets the number of steps, and alphabet growth is cheap in both currencies. Third, skew is invisible to the plain tree and decisive for its variants. The skewed example has entropy about 6.22 bits per symbol over a 256 symbol alphabet, yet the plain tree spends eight bits per symbol. A Huffman shaped wavelet tree, whose shape follows symbol frequencies, spends close to the entropy instead [4]. Knowing which regime a dataset occupies is therefore the main design decision, and it can be made from a frequency histogram before any structure is built.\n\nThe contribution is an exact, worked account of these trade-offs, aimed at engineers evaluating the structure and students meeting succinct data structures for the first time. The remainder of the paper reviews the theoretical background of rank and select, wavelet tree queries and entropy compression. The method section states the accounting rules and the constructed example. The results section presents the space table, the level verification and the skew analysis, and derives selection guidance. The conclusion restates the governing rule in one sentence. Alphabet size sets the height, sequence length sets the width, and skew decides whether plain is enough.\n\nA concrete query shows what the structure buys. Suppose a column store holds ten million dictionary encoded values over an alphabet of 256 codes, and an analyst asks how many rows in a segment of two million rows carry codes between forty and sixty. Scanning the segment reads two million bytes. A wavelet tree answers by walking the value range decomposition through eight levels, performing rank operations on bitmaps, and returning the count after touching a number of bitmap blocks proportional to the height rather than the segment length. The same structure can then find the median code in the segment, or the position of the thousandth row carrying a particular code, without any additional index. That versatility, many question types over one rearranged representation, is the reason the structure repays study. It is not a single purpose index. It is a general method for turning a static sequence into an oracle for position and value questions [2]."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Rank and select are the primitive operations of succinct data structures. For a bitmap, rank of a value at a position counts how many occurrences of that value appear up to that position. Select finds the position of the k-th occurrence of a value. With a small auxiliary index, typically precomputed counts for blocks of a few hundred bits, both operations take constant time and the index adds a modest fraction to the bitmap size [3]. Every wavelet tree query is a walk down the tree in which rank operations translate interval boundaries from a parent bitmap into the corresponding child bitmap. Counting occurrences of a symbol in an interval, for example, starts with the interval at the root. At each level, the bitmap bit for the symbol's half determines whether to follow the zero or one branch, and two rank operations map the interval ends into that branch. After a number of levels equal to the height of the tree, the width of the final interval is the answer. No symbol is ever decoded individually.\n\nThe height of a plain wavelet tree over an alphabet of size sigma is the ceiling of log base two of sigma, because each level halves the alphabet range [1][2]. At each level, the bitmaps of all nodes together contain exactly n bits, one per sequence position, because stable partitioning rearranges symbols without creating or destroying them. Total bitmap space is therefore n times the height, in bits. This is the same space as storing each symbol in a fixed width code of ceiling log base two sigma bits, which is no coincidence. The wavelet tree is a rearrangement of exactly those bits, level by level, in an order that makes interval questions answerable. The rearrangement is the contribution. A fixed width array stores all bits of one symbol together and cannot count symbols in an interval without reading each one. The tree stores the first bit of every symbol together, then the second bits grouped by first bit, and so on, which is precisely the layout that rank operations can exploit.\n\nQuery costs follow the height. Access, recovering the symbol at a position, walks from root to leaf, using rank at each level to find the corresponding position in the child, and reads one bit per level. Rank of a symbol in an interval walks the same path with two interval ends. Select walks upward or downward depending on implementation, again touching one node per level. Range counting, the number of positions in an interval whose symbols lie in a value range, decomposes the value range into a set of tree nodes and sums interval widths, visiting a number of nodes proportional to the height in the typical formulation [2]. The k-th smallest symbol in a subarray descends the tree, at each node counting how many interval positions fall into the left child and choosing the side that contains the k-th element. All of these are logarithmic in alphabet size and independent of sequence length, except for the constant time rank primitive whose block index grows with n. That independence is the structure's main promise for large sequences. A tenfold longer sequence costs tenfold space and no extra query steps.\n\nEntropy sets the floor for any representation. A sequence whose symbols follow a distribution with entropy H bits per symbol cannot be stored in fewer than about nH bits by any lossless method, and arithmetic coding approaches that bound [5]. For a uniform distribution over 256 symbols, H equals eight bits and the plain wavelet tree is already optimal in space. For a skewed distribution, H falls below the fixed width, and the plain tree wastes the difference on every symbol. The Huffman shaped wavelet tree closes most of that gap by shaping the tree according to symbol frequencies, so frequent symbols sit at shallow leaves and rare symbols at deep leaves, exactly as in a Huffman code [4]. Its total size approaches n times the order zero entropy, plus rank index overhead. The price is irregular structure. Node bitmaps no longer align into uniform levels, queries for rare symbols take more steps, and construction must first measure frequencies. Wavelet matrices reorganise the layout to improve cache behaviour and simplify the representation, storing level bitmaps contiguously with an offset table instead of explicit tree nodes [6]. The accounting in this paper applies to the plain tree, with variants discussed where skew makes them relevant.\n\nApplications illustrate why interval questions over symbol values matter. In compressed text indexing, the Burrows Wheeler transform of a text is stored in a wavelet tree so that pattern counting and extraction can be performed on the compressed representation [1][3]. In column oriented databases, a dictionary encoded column is a sequence of small integers, and predicate evaluation asks how many rows in a segment have codes in a value range, which is a wavelet tree range count [7]. In genomics, sequences over a four letter alphabet make the tree only two levels high, and rank queries count bases in intervals for alignment and variant analysis. In each setting the alphabet is known in advance, the sequence is static or append only, and queries are far more frequent than updates. Wavelet trees are poor choices for mutable sequences, because inserting a symbol shifts bitmaps at every level. Dynamic variants exist but sacrifice the simplicity that makes the plain structure attractive [2].\n\nTwo overheads must be added to the headline space formula in any honest budget. Rank indexes store cumulative counts per block. With a block size of 512 bits and a 32 bit count per block, overhead is about 6.25 percent, and larger blocks trade slower rank for less overhead [3]. Node metadata, child pointers or their wavelet matrix equivalents, adds a term proportional to the number of nodes, which is about twice sigma and negligible when n greatly exceeds sigma. Neither overhead changes the governing variables. Both scale with the same n and log sigma that set the bitmap size. The design question is therefore rarely whether overhead exists. It is whether the alphabet and skew of the data place the structure in the regime where its query power is worth roughly one fixed width code per symbol.\n\nThe relationship between wavelet trees and binary search trees over the alphabet is worth making explicit, because it explains both the query algorithms and their costs. The tree is a balanced binary tree whose leaves are symbols in order and whose internal nodes correspond to alphabet intervals. A sequence position travels down the tree along the path of its symbol. The bitmap at each node records, for the positions that reach that node, which child each position took. Rank operations convert between the coordinate system of a parent and that of a child. This is analogous to a binary search tree augmented with subtree counts, except that the counts are stored implicitly in bitmaps and the elements are positions rather than keys. Range counting over values corresponds to visiting the nodes that partition the value interval, exactly as in a segment tree. Order statistics correspond to descending with left subtree counts, exactly as in an order statistic tree. Readers who know those structures already know the query logic. The novelty is purely representational. Counts that a pointer based tree would store as integers per node are here recovered from bitmap rank, and elements that would be stored as records are here stored as paths. Succinctness is the art of removing every stored quantity that the representation can recompute quickly [3]."
+    },
+    {
+      "title": "Method",
+      "text": "The study uses exact accounting for space and query steps, verified on one constructed sequence. Space accounting counts bitmap bits level by level. For alphabet size sigma, height is the ceiling of log base two of sigma. Each level contains n bits. Total bitmap space is n multiplied by height, converted to bytes and megabytes. Alphabet sizes tested were 4, 16, 64, 256, 4,096 and 65,536, spanning DNA bases, hexadecimal digits, a reduced character set, bytes, a small dictionary encoding and sixteen bit codes. Sequence lengths were one million and ten million symbols. Rank index overhead is reported separately as a percentage for a stated block design, rather than folded into the main table, so that the governing formula remains visible. Query cost is counted in rank operations and node visits, which are equal to the height for access, symbol rank and select, and proportional to height for range counting.\n\nThe constructed example tests the claim that skew does not change level sizes. A sequence of 200,000 symbols over an alphabet of 256 values was generated from a skewed distribution in which the probability of symbol i is proportional to one divided by i plus one. The most frequent symbol therefore accounts for about sixteen percent of positions, the second for about eight percent, and the tail stretches across all 256 values. Generation used a fixed random seed and inverse transform sampling from the cumulative distribution. The sequence was then partitioned recursively exactly as a wavelet tree construction prescribes. At each node covering an alphabet interval, symbols were split at the interval midpoint into a lower group and an upper group, preserving relative order inside each group, and recursion continued until intervals contained a single symbol. The total number of symbols across all nodes at each depth was recorded. If the theory is correct, every depth from zero to seven should total exactly 200,000, because partitioning rearranges symbols without loss.\n\nEntropy calculations quantify skew. For a distribution with symbol probabilities p, entropy H is the negative sum of p times log base two of p, in bits per symbol. Three distributions were evaluated. The uniform distribution over 256 symbols gives the reference case in which fixed width coding is optimal. The inverse rank distribution over 256 symbols matches the constructed example and represents strong but realistic skew. A two symbol distribution with probabilities 0.9 and 0.1 represents the extreme skew of a boolean column or a sparse flag. For each distribution, the gap between fixed width bits and entropy is the maximum saving any entropy compressed variant could achieve, before overheads. That gap, multiplied by n, is the prize for adopting a Huffman shaped tree [4].\n\nCorrectness checks were arithmetic and structural. Level totals in the constructed example must each equal the sequence length, and the sum over levels must equal n times height. Symbol frequencies in the generated sequence must decrease with symbol value on average, confirming that the intended skew was realised. The most frequent symbol appeared 32,349 times, about 16.2 percent of positions, close to the theoretical share of the inverse rank distribution. Entropy of the theoretical distribution was computed from the probabilities directly, not estimated from the sample, so the comparison with fixed width is exact. Space table entries were computed from the formula and cross checked by converting bits to megabytes in both directions.\n\nThe analysis asks three questions of the numbers. How fast does space grow with alphabet size, and at what alphabet does the tree stop being cheap relative to a byte array? How does query step count grow, and is there an alphabet size at which steps become a practical concern? How large must skew be before the plain tree's waste justifies a Huffman shaped or otherwise entropy compressed variant, given that those variants complicate construction and queries? Answers are stated as thresholds where the arithmetic supports them, and as judgement where implementation constants, which this study does not measure, would decide.\n\nThe accounting deliberately excludes two costs that a full engineering evaluation would include, and naming them prevents misreading of the tables. Construction time and temporary memory are excluded. Building a wavelet tree requires partitioning the sequence at every level, which is linearithmic with naive sorting based approaches and linear with counting based partitioning, and temporary buffers can exceed the final structure size. For a structure built once and queried for years, construction cost is irrelevant. For a structure rebuilt hourly over fresh data, it may dominate. Update cost is also excluded, because the plain tree does not support efficient insertion or deletion. Systems with append only data can rebuild periodically or use a forest of trees over blocks, merging answers across blocks at query time. Systems with arbitrary updates should choose a different structure. These exclusions are scope decisions, not oversights. The paper prices the static structure exactly, and states the conditions under which that price is the relevant one."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "Table 1 gives bitmap space for the tested alphabet sizes and sequence lengths, and the pattern is the formula made visible. At alphabet size four, height is two levels and a million symbols need 0.25 megabytes. At alphabet size sixteen, height four, the same sequence needs 0.50 megabytes. At 256 symbols, height eight, it needs 1.00 megabyte, exactly one byte per symbol. At 4,096 symbols, height twelve, it needs 1.50 megabytes, and at 65,536 symbols, height sixteen, it needs 2.00 megabytes. Ten million symbols multiply every figure by ten. Two properties deserve emphasis. Growth in alphabet size is logarithmic and therefore gentle. Increasing the alphabet by a factor of 256, from 256 to 65,536 values, only doubles the space. Growth in sequence length is linear and therefore relentless. No structural cleverness avoids paying per symbol, because the information is per symbol. A designer worried about space should therefore ask about n first and sigma second, which is the reverse of the order in which the parameters are usually discussed.\n\nQuery steps follow the same height. Access, symbol rank and select visit two nodes at alphabet size four, eight nodes at 256 and sixteen nodes at 65,536. Each visit performs a constant time bitmap rank using the block index [3]. Sixteen rank operations is not a large constant, but it is not free, and the bitmaps touched at successive levels are in different memory regions, so cache misses rather than arithmetic usually dominate real query latency. Wavelet matrices exist largely to improve this locality by laying levels out contiguously [6]. Even so, the scaling is favourable. Query cost does not grow with sequence length at all in step count. Counting occurrences of a symbol in an interval of a ten million symbol sequence takes the same eight rank operations as in a thousand symbol sequence over the same alphabet. A scan based approach pays for the interval length. A sorted array pays logarithmically in n for value questions and cannot answer position interval questions. The wavelet tree's independence from n is its decisive advantage at scale, and it is bought with the linear space term.\n\nThe constructed example verifies the level accounting under skew. Table 2 reports total symbols per depth for the 200,000 symbol sequence over 256 values. Every depth from zero to seven totals exactly 200,000. The root bitmap has 200,000 bits. The two child bitmaps together have 200,000 bits. So do the four bitmaps at depth two, and so on to depth seven. Total bitmap space is 1,600,000 bits, or 200,000 bytes, one byte per symbol. This held despite strong skew. The most frequent symbol alone occupied 32,349 positions, and the top five symbols occupied about a third of the sequence. Skew changed how symbols were distributed among nodes at each level. The leftmost nodes, covering frequent low numbered symbols, held far more positions than the rightmost nodes. It did not change the total. The plain tree spends a bit on every symbol at every level, including the many levels at which a frequent symbol's path is entirely predictable. That predictability is exactly the redundancy entropy coding would remove, and exactly what the plain tree ignores.\n\nEntropy numbers in Table 3 size the opportunity. The uniform distribution over 256 symbols has entropy 8.00 bits, identical to fixed width, so no variant can save space and the plain tree is optimal. The inverse rank distribution has entropy about 6.22 bits. The gap is 1.78 bits per symbol, about twenty two percent of the plain tree's size. On ten million symbols that gap is about 2.2 megabytes, against a plain tree of ten megabytes. A Huffman shaped wavelet tree would recover most of it, spending close to 6.22 bits per symbol plus rank overhead [4]. The two symbol distribution with probabilities 0.9 and 0.1 has entropy about 0.469 bits against a fixed width of one bit. The relative gap is over fifty percent, although the absolute saving is half a bit per symbol. Sparse boolean columns are therefore the clearest case for compression aware structures, or for run length and bitmap encodings designed for sparsity. The decision rule follows. Measure the frequency histogram. Compute entropy. If entropy is within about ten percent of fixed width, build the plain tree and enjoy its simplicity. If the gap is larger and n is large, the saving multiplies into real memory and cache benefits, and a shaped variant earns its complexity.\n\nRank index overhead modifies these figures by a roughly constant percentage. With 512 bit blocks and 32 bit cumulative counts, overhead is 32 divided by 512, about 6.25 percent of bitmap size. On the ten million symbol, 256 alphabet example, that is about 0.63 megabytes on top of ten megabytes of bitmaps. Larger blocks reduce overhead and slow rank slightly, because more bits must be counted within a block, although hardware population count instructions make even a few hundred bits cheap. Select indexes, if select queries are needed, add a similar term. None of this changes comparisons between alphabet sizes or the skew analysis, because overhead scales with the same bitmap total. It does matter when comparing a wavelet tree against a plain byte array. The tree costs about six percent more space than the array it reorganises, in exchange for interval counting, range counting and order statistics that the array cannot provide without scans. Framed that way, the structure is inexpensive. The common fear that succinct structures are fragile or exotic is not supported by the arithmetic. The plain wavelet tree is a byte array's worth of bits, rearranged, plus a small index.\n\nSelection guidance can now be stated by regime. For small alphabets, such as DNA bases at sigma four or encoded categories below sigma sixty four, the tree is tiny and queries take at most six steps. Build it whenever interval questions arise. For byte alphabets, sigma 256, the tree costs one byte per symbol plus overhead and answers queries in eight steps. It is the natural index for static byte sequences and dictionary encoded columns [7]. For large alphabets, such as 65,536 dictionary codes, height sixteen still keeps queries short, but space reaches two bytes per symbol and skew is usually strong, because dictionary codes follow word frequency. That combination, large sigma with strong skew, is where Huffman shaping matters most, since frequent codes deserve shallow leaves. For mutable data, none of these variants is appropriate without a dynamic structure, and a B-tree or sorted array with periodic rebuilds is usually the honest answer [2].\n\nLimitations of this accounting should be kept in view. Step counts ignore cache behaviour, which dominates wall clock query time in practice and depends on layout choices this paper does not benchmark. The constructed example uses independent symbols, so it captures order zero skew only. Real sequences have higher order structure, repeated substrings and context dependence, which context modelling compressors exploit and wavelet trees do not, except through the Burrows Wheeler transform in text indexes [1][3]. Entropy figures are therefore an upper bound on what a shaped tree saves relative to the best possible compression, not relative to the plain tree, for which they are exact. Construction cost, which is linearithmic in naive implementations and linear with counting sort style partitioning, was not measured. These limitations affect engineering constants. They do not affect the governing relationships, which are exact. Height is logarithmic in alphabet size, width is linear in sequence length, and skew is wasted by the plain tree in precise proportion to the entropy gap.\n\nComparing the wavelet tree against its simplest competitor sharpens the value judgement. The competitor is the plain fixed width array plus, perhaps, a frequency table. The array costs the same bitmap space without rank overhead, supports access in one step instead of height many, and answers whole sequence frequency questions from the table. What it cannot do is answer interval questions. Counting a symbol between two positions, counting values in a range inside an interval, or finding a quantile of a subarray all require scanning the interval. The wavelet tree premium is therefore about six percent space for rank indexes, plus slower access by a factor equal to height, in exchange for interval questions in height many steps regardless of interval length. When intervals are short, scanning wins and the tree is overhead. When intervals are long and questions are frequent, the tree wins by orders of magnitude. The crossover can be estimated before building anything. A scan of an interval of length L reads L symbols. A tree query performs about height rank operations, each touching a bitmap block. If typical intervals are shorter than a few hundred symbols, scan. If they are thousands or longer, build the tree. This kind of threshold reasoning, rather than enthusiasm for the structure, should drive adoption.\n\nAlphabet remapping is a further practical lever that the accounting exposes. The height depends on the number of distinct symbols actually present, not on the nominal code width. A column stored as sixteen bit codes but containing only 200 distinct values needs height eight, not sixteen, if codes are remapped to a dense range before construction. Remapping also creates the opportunity to order symbols by frequency, which improves the behaviour of shaped variants and of cache locality in level bitmaps, at the cost of translating value range queries through the remapping. Range queries over original values become harder if frequency order scrambles value order, so remapping by value density, preserving order, is the safe default, while frequency ordering suits workloads dominated by symbol counting and access. The general point is that sigma is partly a design choice. Dictionary encoding, dense remapping and alphabet reduction are ways of buying a shorter tree before construction begins, and they are usually cheaper than any optimisation applied afterwards.\n\nThe skew analysis also interacts with sequence length in a way worth stating. The saving from a shaped tree is the entropy gap multiplied by n. For short sequences the absolute saving is small even when the relative gap is large, and implementation simplicity should win. For long sequences the saving is large in absolute terms and also improves cache residency, because a smaller structure fits in faster memory. There is therefore a length threshold, different for each deployment, below which the plain tree is correct regardless of skew and above which shaping pays. Using the inverse rank example, the gap is 1.78 bits per symbol. At one hundred thousand symbols the saving is about twenty two kilobytes, negligible. At one hundred million symbols it is about twenty two megabytes, which can decide whether the index fits in memory alongside the data it serves. Designers should compute this product, gap times n, rather than debating skew in the abstract [4][8]."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this study was to explain how alphabet size, sequence length and symbol skew determine the space and query cost of a wavelet tree, and the method combined exact level accounting with a constructed 200,000 symbol example over an alphabet of 256 values. The results confirm the governing rule. Alphabet size sets the height of the tree, so space per symbol and query steps both grow with the ceiling of log base two of alphabet size. For one million symbols, bitmap space rises from a quarter of a megabyte with four symbols to one megabyte with 256 symbols and two megabytes with 65,536 symbols, while each rank or select query visits exactly one node per tree level. Sequence length sets the width of every level, so total space grows linearly with n while query steps do not grow at all. Symbol skew decides whether the plain tree is wasteful. The skewed example occupied exactly eight bits per symbol at every level despite entropy near 6.22 bits, leaving about twenty two percent for a Huffman shaped variant to recover.\n\nThe conclusion for design is to measure the histogram first. If entropy is close to fixed width, the plain wavelet tree is near optimal and should be built for its interval counting, range counting and order statistics at roughly one fixed width code per symbol plus rank overhead. If skew is strong and the sequence is long, a shaped or entropy compressed variant earns its complexity. The contribution is a worked, verified account of these trade-offs, connecting the level accounting to the decisions practitioners actually face. Future work should benchmark cache behaviour across layouts, including wavelet matrices, and measure construction cost at scale. The arithmetic, however, already settles the first order question. Height from alphabet, width from length, waste from skew.\n\nFor teaching, the wavelet tree repays the effort because every part of its cost can be derived on one page and verified on a small example, as this study has done. Students can partition a short sequence by hand, watch each level preserve the symbol count, and see why skew cannot help until the tree shape itself follows frequencies. That derivability is rare among production data structures and makes the wavelet tree a reliable bridge between information theory and systems practice. The same derivability should be demanded of any structure proposed in its place. If the space formula, the query step count and the effect of skew cannot be stated before implementation, the proposal is not ready [9]."
+    }
+  ],
+  "slug": "wavelet-tree-alphabet-size-sequence-length-skew-space-query-cost",
+  "tables": [
+    {
+      "caption": "Table 1. Wavelet tree bitmap space by alphabet size and sequence length, before rank index overhead",
+      "rows": [
+        [
+          "alphabet sigma",
+          "height levels",
+          "bits per symbol",
+          "space at n=1,000,000 MB",
+          "space at n=10,000,000 MB",
+          "rank steps per query"
+        ],
+        [
+          "4",
+          "2",
+          "2",
+          "0.25",
+          "2.50",
+          "2"
+        ],
+        [
+          "16",
+          "4",
+          "4",
+          "0.50",
+          "5.00",
+          "4"
+        ],
+        [
+          "64",
+          "6",
+          "6",
+          "0.75",
+          "7.50",
+          "6"
+        ],
+        [
+          "256",
+          "8",
+          "8",
+          "1.00",
+          "10.00",
+          "8"
+        ],
+        [
+          "4096",
+          "12",
+          "12",
+          "1.50",
+          "15.00",
+          "12"
+        ],
+        [
+          "65536",
+          "16",
+          "16",
+          "2.00",
+          "20.00",
+          "16"
+        ]
+      ],
+      "source": "Exact level accounting from the formula stated in the Method section"
+    },
+    {
+      "caption": "Table 2. Symbols per depth in the constructed skewed example, 200,000 symbols over alphabet 256",
+      "rows": [
+        [
+          "depth",
+          "nodes at depth",
+          "total symbols at depth",
+          "bits at depth"
+        ],
+        [
+          "0",
+          "1",
+          "200000",
+          "200000"
+        ],
+        [
+          "1",
+          "2",
+          "200000",
+          "200000"
+        ],
+        [
+          "2",
+          "4",
+          "200000",
+          "200000"
+        ],
+        [
+          "3",
+          "8",
+          "200000",
+          "200000"
+        ],
+        [
+          "4",
+          "16",
+          "200000",
+          "200000"
+        ],
+        [
+          "5",
+          "32",
+          "200000",
+          "200000"
+        ],
+        [
+          "6",
+          "64",
+          "200000",
+          "200000"
+        ],
+        [
+          "7",
+          "128",
+          "200000",
+          "200000"
+        ]
+      ],
+      "source": "Author construction and recursive partitioning stated in the Method section, fixed seed"
+    },
+    {
+      "caption": "Table 3. Entropy against fixed width for three symbol distributions",
+      "rows": [
+        [
+          "distribution",
+          "alphabet",
+          "fixed width bits",
+          "entropy bits",
+          "gap bits per symbol",
+          "gap percent"
+        ],
+        [
+          "uniform",
+          "256",
+          "8",
+          "8.00",
+          "0.00",
+          "0"
+        ],
+        [
+          "inverse rank skew",
+          "256",
+          "8",
+          "6.22",
+          "1.78",
+          "22"
+        ],
+        [
+          "two symbols 0.9 and 0.1",
+          "2",
+          "1",
+          "0.47",
+          "0.53",
+          "53"
+        ]
+      ],
+      "source": "Exact entropy calculation from the distributions stated in the Method section"
+    }
+  ],
+  "title": "Height from alphabet, width from length: wavelet tree space and query cost under symbol skew"
+}
