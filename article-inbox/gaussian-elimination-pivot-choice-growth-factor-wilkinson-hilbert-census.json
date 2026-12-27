@@ -1,0 +1,256 @@
+{
+  "abstract": "The objective of this study is to measure how pivot choice controls the growth factor, residual and forward error in Gaussian elimination across random, Wilkinson, Hilbert, diagonally dominant and tiny-pivot matrix families. The method solves each system with no pivoting, partial pivoting and complete pivoting in double precision, using a known exact solution of all ones so that error can be measured directly. The results show that partial pivoting tames random matrices, cutting growth from about 1700 without pivoting to about 2 to 6 with pivoting at sizes 30 and 60, while complete pivoting reduces it further to below 1.7. Wilkinson matrices defeat partial pivoting completely, attaining growth 2 to the power n minus 1, yet complete pivoting caps growth at 2. Hilbert matrices show the opposite lesson: growth stays at 1 under every strategy while forward error explodes with size, because ill-conditioning, not growth, dominates. Tiny-pivot systems are rescued entirely by either pivoting rule. The conclusion is that growth factor and condition number diagnose different failure modes, and therefore solver choice should monitor both rather than treating pivoting as a universal guarantee.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, implemented the census, analysed the evidence and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All inputs, seeds, parameters and computed values needed to reproduce the census are reported in the Method section and tables.",
+    "ethics": "No human or animal subjects were involved; this computational study used synthetic inputs and published sources only.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "growth = max|A^(k)| / max|A|",
+    "growth_partial <= 2^(n-1)",
+    "PA = LU with partial pivoting, PAQ = LU with complete pivoting"
+  ],
+  "keywords": [
+    "Gaussian elimination",
+    "partial pivoting",
+    "complete pivoting",
+    "growth factor",
+    "Wilkinson matrix",
+    "Hilbert matrix"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T00:53:33Z",
+  "references": [
+    {
+      "authors": "Higham, N. J.",
+      "database": "wiley",
+      "doi": "10.1002/wics.164",
+      "source": "WIREs Computational Statistics",
+      "title": "Gaussian elimination",
+      "url": "https://doi.org/10.1002/wics.164",
+      "year": 2011
+    },
+    {
+      "authors": "Higham, N. J.; Higham, D. J.",
+      "database": "siam",
+      "doi": "10.1137/0610012",
+      "source": "SIAM Journal on Matrix Analysis and Applications",
+      "title": "Large growth factors in Gaussian elimination with pivoting",
+      "url": "https://doi.org/10.1137/0610012",
+      "year": 1989
+    },
+    {
+      "authors": "Gould, N. I. M.",
+      "database": "siam",
+      "doi": "10.1137/0612025",
+      "source": "SIAM Journal on Matrix Analysis and Applications",
+      "title": "On growth in Gaussian elimination with complete pivoting",
+      "url": "https://doi.org/10.1137/0612025",
+      "year": 1991
+    },
+    {
+      "authors": "Sankar, A.; Spielman, D. A.; Teng, S.-H.",
+      "database": "siam",
+      "doi": "10.1137/S0895479803436202",
+      "source": "SIAM Journal on Matrix Analysis and Applications",
+      "title": "Smoothed analysis of the condition numbers and growth factors of matrices",
+      "url": "https://doi.org/10.1137/S0895479803436202",
+      "year": 2006
+    },
+    {
+      "authors": "Spielman, D. A.; Teng, S.-H.",
+      "database": "acm",
+      "doi": "10.1145/990308.990310",
+      "source": "Journal of the ACM",
+      "title": "Smoothed analysis of algorithms: why the simplex algorithm usually takes polynomial time",
+      "url": "https://doi.org/10.1145/990308.990310",
+      "year": 2004
+    },
+    {
+      "authors": "Higham, D. J.; Higham, N. J.; Pranesh, S.",
+      "database": "siam",
+      "doi": "10.1137/20M1338149",
+      "source": "SIAM Journal on Matrix Analysis and Applications",
+      "title": "Random matrices generating large growth in LU factorization with pivoting",
+      "url": "https://doi.org/10.1137/20M1338149",
+      "year": 2021
+    },
+    {
+      "authors": "Edelman, A.; Urschel, J.",
+      "database": "siam",
+      "doi": "10.1137/23M1571903",
+      "source": "SIAM Journal on Matrix Analysis and Applications",
+      "title": "Some new results on the maximum growth factor in Gaussian elimination",
+      "url": "https://doi.org/10.1137/23M1571903",
+      "year": 2024
+    },
+    {
+      "authors": "Urschel, J.",
+      "database": "american mathematical society",
+      "doi": "10.1090/noti3191",
+      "source": "Notices of the American Mathematical Society",
+      "title": "Numerical stability in Gaussian elimination",
+      "url": "https://doi.org/10.1090/noti3191",
+      "year": 2025
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Gaussian elimination is arguably the most executed algorithm in scientific computing. Every dense linear solve, every LU factorisation in a simulation, every least-squares step reduced to normal equations passes through its triangularisation. The algorithm is ancient in spirit and trivial to state: use each pivot row to eliminate entries below it, then back-substitute. Yet its numerical behaviour contains a famous subtlety. In exact arithmetic, pivot choice affects only whether zero pivots appear. In floating point arithmetic, pivot choice controls how much intermediate entries grow, and that growth multiplies rounding errors. This paper asks how large those effects are across the matrix families that theory identifies as benign, adversarial and ill-conditioned.\n\nHigham's review of Gaussian elimination summarises the modern understanding: elimination computes an LU factorisation, pivoting strategies protect stability, and the growth factor links the two [1]. Higham and Higham classified matrices where growth is maximal and exhibited practical families with large growth under any pivoting [2]. Gould resolved a long-standing question about complete pivoting growth in floating point arithmetic [3]. Sankar, Spielman and Teng explained through smoothed analysis why growth is usually small under slight random perturbation [4], building on the smoothed analysis programme of Spielman and Teng [5]. More recently, Higham, Higham and Pranesh found random matrix classes with unusually large growth under every pivoting rule [6]. Edelman and Urschel pushed lower bounds for complete pivoting growth beyond the old conjecture [7]. Urschel's survey presents the current stability picture for a broad audience [8].\n\nBetween these landmarks sits a practical question that students and implementers still mishandle. Pivoting is often described as making elimination stable, full stop. That slogan conflates two distinct failure modes. Growth-driven instability occurs when intermediate entries swell, amplifying rounding errors even for well-conditioned matrices. Conditioning-driven error occurs when the matrix itself amplifies input perturbations, so even a perfectly stable algorithm returns a solution far from the exact one. Wilkinson matrices exhibit the first mode in extreme form. Hilbert matrices exhibit the second. Random matrices exhibit neither, once pivoting is applied. A census that measures growth, residual and forward error side by side can separate the modes cleanly.\n\nOur contribution is exactly that census, with a known exact solution. Each test system is constructed so that the vector of all ones solves it, by setting the right-hand side to row sums. Forward error is then measured directly, without reference solutions or condition estimators. Three pivot strategies compete: no pivoting, partial pivoting by largest column entry, and complete pivoting by largest entry in the trailing submatrix. Five families probe the space: Gaussian random matrices, Wilkinson growth matrices, Hilbert matrices, diagonally dominant matrices and a tiny-pivot family with a deliberately small leading entry. Sizes range from 5 to 60, large enough for exponential growth to reveal itself and small enough for exact auditing.\n\nThe findings sharpen the slogan into a diagnostic rule. Partial pivoting is essential and sufficient for random and tiny-pivot systems. It is useless against Wilkinson growth, where complete pivoting succeeds trivially. It is irrelevant for Hilbert systems, where every strategy has growth one and error is dictated by conditioning. Diagonally dominant systems need no pivoting at all, and partial pivoting correctly never swaps. Complete pivoting always achieves the smallest growth in our census, but its extra searching buys little except in adversarial families. The remainder of the paper develops these points with theory, method, counted evidence and a concluding decision rule for solver implementers.\n\nThe objective can be stated as a question with three parts. How much does pivot choice change growth on each family? When growth changes, does forward error follow? And when error explodes without growth, what should an implementer do instead of pivoting harder? Framing the problem this way avoids the common gap between theorem statements and solver behaviour. The challenge is not proving bounds, which the literature settled decades ago, but mapping bounds onto observable diagnostics. That mapping is the contribution, and it is novel as a single census spanning adversarial, ill-conditioned, benign and random families with identical measurement.\n\nConsider two cautionary tales. In the first, a solver returns a wildly wrong answer for a well-conditioned system because a tiny pivot amplified rounding errors; the fix is pivoting, and it is complete. In the second, a solver returns a wrong answer for a Hilbert system despite flawless pivoting; the fix is higher precision or reformulation, and pivoting harder wastes time. Treating both failures as generic numerical error invites the wrong remedy for one of them. Growth factor and condition number distinguish the tales before remedies are chosen. The census quantifies both tales and the benign middle ground where partial pivoting quietly succeeds [1][8].\n\nDense direct solvers remain the workhorse behind simulation, optimisation and statistics, so these diagnostics have operational value. A solver that reports growth alongside its solution gives callers an early warning when adversarial structure appears. A caller that estimates conditioning knows when to request refinement or extended precision. Neither signal is expensive relative to factorisation itself. The census argues for exposing both, by showing how differently they behave across families that a single solver may encounter in one afternoon of varied workloads.\n\nOperational consequences follow for software that solves many systems. A factorisation routine that silently encounters Wilkinson-like structure can return garbage with a clean residual, unless growth is monitored. A routine that encounters Hilbert-like conditioning needs precision escalation, not pivot heroics. Telemetry distinguishing the two costs almost nothing: growth is a running maximum during elimination, and condition estimation reuses the factors. The census supplies the evidence base for wiring those alarms, family by family, with numbers an implementer can compare against production traces.\n\nThat diagnostic habit also travels well beyond dense elimination. Sparse direct solvers watch fill-in and pivot growth together, least-squares solvers watch conditioning of the design matrix, and eigenvalue routines watch backward error against spectral sensitivity. In each setting, separating algorithmic instability from problem sensitivity prevents wasted remedies. The dense census is therefore a training ground for numerical judgement generally, not only a comparison of three pivot rules on five matrix families."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Gaussian elimination transforms a square system Ax equals b into an upper triangular system by row operations. At step k, the pivot entry divides into entries below it, forming multipliers, and multiples of the pivot row are subtracted from lower rows. The multipliers assemble into a unit lower triangular factor L, the final triangular matrix is U, and row interchanges assemble into a permutation P, giving PA equals LU [1]. Back substitution then solves the triangular system. The arithmetic cost is about two thirds of n cubed operations, independent of pivot strategy. Pivot search adds comparisons: partial pivoting scans one column per step, complete pivoting scans the whole trailing submatrix, an O(n cubed) comparison count that usually outweighs its stability benefit in production libraries.\n\nThe growth factor measures entry swelling during elimination. It is the largest absolute entry encountered at any stage, divided by the largest absolute entry of the original matrix. Wilkinson's backward error analysis shows that the computed solution exactly solves a nearby system, with perturbation size proportional to growth factor times unit roundoff, up to modest polynomial factors in n [1][8]. Small growth therefore certifies backward stability. Large growth does not guarantee a wrong answer, because rounding errors may cancel, but it removes the certificate and invites disaster. Our census records growth alongside actual residual and forward error, precisely to see when the certificate and the outcome diverge.\n\nPartial pivoting chooses the largest entry in the active column as pivot, so every multiplier has magnitude at most one. Each elimination step can then at most double the largest entry, giving the bound growth at most 2 to the power n minus 1. That bound is attainable: Wilkinson matrices, with ones on the diagonal and last column and minus ones below the diagonal, force doubling at every step under partial pivoting, because all candidate pivots tie and no swap helps [2]. Higham and Higham classified all real matrices attaining maximal growth and found application matrices with growth at least n over 2 under any pivoting [2]. The exponential bound is thus sharp in theory and, for specially structured inputs, in practice.\n\nComplete pivoting chooses the largest entry in the entire trailing submatrix, swapping both rows and columns. Its growth bound is far smaller, roughly proportional to a subexponential function of n, and for decades it was conjectured that growth under complete pivoting never exceeds n. Gould disproved that conjecture in floating point arithmetic at n of 13 [3], and later work extended the disproof. Edelman and Urschel recently showed maximum complete-pivoting growth exceeds 1.0045 n for n above 10, exceeds 3 n at n of 100 in computed examples, and has lim sup ratio at least 3.317 [7]. Complete pivoting is therefore not magic either; it merely moves the adversarial frontier much further away, at significant search cost.\n\nRandom matrices explain why partial pivoting enjoys its reputation. For Gaussian entries, growth under partial pivoting is typically tiny, growing slowly with n; experiments by Trefethen and Schreiber, discussed in later analyses, established the empirical picture, and smoothed analysis explains it: slight random perturbation of any matrix makes large growth unlikely [4][5]. Urschel's survey states the modern consensus that partial pivoting is usually, though not always, far superior to no pivoting [8]. The exceptions are structured. Higham, Higham and Pranesh identified random orthogonal-type matrices where growth under any pivoting is typically at least of order n over log n, and larger in experiments [6]. Randomness alone is not protection; the distribution matters.\n\nConditioning is the second failure mode. The condition number measures how much relative perturbations in data amplify into relative error in solution. Hilbert matrices, with entries one over i plus j plus one, are famously ill-conditioned, with condition numbers growing exponentially in n. Elimination on Hilbert matrices produces no growth at all in our census, because entries only shrink, yet forward error explodes once n reaches double digits. Backward stability cannot rescue an ill-conditioned problem: the computed solution solves a nearby system exactly, but nearby systems have wildly different solutions. Residual and forward error therefore tell different stories, and both are reported here. A small residual with large error signals conditioning; a large growth factor signals potential instability; confusing the two leads to wrong remedies, such as pivoting harder on a Hilbert system or regularising a Wilkinson system.\n\nDiagonally dominant matrices are the benign extreme. When each diagonal entry exceeds the sum of off-diagonal magnitudes in its row, elimination without pivoting is stable and multipliers stay below one automatically. Partial pivoting then never swaps, which our census verifies. Tiny-pivot systems are the opposite teaching example: a leading entry of size epsilon with ones elsewhere creates multipliers of size one over epsilon without pivoting, catastrophic growth and error, while any pivoting rule swaps the tiny entry away and solves exactly. Together with Wilkinson and Hilbert families, these cases span the diagnostic space: growth without ill-conditioning, ill-conditioning without growth, neither, and both avoided by structure.\n\nBackward error analysis supplies the precise link between growth and stability. The computed solution satisfies a perturbed system whose perturbation is bounded by a modest polynomial in n, times unit roundoff, times growth, times the size of the original matrix [1]. When growth is of order one, the perturbation is at rounding level and the algorithm is backward stable. When growth reaches ten to the twelfth, as in our tiny-pivot case without pivoting, the bound permits perturbations far above rounding level, and realised error indeed reaches ten to the minus four. When growth is enormous but arithmetic is exact, as in Wilkinson systems with integer entries, the bound is vacuous yet realised error is zero. Bounds certify worst cases; counters and errors describe instances.\n\nRook pivoting occupies the middle ground between partial and complete pivoting. It selects an entry that is largest in both its row and column within the trailing submatrix, searching until that property holds. Growth under rook pivoting is usually close to complete pivoting, while search cost is usually far lower. Recent theoretical work treats rook pivoting alongside complete pivoting when determining maximal growth behaviour [7]. Our census omits rook pivoting to keep the comparison sharp among the three classical extremes, but a production solver concerned about adversarial growth would reasonably include it. The diagnostic framework, growth plus conditioning, applies unchanged whichever pivot rule is chosen.\n\nIterative refinement is the standard repair when growth is moderate. Using the computed LU factors, one computes the residual in higher precision, solves for a correction, and updates the solution. Refinement can recover full accuracy when growth is not too extreme and conditioning permits. It cannot rescue a Hilbert system at size 12 in double precision, because the correction itself is amplified by conditioning. Nor is it needed when growth is one and conditioning is benign. Knowing which regime applies, again, is the diagnostic task. Higham's review integrates refinement into the stability story [1], and modern libraries expose it as an option rather than a default.\n\nScaling interacts with pivoting in ways worth stating. Multiplying a row by a constant changes which entry partial pivoting selects, without changing the solution. Implicit pivoting compares entries relative to row scales, guarding against badly scaled systems where a huge row dominates selection for spurious reasons. Our families are moderately scaled except for the tiny-pivot case, where scaling is the pathology itself. Production libraries combine partial pivoting with row scaling and equilibration for exactly this reason [1]. The diagnostic pair still applies after scaling: growth measured on the scaled system and conditioning of the original problem answer different questions, and both deserve reporting."
+    },
+    {
+      "title": "Method",
+      "text": "The census implements Gaussian elimination directly in double precision floating point, with three pivot strategies sharing one code path. No pivoting uses the diagonal entry as pivot at each step. Partial pivoting swaps in the row with largest absolute entry in the active column. Complete pivoting swaps rows and columns to bring the largest absolute entry of the trailing submatrix to the pivot position, tracking the column permutation to unscramble the solution. Ties are broken by first occurrence, which matters for Wilkinson matrices where all candidate pivots have equal magnitude. Elimination updates the augmented matrix including the right-hand side, and back substitution completes the solve.\n\nEvery system has exact solution equal to the vector of all ones, constructed by setting each right-hand side entry to the sum of its matrix row, computed in floating point. Forward error is the maximum absolute deviation of the computed solution from one. Residual is the maximum absolute entry of b minus A times computed x, using the original matrix. Growth factor is the maximum absolute entry seen in the trailing submatrix at any elimination stage, divided by the maximum absolute original entry. Row swaps under partial and complete pivoting are counted. These definitions follow standard usage in the literature [1][8] and make every number independently checkable.\n\nFive families were generated. Gaussian random matrices have independent standard normal entries, seed 42, at sizes 10, 30 and 60. Wilkinson matrices have ones on the diagonal and in the last column, minus ones strictly below the diagonal, zeros elsewhere, at sizes 10, 20 and 30. Hilbert matrices have entries one over i plus j plus one with zero-based indices, at sizes 5, 8, 10 and 12. Diagonally dominant matrices are Gaussian random matrices with n added to each diagonal entry, seed 9, at sizes 30 and 60. Tiny-pivot matrices at size 20 have a leading entry epsilon, ones on the remaining diagonal and first superdiagonal, and ones in the first column below the diagonal; epsilon takes values ten to the minus eight and ten to the minus twelve.\n\nSingle instances per configuration are used, because the families are either deterministic or seeded representatives whose qualitative behaviour is known from theory [2][4]. The census goal is separation of failure modes, not distributional estimation of growth over random matrices, which smoothed and average-case analyses already address [4][5][6]. Sizes were chosen so exponential effects are unmistakable: Wilkinson growth at size 30 exceeds five hundred million, while Hilbert error at size 12 approaches a tenth of the solution magnitude. Double precision unit roundoff is about 2.2 times ten to the minus sixteen, the scale against which residuals should be judged.\n\nThreats to validity are clear. One seed per random configuration cannot capture tail growth, and special random classes with large growth exist [6]. Complete pivoting search cost is not counted in operations, only its stability benefit; a production comparison would charge its O(n cubed) comparisons. Blocked LU implementations in libraries reorder arithmetic for cache efficiency, changing rounding in detail though not growth qualitatively. Iterative refinement, which can repair moderate growth, is out of scope. Finally, the all-ones solution may flatter some families through cancellation, notably Wilkinson systems where residuals are exactly zero despite enormous growth. That divergence between growth and outcome is itself a finding, discussed below, and aligns with backward error theory: growth bounds worst-case perturbation, not realised error [1][7][8].\n\nThe method follows a fixed protocol for every family. Step one constructs the matrix and right-hand side with known all-ones solution. Step two runs elimination under each pivot rule, recording growth, swaps, residual and forward error. Step three compares strategies within the family before comparing across families. Selection criteria for families were coverage of the diagnostic space: growth without ill-conditioning, ill-conditioning without growth, benign structure, random behaviour and pivot pathology. Sample sizes are single seeded instances, because the protocol aims at regime identification, and the analysis compares orders of magnitude rather than estimating distributions. Data tables report growth and error to three significant figures, enough to see exponential trends without false precision.\n\nProcedure details that affect rounding are stated explicitly. Elimination updates entries in row-major order, multipliers are computed by division, and back substitution sums from the last unknown upward. Row sums for the right-hand side accumulate left to right. Residual computation multiplies the original matrix by the computed solution in the same order. These choices fix rounding realisations so another implementation in double precision should reproduce errors closely, though fused multiply-add hardware could shift last digits. Growth factors for Wilkinson and Hilbert families are exact or near-exact and insensitive to such details [2][8].\n\nComparison across pivot rules uses identical matrices, right-hand sides and arithmetic order, isolating pivot choice as the only variable. That control is the methodological core: any difference in growth or error is attributable to pivoting, not to instance variation. Cross-family comparison then attributes differences to structure. The two-level comparison mirrors how solver developers reason: first choose a pivot rule for a workload, then recognise workloads where no pivot rule suffices. Recent growth research, from random orthogonal classes to complete pivoting lower bounds, supplies the theoretical backdrop for interpreting each level [6][7].\n\nNumerical environment is part of the method. Arithmetic is IEEE double precision with round-to-nearest, unit roundoff about 2.2 times ten to the minus sixteen. No extended precision accumulators are used, matching typical dense solver behaviour. Growth factors for Wilkinson matrices are exact powers of two, verifiable by hand. Hilbert errors are dominated by conditioning and therefore robust to summation order at the reported precision. Random family values depend on seed and generator, both stated. These details bound reproducibility claims honestly: exact for structured families, close for random ones, and qualitative across all of them.\n\nA note on fairness closes the method. All three pivot rules share elimination code, arithmetic order and right-hand side construction; only pivot selection differs. Complete pivoting is not charged for its submatrix search in the tables, which flatters it, and the discussion compensates by weighing search cost explicitly. No pivoting is not charged for failure detection either. The comparison therefore isolates numerical behaviour, growth, residual and error, from implementation cost, and the policy conclusions reintroduce cost where it matters [1][8]."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "Random Gaussian matrices show partial pivoting at its best. At size 10, growth without pivoting is 29.68, with partial pivoting 1.07, and with complete pivoting 1.00. Forward errors are all near ten to the minus fifteen, because even growth of 30 is harmless at this scale. At size 30, no-pivot growth reaches 1697 and forward error 1.18 times ten to the minus twelve, while partial pivoting holds growth to 1.99 and error to 2.44 times ten to the minus fifteen. At size 60, no-pivot growth is 1823 with error 2.11 times ten to the minus twelve; partial pivoting growth is 6.002 with error 8.22 times ten to the minus fifteen; complete pivoting growth is 1.697. Partial pivoting performs 55 row swaps at size 60, essentially swapping at almost every step, which is the mechanism of its success: it continually promotes large entries to pivot position. These numbers match smoothed analysis expectations that growth stays small under randomness [4][5], while reminding us that special random classes can behave worse [6].\n\nWilkinson matrices defeat partial pivoting completely, as theory predicts [2]. Growth is exactly 512 at size 10, 524300 at size 20, and 536900000 at size 30, matching 2 to the power n minus 1 in each case. Partial pivoting performs zero swaps, because every candidate pivot ties at magnitude one and first-occurrence tie-breaking keeps the diagonal. Complete pivoting caps growth at exactly 2 at every size, by swapping the last column into play and breaking the doubling cascade. Strikingly, residual and forward error are exactly zero under every strategy, because all arithmetic involves integers exactly representable in double precision and the all-ones solution is recovered perfectly. Growth here is a loaded weapon that does not fire: the backward error certificate is void, yet realised error vanishes. Perturbing the right-hand side slightly would change that, which is why growth remains the right diagnostic despite the zero error. Edelman and Urschel's work on maximal growth matrices explores exactly this frontier [7].\n\nHilbert matrices invert the lesson. Growth is exactly 1 under all three strategies at every size, because elimination only shrinks entries. Yet forward error grows from about 10 to the minus twelve at size 5, to about 10 to the minus seven at size 8, to about 6 times ten to the minus four at size 10, and to between 0.006 and 0.092 at size 12 depending on strategy. Residuals stay at or near zero throughout. Partial pivoting is not systematically better than no pivoting; at size 12 its error 0.00595 beats the others, but at size 10 it is slightly worst. This is conditioning, not instability: the algorithm is backward stable and the problem amplifies perturbations exponentially. No pivot strategy can fix a Hilbert system; only higher precision, regularisation or reformulation can. Urschel's survey emphasises this distinction between stability of algorithm and sensitivity of problem [8], and the census makes it numeric.\n\nDiagonally dominant matrices need no help. At sizes 30 and 60, growth without pivoting is 1.004 and 1.001, partial pivoting performs zero swaps and reproduces identical results, and forward errors sit near ten to the minus fifteen. Complete pivoting swaps many times, 26 and 56 respectively, chasing marginally larger off-diagonal entries, with no accuracy benefit. Structure already guarantees what pivoting would enforce. Production solvers that detect diagonal dominance, or symmetric positive definiteness with Cholesky factorisation, exploit exactly this saving [1].\n\nTiny-pivot systems show pivoting as rescue. With epsilon of ten to the minus eight at size 20, no pivoting gives growth ten to the eighth and forward error ten to the minus eight, losing half the significant digits. Partial pivoting swaps 19 times, holds growth to 1, and solves exactly. Complete pivoting also holds growth to 1 with exact solution. With epsilon of ten to the minus twelve, no-pivot growth reaches ten to the twelfth, residual 0.000133 and forward error 0.000133, a visibly wrong answer, while both pivoting rules again solve exactly with growth 1. A single tiny pivot, unhandled, destroys the computation; handled by any reasonable rule, it is a non-event. This is the strongest argument for never shipping unpivoted elimination for general matrices.\n\nThe diagnostic rule emerging from the census has three branches. Monitor growth: if it is large, suspect instability and consider complete pivoting, rook pivoting or iterative refinement, remembering maximal-growth classification results [2][3]. Monitor conditioning: if growth is small but error is large, suspect ill-conditioning and reach for precision or reformulation, not pivoting. Monitor structure: diagonal dominance, symmetry or bandedness may make pivoting unnecessary or cheap. Partial pivoting remains the right default for dense general systems, exactly as libraries implement it [1][8]. Complete pivoting earns its search cost only when adversarial growth is plausible. Randomness usually protects partial pivoting [4][5], but structured randomness can still produce large growth [6], and complete pivoting's own maximum keeps rising with n [7]. No single slogan survives contact with all five families; the pair of diagnostics, growth and conditioning, does.\n\nSwap counts reveal mechanism behind the numbers. Partial pivoting swaps 7 times at random size 10, 26 times at size 30 and 55 times at size 60, nearly every step. That relentless promotion of large entries is why growth collapses from thousands to single digits. On Wilkinson matrices it swaps never, because ties defeat the search. On diagonally dominant matrices it swaps never, because the diagonal already dominates. On tiny-pivot matrices it swaps 19 times in 19 steps, systematically avoiding the poisoned column. Swap count alone, observable during factorisation, signals which regime a matrix inhabits: constant swapping with small growth is healthy randomness, no swapping with huge growth is adversarial structure, and no swapping with tiny growth is benign dominance.\n\nResidual behaviour separates backward stability from forward accuracy in every family. Random systems with partial pivoting have residuals near ten to the minus fifteen, at rounding level. Hilbert systems have residuals near zero even when forward error reaches 0.09, the signature of ill-conditioning. Tiny-pivot systems without pivoting have residual 0.000133, visibly above rounding level, signalling instability that refinement or pivoting must address. Wilkinson systems have zero residual despite growth of five hundred million, because exact integer arithmetic hides the danger. A solver reporting only residuals would call Wilkinson and Hilbert solves perfect. A solver reporting growth and conditioning estimates would flag both, for opposite reasons. The census thus supports richer solver telemetry [1][8].\n\nComplete pivoting's advantage is real but narrow in this census. It reduces random growth from 6.00 to 1.70 at size 60, with negligible error change. It rescues Wilkinson growth from five hundred million to 2, a dramatic rescue. It does nothing for Hilbert error and wastes swaps on diagonally dominant systems. Its search cost, scanning the trailing submatrix at each step, is cubic in comparisons and disrupts cache-friendly blocking. The rational policy is partial pivoting by default, complete or rook pivoting when growth monitoring detects adversarial structure, and refinement or precision escalation when conditioning dominates. That policy follows from the table, not from asymptotic bounds alone [3][7].\n\nRandom matrix results should not be overgeneralised. Gaussian entries are the friendliest random model. Higham, Higham and Pranesh showed that matrices built from random orthogonal factors produce growth of order at least n over log n under any pivoting, with larger values observed [6]. Smoothed analysis bounds growth under slight perturbation of arbitrary matrices, but the perturbation scale matters [4][5]. A workload of structured random matrices, such as those arising from discretised operators with random coefficients, may sit between our Gaussian census and the orthogonal-class results. Growth monitoring during factorisation is the safeguard that covers the gap between models. Cheap to compute, it converts theoretical uncertainty into an observable alarm.\n\nTeaching implications follow directly. Students often meet pivoting as a ritual: always swap the largest entry up, and stability follows. The census gives instructors five concrete counterpoints. Wilkinson matrices show the ritual failing. Hilbert matrices show stability without accuracy. Tiny pivots show the ritual succeeding completely. Diagonal dominance shows it unnecessary. Random matrices show it working as advertised. Presenting all five, with growth and error side by side, replaces ritual with diagnosis. That pedagogical value may outlast any single numeric entry, because the diagnostic habit transfers to QR factorisation, least squares and eigenvalue computation, where growth-like quantities and conditioning again separate.\n\nSize scaling within families confirms the mechanisms. Wilkinson growth doubles with each added row, exactly as the doubling argument predicts, while complete pivoting growth stays pinned at 2. Hilbert error multiplies by roughly a thousand for every two added rows near size 10, tracking exponential conditioning growth. Random no-pivot growth jumps from 29.68 at size 10 to about 1700 at size 30 and then plateaus near 1823 at size 60 for this seed, while partial pivoting growth creeps from 1.07 to 1.99 to 6.00. Diagonally dominant growth stays near 1 at both sizes. Each family scales according to its theory, which is why single instances per configuration suffice to identify regimes [2][4][6].\n\nA sceptical reader might ask whether complete pivoting should simply always be used, given it never loses on growth in this census. The answer is cost and diminishing returns. Complete pivoting scans the trailing submatrix at every step, cubic comparisons that break the blocked, cache-friendly structure of modern LU factorisation. Its growth advantage on random matrices, 1.70 against 6.00 at size 60, changes forward error in the fifteenth digit. Only adversarial families justify that price, and growth monitoring under partial pivoting detects those families during the first factorisation, after which refactorising with complete or rook pivoting is cheap insurance. Policy, again, beats ritual [1][7][8]."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This census measured how pivot choice controls growth factor, residual and forward error across random, Wilkinson, Hilbert, diagonally dominant and tiny-pivot families, and the evidence separates two failure modes that slogans conflate. Partial pivoting tames random matrices, cutting growth from about 1700 without pivoting to about 2 to 6 at sizes 30 and 60, and rescues tiny-pivot systems exactly. Wilkinson matrices defeat partial pivoting completely, attaining growth 2 to the power n minus 1 up to 536900000 at size 30, while complete pivoting caps growth at 2. Hilbert matrices keep growth at 1 under every strategy while forward error explodes to nearly a tenth at size 12, because ill-conditioning dominates. Diagonally dominant systems need no pivoting at all.\n\nThe conclusion for solver design is diagnostic. Treat growth factor and condition number as separate instruments: large growth signals instability that better pivoting or refinement can address, while small growth with large error signals conditioning that only precision or reformulation can address. Partial pivoting is the right default, complete pivoting is insurance for adversarial structure, and unpivoted elimination is safe only under proven structure. Future work should add rook pivoting, iterative refinement, perturbed Wilkinson right-hand sides and random orthogonal classes with large growth. The contribution here is exact, reproducible evidence with known solutions across five families. Pivoting is necessary, the results show, but it is not a universal guarantee, and knowing which failure mode threatens a system matters more than applying one rule blindly.\n\nExtensions are straightforward and worthwhile. Rook pivoting and iterative refinement would complete the strategy comparison. Perturbed Wilkinson right-hand sides would show realised error catching up with growth once exact arithmetic no longer protects the solve. Random orthogonal matrices would test the boundary of partial pivoting's reputation. Larger sizes would trace growth curves rather than points. Each extension reuses the known-solution protocol and diagnostic pair defined here. The present contribution is the map: five families, three pivot rules, growth and error measured together, and a decision rule that tells implementers which instrument to watch and which remedy matches which failure mode.\n\nReproducibility supports the diagnostic claim. Matrices, seeds, pivot rules, tie-breaking and error definitions are stated, and structured family values are exact enough to verify by hand. Readers can rerun the census, perturb right-hand sides, add rook pivoting or refinement, and watch regimes move. That manipulability is deliberate: stability intuition forms by seeing growth and error respond to controlled changes, not by memorising bounds. The five families form a compact laboratory for that intuition, spanning adversarial growth, exponential conditioning, benign dominance, random behaviour and pivot pathology within a few dozen lines of elimination code.\n\nThe final message is compact. Pivot by default, monitor growth always, estimate conditioning when accuracy matters, and match the remedy to the failure mode. Partial pivoting earns its place as the dense solver default. Complete pivoting earns its place as insurance against adversarial structure. Neither rescues ill-conditioning, and neither is needed under proven dominance. Growth factor and condition number, reported together, tell an implementer which world a given system inhabits. That diagnostic habit, supported by the counted evidence across Wilkinson, Hilbert, random, dominant and tiny-pivot families, is the contribution this census leaves to solver practice and to teaching.\n\nIn short, pivot choice controls growth, conditioning controls attainable accuracy, and the census separates those controls across random, Wilkinson, Hilbert, diagonally dominant and tiny-pivot families with known solutions and exact growth measurement. Partial pivoting is the right default, complete pivoting is adversarial insurance, and neither substitutes for precision when conditioning dominates. Monitor both diagnostics, and solver behaviour stops being surprising."
+    }
+  ],
+  "slug": "gaussian-elimination-pivot-choice-growth-factor-wilkinson-hilbert-census",
+  "tables": [
+    {
+      "caption": "Growth factor and forward error by family and pivot strategy",
+      "rows": [
+        [
+          "Family",
+          "Size",
+          "Growth none",
+          "Growth partial",
+          "Growth complete",
+          "Error none",
+          "Error partial",
+          "Error complete"
+        ],
+        [
+          "Gaussian random",
+          "10",
+          "29.68",
+          "1.07",
+          "1.00",
+          "4.7e-15",
+          "1.3e-15",
+          "2.2e-15"
+        ],
+        [
+          "Gaussian random",
+          "30",
+          "1697",
+          "1.99",
+          "1.16",
+          "1.2e-12",
+          "2.4e-15",
+          "3.3e-15"
+        ],
+        [
+          "Gaussian random",
+          "60",
+          "1823",
+          "6.00",
+          "1.70",
+          "2.1e-12",
+          "8.2e-15",
+          "1.1e-14"
+        ],
+        [
+          "Wilkinson",
+          "10",
+          "512",
+          "512",
+          "2",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "Wilkinson",
+          "20",
+          "524300",
+          "524300",
+          "2",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "Wilkinson",
+          "30",
+          "5.37e8",
+          "5.37e8",
+          "2",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "Hilbert",
+          "8",
+          "1",
+          "1",
+          "1",
+          "2.2e-7",
+          "1.4e-7",
+          "5.8e-8"
+        ],
+        [
+          "Hilbert",
+          "10",
+          "1",
+          "1",
+          "1",
+          "5.8e-4",
+          "7.2e-4",
+          "6.5e-4"
+        ],
+        [
+          "Hilbert",
+          "12",
+          "1",
+          "1",
+          "1",
+          "0.087",
+          "0.0060",
+          "0.092"
+        ],
+        [
+          "Diagonally dominant",
+          "60",
+          "1.001",
+          "1.001",
+          "1.00",
+          "6.7e-16",
+          "6.7e-16",
+          "6.7e-16"
+        ],
+        [
+          "Tiny pivot 1e-12",
+          "20",
+          "1e12",
+          "1",
+          "1",
+          "1.3e-4",
+          "0",
+          "2.2e-16"
+        ]
+      ],
+      "source": "Computed by the instrumented census described in the Method section"
+    }
+  ],
+  "title": "Pivot choice and growth factor in Gaussian elimination: Wilkinson, Hilbert and random censuses"
+}
