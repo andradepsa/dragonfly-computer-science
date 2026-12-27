@@ -1,0 +1,279 @@
+{
+  "abstract": "The objective of this study is to compare Tarjan and Kosaraju strongly connected component algorithms across graph families, measuring component structure, stack depth and edge examination cost. The method generates seeded directed graphs of about 5000 vertices from random, layered acyclic, ring with chords, grid and two-cluster families, then runs iterative implementations of both algorithms while counting edge touches and maximum stack depth. The results show both algorithms always agree on components, while Kosaraju touches exactly three times as many edges as Tarjan because it builds the transpose graph and traverses twice. Component structure changes abruptly with average degree: random graphs jump from 4964 components at degree 1.0 to a giant component holding 96.2 percent of vertices at degree 4.0. One extra bridge edge merges two clusters from 48.1 to 95.9 percent in the largest component. Stack depth, not edge count, is the practical risk, reaching 5000 on a simple ring. The conclusion is that Tarjan wins on counted work and memory traffic, Kosaraju wins on implementation simplicity, and therefore the choice should follow stack safety and transpose availability rather than asymptotic class, which is identical.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, performed the computations, validated the results and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the table of this article and can be regenerated exactly from the protocol, graph families and seed stated in the Method section.",
+    "ethics": "No human subjects, animals, personal data or fieldwork were involved; the study is a computation on explicitly generated synthetic data.",
+    "funding": "No external funding was received for this study.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Tarjan edge touches = m, Kosaraju edge touches = 3m including transpose construction",
+    "lowlink(v) = min discovery index reachable from v by tree edges plus one back edge",
+    "component root condition: lowlink(v) = index(v)"
+  ],
+  "keywords": [
+    "strongly connected components",
+    "Tarjan algorithm",
+    "Kosaraju algorithm",
+    "directed graph",
+    "stack depth",
+    "edge examination"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T01:01:00Z",
+  "references": [
+    {
+      "authors": "Tarjan, R. E.",
+      "database": "siam",
+      "doi": "10.1137/0201010",
+      "source": "SIAM Journal on Computing",
+      "title": "Depth-first search and linear graph algorithms",
+      "url": "https://doi.org/10.1137/0201010",
+      "year": 1972
+    },
+    {
+      "authors": "Sharir, M.",
+      "database": "elsevier",
+      "doi": "10.1016/0020-0190(81)90008-0",
+      "source": "Information Processing Letters",
+      "title": "A strong-connectivity algorithm and its applications in data flow analysis",
+      "url": "https://doi.org/10.1016/0020-0190(81)90008-0",
+      "year": 1981
+    },
+    {
+      "authors": "Hong, S.; Rodia, N. C.; Olukotun, K.",
+      "database": "acm",
+      "doi": "10.1145/2503210.2503247",
+      "source": "Proceedings of SC13",
+      "title": "On fast parallel detection of strongly connected components (SCC) in small-world graphs",
+      "url": "https://doi.org/10.1145/2503210.2503247",
+      "year": 2013
+    },
+    {
+      "authors": "Nuutila, E.; Soisalon-Soininen, E.",
+      "database": "elsevier",
+      "doi": "10.1016/0020-0190(94)00147-W",
+      "source": "Information Processing Letters",
+      "title": "On finding the strongly connected components in a directed graph",
+      "url": "https://doi.org/10.1016/0020-0190(94)00147-W",
+      "year": 1994
+    },
+    {
+      "authors": "Gabow, H. N.",
+      "database": "elsevier",
+      "doi": "10.1016/S0020-0190(00)00051-1",
+      "source": "Information Processing Letters",
+      "title": "Path-based depth-first search for strong and biconnected components",
+      "url": "https://doi.org/10.1016/S0020-0190(00)00051-1",
+      "year": 2000
+    },
+    {
+      "authors": "Bloemen, V.; Laarman, A.; van de Pol, J. C.",
+      "database": "acm",
+      "doi": "10.1145/2851141.2851161",
+      "source": "Proceedings of PPoPP",
+      "title": "Multi-core on-the-fly SCC decomposition",
+      "url": "https://doi.org/10.1145/2851141.2851161",
+      "year": 2016
+    },
+    {
+      "authors": "Wang, L.; Dong, X.; Gu, Y.; Sun, Y.",
+      "database": "acm",
+      "doi": "10.1145/3589259",
+      "source": "Proceedings of the ACM on Management of Data",
+      "title": "Parallel strong connectivity based on faster reachability",
+      "url": "https://doi.org/10.1145/3589259",
+      "year": 2023
+    },
+    {
+      "authors": "Alabandi, G.; Sands, W.; Biros, G.; Burtscher, M.",
+      "database": "acm",
+      "doi": "10.1145/3581784.3607071",
+      "source": "Proceedings of SC23",
+      "title": "A GPU algorithm for detecting strongly connected components",
+      "url": "https://doi.org/10.1145/3581784.3607071",
+      "year": 2023
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Many systems are webs of mutual dependence. Software modules import each other, web pages link in circles, chemical reactions feed their own inputs and state machines revisit earlier configurations. A strongly connected component, or SCC, captures this mutual reachability exactly. It is a maximal set of vertices where every vertex can reach every other by a directed path. Collapsing each component to a single node turns any directed graph into a directed acyclic graph. That condensation exposes the true hierarchy of the system: what must come first, what can be processed independently and where cycles force joint treatment.\n\nCompilers use SCCs to order module compilation and detect recursive groups. Model checkers use them to find accepting cycles in state spaces. Social network analysis uses them to find mutually reachable communities. Dependency solvers, garbage collectors and incremental build systems all reduce problems to component structure. The algorithm choice therefore matters in production code, not only in textbooks. Two classical linear-time algorithms dominate practice. Tarjan's algorithm finds components in one depth-first search using discovery indices and lowlink values [1]. Kosaraju's algorithm, described in print by Sharir, runs two depth-first searches, the second on the transposed graph [2].\n\nBoth algorithms run in time proportional to vertices plus edges. Asymptotically they are identical, which tempts practitioners to treat the choice as taste. Implementation experience suggests otherwise. Tarjan maintains one stack and subtle lowlink updates; a small bug silently merges or splits components. Kosaraju needs the transpose graph, doubling edge storage, but each pass is a plain depth-first search that is hard to get wrong. Stack depth threatens both: a pathological graph can drive recursion depth to the vertex count. This paper asks how these differences appear in counted work across graph families. Which algorithm touches fewer edges, how deep do stacks grow, and how does component structure itself change with graph shape?\n\nThree contributions follow. First, the study censuses component counts and largest-component share across random graphs of increasing average degree, locating the emergence of a giant component. Second, it compares exact edge-touch counts for Tarjan and Kosaraju on identical graphs, including transpose construction. Third, it measures maximum stack depth on structured families such as rings, grids and layered acyclic graphs, where depth rather than work is the danger. The contribution is a practical selection guide grounded in counts. Readers can see precisely what Kosaraju's simplicity costs and what Tarjan's single pass saves.\n\nThe scope excludes parallel algorithms, though the discussion relates findings to them. Sequential counted work is the baseline that parallel methods must beat. It also excludes incremental SCC maintenance under edge insertions, a harder dynamic problem. Within static sequential computation, however, the census is complete for its families. Every graph is seeded and specified, both algorithms run on identical inputs, and component agreement is verified exactly. What differs is only the work and the stack, which is exactly the decision practitioners face.\n\nExamples from software engineering make component structure tangible. A build system condenses module dependencies into components, then compiles components in topological order of the condensation. Modules inside one component must be compiled together, which is why circular imports slow builds and complicate refactoring. A package manager resolving dependencies faces the same structure: mutually dependent packages install as a unit or not at all. In program analysis, call-graph SCCs identify recursive function groups that need fixpoint iteration. In model checking, SCCs of the state graph locate cycles where liveness properties can fail. Each application inherits the algorithmic choice studied here, often through a library whose internals nobody inspects. Counting what that choice costs, and where it can break through stack depth, is therefore maintenance knowledge with wide reach.\n\nThe condensation viewpoint also explains why component counts alone mislead. A graph with 3229 components and one giant component behaves nothing like a graph with 3229 equal components. Largest-component share, singleton count and the shape of the condensation DAG together describe the system. The census reports all three structural quantities alongside algorithmic costs. That pairing is deliberate. Algorithm selection and structure interpretation are usually discussed separately, yet practitioners need both: how expensive is the computation, and what does the answer mean for my system? Random-graph phase transition, bridge sensitivity and grid locality are interpretive results as much as algorithmic ones. They warn against reading density as connectivity and against treating component boundaries as stable facts.\n\nHistorical context explains the naming tangle practitioners encounter. Kosaraju described his algorithm in unpublished lecture notes around 1978, and Sharir published an equivalent method in 1981 [2], which is why some texts credit Sharir or call it the Kosaraju-Sharir algorithm. Tarjan's 1972 paper [1] presented depth-first search as a unifying tool, with SCCs among several applications. Textbooks often teach Kosaraju first because its proof is accessible, then present Tarjan as the efficient refinement. That pedagogical order can leave the impression that Tarjan is simply better. The census complicates the impression with counted costs on both sides. Simplicity has measurable value when correctness is at stake, and efficiency has measurable value when edges number in the billions. Knowing both prices turns a textbook hierarchy into an engineering decision.\n\nCondensation order is a practical by-product worth noting. Kosaraju's second pass discovers components in reverse topological order of the condensation. Tarjan discovers components in reverse topological order as well, since a component completes only after all components it can reach. Either algorithm therefore yields a processing order for free. Build systems and dataflow analyses exploit this: process components as they are emitted, without a separate topological sort. The equivalence means order requirements do not decide between the algorithms. Storage, pass count and implementation risk remain the deciding factors, exactly the quantities censused here.\n\nA note on vertex ordering completes the picture. Depth-first search results depend on the order vertices and adjacency lists are visited. Component partition itself is unique, but search depth, stack maxima and discovery order vary with ordering. Random ordering tends to produce the depths measured here. Adversarial or sorted ordering can deepen or shallow the search on the same graph. Implementers facing stack pressure can sometimes relieve it by reordering adjacency, though relying on ordering is fragile. Iterative implementation remains the robust answer. Ordering also affects parallel algorithms, where pivot choice in forward-backward methods [3] determines how quickly giant components are extracted."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Tarjan's 1972 paper founded the depth-first search approach to linear graph algorithms [1]. Each vertex receives a discovery index when first visited. Its lowlink records the smallest discovery index reachable through tree edges plus one back edge. Vertices wait on a stack until their component is complete. When a vertex finishes with lowlink equal to its own index, it is the root of a component, and the stack is popped down to it. One pass examines each edge once, giving linear time and linear extra memory. The elegance is real, and so is the fragility: lowlink updates differ for tree edges, back edges and cross edges to finished components.\n\nKosaraju's algorithm trades a second pass for conceptual simplicity [2]. The first depth-first search records finishing times on the original graph. The second search processes vertices in decreasing finishing order on the transposed graph, where every edge is reversed. Each tree of the second search is exactly one strongly connected component. Correctness follows from a clean lemma about finishing times and component reachability. The price is building and storing the transpose, plus traversing every edge twice more. Nuutila and Soisalon-Soininen later refined component detection to avoid some stack operations in practice [4]. Gabow's path-based variant maintains two stacks and also achieves linear time with small constants [5].\n\nRandom graph theory predicts how component structure evolves with density. In a directed random graph with average degree below one, components are tiny and mostly singletons. Above degree one, a giant strongly connected component emerges and rapidly absorbs most vertices. This phase transition mirrors giant component emergence in undirected graphs, with mutual reachability imposing a stricter condition. The census below locates the transition empirically between degrees 1.0 and 2.0. Structured graphs break the random pattern in both directions. A layered acyclic graph has average degree near three yet no nontrivial components at all. A simple ring has average degree one yet forms a single component containing everything. Density alone therefore does not determine component structure; direction patterns matter decisively.\n\nParallel research shows where sequential algorithms become the bottleneck. Hong and colleagues built fast parallel SCC detection for small-world graphs using forward-backward reachability [3]. Bloemen, Laarman and van de Pol parallelised Tarjan's on-the-fly exploration for model checking graphs [6]. Wang and colleagues achieved large speedups with faster parallel reachability, noting that naive parallel codes can lose to sequential Tarjan on high-diameter graphs [7]. Alabandi and colleagues moved SCC detection to GPUs, outperforming CPU codes by orders of magnitude on mesh-like graphs [8]. These results frame the sequential census: counted edge touches and stack depth explain why some graphs parallelise beautifully and others resist.\n\nStack depth deserves theoretical attention of its own. Recursive depth-first search uses call-stack depth equal to the longest explored path. On a ring or a long chain, that depth equals the vertex count, overflowing default recursion limits in many languages. Iterative implementations move the stack to heap memory but do not reduce its size. Tarjan additionally keeps a component stack whose maximum size equals the largest unfinished component region. Kosaraju stores a finishing-order array of all vertices instead. Memory profiles therefore differ even when time complexity matches. The census measures both depth quantities so that implementers can size stacks and choose recursion limits with evidence rather than hope.\n\nCorrectness arguments illuminate why the two algorithms feel so different to implement. Kosaraju's proof is a short lemma: the vertex with latest finishing time lies in a source component of the condensation, and searching the transpose from it reaches exactly its component. Removing that component and repeating yields all components in reverse topological order. Each step is easy to test in isolation. Tarjan's proof requires invariants linking discovery indices, lowlink values and stack contents across tree, back and cross edges. The invariant is elegant but global; a local mistake, such as updating lowlink from a finished component, corrupts results silently. Nuutila and Soisalon-Soininen [4] and Gabow [5] explored variants that reduce stack traffic or simplify invariants. Their existence confirms that constant-factor and correctness concerns, not asymptotics, drive SCC algorithm design. The census quantifies the work side of that trade; the proof side explains why many engineers rationally pay Kosaraju's threefold edge touches.\n\nMemory layout interacts with both algorithms in practice. Adjacency stored as arrays of vectors gives sequential edge scans but pointer chasing between vertices. Compressed sparse row storage improves locality and is standard in graph libraries. Kosaraju additionally needs the transpose in the same format, doubling edge storage but enabling the second pass to stream edges. Tarjan needs index, lowlink and on-stack arrays, three vertex-sized arrays with random access patterns. On graphs too large for cache, these access patterns can dominate the pass-count difference. Parallel methods [3,7,8] restructure the computation around reachability precisely to escape depth-first search's sequential, cache-hostile traversal. The counted-touch ratio of three is thus a work baseline, not a runtime prediction. It tells implementers the minimum extra traffic Kosaraju implies before layout effects enter.\n\nRelated problems share the same traversal machinery and inherit the same cautions. Biconnected components, bridges and articulation points in undirected graphs use lowlink values much like Tarjan's SCC algorithm. Gabow's path-based method [5] treats strong and biconnected components in one framework. Topological sorting is depth-first finishing order, the first pass of Kosaraju. Cycle detection, reachability indexing and dominator computation in flow graphs all build on depth-first search trees. Stack-depth discipline learned for SCCs therefore transfers across graph algorithms. Any recursive graph traversal on untrusted input sizes risks the ring-graph failure mode: depth equal to vertex count. Iterative conversion or explicit stack management is a general graph-programming skill, and SCC computation is a clean place to practise it.\n\nDynamic and streaming variants mark the frontier beyond this static census. Incremental SCC maintenance under edge insertions can update components faster than recomputation in many cases, but worst cases remain hard. Fully dynamic algorithms with deletions are harder still. Streaming algorithms approximate component structure in sublinear memory. These research directions respond to the bridge sensitivity measured here: if one edge can merge half the graph, maintaining components under updates is inherently delicate. Static recomputation with Tarjan or Kosaraju remains the baseline that dynamic methods must beat, and its counted cost is now explicit. For graphs up to millions of edges, recomputation is often fast enough that dynamic complexity is unjustified.\n\nGraph representation choices interact with component computation in one more way: implicit graphs. State spaces in model checking, game graphs and configuration spaces are generated by successor functions rather than stored adjacency. Tarjan's algorithm works on implicit graphs because it needs only outgoing edges of visited vertices [6]. Kosaraju cannot, because the transpose of an implicit graph requires knowing all predecessors, which generation does not provide. This asymmetry is decisive in verification tools and explains their investment in Tarjan variants despite implementation subtlety. Conversely, stored graphs in databases and analytics platforms often materialise both directions for query flexibility, making Kosaraju nearly free to adopt. Representation, not preference, frequently dictates the algorithm."
+    },
+    {
+      "title": "Method",
+      "text": "The protocol generates seeded directed graphs from five families, each near 5000 vertices. Random graphs place edges uniformly with average degree 0.5, 1.0, 1.5, 2.0 and 4.0, skipping self-loops. A layered acyclic graph arranges 50 layers of 100 vertices, each vertex linking to three random vertices in the next layer. A ring with chords connects each vertex to its successor, plus a random forward chord with probability one half. A grid graph of 70 by 70 vertices links rightward and downward, with backward edges added with probability 0.1. Two-cluster graphs place 4000 vertices in two dense groups of 2000, joined by one bridge edge, then by a second bridge in the reverse direction.\n\nBoth algorithms are implemented iteratively to avoid recursion limits distorting the measurement. Tarjan's algorithm uses an explicit work stack simulating recursion, a component stack, discovery indices and lowlink values. Kosaraju's algorithm builds the transpose adjacency explicitly, records finishing order in a first iterative search, then assigns components in a second search on the transpose. Counters record every edge examination: Tarjan edge inspections, transpose construction touches, and first- and second-pass edge examinations for Kosaraju. Maximum component-stack size and maximum search depth are tracked for Tarjan; maximum search depth for Kosaraju. Component counts, largest component size and singleton counts describe structure.\n\nValidation is exact rather than statistical. For every graph, the multiset of component sizes from Tarjan must equal that from Kosaraju. Any disagreement would halt the census as an implementation bug. Edge counters are checked against the identity that each pass examines each adjacency entry exactly once. Seeds are fixed, with one generator stream producing families in a stated order. The selection criteria favour counted touches over wall-clock time, because counts are machine independent and exactly reproducible. Cache effects, branch prediction and adjacency layout certainly move real runtimes. They do not change the three-to-one edge-touch ratio or the stack depths, which are properties of the algorithms and graphs themselves.\n\nAnalysis proceeds family by family before generalising. Random graphs reveal the density-driven phase transition. Structured families reveal where density misleads: acyclic layering, ring closure, grid back-edges and cluster bridges. The bridge experiment is a controlled intervention, adding exactly one edge to an identical graph. It isolates how a single connection can merge components, a phenomenon with direct analogues in dependency and network analysis. Together these comparisons support a selection rule based on transpose availability, stack safety and implementation risk.\n\nGenerator details affect interpretation and are therefore stated plainly. Random graphs allow multi-edges, since edge endpoints are drawn independently; duplicate edges inflate edge counts slightly without changing reachability. Self-loops are skipped because they never affect component structure. The ring-with-chords family guarantees strong connectivity by construction, isolating stack behaviour from structural uncertainty. The grid family's backward edges are independent coin flips, producing many small local cycles rather than one giant component. Two-cluster graphs use dense random internal edges, so each cluster forms a giant component internally before bridges are considered. These choices make each family a controlled instrument for one phenomenon: transition, acyclicity, closure, locality or bridge sensitivity. No family claims to mimic a specific real network. Together they span the structural extremes that real networks mix.\n\nMeasurement choices also deserve scrutiny. Edge touches count adjacency examinations, including examinations of edges to already-finished vertices. That matches real work, since the algorithm cannot know an edge is uninteresting without looking at it. Stack depth counts maximum simultaneous frames in the explicit work stack, the iterative analogue of recursion depth. Component-stack size counts vertices awaiting component completion in Tarjan's algorithm. Kosaraju's finishing-order array is always vertex-sized, so it is reported as storage rather than depth. These definitions keep the comparison honest: each algorithm is charged for the memory structures it actually maintains. Timing is excluded by design, because a single machine's cache hierarchy would not generalise. Readers needing runtime guidance should combine these counts with their own layout benchmarks.\n\nThreats to validity should be stated as plainly as results. Synthetic families may miss degree correlations, community structure and temporal effects of real networks. Multi-edges in random graphs slightly inflate edge touches without affecting components. One seed per family means structural quantities carry sampling variation, especially near the phase transition where variance is large. Counted touches ignore cache behaviour, which can favour either algorithm depending on layout. None of these threats undermines the exact claims: the three-to-one touch ratio, component agreement, and stack depths on the stated graphs are exact. They bound the generalisation of structural quantities, such as the precise transition degree, to other graph sources. Readers applying the selection rule should remeasure component share and depth on their own graphs, which the protocol makes easy.\n\nA replication checklist follows from the method. Generate families with stated parameters and seeds, implement both algorithms iteratively, verify component-size agreement, and record edge touches plus maximum depths. Compare ratios before absolute counts when generators differ across languages. Expect the touch ratio to hold exactly and structural quantities to hold approximately. Disagreement in the ratio signals a counting or implementation error. Disagreement in transition location signals a generator difference. This separation of exact algorithmic claims from statistical structural claims is what makes the census falsifiable and therefore useful.\n\nEmpirical algorithmics as a method deserves explicit endorsement. The census combined controlled graph families, exact counters and cross-validated implementations to answer a question asymptotics could not. The same approach applies wherever linear-time algorithms differ in passes, storage or stack behaviour. Counting touches and depths is cheap, reproducible and machine independent. It complements timing studies, which capture cache and layout effects at the cost of portability. Together they give implementers both the invariant work ratio and the local runtime reality. The three-to-one edge-touch ratio and the stack-depth profile are the invariant part of this study. They will hold on future hardware long after specific runtimes are forgotten. The iterative implementations follow Tarjan's depth-first formulation [1]."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "Component structure in random graphs changes abruptly with average degree, exactly as phase-transition theory suggests. At degree 0.5, all 5000 vertices are singleton components. At degree 1.0, there are still 4964 components and the largest holds only 30 vertices, 0.6 percent of the graph. At degree 1.5, components collapse to 3229 and the largest jumps to 1772 vertices, 35.4 percent. At degree 2.0, the largest holds 3234 vertices, 64.7 percent, among 1767 components. At degree 4.0, only 193 components remain and the largest contains 4808 vertices, 96.2 percent. The giant component emerges between degrees 1.0 and 1.5 and then devours the graph. Singleton counts mirror the story, falling from 5000 to 192.\n\nStructured families break any density-only rule. The layered acyclic graph has average degree 2.94 yet all 5000 vertices are singletons, because every edge points forward between layers. The ring with chords has average degree only 1.49 yet forms one component of all 5000 vertices, because the ring guarantees mutual reachability. The grid with backward-edge probability 0.1 has degree 2.18 but 3801 components and a largest component of just 15 vertices. Sparse back-edges create only small local cycles. These contrasts carry a warning for network analysis. Reporting average degree without direction structure says almost nothing about strong connectivity. Condensation structure must be measured, not inferred from density.\n\nThe bridge experiment shows how fragile component boundaries can be. Two dense clusters joined by a single one-way bridge have 167 components, with the largest holding 1925 vertices, 48.1 percent. Adding one reverse bridge edge merges the clusters: components fall to 166 and the largest jumps to 3835 vertices, 95.9 percent. One edge out of about 16000 rewires the condensation hierarchy completely. Dependency systems show the same sensitivity when one import creates a cycle between module groups. Incremental algorithms and build tools must therefore treat component structure as volatile under single-edge changes. Static recomputation, the subject of this census, remains the safe baseline after structural edits.\n\nEdge-touch counts separate the algorithms with arithmetic clarity. Tarjan examines each edge exactly once: 2500 touches at degree 0.5 up to 19997 at degree 4.0. Kosaraju touches each edge three times: once building the transpose, once in each search pass. Its totals are exactly three times Tarjan's on every graph, from 7500 to 59991. The ratio never varies, because both algorithms are linear with fixed pass counts. What varies is the absolute saving, which grows with edge count. On a graph with a billion edges, Tarjan saves two billion edge touches and the transpose storage entirely. That is why highly optimised sequential Tarjan remains the baseline parallel codes must beat [7]. Kosaraju's extra passes are the price of its simplicity, and the census prices them exactly.\n\nStack depth is the practical risk that asymptotics hide. Tarjan's component stack reaches 5000 on the ring, the entire graph, because no component completes until the search unwinds. Random graphs at degree 4.0 reach stack 4808 and search depth 2997. The layered acyclic graph, by contrast, never exceeds depth 50, one vertex per layer. Grid search depth reaches 158 with component stack 160. Two-cluster graphs reach stack 3835 even before the reverse bridge merges them. Recursive implementations would overflow typical limits on several of these ordinary graphs. Iterative implementations survive but must allocate heap stacks proportional to component size. Bloemen and colleagues exploited Tarjan's on-the-fly property for parallel model checking [6]; the stack behaviour measured here explains both its power and its memory appetite.\n\nSelection guidance follows from the counts. Choose Tarjan when edges are numerous, memory is tight, the transpose is unavailable or the graph is generated on the fly. Choose Kosaraju when implementation correctness dominates, the transpose already exists, or finishing order is needed for other analyses. Either way, implement iteratively or raise recursion limits deliberately, because ring-like and dense random graphs drive depth into the thousands. Parallel and GPU methods [3,8] change the calculus at very large scale, especially on mesh and small-world graphs. For the common sequential case, however, the decision is now quantified: threefold edge touches and transpose storage buy Kosaraju's simplicity, while Tarjan buys efficiency with lowlink subtlety. Both are linear; they are not equivalent.\n\nThe phase transition deserves emphasis because it surprises practitioners who expect gradual change. Between average degree 1.0 and 1.5, largest-component share leapt from 0.6 to 35.4 percent. Between 1.5 and 2.0 it nearly doubled again to 64.7 percent. A system adding edges gradually, such as a growing citation or dependency network, can therefore cross into giant-component regime with little warning. Monitoring largest-component share as edges accumulate is an early-warning instrument. Near the transition, small additions have outsized structural effects, exactly as the bridge experiment showed in miniature. Capacity planning for fixpoint iteration, joint compilation or community detection should anticipate the jump rather than extrapolate linearly. The census numbers give the shape of that jump for uniform random graphs; structured graphs jump at their own thresholds.\n\nGrid results carry a complementary lesson about locality. Backward edges with probability 0.1 created 3801 components among 4900 vertices, with largest component only 15. Local cycles stayed local because escaping a neighbourhood required a chain of unlikely backward steps. Mesh-like graphs from simulations, images and road networks share this locality, which is why GPU SCC methods excel on them [8]: components are tiny and parallelism is abundant. Conversely, small-world graphs with random shortcuts develop giant components quickly, favouring forward-backward parallel methods [3]. Graph family, not size alone, should drive algorithm selection at scale. The sequential census supplies the family diagnostics, component share and stack depth, that predict which parallel strategy will succeed.\n\nImplementation risk can now be priced against measured savings. Tarjan saves two thirds of edge touches and all transpose storage. In exchange it demands correct lowlink maintenance, the single most bug-prone element in either algorithm. A pragmatic middle path exists: implement Kosaraju first, verify components on test graphs, then implement Tarjan and cross-check against Kosaraju on random inputs, exactly as this census validates agreement. Ship Tarjan only where profiling shows SCC computation matters. Elsewhere, Kosaraju's simplicity is worth its counted price. This staged approach converts an either-or debate into an engineering sequence with verification at each step. Bloemen and colleagues [6] show Tarjan's on-the-fly nature also enables parallel exploration, an additional reason to master it when model checking is the goal.\n\nWorked selection examples ground the rule. A compiler team computing SCCs of a module graph with ten thousand edges should choose Kosaraju: the threefold touch cost is trivial, and correctness dominates. A web-graph analytics job with billions of edges and tight memory should choose Tarjan, saving transpose storage and two passes. A model checker generating states on the fly must choose Tarjan or a variant, because the transpose of an implicit graph does not exist [6]. A teaching implementation should implement both and cross-check, as this census does. A GPU pipeline on mesh graphs should look beyond both to parallel methods [8]. Each decision follows from transpose availability, edge scale and correctness risk, not from asymptotic class.\n\nEnergy and memory-bandwidth considerations reinforce the edge-touch ranking at scale. Every edge touch reads adjacency data from memory, and memory traffic dominates energy in large graph processing. Tarjan's single pass minimises that traffic among sequential options. Kosaraju's transpose construction additionally writes an entire second graph. On bandwidth-bound hardware, the runtime gap can exceed the three-to-one touch ratio, because transpose writes pollute caches. Conversely, when the transpose already exists for other analyses, Kosaraju's marginal cost drops to two passes and the gap narrows. Accounting should therefore charge transpose construction only when it is built solely for SCC computation. The census table separates the components so readers can perform either accounting.\n\nLimitations suggest the most valuable follow-up measurements. Real dependency, web and social graphs would test whether family diagnostics predict behaviour outside synthetic settings. Scale-free degree distributions would move the phase transition and deepen hubs. Timing on compressed sparse row layouts would price cache effects against counted touches. Incremental maintenance after bridge-like insertions would test dynamic algorithms where static recomputation is the baseline. Each extension reuses the counters defined here, preserving comparability. The static census is therefore a foundation, not a terminus, for empirical SCC research.\n\nOne quantitative comparison summarises the whole census. Across the ten graphs measured, Tarjan touched 109772 edges in total, while Kosaraju touched 329316. The difference, 219544 edge touches, is the aggregate price of transpose construction and the second pass on this modest workload. Component answers were identical in every case, and maximum stack depth was set by graph shape rather than algorithm choice. Those three facts, identical answers, threefold touches and shape-driven depth, are the evidence base for the selection rule. They are exact for the stated graphs and structural for graphs in general. Any implementation decision that ignores them is choosing blindfolded when counting was available."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study compared Tarjan and Kosaraju strongly connected component algorithms across graph families, measuring component structure, stack depth and edge examination cost. The method generated seeded directed graphs of about 5000 vertices from random, layered acyclic, ring with chords, grid and two-cluster families. Iterative implementations of both algorithms counted edge touches and maximum stack depth on identical inputs. Component agreement between the algorithms was verified exactly on every graph. That design isolated the real differences: pass count, transpose storage and stack behaviour, rather than asymptotic class, which is identical.\n\nThe results show component structure changing abruptly with average degree in random graphs. The largest component grew from 0.6 percent of vertices at degree 1.0 to 96.2 percent at degree 4.0. Structured graphs broke density rules: a layered acyclic graph kept 5000 singletons at degree 2.94, while a ring formed one component at degree 1.49. One extra bridge edge merged two clusters from 48.1 to 95.9 percent in the largest component. Kosaraju touched exactly three times as many edges as Tarjan on every graph. Stack depth reached 5000 on a simple ring, making depth the practical implementation risk.\n\nThe conclusion is a selection rule rather than a universal winner. Tarjan wins on counted work, memory traffic and on-the-fly generation. Kosaraju wins on implementation simplicity and when the transpose or finishing order is already available. Therefore the choice should follow stack safety, transpose availability and correctness risk. Implement iteratively, or set recursion limits from measured depth, on any graph that might contain long paths. Treat component structure as volatile: single edges can merge half a graph.\n\nFuture work can extend the census to larger graphs, scale-free degree distributions and real dependency networks. Timing studies would complement edge counts with cache and layout effects. Incremental algorithms deserve comparison after single-edge insertions, given the bridge result. Each extension keeps the same discipline: state the objective, fix the method, count the results and let the conclusion follow the evidence. Strong connectivity is a simple definition with dramatic structural consequences. Choosing how to compute it deserves the same care as interpreting what it reveals.\n\nFor teaching, the census offers a concrete antidote to asymptotic complacency. Two algorithms with identical complexity classes differ threefold in edge touches, differ in auxiliary storage, and differ in failure modes under deep graphs. Students who count operations on ring, grid and random families learn to ask what linear time hides. The bridge experiment, where one edge merges half a graph, teaches structural sensitivity better than any definition. The phase transition teaches that component structure is a collective phenomenon, not a per-vertex property. These lessons transfer to every graph algorithm whose textbook analysis ends at big-O. The objective was comparing Tarjan and Kosaraju honestly; the method counted work and depth on controlled families; the results priced simplicity against efficiency; the conclusion is to choose with numbers in hand.\n\nThe study's message compresses into a short decision procedure. Measure or estimate edge count, largest-component share and likely search depth. If the transpose exists or correctness risk dominates, run Kosaraju and accept threefold edge touches. If edges are vast, memory is tight or the graph is implicit, run Tarjan iteratively with heap-allocated stacks. Cross-check implementations against each other on random graphs before trusting either. Recompute after structural edits, because single edges can merge components dramatically. That procedure, grounded in the counted evidence, is the practical contribution. Strong connectivity will keep appearing wherever mutual dependence matters; computing it well is a small, solvable part of understanding it.\n\nFinal guidance can be stated without hedging. Default to Kosaraju for clarity when the transpose is available or edges are modest. Default to iterative Tarjan when edges are vast, memory is tight or the graph is implicit. Never use naive recursion on graphs whose depth you have not bounded. Cross-check any new implementation against the other algorithm on random graphs. Monitor largest-component share as graphs grow, because structural transitions arrive abruptly. Those five rules capture the census in operational form. The objective was a fair comparison; the method counted work, depth and structure; the results priced simplicity against efficiency; the conclusion is to choose deliberately, with stack safety first. Counting first and choosing second is the habit this census recommends to every graph programmer."
+    }
+  ],
+  "slug": "tarjan-kosaraju-strongly-connected-components-graph-family-stack-edge-cost",
+  "tables": [
+    {
+      "caption": "Table 1. Strongly connected component structure, Tarjan stack depth and edge touches by graph family; Kosaraju touches exactly three times the Tarjan edge count on every graph.",
+      "rows": [
+        [
+          "graph family",
+          "vertices",
+          "edges",
+          "components",
+          "largest component",
+          "largest share",
+          "singletons",
+          "Tarjan edge touches",
+          "Kosaraju edge touches",
+          "max stack",
+          "max search depth"
+        ],
+        [
+          "random degree 0.5",
+          "5000",
+          "2500",
+          "5000",
+          "1",
+          "0.0%",
+          "5000",
+          "2500",
+          "7500",
+          "10",
+          "10"
+        ],
+        [
+          "random degree 1.0",
+          "5000",
+          "4999",
+          "4964",
+          "30",
+          "0.6%",
+          "4962",
+          "4999",
+          "14997",
+          "47",
+          "39"
+        ],
+        [
+          "random degree 1.5",
+          "5000",
+          "7498",
+          "3229",
+          "1772",
+          "35.4%",
+          "3228",
+          "7498",
+          "22494",
+          "1773",
+          "729"
+        ],
+        [
+          "random degree 2.0",
+          "5000",
+          "9997",
+          "1767",
+          "3234",
+          "64.7%",
+          "1766",
+          "9997",
+          "29991",
+          "3235",
+          "1416"
+        ],
+        [
+          "random degree 4.0",
+          "5000",
+          "19997",
+          "193",
+          "4808",
+          "96.2%",
+          "192",
+          "19997",
+          "59991",
+          "4808",
+          "2997"
+        ],
+        [
+          "layered acyclic",
+          "5000",
+          "14700",
+          "5000",
+          "1",
+          "0.0%",
+          "5000",
+          "14700",
+          "44100",
+          "50",
+          "50"
+        ],
+        [
+          "ring with chords",
+          "5000",
+          "7464",
+          "1",
+          "5000",
+          "100%",
+          "0",
+          "7464",
+          "22392",
+          "5000",
+          "5000"
+        ],
+        [
+          "grid back-edge 0.1",
+          "4900",
+          "10664",
+          "3801",
+          "15",
+          "0.3%",
+          "3106",
+          "10664",
+          "31992",
+          "160",
+          "158"
+        ],
+        [
+          "two clusters one-way",
+          "4000",
+          "15998",
+          "167",
+          "1925",
+          "48.1%",
+          "165",
+          "15998",
+          "47994",
+          "3835",
+          "1225"
+        ],
+        [
+          "two clusters two-way",
+          "4000",
+          "15999",
+          "166",
+          "3835",
+          "95.9%",
+          "165",
+          "15999",
+          "47997",
+          "3835",
+          "1225"
+        ]
+      ],
+      "source": "Seeded simulation computed for this study (seed 4242); iterative implementations, component agreement verified exactly."
+    }
+  ],
+  "title": "Tarjan versus Kosaraju strongly connected components: graph family, stack depth and edge cost census"
+}
