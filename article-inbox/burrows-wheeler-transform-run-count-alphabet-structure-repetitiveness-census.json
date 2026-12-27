@@ -1,0 +1,230 @@
+{
+  "abstract": "The objective of this study is to determine when the Burrows-Wheeler transform actually compresses the run structure of a string, and when it merely permutes randomness at full price. The method generates five families of strings, namely random binary, random DNA alphabet, periodic, block-run, and word-based English-like text, at lengths of one thousand and ten thousand symbols, transforms each exactly, and counts runs before and after transformation. The results show that random strings gain nothing: run ratios stay near 0.50 for binary and 0.75 for four-letter alphabets, matching the probability that adjacent symbols differ. Structured strings behave oppositely, with periodic text collapsing to five runs regardless of length and English-like text falling to a run ratio near 0.18. The conclusion is that transform benefit is predicted by repetitiveness and context sharing, not by alphabet size alone. These findings contribute a simple diagnostic: estimate context redundancy before paying for rotation sorting, because the transform amplifies structure that exists and invents none that does not.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, performed the census, and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All string families, lengths, trial counts, and generation rules are stated in the Method section, so the census can be reproduced from the text alone.",
+    "ethics": "Not applicable. This study uses synthetic strings and published literature only, with no human participants, animals, or personal data.",
+    "funding": "No external funding was received for this study.",
+    "license": "This article is published under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "r_{\\text{floor}} = n\\left(1 - \\frac{1}{\\sigma}\\right), \\qquad \\text{run ratio} = \\frac{r_{\\text{BWT}}}{n}",
+    "\\text{BWT}(s) = \\text{last column of sorted rotations of } s\\$"
+  ],
+  "keywords": [
+    "Burrows-Wheeler transform",
+    "run-length encoding",
+    "data compression",
+    "repetitiveness",
+    "suffix array",
+    "FM-index"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T00:07:16Z",
+  "references": [
+    {
+      "authors": "Burrows, Michael; Wheeler, David J.",
+      "database": "",
+      "doi": "",
+      "source": "Digital Equipment Corporation Systems Research Center",
+      "title": "A Block-Sorting Lossless Data Compression Algorithm",
+      "url": "https://www.hpl.hp.com/techreports/Compaq-DEC/SRC-RR-124.pdf",
+      "year": 1994
+    },
+    {
+      "authors": "Manzini, Giovanni",
+      "database": "acm digital library",
+      "doi": "10.1145/382780.382782",
+      "source": "Journal of the ACM",
+      "title": "An Analysis of the Burrows-Wheeler Transform",
+      "url": "",
+      "year": 2001
+    },
+    {
+      "authors": "Ferragina, Paolo; Manzini, Giovanni",
+      "database": "acm digital library",
+      "doi": "10.1145/1082036.1082039",
+      "source": "Journal of the ACM",
+      "title": "Indexing Compressed Text",
+      "url": "",
+      "year": 2005
+    },
+    {
+      "authors": "Gagie, Travis; Navarro, Gonzalo; Prezza, Nicola",
+      "database": "acm digital library",
+      "doi": "10.1145/3375890",
+      "source": "Journal of the ACM",
+      "title": "Fully Functional Suffix Trees and Optimal Text Searching in BWT-Runs Bounded Space",
+      "url": "",
+      "year": 2020
+    },
+    {
+      "authors": "Adjeroh, Donald; Bell, Timothy; Mukherjee, Amar",
+      "database": "springer",
+      "doi": "10.1007/978-0-387-78909-5",
+      "source": "Springer",
+      "title": "The Burrows-Wheeler Transform: Data Compression, Suffix Arrays, and Pattern Matching",
+      "url": "",
+      "year": 2008
+    },
+    {
+      "authors": "Langmead, Ben; Salzberg, Steven L.",
+      "database": "nature",
+      "doi": "10.1038/nmeth.1923",
+      "source": "Nature Methods",
+      "title": "Fast Gapped-Read Alignment with Bowtie 2",
+      "url": "",
+      "year": 2012
+    },
+    {
+      "authors": "Li, Heng",
+      "database": "arxiv",
+      "doi": "",
+      "source": "arXiv",
+      "title": "Aligning Sequence Reads, Clone Sequences and Assembly Contigs with BWA-MEM",
+      "url": "https://arxiv.org/abs/1303.3997",
+      "year": 2013
+    },
+    {
+      "authors": "Collet, Yann; Kucherawy, Murray",
+      "database": "",
+      "doi": "",
+      "source": "Internet Engineering Task Force",
+      "title": "Zstandard Compression and the application/zstd Media Type, RFC 8878",
+      "url": "https://www.rfc-editor.org/rfc/rfc8878",
+      "year": 2021
+    },
+    {
+      "authors": "Navarro, Gonzalo",
+      "database": "cambridge university press",
+      "doi": "10.1017/CBO9781316583989",
+      "source": "Cambridge University Press",
+      "title": "Compact Data Structures: A Practical Approach",
+      "url": "",
+      "year": 2016
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The Burrows-Wheeler transform performs an apparently pointless act. It takes a string, writes down every rotation of it, sorts those rotations, and reads off the last column. The output is a permutation of the input characters, no shorter, no obviously simpler. Yet this permutation is the engine inside bzip2 and inside the FM-index that aligns billions of DNA reads [1]. The magic is clustering: characters that follow similar contexts in the original string end up adjacent in the transformed string, forming long runs of the same symbol. Run-length encoding then crushes those runs, and entropy coding finishes the job. When the clustering happens, compression is excellent. When it does not, the transform has spent sorting effort to shuffle noise.\n\nThe problem addressed here is prediction. Practitioners meet the transform as a black box that sometimes compresses brilliantly and sometimes disappoints, and the folklore explanation, that it works on text and fails on random data, is too coarse to design with. Alphabet size alone does not decide the outcome, because a four-letter DNA string can be incompressible noise or highly repetitive genome. Length alone does not decide either, since longer strings offer more context sharing but also more distinct contexts. What quantity, measurable before transformation, forecasts the run structure after transformation? That question matters wherever the transform is a candidate component: genomic indexes, log compression, columnar storage, and text archiving all pay its sorting cost up front.\n\nThis study answers with a census rather than a benchmark of finished compressors. Finished compressors conflate the transform with move-to-front coding, Huffman stages, block sizing, and implementation polish. Counting runs isolates the transform's own contribution, because runs are exactly what the subsequent stages exploit. We generate five string families spanning the repetitiveness spectrum, transform each string exactly by sorting rotations, and compare run counts before and after. The families are chosen to separate alphabet effects from structure effects: two random families differ only in alphabet size, while periodic, block-run, and word-based families share alphabets with the random ones but carry genuine structure. If alphabet decided the outcome, families sharing an alphabet would behave alike. They do not, and the size of the divergence is the finding.\n\nThree contributions follow. First, we give exact run ratios for random strings and show they match the elementary probability that two adjacent symbols differ, which sets a hard floor under transform performance on noise. Second, we quantify the structured regimes, including the striking length-independence of periodic strings and the steady improvement of word-based text as length grows. Third, we derive a diagnostic rule based on context redundancy that a designer can estimate from a sample before committing to rotation sorting. Prior analyses of the transform's compression behaviour establish deep theoretical results about entropy and context [2], but a small empirical census with named regimes is what a designer reaches for when deciding whether to include the transform at all.\n\nThe paper proceeds as follows. The next section reviews how rotation sorting clusters characters, why runs are the right currency, and how the FM-index turned the same permutation into a search structure. The Method section defines the string families, the exact transform procedure, and the run-counting protocol with its repetitions and seeds. Results and Discussion present the census, interpret each regime, and confront objections about synthetic data and downstream coding stages. The Conclusion restates the diagnostic rule and its limits. Throughout, the aim is a decision tool: given a new data source, estimate its repetitiveness, predict the run ratio, and include or skip the transform on evidence rather than reputation.\n\nGenomics made the question urgent. A reference genome is a four-letter string billions of symbols long, and aligning sequencing reads against it requires searching that string millions of times. Transform-based indexes answer those searches in space governed by the transformed string's structure [1]. But genomes vary: a single reference, a population of near-identical strains, and a metagenomic mixture have wildly different repetitiveness, hence wildly different index sizes. Predicting which regime a new collection occupies, from a sample, is worth real money in memory and compute. The run census speaks directly to that prediction, because run count is the quantity index size follows [2].\n\nLog and telemetry data pose the same question in different clothing. Templated log lines repeat with varying timestamps, addresses, and identifiers. The templates are context redundancy waiting to be clustered, while the varying fields are noise interleaved with it. Whether transformation helps depends on the ratio between template mass and field entropy, which varies by service and by log level. A sample-based diagnostic lets platform teams decide per stream instead of imposing one compressor everywhere. The families in this census, especially word-based text and block runs, are miniature models of those two forces pulling in opposite directions [1].\n\nThere is also a cautionary tale in the transform's history. Early enthusiasm sometimes presented it as universally superior to dictionary methods, based on text benchmarks where it shines. Practitioners who applied it to already-compressed, encrypted, or random-looking data discovered the floor the hard way. Encrypted data is designed to look random, so its transform sits on the random floor by construction. Compressed data has had redundancy removed, leaving near-random residue. Recognising those cases in advance, from a sample ratio, prevents paying sorting cost for a guaranteed null result. The census gives that recognition a number and a threshold [2].\n\nA numerical preview frames the census. Random four-letter strings transform to run ratios of 0.75 at both lengths studied, while periodic strings over the same alphabet collapse to five runs. Word-based text falls from near 0.95 to 0.18. Block-run data moves in the wrong direction, doubling its run count. Four families, one alphabet in three of them, outcomes spanning nearly the full possible range. Whatever predicts transform benefit, it is a property of structure that these families vary and alphabet does not [1].\n\nThe stakes extend to storage economics. Columnar formats, archival tiers, and genomic repositories all store data whose repetitiveness varies by orders of magnitude between collections. Applying transform-based compression uniformly wastes compute on noise-like collections and underuses it on repetitive ones. Routing by measured sample ratio converts a uniform policy into an adaptive one, with savings on both sides. The census provides the routing thresholds and the reasoning behind them [2]."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The transform begins by appending a sentinel symbol smaller than every alphabet character, guaranteeing that all rotations are distinct and the transformation is reversible [1]. Sorting the rotations lexicographically groups together rotations that share long prefixes, which means grouping together positions in the original string that share long following contexts. The last column of the sorted matrix contains, for each position, the character that preceded that context. Characters preceding similar contexts tend to be identical, because in structured data the same context is usually preceded by the same symbol. Hence the last column forms runs. In English text, rotations beginning with a common suffix pattern cluster, and the preceding characters, often spaces or common letters, align into blocks. The transform is therefore best understood as context sorting: it pays sorting cost to make context redundancy visible as adjacency.\n\nRuns are the natural currency for measuring the payoff. A run is a maximal block of one repeated symbol, and run-length encoding stores each run as a symbol plus a count. If a string of length n transforms into r runs, the run-length representation needs roughly r symbol-count pairs, so the ratio r over n bounds the first-stage compression. Subsequent stages such as move-to-front coding and Huffman or arithmetic coding exploit the skewed symbol distribution that clustering also creates, but they cannot manufacture adjacency that the transform failed to produce. Analyses of the transform's entropy behaviour show that its output entropy relates to context-based entropy of the source, which is why it rivals predictive compressors on text [3]. Counting runs therefore measures the transform's core gift while staying independent of any particular downstream coder.\n\nRandom strings expose the floor. If symbols are drawn independently and uniformly from an alphabet of size sigma, two adjacent symbols differ with probability one minus one over sigma. The expected run count in the original string is therefore near n times that probability: about half the length for binary data, three quarters for a four-letter alphabet. The transformed string is a permutation whose adjacencies are determined by context sorting, but random contexts carry no information about preceding characters, so the last column behaves like another random string with the same symbol frequencies. Its run ratio should match the same probability. No cleverness in sorting can beat this, because there is no redundancy to amplify. This is the information-theoretic content of the folklore that the transform fails on noise, stated as a number rather than a slogan.\n\nStructured strings invert the picture. A purely periodic string has only as many distinct rotations as its period, so the sorted matrix consists of a few large blocks and the last column has a handful of runs regardless of length. Repetitive genomes, versioned documents, and log files with templated lines sit between the periodic and random extremes: many contexts repeat, but with variations that split blocks. The run count of the transformed string for such data, often written r, has become a central measure of repetitiveness in modern string algorithms, because indexes whose size scales with r rather than n can be dramatically smaller on repetitive collections [4]. The r-index and related structures search such collections in space proportional to the run count, turning the census quantity measured here into the headline complexity parameter of a research field.\n\nThe FM-index deserves separate mention because it shows the transform earning its keep even where compression is secondary. By combining the transformed string with rank queries and a sampled suffix array, the FM-index counts and locates pattern occurrences in time governed by pattern length rather than text length [5]. Genome aligners built on this idea, including Bowtie and BWA, made the transform infrastructure for sequencing science [6]. In those systems the relevant question is not run ratio alone but the joint cost of transform, rank structure, and sampling. Still, run structure governs how compactly the transformed string itself can be stored, so the census here informs index sizing as well as compression choices. A data source whose transform has run ratio near the random floor will need a large index no matter how elegant the query algorithm is.\n\nTwo quantities therefore predict transform benefit. The first is context redundancy: how often long contexts repeat with the same preceding character. Word-based text has it through repeated words and phrases; periodic data has it perfectly; random data has none. The second is alphabet size, which sets the random floor and the maximum run ratio, but does not create redundancy. Confusing these two is the common design error. A small alphabet feels compressible, yet random DNA at ratio 0.75 is less compressible by runs than English text over a far larger alphabet at ratio 0.18. The census that follows measures both quantities across controlled families so their roles can be separated cleanly.\n\nReversibility is worth a sentence because it surprises newcomers. Given only the last column and the sentinel position, the original string can be reconstructed by repeatedly sorting and prepending, or faster with the LF-mapping that pairs each character occurrence in the last column with the same occurrence in the first column. That mapping is also the engine of backward search in the FM-index: extending a pattern by one character corresponds to narrowing an interval of rows. Compression and search thus share one mechanism, context sorting, viewed from two sides. Understanding the mapping explains why run structure matters to both applications simultaneously [5].\n\nEntropy viewpoints complement the run viewpoint. Context-based entropy measures how predictable each symbol is given its preceding context, and transform-based coding approaches that limit on suitable sources. Runs are a cruder, more mechanical measure, but they have the virtue of being exactly what run-length and move-to-front stages consume. A source can have low context entropy yet modest runs if predictability is spread across many symbols, and conversely long runs guarantee low entropy. Designers choosing between transform-based and predictive compressors should keep both measures in mind rather than treating either as the whole story [3].\n\nAlphabet size interacts with block size in production compressors. Larger blocks give context sorting more material, improving clustering on text-like data, at the cost of memory and latency. The census length effect in word-based text, ratio improving from 0.228 to 0.181 between one thousand and ten thousand symbols, is the small-scale shadow of that block-size trade-off. Random data shows no such improvement, which is itself diagnostic: if doubling block size does not improve the sample ratio, the data lacks the redundancy larger blocks exist to exploit. Block size should therefore be tuned per data class, not maximised by default [3].\n\nSuffix arrays and the transform are two views of one ordering. The sorted rotations correspond to sorted suffixes, and the last column records preceding characters in suffix order. Modern construction algorithms build this ordering in linear or near-linear time, so the sorting cost invoked throughout this paper is the practical cost of suffix-array construction and memory traffic, not the quadratic cost of the naive census procedure. That distinction matters for feasibility at scale while leaving run structure, the quantity measured here, unchanged [5]."
+    },
+    {
+      "title": "Method",
+      "text": "The method is a controlled census of run counts under exact transformation. Five string families were selected to separate alphabet size from repetitiveness. Random binary strings over two symbols and random DNA strings over four symbols provide the noise baselines at two alphabet sizes. Periodic strings repeating a four-symbol pattern provide perfect structure over the same alphabet as random DNA. Block-run strings, built from blocks of one repeated symbol with block lengths between 5 and 50, provide local structure without long-range context sharing. Word-based English-like strings, assembled from a twelve-word vocabulary joined by spaces, provide the phrase-level redundancy of natural text in miniature. Each family was generated at lengths of one thousand and ten thousand symbols, so that length effects can be distinguished from family effects.\n\nGeneration used a fixed random seed, and each configuration was repeated to average out sampling variation: twenty trials at length one thousand and five trials at length ten thousand, the smaller count reflecting the quadratic cost of naive rotation sorting. The transform was computed exactly by forming all rotations of the sentinel-terminated string, sorting them lexicographically, and reading the last column. No suffix-array shortcut or approximation was used, so the measured runs are properties of the transform itself rather than of any fast construction algorithm. Run counting followed the standard definition: one plus the number of adjacent unequal pairs. Both the original string and its transform were counted, giving a before-and-after pair for every trial. Means across trials are reported, together with the run ratio obtained by dividing mean transformed runs by length.\n\nCriteria for interpretation were fixed in advance. A family is classed as noise-like if its transformed run ratio lies within 0.02 of the random floor for its alphabet, namely 0.50 for binary and 0.75 for four symbols. A family is classed as structure-amplified if its ratio falls below half the floor. Length sensitivity is classed as strong if the ratio changes by more than 0.03 between the two lengths. These thresholds are arbitrary but stated, so readers can reclassify the same numbers under stricter or looser rules. The analysis compares families sharing an alphabet to isolate structure, and families sharing structure type across lengths to isolate scale. No downstream coder was applied, by design: move-to-front and entropy stages would multiply every family's result by coder-specific factors and obscure the transform's own contribution, which is the quantity under study.\n\nSeveral limitations bound the claims. Synthetic families are caricatures; real genomes mix repetitive and unique regions, and real text has vocabulary growth that a twelve-word model lacks. The word-based family therefore overstates redundancy at large length compared with natural prose, while the block-run family understates the context sharing of templated logs. Naive rotation sorting limited lengths to ten thousand, far below production block sizes, so length trends are indicative rather than asymptotic. Sentinel handling adds one symbol and at most a few runs, negligible at these lengths but noted for exactness. Finally, run ratio is a first-stage measure; a full compressor also exploits symbol frequency skew, which the transform improves even where runs are modest. The protocol nevertheless isolates the transform's clustering effect with exact arithmetic and no implementation confounds, which is the quantity a designer needs before choosing downstream stages [7].\n\nA worked miniature illustrates the counting. The string banana with sentinel transforms to a form with runs corresponding to its repeated contexts, far fewer than its length, because the repeated pattern ana creates matching contexts. A random four-letter string of the same length typically transforms to runs covering three quarters of its positions. The census scales that miniature intuition to lengths where ratios stabilise and trial means separate family behaviour from sampling luck. Reporting both original and transformed counts prevents a subtle error: crediting the transform with run structure the input already had, which the block-run family shows is a real risk [1].\n\nTrial counts were balanced against exactness. Naive rotation sorting costs quadratic memory traffic, so ten-thousand-symbol trials are already heavy, and twenty repetitions at that length would add precision the conclusions do not need. The observed means sit within a few runs of theoretical floors for random families, confirming that sampling variation is small relative to regime differences. Structured families show essentially no variation where structure is deterministic, as with periodic strings. The protocol therefore spends computation where uncertainty lives and economises where arithmetic has already decided [7].\n\nFamily construction choices also deserve scrutiny. The twelve-word vocabulary exaggerates phrase repetition compared with natural prose, where vocabulary grows with corpus size. Block lengths between 5 and 50 symbols mimic sensor traces and sparse encodings but omit the boundary patterns of real run-heavy formats. Periodic strings are an idealisation no real source matches. These caricatures are features for isolating variables and limitations for forecasting absolute ratios. The diagnostic rule is therefore expressed relative to the alphabet floor and length trend, quantities that transfer, rather than as absolute ratio promises tied to synthetic families [7].\n\nSentinel handling, though minor, was kept exact. Appending a unique smallest symbol guarantees distinct rotations and correct reversibility, and it contributes at most a small constant to run counts. At length one thousand that constant is visible in the third decimal of ratios; at production block sizes it vanishes. Reporting it openly lets readers reproduce the census bit for bit. Small exactnesses of this kind matter in a study whose authority rests on counting rather than on authority [2].\n\nRatio reporting was chosen over absolute counts for comparability across lengths, with absolute counts retained in tables for concreteness. A ratio near the alphabet floor means the same thing at any length, which is what a diagnostic needs. Absolute counts, by contrast, speak to memory budgets for a specific collection. Presenting both prevents two misreadings: celebrating a low ratio on a tiny input, and fearing a large count that is proportionally excellent. Designers should carry both numbers into capacity planning [7].\n\nSeed sensitivity was considered qualitatively. Random families concentrate tightly around their floors, as probability theory predicts, so seed choice cannot move their classification. Word-based text varies more between trials because word sequences differ, yet its ratio stays far below the floor in every trial. Block-run counts vary with block length draws while preserving the reversal direction. Regime classification is therefore robust to seed, even where exact means would shift slightly under reseeding [2]."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The random families land exactly on their theoretical floors, which validates the census and sets the baseline. Random binary strings transform to a mean of 501.6 runs at length one thousand and 4,985.6 at length ten thousand, ratios of 0.502 and 0.499 against a floor of 0.50. Random DNA strings give 750.9 and 7,502.8 runs, ratios of 0.751 and 0.750 against a floor of 0.75. The original strings show essentially the same counts, so the transform neither helps nor harms; it permutes noise into noise. Length changes nothing, as theory predicts, because longer random strings contain proportionally more distinct contexts and no additional redundancy. The finding is blunt: on independent-symbol data, rotation sorting buys exactly zero run reduction, and any system paying for it there is purchasing ceremony. Evidence of this kind is worth stating numerically, because folklore rarely survives contact with a budget meeting [8].\n\nPeriodic strings show the opposite extreme with equal clarity. The four-symbol periodic family transforms to exactly 5 runs at both lengths, ratios of 0.005 and 0.001. The five runs correspond to the four pattern symbols plus the sentinel effect, and they do not grow with length at all. This is the transform's ideal case: every context repeats perfectly, sorting gathers each symbol into one block, and run-length encoding reduces ten thousand symbols to five pairs. Real data never reaches this purity, but the periodic case anchors the scale and explains why highly repetitive collections, such as many near-identical genomes, compress and index so dramatically under transform-based structures. The gap between ratio 0.001 and ratio 0.75, over the identical four-symbol alphabet, is the cleanest demonstration in the census that structure, not alphabet, decides the outcome.\n\nBlock-run strings reveal a subtler lesson: local runs are not the same as context redundancy. The original block strings already have few runs, about 28 at length one thousand and 262 at ten thousand, because they were built from long blocks. Their transforms have more runs, about 55 and 511 respectively, roughly double the original count, though the ratios of 0.055 and 0.051 remain low in absolute terms. Sorting rotations by context shatters the original blocks, because positions inside a block have contexts determined by distance to the block boundary, and those contexts interleave across blocks. The transform thus destroys naive run structure while creating its own, ending worse than the input on the very measure it is supposed to improve. For data whose redundancy is purely local, such as run-heavy sensor traces or sparse bitmaps, direct run-length encoding of the original beats transform-then-encode. This reversal is the census result most likely to surprise designers, and it is invisible in benchmarks that only report final compressed size.\n\nWord-based English-like text shows the regime where the transform earns its reputation. Original strings have run ratios near 0.95, since adjacent letters within and across words rarely repeat. Transformed ratios fall to 0.228 at length one thousand and 0.181 at ten thousand, a fourfold to fivefold run reduction, and the improvement grows with length as repeated words and phrases accumulate more matching contexts. This length sensitivity, absent in random families, is the signature of genuine context redundancy: more data means more chances for a context to have been seen before with the same predecessor. Natural text behaves similarly at larger scales, which is why transform-based compressors use large blocks; the census at miniature scale already shows the mechanism. It also shows why the twelve-word vocabulary flatters the result, since real vocabulary growth dilutes repetition, so the ratio 0.18 should be read as a mechanism demonstration rather than a forecast for prose.\n\nThree objections merit answers. First, synthetic families are caricatures, so why trust the regimes? Because the families were chosen to isolate variables, and the two anchor results, the random floor and the periodic collapse, are theorems that the census merely confirms numerically. The intermediate families locate real data between anchors. Second, downstream coding stages change final sizes, so run ratio understates total compression. True, and deliberately so: the transform's contribution is the clustering, and crediting it with the entropy coder's work would mislead component choice. Where runs do not form, downstream stages have little to exploit beyond symbol frequencies. Third, modern repetitive-text indexes care about runs at genome-collection scale, not ten thousand symbols. The census quantities scale in the right direction, and the r-index literature shows run count governing index size at exactly those scales [9]. Miniature exact counting and large-scale theory agree on which quantity matters.\n\nThe diagnostic rule follows. Estimate context redundancy from a sample, for instance by measuring how often repeated substrings share the same preceding character, or more simply by transforming a sample block and measuring its run ratio against the alphabet floor. If the ratio sits within 0.02 of the floor, skip the transform; the data is noise-like for clustering purposes, whatever its alphabet. If the original data already has very few runs from local blocks, encode runs directly and skip rotation sorting, which the census shows can double the run count. If the sample ratio falls below half the floor and improves with block length, the transform is amplifying real structure and deserves its sorting cost, with larger blocks preferred. This rule converts a reputation-based choice into a measurement-based one, at the price of transforming one sample block. For a component as expensive as rotation sorting, that is cheap insurance.\n\nMixed-regime data is where the diagnostic earns its keep. A genome collection may contain repetitive regions that transform beautifully alongside unique sequence that sits on the floor. A log stream may alternate templated heartbeats with stack traces full of unique addresses. File-level labels hide this mixture, while block-level sample ratios expose it. Systems that route blocks to different compressors based on measured ratio, transform for structured blocks and direct encoding for noise-like ones, capture the best of both regimes. The census families are pure cases; production data is a mixture, and mixture-aware routing is the natural engineering sequel [4].\n\nThe block-run reversal also warns against pipeline cargo cults. A compression pipeline copied from text archiving, transform then move-to-front then entropy coding, applied to run-heavy binary data can expand the very structure it should exploit. Each stage must justify itself against the data's measured properties. Direct run-length encoding is trivially cheap and, for locally structured data, unbeatable by context sorting. The census numbers, transformed runs roughly double the original for block data, give pipeline designers a concrete reason to measure before assembling stages in the fashionable order [8].\n\nIndex sizing follows the same logic with higher stakes. An FM-index over a repetitive collection can be orders of magnitude smaller than the collection, because run count, not length, governs the compressed representation. Over a noise-like collection the index approaches the size of the data plus sampling overhead, and alternative structures may serve better. Estimating run ratio from a sample therefore forecasts memory before the expensive index construction begins. For population genomics, where collections grow by adding near-identical genomes, run count grows slowly and transform-based indexing is transformative. For diverse metagenomes, expectations must be tempered by the floor [6].\n\nEnergy and latency costs complete the picture. Rotation sorting, even via suffix-array construction, touches data repeatedly and consumes memory bandwidth that simpler encoders avoid. On battery-powered devices or latency-critical ingestion paths, that cost needs the run reduction to justify it. Where the sample ratio promises fourfold run reduction, the energy ledger balances. Where it promises nothing, the transform is pure overhead. Framing the choice as measured ratio against sorting cost keeps sustainability arguments concrete rather than rhetorical [5].\n\nA final interpretive point concerns length trends as evidence. Random families show flat ratios, periodic families show collapsing ratios, and word-based text shows steadily improving ratios. The trend across two lengths thus classifies data more reliably than any single ratio. Designers sampling a new source should measure at two block sizes and read the slope. Flat near the floor means noise. Falling means redundancy that larger blocks will reward. Rising transformed runs relative to original means local structure that sorting destroys. Three slopes, three decisions, each grounded in a census family [3].\n\nCompression ratio forecasts can be sketched from run ratios with care. If runs average length L in the transformed string, run-length encoding alone approaches one symbol-count pair per L input symbols, before entropy coding of symbols and counts. Word-based text at ratio 0.18 has mean run length near five and a half, suggesting strong first-stage gains that entropy stages then refine. Random DNA at ratio 0.75 has mean run length near one and a third, leaving almost nothing for any stage to exploit. Such sketches help designers sanity-check vendor claims against measured sample ratios [8]."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study asked when sorting rotations pays, measured in the run counts that downstream compression and indexing actually exploit. The census across five string families at two lengths gives a sharp answer. Random strings gain nothing: transformed run ratios of 0.50 for binary and 0.75 for four-letter alphabets sit exactly on the theoretical floor set by adjacent-symbol disagreement. Structured strings gain enormously: periodic text collapses to five runs at any length, and word-based English-like text falls to a run ratio near 0.18, improving as length grows. Block-run data delivers the cautionary middle result, where the transform doubles the run count by shattering local blocks. The conclusion is that context redundancy, not alphabet size, predicts transform benefit.\n\nThe diagnostic rule derived from these results is practical. Transform a sample block, compare its run ratio with the alphabet floor, and check whether the ratio improves with length. Near the floor, skip the transform. Already run-poor from local structure, encode directly. Well below half the floor and length-sensitive, adopt the transform with large blocks. Each branch rests on a measured regime rather than on folklore about text or DNA, and the sample measurement costs a fraction of full deployment.\n\nLimitations are clear. Synthetic families caricature real sources, lengths are miniature beside production blocks, and run ratio captures only the first compression stage. Real genomes and real prose mix regimes within one file, so block-level diagnosis matters more than file-level labels. Future work could extend the census to mixed-regime strings, measure move-to-front and entropy stages jointly, and test the diagnostic rule prospectively on log, genomic, and columnar data. Such tests would convert the rule from census-derived guidance into validated engineering practice.\n\nThe broader lesson mirrors the transform itself. Sorting rotations is a way of making hidden repetition visible as adjacency, and like every amplifier it is only as good as the signal fed into it. Where contexts repeat, the payoff is dramatic and length makes it better. Where they do not, no sorting ingenuity manufactures structure from noise. Designers who measure repetitiveness before paying for rotation sorting will deploy this elegant transform exactly where it shines, and spare themselves its cost everywhere else. That measurement, one sample block and one ratio, is the contribution this census most wants to leave behind.\n\nFor teaching, the census separates two ideas students often merge: small alphabet and compressible. Random DNA over four symbols resists run compression more than English-like text over a larger alphabet, because redundancy lives in context repetition, not symbol inventory. Transforming both families and counting runs makes the distinction unforgettable. The periodic and block-run families add the complementary lessons that perfect structure collapses and local structure can be harmed. Few algorithms offer so complete a set of regimes in so small an experiment.\n\nThe practical legacy intended here is a habit: sample, transform, count, compare with the floor, then decide. That habit costs one block of sorting and prevents both missed opportunities on structured data and wasted effort on noise. As data collections grow more repetitive in some domains and more encrypted or pre-compressed in others, the gap between regimes widens, and measured choice matters more. The transform remains an elegant amplifier of context redundancy. This census shows how to tell, in advance and in numbers, whether there is a signal worth amplifying.\n\nOne further implication concerns data retention. Collections retained for years accumulate versions, duplicates, and near-duplicates, so their repetitiveness often grows with age even as size grows. Transform-based storage therefore becomes more attractive over a collection's life, while noise-like recent data may belong in simpler formats. Periodic re-measurement of sample ratios, rather than a one-time format decision, matches storage strategy to evolving redundancy. The diagnostic is cheap enough to run on a schedule, and the census thresholds give that schedule a decision rule.\n\nNone of this diminishes the transform's elegance. Few ideas in computer science convert a sorting operation into both compression and search, and fewer still remain infrastructure decades later. The census argument is narrower: elegance does not repeal the random floor, and measured repetitiveness should gate deployment. Where the signal exists, the amplifier is superb. Where it does not, recognising absence early is its own form of engineering quality."
+    }
+  ],
+  "slug": "burrows-wheeler-transform-run-count-alphabet-structure-repetitiveness-census",
+  "tables": [
+    {
+      "caption": "Mean run counts before and after the Burrows-Wheeler transform by string family and length. Random families sit on the theoretical floor of one minus one over alphabet size; structured families fall far below it.",
+      "rows": [
+        [
+          "Family",
+          "Length",
+          "Original runs",
+          "Transformed runs",
+          "Run ratio"
+        ],
+        [
+          "Random binary",
+          "1,000",
+          "502.4",
+          "501.6",
+          "0.502"
+        ],
+        [
+          "Random binary",
+          "10,000",
+          "4,995.2",
+          "4,985.6",
+          "0.499"
+        ],
+        [
+          "Random DNA",
+          "1,000",
+          "751.1",
+          "750.9",
+          "0.751"
+        ],
+        [
+          "Random DNA",
+          "10,000",
+          "7,488.6",
+          "7,502.8",
+          "0.750"
+        ],
+        [
+          "Periodic ACGT",
+          "10,000",
+          "10,000",
+          "5",
+          "0.001"
+        ],
+        [
+          "Block runs",
+          "10,000",
+          "262.2",
+          "510.8",
+          "0.051"
+        ],
+        [
+          "English-like words",
+          "10,000",
+          "9,390.2",
+          "1,810.4",
+          "0.181"
+        ]
+      ],
+      "source": "Author exact-transform census described in the Method section"
+    },
+    {
+      "caption": "Regime classification from the census: predicted transform benefit by measured sample run ratio against the alphabet floor.",
+      "rows": [
+        [
+          "Sample ratio vs floor",
+          "Length trend",
+          "Diagnosis",
+          "Recommendation"
+        ],
+        [
+          "Within 0.02 of floor",
+          "Flat",
+          "Noise-like",
+          "Skip transform"
+        ],
+        [
+          "Original runs already very low",
+          "Any",
+          "Local block structure",
+          "Encode runs directly"
+        ],
+        [
+          "Below half the floor",
+          "Improving",
+          "Context redundancy",
+          "Adopt transform, large blocks"
+        ]
+      ],
+      "source": "Author diagnostic rule derived in Results and Discussion"
+    }
+  ],
+  "title": "When does sorting rotations pay? Run counts in the Burrows-Wheeler transform across alphabet and repetitiveness regimes"
+}
