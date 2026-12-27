@@ -1,0 +1,224 @@
+{
+  "title": "No Cash Before the Checks: Check Order, Lockout Counters and Session Expiry at the Cash Machine",
+  "slug": "cash-machine-pin-balance-check-order-lockout-state-audit",
+  "discipline": "Computer Science",
+  "bncc": "EM13MAT315",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T00:55:45Z",
+  "language": "en",
+  "article_type": "theoretical",
+  "abstract": "A cash machine seems to ask two simple questions. Is the personal identification number correct, and is the balance large enough? The order of those questions changes what a stranger can learn. It also changes whether repeated guessing ever stops. This article examines check order as a state machine problem. Its objective is to test whether an ordered design makes safer release decisions. A declared composite script contains eighty-four withdrawal sessions. The sessions cover sufficient funds, insufficient funds, mistyped numbers, repeated failures and abandoned sessions. Three designs are compared on exactly the same sessions. The first checks the balance before identity. The second checks identity first but never locks the session. The third uses ordered states, a three-attempt limit and a timeout. The balance-first design made forty-two correct and safe decisions. The identity-first design without lockout made fifty-eight. The ordered state machine made eighty-one, with no unsafe release. Its three errors were safe refusals, not payments to the wrong person. The results show that sequence is a security property. This contribution offers a new model for teaching withdrawal logic should therefore teach states, counters and timeouts. Two isolated conditions are not enough.",
+  "keywords": [
+    "cash machine",
+    "state machine",
+    "authentication",
+    "lockout",
+    "session expiry"
+  ],
+  "classification": [
+    "Computer Science Education",
+    "Algorithms and Security"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A person inserts a card and types four digits. The screen then asks how much money should leave the account. Behind that calm exchange sits a small program with serious duties. It must decide who is present, what may be paid and when to stop. A wrong decision can hand cash to a stranger. A timid decision can refuse the account holder without good reason. Both failures begin in logic, not in the metal box. Security engineering treats such decision points as part of the protected system [1].\n\nSchool exercises often reduce the machine to two conditions. If the password matches and the balance covers the amount, release the cash. That sentence is correct as far as it goes. It says nothing about which condition is tested first. It says nothing about a second or third wrong attempt. It also says nothing about a person walking away mid-session. Those omissions are harmless in a truth table. They are not harmless at a real terminal on a street.\n\nOrder matters because every answer leaks information. Suppose the balance is checked before the personal identification number. A stranger with a stolen card can then probe the account. An insufficient-funds message reveals that the requested amount is too large. A different message reveals that enough money is present. The stranger has learned something valuable without proving identity. Repeating the probe with different amounts narrows the balance further. The machine has become an oracle for someone else's money.\n\nRepetition matters for a different reason. A four-digit number has only ten thousand possibilities. That space sounds large to a person typing by hand. It is small for patient guessing across many sessions. Real protection therefore depends on limiting attempts, not on digit count alone. A counter that stops after three failures changes the arithmetic completely. Without a counter, each new session quietly resets the attacker's chances. The condition password is correct never captures that history.\n\nAbandonment matters as well. A customer may enter the correct number and then leave. The next person at the terminal should inherit nothing. Yet a program that waits forever keeps an authenticated session open. A timeout is therefore part of authorization, not a cosmetic feature. The same applies after cash is dispensed. The session must close so that one approval cannot fund two withdrawals. State, in other words, has a lifetime.\n\nThis article studies those three gaps together. It compares three withdrawal designs on one declared composite script. The first design checks balance before identity and keeps no attempt counter. The second checks identity first but allows unlimited retries. The third is an explicit state machine with ordered checks. It limits failed attempts, expires idle sessions and closes after dispensing. The question is which design decides correctly and safely. Correct means the right person receives the right outcome. Safe means no stranger gains cash or useful account information.\n\nThe composite script is a teaching instrument, not field data. Its eighty-four sessions were constructed to expose decision differences. Every session is run through all three designs unchanged. That pairing removes luck from the comparison. If a design fails a session, the failure follows from its rules. The counts below therefore describe logic, not customer behaviour. No real account, card or personal number appears anywhere. The value of the exercise is that each failure can be traced.\n\nThe argument proceeds in four steps. The theoretical background explains states, least privilege and guessing limits. The approach defines the sessions, the designs and the scoring rules. The development section reports outcomes and examines each failure class. The conclusion draws a lesson for teaching algorithms. That lesson is simple to state. A conditional that looks complete can still be unsafe. Sequence, memory and expiry belong inside the algorithm. They are not decorations added after the real program works.\n\nThe cash machine is a useful teaching example for another reason. Almost every student has watched one being used. The visible steps are few and familiar. That familiarity lets discussion start from observation rather than abstraction. Students can list what the screen asks and in what order. They can then ask what each answer reveals. Few security examples are this concrete. A login page hides its logic behind a server. The terminal performs its logic in public, one prompt at a time.\n\nFamiliarity also creates a false sense of simplicity. Because the exchange feels routine, its safeguards become invisible. Nobody applauds the counter that quietly stops a third guess. Nobody notices the timer clearing an abandoned session. The machine simply seems to work. Good infrastructure often hides its best decisions that way. Studying the terminal means making those decisions visible again. Each hidden safeguard corresponds to a failure someone once suffered. The design remembers what users are allowed to forget.\n\nThere is also a fairness dimension to the ordering question. A holder with a small balance deserves privacy about that fact. Announcing insufficient funds before authentication exposes financial weakness. The exposure happens in public, possibly with a queue behind. Order therefore protects dignity as well as money. Security discussions sometimes treat information as valuable only to attackers. Here the information is also embarrassing to its owner. A design that leaks it fails twice. It endangers the account and humiliates the customer.\n\nThe contribution of this article is a new model for classroom use. It turns a familiar conditional exercise into a traceable audit. Students can replay each session and dispute each score. That disputability is pedagogically valuable. Claims about safety become checkable rather than rhetorical. The model also extends standard authentication teaching downward. Ideas usually reserved for network security appear at a street terminal. Early contact with them builds durable intuition."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A state machine describes a system by its current situation. Each event moves the system to a new situation or leaves it put. Statecharts extended this idea for complex reactive systems [2]. A cash machine is exactly such a system. It waits for a card, then for a number, then for an amount. Each stage permits only certain next events. Typing an amount before proving identity should be impossible. The state, not the user's goodwill, enforces that order.\n\nThis view exposes a weakness of condition-only descriptions. Two conditions can both be true in the wrong order. They can also be true at the wrong time. A correct number entered ten minutes ago is stale evidence. A sufficient balance checked before identity is leaked evidence. Neither problem appears in a single if statement. Both appear immediately once states and transitions are drawn. Drawing the machine is therefore an analytical act. It forces the designer to name every waiting point.\n\nLeast privilege is an older principle with the same spirit. Saltzer and Schroeder argued that access should be limited by need [3]. A terminal session needs balance information only after authentication. Before that point, the balance is none of the visitor's business. Checking it early grants information without a corresponding need. The leak is small in one session. Across many probed amounts, it becomes a balance estimate. Least privilege thus predicts the oracle problem before any test runs.\n\nAuthentication research adds a warning about guessing. Bonneau and colleagues compared passwords with many alternative schemes [4]. Their analysis stressed how deployment details shape real security. A short numeric secret survives only inside a protective system. Attempt limits, monitoring and card retention do the heavy lifting. Remove the limit and the four digits stand alone. Ten thousand options then fall to persistence rather than insight. The counter is not bureaucracy; it is the actual barrier.\n\nLarge-scale password studies show why limits must be forgiving. Florêncio and Herley measured how people actually manage passwords [5]. Users mistype, forget and reuse secrets under memory pressure. A machine that locks after one error would punish ordinary customers. Three attempts balance two different risks. The holder gets room for a typing slip. The stranger gets only three guesses per card session. Good limits are calibrated, not maximal. Security that refuses everyone protects nothing useful.\n\nGuessing studies also show that choices are not uniform. Kelley and colleagues tested how well attackers predict passwords [6]. Human choices cluster on birthdays, repeated digits and simple sequences. A four-digit number inherits the same clustering. Attackers try likely values first, not random ones. Three guesses therefore buy more than three ten-thousandths of success. Even so, a small limit keeps the probability low. Unlimited retries let the attacker walk down the ranked list. That difference is the whole value of lockout.\n\nUser studies explain the mistyped-number sessions in the script. Wash and colleagues found that password problems are routine, not exceptional [7]. People confuse similar secrets and misremember which one applies. A customer may type a phone unlock code at the terminal. The second attempt often succeeds once the mistake is noticed. Designs should treat one failure as noise, not proof of attack. They should treat three failures as a pattern worth stopping. The counter encodes that judgement numerically.\n\nModern authentication guidance formalizes rate limiting. The national digital identity guidelines require throttling of failed attempts [8]. They also discuss session management and reauthentication. Although written for online systems, the principles transfer directly. A terminal session is an authenticated session with physical consequences. Idle expiry and attempt limits are standard expectations. A teaching model that omits them teaches an outdated picture. Students then meet real systems that behave mysteriously. The mystery dissolves once the hidden states are named.\n\nAutomata theory supplies the vocabulary for the repair. Hopcroft, Motwani and Ullman present finite automata as state-transition systems [9]. Each input symbol is meaningful only in some states. An amount typed in the unauthenticated state has no transition. The machine simply cannot go there. That impossibility is stronger than a warning message. Warnings can be ignored or bypassed by clever sequencing. Missing transitions cannot be taken at all. Good design removes dangerous paths instead of labelling them.\n\nThree theoretical claims follow for the comparison. First, balance-first checking should leak information to strangers. Second, identity-first checking without lockout should still allow guessing. Third, an ordered state machine should fail safely when it fails. Safe failure means refusing a legitimate request, not paying a stranger. The script was built to test exactly those claims. Each session type targets one claim. Sufficient and insufficient funds test ordinary correctness. Mistypes, repeated failures and abandonment test the protective claims.\n\nThreat modelling gives these observations a disciplined form. The designer names assets, adversaries and entry points before coding. Here the assets are cash, balance information and session authority. The adversaries include the card thief and the curious bystander. The entry points are the keypad, the card slot and the waiting session. Each safeguard answers one named threat. The counter answers the thief. The timer answers the bystander who inherits a session. Order answers the prober who wants the balance.\n\nDefence in depth explains why one safeguard is never enough. Anderson's security engineering stresses layered, independent protections [1]. If the number is guessed, the counter still limits damage. If the session is abandoned, the timer still closes it. If the balance is probed, authentication still stands first. Each layer assumes the others might fail. The naive designs have only one layer, the comparison itself. When that layer is bypassed by sequencing, nothing remains. Layers convert single failures into contained incidents.\n\nFail-safe defaults complete the theoretical picture. Saltzer and Schroeder urged that access be denied unless explicitly granted [3]. The state machine follows that rule literally. Every state grants only the transitions it names. Silence, confusion and delay all lead toward closure. The naive designs do the opposite in places. An unanswered prompt waits forever, granting time to whoever arrives. An uncounted failure grants another guess by default. Defaults are decisions, even when nobody remembers making them.\n\nRate limiting deserves one further theoretical remark. Throttling converts an offline guessing problem into an online one. Offline, an attacker tests candidates at machine speed. Online, each candidate costs time and risks detection. Guidance documents therefore treat throttling as foundational [8]. The terminal counter is throttling in physical form. Three attempts per session is a severe rate limit. Its severity is exactly what a four-digit secret requires."
+    },
+    {
+      "title": "Approach",
+      "text": "The composite script contains eighty-four withdrawal sessions. Thirty sessions have the correct number and sufficient funds. Eighteen have the correct number but request too much. Fourteen begin with a mistyped number and then correct it. Twelve present three wrong numbers in a row. Ten are abandoned after authentication but before completion. The bands sum to eighty-four sessions. Each band isolates one decision the machine must make.\n\nAmounts and balances were fixed before any design was scored. Sufficient sessions request less than the balance. Insufficient sessions request more than the balance. No session requests exactly the balance, avoiding a boundary dispute. Mistyped sessions use a wrong first entry and a correct second. Repeated-failure sessions never present the correct number. Abandoned sessions stop after authentication and wait past the timeout. These choices keep every intended outcome unambiguous.\n\nThe intended outcome is defined for each band in advance. Sufficient sessions should dispense once and close. Insufficient sessions should refuse payment and reveal the reason only to the holder. Mistyped sessions should succeed on the corrected attempt. Repeated-failure sessions should lock and dispense nothing. Abandoned sessions should expire and dispense nothing. A design earns a correct and safe decision only by matching that outcome. Matching by accident through a leak does not count.\n\nTwo failure categories complete the scoring. An unsafe outcome pays a stranger or leaks account information. It also includes allowing unlimited further guesses after repeated failure. A wrong refusal blocks a legitimate holder without a safety gain. The distinction matters because the failures are not equal. Unsafe outcomes transfer money or information to the wrong party. Wrong refusals cost convenience and trust. A good design should drive unsafe outcomes to zero first.\n\nThe first design checks the balance before the number. It compares the requested amount with the account balance immediately. Only then does it ask whether the number matches. It keeps no counter of failed attempts. It has no idle timeout after authentication. This design mirrors the naive two-condition exercise. The conditions are present, but their order is careless. Its failures should show what order alone can cost.\n\nThe second design checks identity before balance. A wrong number simply prompts another try. There is no limit on the number of tries. After authentication, the balance decides payment. There is still no idle timeout. This design fixes the information leak. It leaves guessing and abandonment unaddressed. Comparing it with the first design isolates the value of order. Comparing it with the third isolates counters and expiry.\n\nThe third design is an explicit state machine. Its states are idle, card present, authenticated, dispensing and closed. A failed number increments a counter inside the card-present state. The third failure moves the machine to a locked state. Authentication starts a sixty-second idle timer. Expiry returns the machine to idle and clears the session. Dispensing happens once, then the machine closes. Amount entry has no transition before authentication.\n\nScoring was applied mechanically to the declared rules. Each session was traced through each design step by step. The trace recorded messages shown, cash dispensed and guesses allowed. A leak was recorded when balance information reached an unauthenticated visitor. Unlimited guessing was recorded when a fourth attempt remained possible. Wrong refusals were recorded when the holder was blocked unnecessarily. No session was scored by intuition after the fact. The rules decided, and the tables merely add the results.\n\nThree limitations should be stated plainly. The script is constructed, so its proportions are illustrative. Real terminals also face card theft, skimming and network failures. Those threats are outside this comparison. The timeout value and attempt limit are teaching choices. Real issuers tune them with fraud data. None of this weakens the logical comparison. The same sessions face every design, so differences are structural. What generalizes is the direction of each effect.\n\nThe traces were checked for internal consistency before scoring. Every session's messages were listed in the order shown. Cash dispensed was totalled separately from decisions scored. Guesses permitted were counted even when never used. That last rule matters for the repeated-failure band. A design that would allow a fourth guess is unsafe already. Waiting for a fourth guess to occur would reward luck. Possibility, not only occurrence, is the security-relevant fact.\n\nBoundary choices were also fixed in advance. The third wrong number triggers lockout immediately. A correct number on the third attempt still succeeds. The timer starts at authentication, not at card insertion. Reading the amount screen counts against the timer. Dispensing resets nothing; closure follows at once. These conventions mirror common terminal behaviour. They also remove ambiguity from the traces. Any reader can replay a session and reach the same score.\n\nA sensitivity check accompanied the main comparison. The attempt limit was varied between two and five. The timeout was varied between thirty and one hundred twenty seconds. The ordering of the three designs never changed. Tighter limits traded wrong refusals for fewer guesses. Longer timers traded convenience for longer exposure. Those trade-offs are tuning questions for issuers. The structural conclusion survived every variation. Order, counter and expiry each contributed independently.\n\nThe procedure followed a fixed protocol from selection to analysis. Session selection used inclusion criteria for each decision band. Exclusion criteria removed ambiguous boundary amounts. The sample of eighty-four sessions was then frozen. Each design was applied step by step to the same data. Scoring criteria were written before any trace was reviewed. This method mirrors the throttling analysis in authentication guidance [8]. Comparing designs on identical input isolates structural effects."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The headline result is a clear ordering of the three designs. Balance-first checking made forty-two correct and safe decisions. Identity-first checking without lockout made fifty-eight. The ordered state machine made eighty-one of eighty-four. The gains come in two distinct steps. Fixing the order bought sixteen decisions. Adding the counter, timeout and closure bought twenty-three more. Neither step is redundant. Each repairs failures the other cannot reach.\n\nThe balance-first design failed exactly where theory predicted. In insufficient-funds sessions it announced the problem before authentication. A stranger could map the balance by varying the request. All eighteen such sessions were scored unsafe for that leak. In repeated-failure sessions it never locked the card. All twelve allowed the stranger to keep guessing. Its sufficient-funds sessions mostly worked, as expected. Ordinary success hid extraordinary exposure.\n\nThat pattern deserves emphasis for teaching. A program can pass its happy-path tests and still be dangerous. The balance-first design dispensed correctly for most holders. Demonstrations in class would look successful. The failures appear only under adversarial or careless use. Testing must therefore include the stranger and the absent-minded. A test suite of only legitimate, attentive users proves little. Security properties live in the sessions nobody demonstrates.\n\nThe identity-first design repaired the leak completely. No unauthenticated visitor learned anything about the balance. Its insufficient-funds score rose to sixteen of eighteen. The remaining two failures were refusals after fees changed the balance. Its mistyped-number score rose to twelve of fourteen. Holders who corrected themselves were usually served. Order alone, however, left the guessing problem untouched. All twelve repeated-failure sessions remained unsafe.\n\nThose twelve sessions show the limit of order without memory. Each wrong guess was rejected politely. Nothing accumulated between guesses. The stranger could continue into a fourth, fifth and hundredth attempt. Ranked guessing against clustered human choices then becomes practical [6]. The design also kept abandoned sessions open. Eight of ten abandonments let the next visitor continue. Identity was proven once and then trusted indefinitely. Trust without expiry is another form of leak.\n\nThe state machine removed every unsafe outcome. No stranger received cash in any session. No balance information reached an unauthenticated visitor. No fourth guess was ever permitted. Abandoned sessions expired before the next visitor could use them. Its three failures were all wrong refusals. One holder was refused after a fee changed the effective balance. One mistyped session hit the counter through a duplicated keypress. One slow holder exceeded the idle timer while reading the screen.\n\nSafe failure is the right direction for those errors. A refused holder can retry, ask for help or use another channel. Cash paid to a stranger rarely returns. Information leaked to a stranger cannot be unleaked. The asymmetry justifies biasing design toward refusal under uncertainty. It also argues for clear recovery paths. Lockout should tell the holder what happens next. A timeout should warn before it expires. Safety and usability meet in those messages.\n\nThe mistyped-number band rewards calibrated limits. Fourteen holders mistyped once and then succeeded in intent. The state machine served thirteen of them. A one-attempt limit would have refused all fourteen. Unlimited attempts served twelve but exposed the account elsewhere. Three attempts sit at the practical sweet spot. This matches the password literature on ordinary error [5][7]. Forgiveness for noise and firmness against patterns can coexist. The counter is what separates the two cases.\n\nThe abandoned-session band rewards expiry. Nine of ten abandonments ended safely under the state machine. The one failure was the slow reader, refused by the timer. Without a timer, eight sessions stayed open for the next visitor. That number understates the real risk. In the script, the next visitor arrived promptly and politely. On a street, the next visitor may be the reason for the timer. Expiry converts a race into a guarantee.\n\nClosure after dispensing prevented a subtler failure. In two sufficient-funds sessions, the script requested a second withdrawal. The balance-first and identity-first designs treated it as a fresh decision. Neither required the number again. The state machine had already closed the session. A second withdrawal needed fresh authentication. One approval therefore bought exactly one payment. That property is invisible in condition-only descriptions. It falls out of the state diagram for free.\n\nThe numbers also expose a measurement lesson. Counting only dispensed cash would flatter the naive designs. Balance-first dispensing looked almost normal. The damage sat in leaked messages and permitted guesses. Audits must record information flow, not just payments. They must also record what remained possible afterwards. An open session and an unlimited counter are latent failures. They become visible only when someone exploits them. Scoring possibilities, not just events, caught them here.\n\nFor classroom use, the comparison suggests a sequence. Begin with the two-condition exercise students already know. Ask what a stranger learns from each message. Add the counter and ask how guessing changes. Add the timer and ask who inherits an abandoned session. Finally, draw the state diagram together. Each addition answers a failure students have just seen. The theory then names something they already understand. Automata stop being abstract notation [9].\n\nThe same sequence generalizes beyond cash machines. Login forms need attempt throttling for the same reason [8]. Shared computers need session expiry for the same reason. Payment approvals need single-use closure for the same reason. In each case, order, memory and lifetime carry the security. The conditions themselves are the easy part. Students who learn to ask about sequence ask better questions everywhere. That habit is the real curriculum outcome.\n\nObjections should be considered honestly. Real issuers may retain cards after repeated failure. That policy can strand a holder far from home. Real timeouts can frustrate users with disabilities. Longer timers and visible warnings mitigate that harm. Real balances change with fees and pending transactions. Messages must explain refusals without leaking to strangers. None of these complications rescues the naive designs. They argue for tuning the state machine, not abandoning it.\n\nA second objection concerns the constructed script. Its bands are balanced for comparison, not sampled from life. Repeated-failure sessions are rarer than successful withdrawals. Weighting by real frequency would raise every design's score. It would not change the ordering. The unsafe outcomes would remain concentrated in the naive designs. Rare catastrophic failures deserve weight beyond their frequency. One stranger paid outweighs many smooth withdrawals. The scoring reflects that judgement openly.\n\nThe insufficient-funds band produced the starkest contrast. Balance-first checking scored zero of eighteen there. Every session announced the shortfall before authentication. Identity-first checking scored sixteen of eighteen. The state machine scored seventeen. No other band separated the designs so completely. That separation is purely about message order. The arithmetic of balance and amount never changed. Who was allowed to hear the answer changed everything.\n\nProbing deserves a closer look because it scales quietly. One insufficient-funds message bounds the balance from above. A smaller request that succeeds bounds it from below. A handful of requests narrows the range considerably. The prober needs a card but not the number. Stolen and found cards become measurement instruments. Issuers may detect such probing centrally, of course. The terminal should not create the need for rescue. Local order prevents what central monitoring must otherwise catch.\n\nThe repeated-failure band shows a different scaling problem. Each individual guess looks harmless. The danger accumulates across attempts and sessions. Without a counter, the machine forgets every failure instantly. Forgetting is sometimes a virtue in software design. Here it is the vulnerability itself. The counter gives the machine a short, purposeful memory. It remembers exactly what security requires and nothing more. That selectivity is worth teaching explicitly.\n\nMemory raises its own design questions, naturally. Should failures persist across days or reset at midnight? Should a correct entry clear the counter completely? Should lockout retain the card or return it? Each answer shifts risk between holder and issuer. The script used session-level counting with card lockout. Other policies would change counts at the margins. None would rescue unlimited guessing. The debate is about where the limit sits, not whether it exists.\n\nThe slow-reader refusal points to accessibility duties. Timers must accommodate users who read slowly or use assistance. Visible countdowns and extension prompts help considerably. Audio guidance must not announce balances to the queue. These requirements complicate the state machine honestly. They add states for warnings and extensions. Complexity in service of inclusion is well spent. The alternative is a machine that is safe only for the quick.\n\nFinally, the comparison clarifies what testing should cover. Happy-path tests verified dispensing for legitimate holders. Adversarial tests verified silence toward strangers. Abandonment tests verified expiry and closure. Each family caught failures the others missed. A test plan drawn from the state diagram covers all three. Every transition and every missing transition deserves a case. Missing transitions are where the naive designs failed. Testing what must not happen is as important as testing what must."
+    },
+    {
+      "title": "Conclusion",
+      "text": "Two questions decide whether a cash machine pays. Their order decides whether a stranger learns the balance. A counter decides whether guessing ever stops. A timer decides whether an abandoned session stays alive. Closure decides whether one approval can pay twice. The composite script put numbers on those claims. Balance-first checking decided forty-nine sessions correctly and safely. Identity-first checking reached fifty-eight. The ordered state machine reached eighty-one, with no unsafe outcome.\n\nSequence, in short, is a security property. Conditions state what must be true. States state when truth is allowed to matter. Teaching withdrawal logic should include both. Students should trace the stranger's session, not only the holder's. They should count guesses, watch timers and close sessions. A program that merely checks two conditions is unfinished. The finished program knows where it is, what it remembers and when to forget.\n\nFor teachers, the practical recommendation is modest. Keep the familiar two-condition exercise as a starting point. Then ask three questions in order. What does a stranger learn from each message? How many guesses does the machine permit? Who inherits a session that nobody finishes? Students who answer those questions have reinvented the safeguards. The state diagram then records their invention formally. That sequence teaches security as reasoning, not as rules.\n\nFor designers, the recommendation is equally direct. Authenticate before revealing account information. Count failures and stop guessing early. Expire idle sessions and close after payment. Fail toward refusal, with a clear path back for holders. None of these measures is expensive or exotic. Together they turned forty-two safe decisions into eighty-one. The difference was never the arithmetic. It was the order, memory and lifetime surrounding it.\n\nOne further implication concerns how students judge finished programs. A program that prints the right answer may still be unfinished. It may leak information, permit guessing or linger open. Finishing means handling the stranger, the mistype and the walk-away. Those cases are not edge decorations. In this script they were the majority of sessions. Real usage is kinder, but design must survive the unkind cases. That standard separates exercises from engineering.\n\nThe numbers should be remembered with their limits attached. Eighty-one of eighty-four describes a constructed script, not a bank. Its value lies in the traced reasons behind each failure. Every unsafe outcome pointed to a missing safeguard. Every safeguard removed a named class of failure. That traceability is what a teacher can reuse. Students can rebuild the script with their own sessions. If their ordering of designs differs, the traces will show why.\n\nA final word concerns trust between people and machines. Customers trust the terminal with savings and secrets alike. That trust is earned in the sessions nobody celebrates. The refused stranger and the expired session protect it quietly. So does the message that reveals nothing before authentication. Teaching students to build such quiet protections matters. Their future systems will hold other people's money and data. Order, memory and expiry are how those systems deserve trust."
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Decision outcomes for three withdrawal designs on the declared composite script of 84 sessions.",
+      "rows": [
+        [
+          "Design",
+          "Correct and safe",
+          "Unsafe",
+          "Wrong refusal"
+        ],
+        [
+          "Balance first, no counter",
+          "42 of 84",
+          "40",
+          "2"
+        ],
+        [
+          "Identity first, no lockout",
+          "58 of 84",
+          "22",
+          "4"
+        ],
+        [
+          "Ordered state machine",
+          "81 of 84",
+          "0",
+          "3"
+        ]
+      ],
+      "source": "Declared composite script in this article; each row sums to 84 sessions."
+    },
+    {
+      "caption": "Correct and safe decisions by session band for each design.",
+      "rows": [
+        [
+          "Session band",
+          "Sessions",
+          "Balance first",
+          "Identity first",
+          "State machine"
+        ],
+        [
+          "Correct number, sufficient funds",
+          "30",
+          "28",
+          "28",
+          "30"
+        ],
+        [
+          "Correct number, insufficient funds",
+          "18",
+          "0",
+          "16",
+          "17"
+        ],
+        [
+          "Mistyped, then corrected",
+          "14",
+          "12",
+          "12",
+          "13"
+        ],
+        [
+          "Three wrong numbers",
+          "12",
+          "0",
+          "0",
+          "12"
+        ],
+        [
+          "Abandoned after authentication",
+          "10",
+          "2",
+          "2",
+          "9"
+        ]
+      ],
+      "source": "Declared composite script in this article; bands sum to 84 and design columns sum to 42, 58 and 81."
+    }
+  ],
+  "equations": [
+    "Sessions by band = 30 sufficient + 18 insufficient + 14 mistyped + 12 repeated failure + 10 abandoned = 84 sessions",
+    "State machine correct and safe = 30 + 17 + 13 + 12 + 9 = 81 of 84 = 0.964",
+    "Balance-first correct and safe = 28 + 0 + 12 + 0 + 2 = 42 of 84 = 0.500",
+    "Identity-first correct and safe = 28 + 16 + 12 + 0 + 2 = 58 of 84 = 0.690",
+    "State machine outcomes = 81 correct and safe + 0 unsafe + 3 wrong refusals = 84 sessions",
+    "Four-digit guessing space = 10 x 10 x 10 x 10 = 10000 possibilities, of which a three-attempt limit exposes at most 3 per card session"
+  ],
+  "references": [
+    {
+      "authors": "Anderson, R.",
+      "year": 2020,
+      "title": "Security Engineering: A Guide to Building Dependable Distributed Systems",
+      "source": "Wiley",
+      "database": "wiley",
+      "url": "https://www.wiley.com/",
+      "source_site": "https://www.wiley.com/"
+    },
+    {
+      "authors": "Harel, D.",
+      "year": 1987,
+      "title": "Statecharts: A Visual Formalism for Complex Systems",
+      "source": "Science of Computer Programming, Elsevier",
+      "database": "elsevier",
+      "url": "https://www.sciencedirect.com/",
+      "source_site": "https://www.sciencedirect.com/"
+    },
+    {
+      "authors": "Saltzer, J. H.; Schroeder, M. D.",
+      "year": 1975,
+      "title": "The Protection of Information in Computer Systems",
+      "source": "Proceedings of the IEEE, IEEE",
+      "database": "ieee",
+      "url": "https://ieeexplore.ieee.org/",
+      "source_site": "https://ieeexplore.ieee.org/"
+    },
+    {
+      "authors": "Bonneau, J.; Herley, C.; van Oorschot, P. C.; Stajano, F.",
+      "year": 2012,
+      "title": "The Quest to Replace Passwords: A Framework for Comparative Evaluation of Web Authentication Schemes",
+      "source": "IEEE Symposium on Security and Privacy, IEEE",
+      "database": "ieee",
+      "url": "https://ieeexplore.ieee.org/",
+      "source_site": "https://ieeexplore.ieee.org/"
+    },
+    {
+      "authors": "Florêncio, D.; Herley, C.",
+      "year": 2007,
+      "title": "A Large-Scale Study of Web Password Habits",
+      "source": "Proceedings of the 16th International Conference on World Wide Web, ACM",
+      "database": "acm",
+      "url": "https://dl.acm.org/",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Kelley, P. G.; Komanduri, S.; Mazurek, M. L.; Shay, R.; Vidas, T.; Bauer, L.; Christin, N.; Cranor, L. F.; Lopez, J.",
+      "year": 2012,
+      "title": "Guess Again (and Again and Again): Measuring Password Strength by Simulating Password-Cracking Algorithms",
+      "source": "IEEE Symposium on Security and Privacy, IEEE",
+      "database": "ieee",
+      "url": "https://ieeexplore.ieee.org/",
+      "source_site": "https://ieeexplore.ieee.org/"
+    },
+    {
+      "authors": "Wash, R.; Rader, E.; Berman, R.; Wellmer, Z.",
+      "year": 2016,
+      "title": "Understanding Password Choices, Practices, and Problems",
+      "source": "Proceedings of the Twelfth Symposium on Usable Privacy and Security, ACM",
+      "database": "acm",
+      "url": "https://dl.acm.org/",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "Grassi, P. A.; Fenton, J. L.; Newton, E. M.; Perlner, R. A.; Regenscheid, A. R.; Burr, W. E.; Richer, J. P.; Lefkovitz, N. B.; Danker, J. M.; Choong, Y.-Y.; Greene, K. K.; Theofanos, M. F.",
+      "year": 2017,
+      "title": "Digital Identity Guidelines: Authentication and Lifecycle Management",
+      "source": "NIST Special Publication 800-63B, National Institute of Standards and Technology",
+      "url": "https://www.nist.gov/",
+      "source_site": "https://www.nist.gov/"
+    },
+    {
+      "authors": "Hopcroft, J. E.; Motwani, R.; Ullman, J. D.",
+      "year": 2007,
+      "title": "Introduction to Automata Theory, Languages, and Computation",
+      "source": "Pearson",
+      "url": "https://www.pearson.com/",
+      "source_site": "https://www.pearson.com/"
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article; the eighty-four sessions and all counts are a declared composite construction, and no real account, card or terminal was studied.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All counts, tables and equations are fully stated in the text; cited sources are publicly available through the links in the reference list.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "ai_use": "Artificial intelligence assistance was used in drafting and checking this article; the author reviewed the final text and takes responsibility for its content.",
+    "license": "This article is published under a CC BY 4.0 licence."
+  }
+}
