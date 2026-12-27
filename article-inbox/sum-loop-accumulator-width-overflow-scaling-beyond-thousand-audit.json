@@ -1,0 +1,275 @@
+{
+  "title": "Beyond One Thousand: Accumulator Width, Overflow Boundaries and the Scaling Audit of a Summation Loop",
+  "slug": "sum-loop-accumulator-width-overflow-scaling-beyond-thousand-audit",
+  "discipline": "Computer Science",
+  "bncc": "EM13MAT405",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T02:01:22Z",
+  "language": "en",
+  "article_type": "theoretical",
+  "abstract": "A loop that adds the integers from one to one thousand looks harmless. Its answer, 500,500, fits comfortably in common integer types. The objective of this article is to audit what breaks when that classroom program is scaled. The method is exact boundary analysis for signed and unsigned accumulators. Widths from 8 to 64 bits are compared with a closed-form pairing formula. The analysis also separates accumulator overflow, counter overflow and intermediate multiplication overflow. Results show that a signed 16-bit accumulator already fails at n equal to 256. The same width wraps the one-thousand sum to minus 23,788 under two's complement reduction. A signed 32-bit accumulator survives until n equal to 65,535. Yet multiplying before dividing breaks that width much earlier, at n equal to 46,341. Binary64 floating point keeps every integer exact only up to two to the fifty-third power. The conclusion is that correctness at one thousand proves almost nothing about scale. Therefore, a controlled repetition program needs an explicit width contract, boundary tests and a divide-first formula. This contribution turns a familiar exercise into an auditable overflow checklist.",
+  "keywords": [
+    "integer overflow",
+    "accumulator width",
+    "controlled repetition",
+    "boundary testing",
+    "loop invariant",
+    "floating-point exactness"
+  ],
+  "classification": [
+    "Computer Science"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A beginner writes a short program with controlled repetition. A counter starts at one. An accumulator starts at zero. Each pass adds the counter to the accumulator. The counter then increases by one. The loop stops after one thousand passes. The printed answer is 500,500. Nothing about that output looks dangerous. The exercise seems finished once the number appears. This article asks a harder question. What exactly has been proved by that single successful run? The problem is that scale hides inside innocent constants. One thousand is small for modern hardware. It is not small for every integer type. It is already too large for a 16-bit accumulator. The gap between a classroom demonstration and a robust program begins there.\n\nThe objective is to audit the scaling behaviour of the one-to-one-thousand sum. The audit treats the loop as a contract rather than a trick. That contract must name the largest permitted input. It must also name the accumulator width and signedness. It must state what happens outside the permitted range. Classical program reasoning already demanded such precision. Hoare (1969) tied correctness to explicit preconditions and postconditions [1]. A loop without a stated input bound has an incomplete precondition. Its correct output at one point cannot repair that omission. The question is therefore not whether 500,500 is right. The question is where the same code stops being right.\n\nInteger overflow is not a rare curiosity in real software. Dietz and colleagues (2012) documented how overflow assumptions affect C and C++ programs [2]. Their work shows that programmers and compilers may reason differently. A value can wrap in one mental model. The same operation can be undefined behaviour in another. That difference matters even in a tiny summation loop. The accumulator is the obvious place to inspect. The counter is a second, quieter place. The closed-form replacement introduces a third place. Multiplying n by n plus one can overflow before division. Each location has a different failure boundary. Lumping them together produces false reassurance.\n\nFloating point offers no automatic rescue. The IEEE 754 standard defines binary64 with 53 bits of precision (IEEE, 2019) [3]. Every integer up to two to the fifty-third power is exact. Beyond that threshold, neighbouring integers begin to merge. A floating accumulator can therefore look calm while losing units. It does not wrap to a negative value. It silently rounds instead. That failure mode is arguably harder to notice. A negative sum at least announces that something broke. A rounded sum can still look plausible. The audit must consequently cover exactness, not only range.\n\nThe contribution of this article is a boundary map for one familiar program. The map gives the largest safe n for eight integer widths. It distinguishes signed from unsigned storage. It separates the loop accumulator from the pairing formula. It also identifies the divide-first rearrangement that removes one avoidable overflow. These results extend a standard exercise in a new direction. The novelty is not the arithmetic identity itself. Pairing first and last terms is elementary. The original part is the systematic failure audit around scaling. A teacher can use the map as a testing checklist. A programmer can use it before reusing summation code. A reviewer can retrace every boundary with exact integer arithmetic.\n\nThree research questions organise the analysis. First, at which n does each accumulator width fail? Second, does the closed form fail earlier than the loop? Third, which simple safeguards restore a defensible contract? The answers are deliberately concrete. A signed 16-bit accumulator fails at n equal to 256. A signed 32-bit accumulator fails at n equal to 65,536. The multiply-first formula fails in signed 32 bits at n equal to 46,341. Those three numbers already expose the central lesson. The algorithm, the storage width and the evaluation order interact. Changing any one of them moves the boundary. Correctness claims must therefore mention all three.\n\nThe scope is intentionally narrow and fully declared. No classroom was observed and no students were surveyed. No benchmark machine was measured. Timing figures later in the article are hypothetical illustrations. They use declared iteration rates only to show orders of magnitude. Every overflow boundary, by contrast, is exact. Each boundary follows from the triangular-number formula. Each one can be checked with arbitrary-precision arithmetic. That separation keeps the audit honest. Exact claims are proved by enumeration at the boundary. Illustrative claims are labelled as composed scenarios. Nothing external is invented and presented as observed fact.\n\nThe article proceeds from theory to a reproducible audit protocol. Theoretical Background explains invariants, two's complement ranges and floating-point exactness. Approach defines the widths, formulas and boundary-search procedure. Development and Discussion reports the map and its failure modes. It also discusses counters, tests, sanitizers and language differences. Conclusion restates the width contract that scaling requires. The reader should finish with more than a formula. The reader should know which test values actually matter. Those values sit immediately below and above each boundary. Testing only n equal to one thousand misses nearly all of them.\n\nA concrete maintenance story shows why the audit matters. Imagine a teacher reusing the exercise for a whole school. The input grows from one thousand to one hundred thousand. The sum then equals 5,000,050,000. That value exceeds unsigned 32-bit storage. A program that passed every classroom test now fails. Nothing in the source text changed except one constant. Reviewers scanning the diff see a harmless number edit. The numeric contract, however, changed completely. This scenario is composed for illustration, not reported from observation. Its arithmetic is nevertheless exact and checkable. S of one hundred thousand is 100,000 times 100,001, divided by two. The result exceeds 4,294,967,295 by more than seven hundred million. Scale changes deserve the same scrutiny as logic changes. Constants are part of the proof obligation."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A summation loop is a small state machine. Its state contains a counter and an accumulator. A loop invariant describes that state at a fixed point. Hoare (1969) made such assertions the basis of program proof [1]. For the present loop, the invariant is simple to state. After k completed passes, the accumulator equals k times k plus one, divided by two. The counter then holds k plus one. Initialisation establishes the invariant at k equal to zero. Each pass preserves it by adding the next integer. Termination at k equal to n yields the triangular number. This proof is clean, short and completely standard. It also contains a hidden assumption. The algebra treats accumulator values as mathematical integers. Mathematical integers have no maximum. Machine integers do.\n\nDijkstra (1975) emphasised deriving programs together with their correctness arguments [4]. The invariant argument shows what value is intended. It does not show that the value fits in storage. A complete proof needs a second assertion about range. That assertion must bound every intermediate accumulator value. Because all terms are positive, the accumulator grows monotonically. The final sum is therefore the largest accumulator value. Checking the final sum against the type maximum is sufficient. This monotonicity is a gift of the specific problem. Alternating series would need a more careful bound. Here, one inequality carries the whole range proof. The condition is n times n plus one, divided by two, at most the maximum.\n\nTwo's complement representation determines that maximum. A signed width of b bits reaches two to the power b minus one, minus one. An unsigned width of b bits reaches two to the power b, minus one. Thus signed 16-bit storage stops at 32,767. Unsigned 16-bit storage stops at 65,535. Signed 32-bit storage stops at 2,147,483,647. Unsigned 32-bit storage stops at 4,294,967,295. These limits grow quickly with width. The triangular sum, however, grows quadratically with n. Doubling n roughly quadruples the sum. Each extra bit therefore buys only about forty-one percent more n. That square-root relationship explains the boundary map. Width increases look generous in value space. They look modest in input space.\n\nOverflow behaviour depends on the language and the type. Unsigned arithmetic in C and C++ wraps modulo two to the b. Signed overflow in those languages is undefined behaviour. Dietz and colleagues (2012) showed that compilers exploit that distinction [2]. Optimisers may assume that signed overflow never happens. Code written to detect overflow after the fact can be removed. The safe pattern checks bounds before the addition. Alternatively, the program can widen the accumulator first. Python integers, by contrast, grow automatically within memory limits [5]. The same loop text can therefore be safe in one language. It can be undefined in another language at the same n. Portability claims must name the numeric semantics. Syntax alone does not determine the answer.\n\nThe pairing formula offers an apparently elegant shortcut. It replaces n additions with one multiplication and one division. Goldberg (1991) warned that floating-point shortcuts change exactness questions [6]. A similar warning applies to integer evaluation order. Computing n times n plus one creates an intermediate value. That intermediate is twice the final sum. It can overflow even when the final sum fits. Division afterwards cannot recover the lost information. The remedy exploits parity. Exactly one of n and n plus one is even. Dividing that even factor by two comes first. The remaining multiplication then equals the final sum exactly. No intermediate exceeds the answer. This divide-first form is the numerically disciplined version.\n\nFloating-point accumulation follows different rules. IEEE 754 binary64 provides 53 significand bits including the implicit bit (IEEE, 2019) [3]. Integers up to 9,007,199,254,740,992 are represented exactly. The triangular sum reaches that region near n equal to 134,217,727. Beyond it, unit increments may round away. Muller and colleagues (2018) treat such rounding as a designed approximation [7]. Approximation is acceptable for many scientific computations. It is not acceptable when an exact count is promised. A floating accumulator also accumulates rounding at every addition. The final error depends on order and magnitude. Pairwise summation can reduce that error. It cannot restore exact integer semantics beyond the precision limit. The audit therefore treats floating point as a separate contract.\n\nUndefined behaviour in optimised code deserves separate emphasis. Wang and colleagues (2013) analysed how optimisation interacts with undefined behaviour [8]. Their systems perspective applies directly to overflow checks. A check written after a signed addition may never execute as intended. The compiler can reason that the addition cannot overflow. It can then simplify the comparison to a constant. Sanitizers provide a practical countermeasure during testing. AddressSanitizer demonstrated the value of compiler instrumentation for memory errors [9]. UndefinedBehaviorSanitizer applies similar instrumentation to signed overflow [10]. Neither tool repairs a missing input contract. Both tools help expose violations before release. Theory, testing and instrumentation consequently play complementary roles.\n\nThe theoretical picture can now be summarised as four boundaries. The accumulator boundary comes from the final triangular sum. The intermediate boundary comes from multiplying before dividing. The counter boundary comes from representing n plus one after the last pass. The exactness boundary comes from floating-point precision. A robust program respects the smallest applicable boundary. It also documents which boundary governs its design. That documentation is part of correctness, not decoration. Without it, later maintainers cannot judge a proposed scale increase. They see only that one thousand once worked. The audit protocol in the next section makes each boundary computable.\n\nMonotonicity also clarifies why partial sums need no separate table. Every term added is positive. Each partial sum is therefore smaller than the final sum. If the final sum fits, every earlier value fitted too. The converse holds at the first failing input. All earlier inputs were safe for that width. The boundary is thus a clean threshold, not a scattered set. This property fails for alternating or signed data. It holds here because the domain excludes negative terms. Domain restrictions are doing real work in the proof. Relaxing them would require a new analysis. That dependence should be stated beside the invariant. Hoare (1969) would treat it as part of the precondition [1]. Modern reviewers should demand the same explicitness."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is exact boundary analysis with declared assumptions. The first step defines the mathematical object. The sum S of n equals one plus two, continuing to n. The closed form is n times n plus one, divided by two. The domain is nonnegative integer n. Negative inputs are outside the classroom program's contract. The second step lists the storage widths under audit. Signed and unsigned widths of 8, 16, 32 and 64 bits are included. The 8-bit case is pedagogically useful despite its rarity. It fails before a single classroom reaches thirty students. The third step computes the largest safe n for each width. The fourth step repeats the calculation for intermediate multiplication. The fifth step examines counter and floating-point limits separately.\n\nBoundary computation uses exact integer arithmetic throughout. For a maximum M, the condition is n times n plus one at most twice M. Solving the quadratic gives a real-valued estimate. The floor of that estimate is the candidate boundary. The candidate is then verified directly. Its triangular sum must not exceed M. The next integer's sum must exceed M. Those two checks constitute a complete proof for that width. No sampling or statistical inference is involved. The procedure is deterministic and fully reproducible. Any arbitrary-precision calculator can repeat it. Python integers provide one convenient implementation [5]. The language choice does not affect the mathematics. It only avoids introducing the very overflow under study.\n\nThe audit also computes wrapped values for selected failures. Two's complement reduction modulo two to the b gives those values. For signed interpretation, results above the maximum subtract the modulus. These wrapped values describe unsigned arithmetic exactly. They describe one possible manifestation of signed overflow. They do not define signed overflow semantics in C or C++. Dietz and colleagues (2012) explain why that distinction matters [2]. The article therefore labels wrapped signed values carefully. They are reduction values, not guaranteed program outputs. An optimising compiler may produce something else entirely. That caveat strengthens rather than weakens the audit. The boundary itself is language-independent. Only the failure symptom depends on semantics.\n\nThree program variants are compared under the same inputs. The first variant is the accumulating loop. The second variant multiplies before dividing. The third variant divides the even factor first. Each variant is evaluated at boundary-adjacent inputs. The test set includes n equal to 255 and 256. It includes 361 and 362 for unsigned 16-bit storage. It includes 46,340 and 46,341 for the intermediate product. It includes 65,535 and 65,536 for signed 32-bit storage. It also includes the original classroom value, one thousand. This selection follows boundary-value testing practice. Values far inside the safe region add little information. Values straddling each cliff reveal the contract precisely.\n\nCounter behaviour receives its own analysis step. A loop counter must represent every value it takes. In a typical for loop, the counter increments after the final pass. It can therefore reach n plus one before the test fails. If n equals the counter type maximum, that increment overflows. The accumulator may have failed long before that point. Equal widths for counter and accumulator hide the issue. Mixed widths expose it clearly. A 64-bit accumulator with a 32-bit counter is one example. The sum fits easily while the counter cannot finish. The protocol consequently records counter width as an independent parameter. Hoare-style invariants must mention both state variables [1]. An invariant about the accumulator alone is incomplete.\n\nFloating-point analysis uses the binary64 exactness threshold. The threshold is two to the fifty-third power [3]. The largest n whose triangular sum stays at or below it is computed. That n is 134,217,727, with sum 9,007,199,187,632,128. The next sum is 9,007,199,321,849,856. Both values lie near nine quadrillion. A loop reaching them would need over 134 million iterations. That is feasible for a computer but pointless for a classroom. The pairing formula reaches the region instantly. Exactness then depends on representation, not iteration count. Goldberg (1991) provides the background for this distinction [6]. Muller and colleagues (2018) supply the modern reference treatment [7].\n\nTiming illustrations follow a strict declaration rule. No machine was benchmarked for this article. Hypothetical rates of one hundred million iterations per second are assumed. Alternative rates of three hundred million and one billion are also shown. Dividing the iteration count by the rate gives elapsed seconds. These figures illustrate why huge boundaries are theoretical. They are not measurements and must not be cited as such. The distinction mirrors the composed-scenario rule for invented data. Exact boundaries carry the article's conclusions. Timing merely explains practical reachability. A reader who rejects the assumed rates loses nothing essential. Every safety claim survives without them.\n\nInclusion and exclusion criteria close the protocol. Included are integer widths, evaluation order, counters and binary64 exactness. Excluded are arbitrary-precision libraries beyond a reference role. Excluded are parallel summation and vectorised reduction. Excluded are negative or fractional inputs. Those exclusions keep the audit focused on the classroom program. They also prevent scope creep from diluting the boundary map. Future work could extend the same protocol to those variants. The present contribution remains a complete answer for its stated domain. Reproducibility requires only the formulas and maxima given here. No proprietary data or hidden sample stands behind the results.\n\nA worked verification example illustrates the boundary procedure. Take signed 16-bit storage with maximum 32,767. Twice the maximum is 65,534. The candidate n must satisfy n times n plus one at most 65,534. Trying n equal to 255 gives 255 times 256, which is 65,280. That product is below the limit. Trying n equal to 256 gives 256 times 257, which is 65,792. That product exceeds the limit. The boundary is therefore exactly 255. No approximation survives into the final claim. The quadratic formula only locates the candidate quickly. Direct multiplication certifies it. Every row of the boundary table was produced this way. Readers can audit any row with the same two multiplications."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The results begin with the original classroom value. S of one thousand equals 500,500 exactly. That value exceeds signed 16-bit storage by a wide margin. It exceeds unsigned 16-bit storage as well. It fits easily in signed 32-bit storage. The familiar exercise therefore already assumes at least 32-bit integers. Many teaching languages silently provide that width. Python provides unbounded integers instead [5]. Embedded examples may provide only 16-bit ints. The same source text then produces different outcomes. Under unsigned 16-bit reduction, 500,500 becomes 41,748. Under signed 16-bit reduction, it becomes minus 23,788. Neither value hints at the correct answer. A student seeing a negative sum would suspect a bug. A student seeing 41,748 might suspect nothing at all. Silent plausibility is the more dangerous symptom.\n\nThe full boundary map shows how quickly widths are exhausted. Signed 8-bit storage allows n up to 15, giving 120. The next sum, 136, already exceeds the maximum 127. Unsigned 8-bit storage allows n up to 22, giving 253. Signed 16-bit storage allows n up to 255, giving 32,640. At n equal to 256, the sum is 32,896. That exceeds 32,767 by only 129. Unsigned 16-bit storage allows n up to 361, giving 65,341. At n equal to 362, the sum is 65,703. Signed 32-bit storage allows n up to 65,535. Its sum is 2,147,450,880, just below the maximum. At n equal to 65,536, the sum exceeds the maximum by 32,769. Unsigned 32-bit storage allows n up to 92,681. Signed 64-bit storage allows n up to 4,294,967,295. That final boundary is exact but practically unreachable by looping.\n\nThese numbers reveal the square-root law in concrete form. Moving from 16 to 32 bits multiplies the value range by 65,536. The safe input grows only from 255 to 65,535. That is a factor of about 257, close to the square root. Moving from 32 to 64 bits repeats the pattern. Safe n grows from 65,535 to about 4.29 billion. Again the factor is roughly 65,536. Each doubling of width squares the value range. It only multiplies safe n by the old range's square root. Programmers who think in value space overestimate headroom. Programmers who think in input space see the real constraint. The audit's first finding is therefore a change of perspective. Ask not how large the sum can be. Ask how large n can be before the sum breaks.\n\nThe second finding concerns evaluation order in the closed form. Multiply-first computation breaks signed 32-bit storage at n equal to 46,341. At that point the product is 2,147,534,622. The true sum is only 1,073,767,311. The answer would have fitted comfortably. The intermediate value destroys it before division. The loop, by contrast, survives until n equal to 65,536. Replacing a loop with a formula can thus reduce safety. This result surprises programmers who equate formulas with robustness. The divide-first rearrangement removes the defect entirely. Halving the even factor keeps every intermediate at or below the sum. The formula then matches the loop's boundary exactly. It also runs in constant time. Properly written, the closed form is strictly better. Carelessly written, it is worse than the loop it replaces.\n\nUnsigned arithmetic shows the same intermediate effect. Multiply-first computation in unsigned 32 bits fails at n equal to 65,536. The product there is 4,295,032,832, above the unsigned maximum. The true sum, 2,147,516,416, fits easily. The loop in unsigned 32 bits survives until n equal to 92,682. The gap between 65,536 and 92,682 is pure evaluation-order loss. No hardware limitation forces that loss. A single parity test recovers the entire interval. This is the cheapest correctness improvement in the article. It costs one branch and one division. It buys roughly forty-one percent more safe input range. Few code changes offer a better ratio.\n\nThe third finding separates counter failure from accumulator failure. Suppose the accumulator is 64-bit but the counter is signed 32-bit. The sum remains exact for every reachable n. The counter, however, must increment beyond 2,147,483,647 to exit. That increment is signed overflow. In C and C++, the behaviour is undefined [2]. The loop may not terminate as the source suggests. A while loop with a pre-increment test can avoid the extra value. A for loop with an unsigned counter wraps instead. Each structure has a different edge behaviour. Reviewers must therefore inspect the counter type explicitly. Widening only the accumulator is a half-finished fix. The invariant proof must cover both variables [1]. Dijkstra's discipline of deriving code and proof together catches this [4].\n\nFloating point produces the fourth finding. A binary64 accumulator represents every integer exactly up to two to the fifty-third. The triangular sum stays within that region until n equal to 134,217,727. Beyond that point, additions of comparatively small terms can round. The displayed result remains a large, smooth number. No sign flip warns the user. Relative error stays tiny, near one part in ten quadrillion. Absolute error nevertheless grows without bound as n increases. For a physics estimate, that trade-off is excellent. For an exact combinatorial count, it is a silent failure. IEEE 754 defines the rounding precisely [3]. Goldberg (1991) explains why programmers must know these rules [6]. The contract must state whether exactness or approximation is promised.\n\nPractical reachability tempers the largest boundaries. Reaching signed 64-bit failure by looping needs about 4.29 billion iterations. At a hypothetical one hundred million iterations per second, that takes 42.9 seconds. At three hundred million per second, it takes 14.3 seconds. At one billion per second, it takes 4.3 seconds. These are declared illustrations, not benchmark measurements. Real loops also face compiler optimisation and memory effects. An optimising compiler may replace the loop with the closed form. It may then introduce the intermediate-overflow boundary instead. Wang and colleagues (2013) show why such transformations need care [8]. The boundary that matters is the one in the executed code. Source-level reasoning alone cannot settle it. Sanitizer-instrumented tests close that gap empirically [9][10].\n\nTesting strategy follows directly from the map. Each boundary deserves two tests, one on each side. The pair 255 and 256 tests signed 16-bit storage. The pair 361 and 362 tests unsigned 16-bit storage. The pair 46,340 and 46,341 tests multiply-first evaluation. The pair 65,535 and 65,536 tests signed 32-bit storage. The classroom value one thousand tests almost nothing by itself. It sits far inside 32-bit safety and far outside 16-bit safety. A test suite built around it cannot locate any cliff. Boundary pairs convert the audit into executable checks. They also document the contract for future maintainers. A failing boundary test announces exactly which assumption changed.\n\nLanguage choice changes which safeguards are necessary. Python's arbitrary-precision integers remove accumulator overflow entirely [5]. The remaining risks are time, memory and counter semantics. Java defines signed overflow as wraparound. Rust panics on overflow in debug builds by default. C and C++ leave signed overflow undefined [2]. The audit map applies to all of these languages. Only the failure symptom differs. That universality is the map's main value. It tells every programmer where the cliff stands. Local language rules then say what falling off looks like. Teaching should present both halves together. Showing only the formula hides the cliff. Showing only wraparound hides the undefined cases.\n\nA defensible width contract can now be stated. It names the maximum permitted n. It names accumulator and counter widths with signedness. It specifies divide-first evaluation for the closed form. It states the behaviour for inputs above the maximum. Acceptable behaviours include rejection, widening or documented wraparound. Silent undefined behaviour is never acceptable. The contract also lists its boundary test pairs. With those elements present, scaling becomes an engineering decision. Without them, scaling is a gamble disguised as reuse. The one-thousand exercise is an ideal teaching vehicle for this lesson. Its answer is memorable and its boundaries are computable by hand. Students can verify 255 and 256 with pencil arithmetic. That accessibility distinguishes this audit from abstract overflow warnings.\n\nThe composed school-scale scenario deserves explicit numbers. At n equal to 10,000, the sum is 50,005,000. Signed 32-bit storage still holds it comfortably. At n equal to 100,000, the sum is 5,000,050,000. Even unsigned 32-bit storage cannot hold that value. Under unsigned reduction it becomes 705,082,704. That wrapped value looks like an ordinary plausible total. No negative sign betrays the failure. A dashboard displaying it would mislead without alarming anyone. This is why range checks must precede computation. Post-hoc inspection of outputs cannot detect plausible wraparound. Dietz and colleagues (2012) document related traps in production code [2]. The classroom loop is a miniature of that production risk.\n\nChecked arithmetic offers another layer of defence. Many languages provide operations that trap on overflow. Rust exposes checked addition returning an optional value. Java provides exact arithmetic methods that throw exceptions. C compilers offer built-in overflow-checking operations. These mechanisms convert silent corruption into visible failure. Visible failure is preferable when exactness is promised. The cost is a branch on every addition. For a summation loop, that cost is usually negligible. For hot numerical kernels, the trade-off needs measurement. The audit takes no position on that performance question. It insists only that the choice be deliberate. Unchecked arithmetic chosen knowingly differs from overflow never considered."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to audit a loop that adds integers from one to one thousand. Its correct answer, 500,500, proved less reassuring than expected. The method of exact boundary analysis exposed four distinct failure points. The accumulator, the intermediate product, the counter and floating-point exactness each impose limits. Results show signed 16-bit storage failing at n equal to 256. Signed 32-bit storage survives the loop until n equal to 65,536. Multiply-first evaluation breaks that same width at n equal to 46,341. Divide-first evaluation removes that avoidable loss completely. Binary64 floating point keeps integers exact only to two to the fifty-third power.\n\nSuccess at one thousand, by itself, guarantees very little about larger inputs. A controlled repetition program needs an explicit width contract. That contract names maximum input, accumulator width and counter width. It also names signedness, evaluation order and out-of-range behaviour. Boundary test pairs make the contract executable. The contribution is a complete, retraceable boundary map for a familiar exercise. Teachers can use it to teach invariants with honest range assertions. Programmers can use it before reusing summation code at larger scale. Therefore, the humble one-to-one-thousand loop deserves a second look. It contains, in miniature, the whole discipline of numeric contracts.\n\nThree practical rules summarise the audit for everyday programming. First, state the largest input before writing the loop. Second, choose accumulator and counter widths from that bound. Third, test both sides of every relevant boundary. A fourth rule governs the closed form. Divide the even factor before multiplying. A fifth rule governs floating point. Promise approximation explicitly, or do not use it for exact counts. These rules cost little and prevent a recognisable class of failures. They also make code reviews concrete. A reviewer can ask for the bound, the widths and the tests. Vague assurances about large types are no longer enough. Numbers replace intuition at exactly the point where intuition fails.\n\nFuture work could extend the same protocol in several directions. Parallel summation changes rounding and intermediate magnitudes. Vectorised reduction introduces multiple partial accumulators. Arbitrary-precision libraries trade speed for unbounded exactness. Each variant has its own boundary map waiting to be drawn. The method transfers without modification. Define the object, list the widths, solve for the threshold. Verify the candidate and its successor exactly. Declare every illustrative assumption separately from proved claims. That discipline is the article's methodological contribution. It applies far beyond triangular numbers. Any accumulating program can be audited the same way. The one-thousand loop simply makes the lesson impossible to miss."
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Largest safe n for triangular sums by accumulator width. Each boundary was verified exactly: the listed sum fits the maximum and the next sum exceeds it.",
+      "source": "Author's exact boundary analysis described in the Approach section; no external data were used.",
+      "rows": [
+        [
+          "Accumulator",
+          "Maximum",
+          "Largest safe n",
+          "Sum at boundary",
+          "Next sum"
+        ],
+        [
+          "Signed 8-bit",
+          "127",
+          "15",
+          "120",
+          "136"
+        ],
+        [
+          "Unsigned 8-bit",
+          "255",
+          "22",
+          "253",
+          "276"
+        ],
+        [
+          "Signed 16-bit",
+          "32,767",
+          "255",
+          "32,640",
+          "32,896"
+        ],
+        [
+          "Unsigned 16-bit",
+          "65,535",
+          "361",
+          "65,341",
+          "65,703"
+        ],
+        [
+          "Signed 32-bit",
+          "2,147,483,647",
+          "65,535",
+          "2,147,450,880",
+          "2,147,516,416"
+        ],
+        [
+          "Unsigned 32-bit",
+          "4,294,967,295",
+          "92,681",
+          "4,294,930,221",
+          "4,295,022,903"
+        ],
+        [
+          "Signed 64-bit",
+          "9,223,372,036,854,775,807",
+          "4,294,967,295",
+          "9,223,372,034,707,292,160",
+          "9,223,372,039,002,259,456"
+        ]
+      ]
+    },
+    {
+      "caption": "Failure boundaries for three program variants and binary64 exactness. Multiply-first evaluation fails earlier than the loop; divide-first evaluation matches the loop.",
+      "source": "Author's exact enumeration of the declared model; timing rates are hypothetical illustrations, not measurements.",
+      "rows": [
+        [
+          "Variant",
+          "Width",
+          "First failing n",
+          "Value at failure",
+          "True sum"
+        ],
+        [
+          "Accumulating loop",
+          "Signed 16-bit",
+          "256",
+          "32,896 exceeds 32,767",
+          "32,896"
+        ],
+        [
+          "Accumulating loop",
+          "Signed 32-bit",
+          "65,536",
+          "2,147,516,416 exceeds maximum",
+          "2,147,516,416"
+        ],
+        [
+          "Multiply-first formula",
+          "Signed 32-bit",
+          "46,341",
+          "Product 2,147,534,622 overflows",
+          "1,073,767,311"
+        ],
+        [
+          "Multiply-first formula",
+          "Unsigned 32-bit",
+          "65,536",
+          "Product 4,295,032,832 overflows",
+          "2,147,516,416"
+        ],
+        [
+          "Divide-first formula",
+          "Signed 32-bit",
+          "65,536",
+          "No intermediate exceeds the sum",
+          "2,147,516,416"
+        ],
+        [
+          "Binary64 accumulator",
+          "53-bit precision",
+          "134,217,728",
+          "Sum passes 2^53 exactness limit",
+          "9,007,199,321,849,856"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "S(n) = 1 + 2 + ... + n = n(n+1)/2; S(1000) = 500,500",
+    "Safe accumulator condition: n(n+1)/2 <= M, where M is the type maximum",
+    "Signed 16-bit: S(255) = 32,640 <= 32,767; S(256) = 32,896 > 32,767",
+    "Signed 32-bit loop: S(65,535) = 2,147,450,880; S(65,536) = 2,147,516,416",
+    "Multiply-first failure: 46,341 x 46,342 = 2,147,534,622 > 2,147,483,647, although S(46,341) = 1,073,767,311",
+    "Divide-first form: if n is even, S(n) = (n/2)(n+1); if n is odd, S(n) = n((n+1)/2)",
+    "Binary64 exactness: S(134,217,727) = 9,007,199,187,632,128 <= 2^53 = 9,007,199,254,740,992"
+  ],
+  "references": [
+    {
+      "authors": "Hoare, C. A. R.",
+      "year": 1969,
+      "title": "An axiomatic basis for computer programming",
+      "source": "Communications of the ACM",
+      "url": "https://dl.acm.org/doi/10.1145/363235.363259",
+      "database": "acm",
+      "source_site": "https://dl.acm.org"
+    },
+    {
+      "authors": "Dietz, W.; Li, P.; Regehr, J.; Adve, V.",
+      "year": 2012,
+      "title": "Understanding integer overflow in C/C++",
+      "source": "ACM Transactions on Software Engineering and Methodology",
+      "url": "https://dl.acm.org/doi/10.1145/2377656.2377662",
+      "database": "acm",
+      "source_site": "https://dl.acm.org"
+    },
+    {
+      "authors": "IEEE",
+      "year": 2019,
+      "title": "IEEE Standard for Floating-Point Arithmetic",
+      "source": "IEEE Std 754-2019",
+      "url": "https://ieeexplore.ieee.org/document/8766229",
+      "database": "ieee xplore",
+      "source_site": "https://ieeexplore.ieee.org"
+    },
+    {
+      "authors": "Dijkstra, E. W.",
+      "year": 1975,
+      "title": "Guarded commands, nondeterminacy and formal derivation of programs",
+      "source": "Communications of the ACM",
+      "url": "https://dl.acm.org/doi/10.1145/360933.360975",
+      "database": "acm",
+      "source_site": "https://dl.acm.org"
+    },
+    {
+      "authors": "Python Software Foundation",
+      "year": 2024,
+      "title": "Built-in Types: Numeric Types int, float, complex",
+      "source": "Python Documentation",
+      "url": "https://docs.python.org/3/library/stdtypes.html",
+      "database": "python documentation",
+      "source_site": "https://docs.python.org"
+    },
+    {
+      "authors": "Goldberg, D.",
+      "year": 1991,
+      "title": "What every computer scientist should know about floating-point arithmetic",
+      "source": "ACM Computing Surveys",
+      "url": "https://dl.acm.org/doi/10.1145/103162.103163",
+      "database": "acm",
+      "source_site": "https://dl.acm.org"
+    },
+    {
+      "authors": "Muller, J.-M.; Brunie, N.; de Dinechin, F.; et al.",
+      "year": 2018,
+      "title": "Handbook of Floating-Point Arithmetic",
+      "source": "Springer",
+      "url": "https://link.springer.com/book/10.1007/978-3-319-76526-6",
+      "database": "springer",
+      "source_site": "https://link.springer.com"
+    },
+    {
+      "authors": "Wang, X.; Chen, H.; Cheung, A.; et al.",
+      "year": 2013,
+      "title": "Towards optimization-safe systems: Analyzing the impact of undefined behavior",
+      "source": "Proceedings of the Twenty-Fourth ACM Symposium on Operating Systems Principles",
+      "url": "https://dl.acm.org/doi/10.1145/2517349.2522728",
+      "database": "acm",
+      "source_site": "https://dl.acm.org"
+    },
+    {
+      "authors": "Serebryany, K.; Bruening, D.; Potapenko, A.; Vyukov, D.",
+      "year": 2012,
+      "title": "AddressSanitizer: A fast address sanity checker",
+      "source": "USENIX Annual Technical Conference",
+      "url": "https://www.usenix.org/conference/atc12/technical-sessions/presentation/serebryany",
+      "database": "usenix",
+      "source_site": "https://www.usenix.org"
+    },
+    {
+      "authors": "LLVM Project",
+      "year": 2024,
+      "title": "UndefinedBehaviorSanitizer",
+      "source": "Clang Documentation",
+      "url": "https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html",
+      "database": "llvm",
+      "source_site": "https://clang.llvm.org"
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved. All scenarios are declared exact models or hypothetical illustrations; no classroom or machine was observed or measured.",
+    "funding": "This work received no external funding.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every boundary, maximum and sum is listed in full and can be retraced with exact integer arithmetic.",
+    "author_contributions": "The author conceived the audit, performed the exact boundary analysis and wrote the article.",
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical boundaries were verified by exact computation.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  }
+}
