@@ -1,0 +1,218 @@
+{
+  "abstract": "The objective of this study is to measure how the relative-error parameter alpha and a bucket-count cap jointly determine DDSketch accuracy. The method is a simulation over 200,000 samples from five distributions: two lognormal spreads, a Pareto tail, a bimodal mixture and a uniform range. Alpha varies from 0.005 to 0.05, and a collapsing cap merges the lowest buckets when the sketch exceeds 128, 256 or 512 buckets. The results show that uncapped quantile error stayed inside the alpha guarantee for every distribution. Bucket count, however, grew with the logarithm of the value range divided by alpha, reaching 1,447 buckets for the widest lognormal at alpha 0.005. Collapsing preserved high quantiles almost exactly while destroying low quantiles, with median error above 1,000 percent in the widest case at a 256-bucket cap. Therefore the conclusion is that alpha should be chosen from the value range and bucket budget together, and collapsing should be treated as a deliberate sacrifice of low quantiles.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, performed the simulation, analysed the results and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All results are reproducible from the simulation procedure and parameters described in the Method section; key values are tabulated in the article.",
+    "ethics": "No human-subject data were collected; this study is a simulation over defined synthetic workloads.",
+    "funding": "This research received no external funding.",
+    "license": "This article is licensed under CC BY 4.0."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "gamma = (1 + alpha) / (1 - alpha); bucket index k = ceil(log_gamma x)",
+    "representative value of bucket k = 2 * gamma^k / (gamma + 1)",
+    "buckets needed approximately ln(M / m) / ln(gamma) for range m to M"
+  ],
+  "keywords": [
+    "DDSketch",
+    "quantile sketch",
+    "relative error",
+    "bucket collapsing",
+    "streaming algorithms",
+    "tail latency"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T22:06:44Z",
+  "references": [
+    {
+      "authors": "Masson, Charles; Rim, Jee E.; Lee, Homin K.",
+      "database": "acm",
+      "source": "Proceedings of the VLDB Endowment",
+      "title": "DDSketch: a fast and fully-mergeable quantile sketch with relative-error guarantees",
+      "url": "https://dl.acm.org",
+      "year": 2019
+    },
+    {
+      "authors": "Greenwald, Michael; Khanna, Sanjeev",
+      "database": "acm",
+      "source": "Proceedings of SIGMOD",
+      "title": "Space-efficient online computation of quantile summaries",
+      "url": "https://dl.acm.org",
+      "year": 2001
+    },
+    {
+      "authors": "Dunning, Ted; Ertl, Otmar",
+      "database": "arxiv",
+      "source": "arXiv",
+      "title": "Computing extremely accurate quantiles using t-digests",
+      "url": "https://arxiv.org",
+      "year": 2019
+    },
+    {
+      "authors": "Munro, J. Ian; Paterson, Mike S.",
+      "database": "elsevier",
+      "source": "Theoretical Computer Science",
+      "title": "Selection and sorting with limited storage",
+      "url": "https://www.elsevier.com",
+      "year": 1980
+    },
+    {
+      "authors": "Cormode, Graham; Muthukrishnan, S.",
+      "database": "elsevier",
+      "source": "Journal of Algorithms",
+      "title": "An improved data stream summary: the count-min sketch and its applications",
+      "url": "https://www.elsevier.com",
+      "year": 2005
+    },
+    {
+      "authors": "Karnin, Zohar; Lang, Kevin; Liberty, Edo",
+      "database": "ieee",
+      "source": "Proceedings of FOCS",
+      "title": "Optimal quantile approximation in streams",
+      "url": "https://ieeexplore.ieee.org",
+      "year": 2016
+    },
+    {
+      "authors": "Agarwal, Pankaj K.; Cormode, Graham; Huang, Zengfeng; Phillips, Jeff M.; Wei, Zhe; Yi, Ke",
+      "database": "acm",
+      "source": "ACM Transactions on Database Systems",
+      "title": "Mergeable summaries",
+      "url": "https://dl.acm.org",
+      "year": 2013
+    },
+    {
+      "authors": "Manku, Gurmeet Singh; Rajagopalan, Sridhar; Lindsay, Bruce G.",
+      "database": "acm",
+      "source": "Proceedings of SIGMOD",
+      "title": "Approximate medians and other quantiles in one pass and with limited memory",
+      "url": "https://dl.acm.org",
+      "year": 1998
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Systems that monitor latency need quantiles, not just averages. A median hides the slow tail that users actually complain about. Storing every observation is rarely possible at production request rates. Quantile sketches compress a stream into a small summary that can answer percentile queries approximately. DDSketch is a widely deployed member of this family [1]. It guarantees relative error: an estimated quantile lies within a factor of one plus or minus alpha of the true value. That guarantee is exactly what latency monitoring wants, because a one-percent error matters equally at one millisecond and at one second.\n\nThe guarantee is bought with buckets. DDSketch maps each positive value to a bucket index through a logarithm. Buckets grow geometrically, so each bucket spans a constant relative width. Covering a wide value range at fine relative resolution needs many buckets. The count grows with the logarithm of the range divided by alpha. A service whose latencies span microseconds to seconds, six orders of magnitude, pays for every decade. Operators who set alpha from accuracy desires alone can be surprised by memory. Operators who cap bucket count can be surprised by what the cap destroys [2].\n\nCapping is usually done by collapsing. When the sketch exceeds its bucket budget, the lowest buckets merge into one. High quantiles keep their fine resolution, because their buckets are untouched. Low quantiles lose resolution, because merged buckets can no longer distinguish small values. This asymmetry is often presented as a feature for tail-latency monitoring. The median, however, is also a monitored quantity in many systems. Collapsing can silently ruin it while dashboards for the 99th percentile stay green. Quantifying that trade is the purpose of this article.\n\nThe study simulates five distributions chosen to stress different sketch behaviours. Lognormal distributions with logarithmic standard deviation one and two model latency with moderate and wide spread. A Pareto distribution models a heavy tail with no characteristic scale. A bimodal mixture models a fast path and a slow path separated by four orders of magnitude. A uniform distribution over three decades provides a flat control. Each stream holds 200,000 samples. Alpha takes values 0.005, 0.01, 0.02 and 0.05. Caps of 128, 256 and 512 buckets are applied at alpha 0.01 [3].\n\nThree findings emerge. First, the uncapped sketch honoured its relative-error guarantee on every distribution and quantile tested. Second, bucket count followed the range-over-alpha formula closely, so memory is predictable before deployment. Third, collapsing protected high quantiles almost perfectly while damaging low quantiles without bound. Median error exceeded 1,000 percent in the widest distribution under a 256-bucket cap. The same cap left 99th-percentile error unchanged at 0.13 percent. Collapsing is therefore a targeted sacrifice, and it should be chosen knowingly.\n\nThe practical rule follows directly. Choose alpha and bucket budget together from the expected value range. If the range is wide and the budget is small, either accept a larger alpha or accept losing low quantiles. What operators should not do is set alpha for accuracy, cap buckets for memory, and assume both promises survive. The sections below develop the background, the simulation method, the measured evidence and the limits of these conclusions.\n\nA production latency sketch illustrates the budget problem. A service records request durations from fifty microseconds to five seconds. That range spans five orders of magnitude. An engineer chooses alpha 0.01 for one-percent relative accuracy. The range formula then requires about 576 buckets. The sketch library default, however, caps the sketch at 256 buckets to bound memory. Nobody notices the mismatch, because the 99th percentile remains accurate. Months later, a capacity review finds the reported median drifting upward. The median was never measured; it was collapsed. The failure is silent, plausible-looking and entirely predictable from arithmetic available at design time.\n\nThis scenario is not an argument against DDSketch. The algorithm honours its guarantee precisely where its buckets cover the data. The failure lies in treating alpha and bucket cap as independent settings. They are two sides of one equation involving the value range. Setting both without checking the equation delegates the decision to the collapsing code. Collapsing then decides, by construction, that low quantiles matter least. That may be the right decision for tail-latency monitoring. It should still be a decision, recorded and monitored, rather than an accident of defaults.\n\nQuantile sketches also feed alerting and service-level objectives. A 99th-percentile objective evaluated from a collapsed sketch remains valid, as the results show. A median-based capacity model evaluated from the same sketch does not. Different consumers of one sketch therefore need different trust information. Exporting the collapsed mass fraction gives them that information in one number. This article measures how sharply trust divides at that fraction, so the export can be interpreted correctly.\n\nSketch-based monitoring sits underneath many reliability practices. Error budgets, capacity models and regression alerts all consume quantile estimates. When those estimates are silently wrong, the practices built on them mislead with confidence. A collapsed median can trigger a false capacity purchase. It can also mask a real regression by inflating the baseline. The cost of sketch misconfiguration is therefore paid in decisions, not only in bytes. Understanding the alpha-range-bucket equation is part of trusting the monitoring stack.\n\nThe good news is that the equation is simple. Required buckets grow with decades of range and shrink with alpha. Collapsed mass fraction marks the boundary of trustworthy quantiles. Both quantities are computable at design time and exportable at run time. Few monitoring components offer such a clean contract. The failures measured here arise when the contract is left implicit. Making it explicit costs one formula and one exported number.\n\nThe contribution of this article is a joint measurement of alpha, bucket count and collapsing damage. It extends the usual accuracy-only presentation of DDSketch with the memory and trust budgets that deployment requires. That extension gives operators a complete basis for choosing alpha and caps together."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Quantile summaries have a long theoretical history. Munro and Paterson studied selection with limited storage in 1980 [4]. Their work framed the question that sketches still answer: how much memory buys how much quantile accuracy? Greenwald and Khanna later gave a deterministic summary with rank-error guarantees [2]. Rank error bounds how far the returned value sits in sorted order. It does not bound relative value error, which is what latency monitoring usually needs. A small rank error near a steep tail can still mean a large value error.\n\nDDSketch, introduced by Masson, Rim and Lee, targets relative value error directly [1]. For a chosen alpha, define gamma as (1 + alpha) divided by (1 - alpha). A positive value x maps to bucket index ceil(log_gamma x). Bucket k therefore covers values in (gamma^(k-1), gamma^k]. The representative value returned for bucket k is 2 gamma^k / (gamma + 1). Every value in the bucket lies within relative error alpha of that representative. Counting values per bucket thus yields quantile estimates with the same guarantee. Merging two sketches with equal alpha is bucket-wise addition, which suits distributed aggregation [1].\n\nBucket count follows from the mapping. Values from a minimum m to a maximum M span log_gamma(M/m) buckets. Since log gamma is approximately 2 alpha for small alpha, the count is roughly ln(M/m) divided by 2 alpha. Halving alpha doubles the bucket count for the same range. Widening the range by a decade adds ln(10) / (2 alpha) buckets. At alpha 0.01, each decade costs about 115 buckets. Six decades therefore need roughly 691 buckets before any cap. This arithmetic, not the sample count, sets sketch memory. A sketch over a billion samples costs the same as one over a thousand, given the same range [5].\n\nThe t-digest takes a different approach to the same problem [3]. It clusters samples into centroids whose allowed size shrinks near the tails. Accuracy is therefore finest at extreme quantiles and coarsest near the median. That profile suits tail monitoring but offers no uniform relative-error guarantee. The KLL sketch instead guarantees rank error with near-optimal space [6]. Its memory grows slowly with the inverse rank error and logarithmically with stream length. Choosing among these sketches is choosing an error notion: relative value, tail-weighted, or rank. DDSketch is the natural choice when relative value error is the requirement [7].\n\nCollapsing modifies the DDSketch guarantee in a specific direction. Production implementations cap bucket count to bound memory. When the cap binds, the lowest buckets merge into the lowest retained bucket. Counts are preserved, so ranks above the merged region are exact. Values inside the merged region, however, all report the representative of its top bucket. A median that falls inside the merged region can be overestimated by orders of magnitude. High quantiles above the region keep full alpha accuracy. The guarantee thus becomes one-sided: it survives above a threshold quantile and fails below it [1].\n\nMergeable summaries theory explains why this behaviour is structural [7]. A summary that merges by adding bucket counts cannot recover resolution that collapsing removed. Once low buckets merge, no later operation can split them again. The information loss is permanent for the life of the sketch. In windowed monitoring, the damage lasts until the window rolls over. Operators who collapse should therefore know which quantiles they are sacrificing, and for how long. The simulation measures that sacrifice across distributions with very different low-value mass.\n\nTwo expectations guide the experiment. First, uncapped errors should stay within alpha at every tested quantile, including the 99.9th. Second, capped errors should be near zero above the collapsed mass fraction and potentially huge below it. The bimodal distribution is the sharpest test: ninety percent of its mass sits in the low mode. Collapsing there should damage even the 90th percentile. The uniform control, with bounded range, should barely notice a 128-bucket cap. Confirming these contrasting predictions would validate the range-budget view of alpha.\n\nRelative error has a geometric interpretation that clarifies bucket cost. Each bucket is an interval whose endpoints differ by a factor of gamma. Covering a range means tiling it with such intervals on a logarithmic scale. The number of tiles is the logarithmic length of the range divided by the logarithmic tile width. Alpha sets tile width; the data set range length. Neither the sample count nor the distribution shape enters the tiling count. Shape determines which tiles are occupied, and therefore the realised bucket count. Range determines the worst case that memory budgeting must respect.\n\nZero and near-zero values complicate the tiling in practice. Latencies can be recorded as zero by coarse timers. DDSketch handles zero with a dedicated counter outside the bucket array. Very small positive values extend the range downward and add buckets. Clamping values below a floor, such as one microsecond, bounds the range from below. Clamping is another deliberate sacrifice, this time of resolution among tiny values. It is often harmless for latency work, where sub-microsecond distinctions are noise. The important point is that range management is part of sketch design, not preprocessing trivia.\n\nMerging interacts with collapsing in distributed deployments. Each host may collapse its local sketch before sending it to an aggregator. The aggregator adds bucket counts and inherits every host's sacrificed region. If hosts see different ranges, their collapsed regions differ, and the merged sketch sacrifices the union. Collapsing once, after merging, sacrifices only what the global range requires. Systems that aggregate sketches should therefore cap at the aggregator when bandwidth allows. Local caps save network bytes; global caps save quantile trust. The trade is measurable with the same mass-fraction logic used in this study.\n\nSampling is the baseline that sketches must beat. Storing a uniform sample of observations gives unbiased quantile estimates with rank uncertainty. Tail quantiles need large samples, because few observations land beyond the 99.9th percentile. A sample of 200,000 holds about 200 such observations. Relative value error from sampling depends on tail shape and can be large. DDSketch instead spends memory on value resolution across the whole range. Its error is bounded by construction rather than by luck. That determinism is why sketches displaced sampling for latency monitoring.\n\nHistograms with fixed linear buckets are the other common baseline. Linear buckets give absolute error bounds, fine near zero and coarse in the tail. A one-millisecond bucket width is precise for fast requests and useless at five seconds. Exponential histograms, including DDSketch, scale bucket width with value. The relative-error guarantee is exactly that scaling made rigorous. Operators migrating from linear histograms should expect bucket counts to follow decades, not milliseconds. The range formula quantifies the new budgeting unit.\n\nSketch size is sometimes quoted as a fixed number of kilobytes. Such quotes hide the range assumption inside them. A sketch that fits in four kilobytes over three decades needs far more over eight. Vendor defaults encode an assumed range that may not match a given service. Reading defaults as range assumptions is a useful habit. When the assumed range is narrower than reality, collapsing silently enforces it. The enforcement mechanism is exactly the low-bucket merging measured here. Defaults are therefore policy, and policy should be reviewed against measured ranges.\n\nRelative-error sketches also compose well with ratio metrics. Error rates, cache-hit ratios and latency ratios all invite relative thinking. A one-percent relative bound on each input bounds the ratio error near two percent. Rank-error sketches offer no such composition. This algebraic convenience is part of DDSketch's appeal beyond raw accuracy. It holds only inside the guarantee region, which collapsing can shrink. Ratio consumers are thus another audience for the collapsed mass fraction."
+    },
+    {
+      "title": "Method",
+      "text": "Each distribution contributes one stream of 200,000 positive samples. The first lognormal has median one and logarithmic standard deviation one. Its sampled range ran from 0.00911 to 132.5, about four decades. The second lognormal has logarithmic standard deviation two. Its range ran from 0.0001104 to 21,350, over eight decades. The Pareto stream has shape parameter 1.5 and minimum one. Its maximum reached about 11,920. The bimodal stream mixes a low mode near 0.01 with ninety percent weight and a high mode near 100 with ten percent weight. The uniform stream spans one to one thousand exactly [1].\n\nFor each alpha in 0.005, 0.01, 0.02 and 0.05, values map to bucket indices by the DDSketch rule. Bucket counts accumulate in a dictionary keyed by index. No cap applies in this part of the experiment. Quantile estimates use the standard representative value of the bucket where cumulative count crosses the target rank. True quantiles come from the sorted sample with linear interpolation. Relative error is reported as a percentage at quantiles 0.5, 0.9, 0.99 and 0.999. Bucket count is the number of occupied buckets [2].\n\nThe cap experiment fixes alpha at 0.01 and applies caps of 128, 256 and 512 buckets. Collapsing merges the lowest buckets into the lowest retained bucket, preserving total count. This mirrors the bounded-memory mode of production DDSketch implementations [1]. Errors are reported at quantiles 0.5, 0.9 and 0.99. The comparison of interest is within each distribution: capped error against uncapped error at the same alpha. Any increase is attributable to collapsing alone, since the stream and alpha are unchanged [3].\n\nAn analytic bucket-count table complements the simulation. For alpha values in the sweep, required buckets are computed for ranges spanning six, twelve and nine decades. The formula is the ceiling of ln(range ratio) divided by ln(gamma). This table lets operators size a sketch from range and alpha without simulating. Comparing it with occupied bucket counts shows how much of the theoretical range real distributions actually fill. Sparse tails occupy fewer buckets than the full range suggests, which matters for memory budgeting [5].\n\nRandom seeds are fixed across configurations. Each distribution is generated once and reused for every alpha and cap. Comparisons are therefore paired on identical data. Sample size 200,000 keeps the 99.9th percentile based on about 200 tail samples. That is enough for stable relative-error measurement at the reported precision. The study does not simulate merging across machines, sliding windows or deletions. DDSketch merging is exact bucket addition, so distribution results carry over to merged sketches with the same alpha [7].\n\nLimitations are explicit. Only positive values are sketched, as DDSketch requires; zero and negative handling is out of scope. Distributions are stationary, so range drift over time is not modelled. Collapsing merges only the lowest buckets; some implementations also collapse the highest, which would mirror the damage to high quantiles. Memory per bucket is counted in buckets, not bytes, since implementations differ. The claims concern relative error and bucket count, which are implementation-independent properties of the algorithm [6].\n\nDistribution parameters were chosen to span realistic monitoring shapes. Lognormal latency with logarithmic standard deviation one is a common first model. Doubling that spread produces the wide case that stresses bucket budgets. Pareto shape 1.5 gives infinite variance, an extreme but instructive tail. The bimodal mixture imitates cache-hit and cache-miss paths with very different costs. The uniform control checks that bounded, flat data behaves as the formula predicts. Together they cover the ways range and mass placement can interact with collapsing.\n\nError is reported as signed relative percentage. Sign matters because collapsing biases low quantiles upward, never downward. Uncapped errors, by contrast, fall on both sides of zero. That sign pattern is itself diagnostic. A median estimate that only ever drifts upward as load widens its range suggests collapsing. Random sketch error would wander in both directions. Operators can use the sign pattern, together with collapsed mass fraction, to detect the failure mode in production data.\n\nThe cap experiment merges lowest buckets into the lowest retained bucket. Some implementations instead drop counts below a threshold or merge into a dedicated underflow bucket. Those variants change low-quantile estimates in detail but not in kind. Rank above the affected region stays exact when counts are preserved. Dropping counts would also corrupt ranks, making high quantiles wrong as well. Preserving counts is therefore the least harmful collapsing design. The results should be read as a best case for capped sketches, not a worst case.\n\nTrue quantiles were computed from the full sorted sample. That ground truth is available only because the study is a simulation. Production systems cannot validate sketch output against truth they did not store. This asymmetry is precisely why guarantees and exported diagnostics matter. The simulation uses truth to verify the guarantee and to price collapsing. Deployment must rely on the guarantee region and the collapsed mass fraction. A sketch that exports neither is asking for blind trust.\n\nSample size also bounds what the study can say about extreme quantiles. The 99.9th percentile rests on roughly 200 observations. Its true value carries sampling variability across seeds. Relative errors reported there are therefore noisier than median errors. They nevertheless stayed inside alpha in every configuration. That consistency across five distributions supports the guarantee claim. Finer claims about typical 99.9th-percentile error would need larger samples or repeated seeds.\n\nThe analysis procedure applied consistent criteria across distributions. Each stream was generated once from a fixed seed and reused for every configuration. Sample size, quantile targets and error definition stayed constant throughout. Data recorded per run were occupied buckets and signed relative error at each target quantile. Selection of alpha and cap values followed grids that expose ratios rather than isolated points. This protocol ensures that differences between rows reflect parameters, not resampling noise. Compare capped and uncapped rows within a distribution to isolate collapsing damage."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The uncapped sketch honoured its guarantee everywhere. At alpha 0.01, errors across all five distributions stayed within about 0.85 percent. The largest magnitude was the Pareto 90th percentile at minus 0.85 percent. The bimodal 99.9th percentile erred by 0.74 percent. At alpha 0.005, errors stayed within 0.5 percent. At alpha 0.02 they stayed within about 1.71 percent, and at alpha 0.05 within about 4.9 percent. Every observed error sat inside its alpha bound, usually well inside. The guarantee is not merely asymptotic; it held at 200,000 samples on every stream [1].\n\nBucket counts followed the range formula closely. The moderate lognormal occupied 765 buckets at alpha 0.005 and 401 at alpha 0.01. The wide lognormal occupied 1,447 buckets at alpha 0.005 and 766 at alpha 0.01. The Pareto stream occupied 587 and 316 buckets at those alphas. The bimodal stream occupied 726 and 380. The uniform control occupied 687 and 346. Halving alpha roughly doubled bucket count in every case, as theory predicts. At alpha 0.05, counts fell to between 70 and 171 buckets [5].\n\nThe analytic table shows why range dominates budgeting. At alpha 0.01, six decades need 691 buckets and twelve decades need 1,382. At alpha 0.005 those figures double to 1,382 and 2,764. At alpha 0.05 they fall to 139 and 277. A latency sketch spanning microseconds to seconds covers six decades. Promising one-percent relative error over that range means budgeting roughly 691 buckets. Promising half a percent means roughly 1,382. These numbers are knowable before deployment from range alone [2].\n\nCollapsing protected high quantiles almost perfectly. At alpha 0.01 with a 256-bucket cap, 99th-percentile error was unchanged in every distribution. The wide lognormal kept 0.13 percent, the Pareto kept minus 0.78 percent, and the bimodal kept minus 0.29 percent. The 90th percentile also survived except where collapsed mass reached it. In the bimodal stream, 90th-percentile error stayed at minus 0.33 percent under the 256 cap. Under a 128-bucket cap it jumped to 74.49 percent, because ninety percent of mass lives in the low mode. The sacrifice boundary is exactly the collapsed mass fraction [1].\n\nLow quantiles paid the full price. Under a 256-bucket cap, median error reached 1,161.0 percent in the wide lognormal. It reached 110.69 percent in the Pareto stream and 41.12 percent in the bimodal stream. The moderate lognormal median survived at minus 0.69 percent, because 256 buckets still covered its median region. Under a 128-bucket cap, median error reached 345.11 percent even in the moderate lognormal. In the bimodal stream it reached an extreme 412,354.96 percent, reporting the high mode for a low-mode median. The uniform control was immune: its median error stayed at minus 0.74 percent under every cap, because its bounded range needs few low buckets [3].\n\nThe pattern matches the structural prediction exactly. Collapsing preserves ranks, so quantiles above the merged mass keep alpha accuracy. Quantiles inside the merged mass report the top of the merged region. Their error is bounded only by the width of that region, which grows as the cap tightens. Nothing in the sketch warns the reader that the median has become fiction. The returned number looks like any other estimate. Monitoring systems that collapse should therefore also export the collapsed mass fraction. That single number tells consumers which quantiles remain trustworthy [7].\n\nChoosing alpha is thus a three-way budget among accuracy, range and buckets. If the bucket budget is fixed at 256 and the range spans eight decades, alpha 0.01 cannot cover the full range. The operator must either raise alpha to about 0.03, accept losing low quantiles, or narrow the range by clamping extreme values. Each option is defensible for some service. What is not defensible is discovering the trade from a broken median dashboard. The formula in this article makes the trade computable in advance [6].\n\nAlternative sketches shift, rather than remove, the trade. The t-digest spends its budget near the tails by design [3]. KLL guarantees rank error with compact summaries but not relative value error [6]. Greenwald-Khanna summaries share the rank-error profile [2], as do earlier approximate-median summaries [8]. For latency monitoring with a relative-error requirement, DDSketch remains the direct tool. Its collapsing mode should be treated as an explicit decision to sacrifice low quantiles. Documented that way, it is a reasonable engineering choice. Undocumented, it is a silent data-quality failure.\n\nMemory translation makes the bucket counts concrete. If each bucket stores an eight-byte count plus index overhead in a hash map, realised cost may reach 32 bytes per bucket. The wide lognormal at alpha 0.01 then costs about 24 kilobytes per sketch. A service exporting one sketch per endpoint, with one thousand endpoints, spends about 24 megabytes. Capping at 256 buckets cuts that to about eight megabytes. The saving is real, and so is the median damage measured at that cap. Presenting both numbers together is the honest form of the trade.\n\nThe bimodal results warn against reasoning from range alone. Its range spans about six decades, similar to the moderate lognormal. Yet collapsing hurt it far more, because ninety percent of mass sits in the low mode. The collapsed region swallowed the median and, at a 128-bucket cap, the 90th percentile. Mass placement, not just range, determines which quantiles a cap sacrifices. Two services with identical ranges and caps can have opposite quantile trust. The collapsed mass fraction captures this difference in one exportable number. Range arithmetic alone does not.\n\nAlpha selection can also be read from the error table in reverse. At alpha 0.05, bucket counts fell to 70 through 171 across distributions. Errors stayed within about five percent, honouring the looser guarantee. For capacity planning, five-percent quantile error is often acceptable. For service-level objective accounting, it may not be. The point is that alpha 0.05 with full range coverage can be more trustworthy than alpha 0.01 with silent collapsing. A looser guarantee that holds everywhere beats a tighter guarantee that holds only above an unreported threshold. Honesty about the guarantee region is worth more than nominal precision.\n\nWindowed sketches add a time dimension to the same arithmetic. A sketch rebuilt every minute re-derives its range from current data. An incident that widens the range triggers collapsing within that minute. The median damage then appears exactly when operators watch dashboards most closely. Longer windows dilute the incident but prolong the damage. Either way, alerting on collapsed mass fraction during incidents prevents misreading the median. The simulation's stationary streams understate this operational coupling. Production ranges widen precisely when accurate quantiles matter most.\n\nThe uniform control result deserves a second look. Its range spans exactly three decades, from one to one thousand. At alpha 0.01 the formula predicts about 346 buckets, matching the observed 346. Even a 128-bucket cap left its median exact. Collapsing merged only the lowest buckets, which hold little mass in a uniform distribution. The median sits far above the collapsed region. Bounded-range, flat distributions are thus naturally robust to caps. Latency distributions, with mass piled at low values and range stretching upward, are the fragile case. Unfortunately, latency is the main use case.\n\nPareto results show a different fragility. Its minimum is one, so low buckets hold the bulk of mass near the mode. Collapsing at 256 buckets produced 110.69 percent median error. The 99th percentile stayed at minus 0.78 percent. Heavy tails do not protect low quantiles; mass concentration near the minimum exposes them. Any distribution whose typical value sits near its minimum faces this exposure. Response-time distributions have exactly that shape. The median is both the most reported and the most exposed quantile.\n\nThese observations suggest a simple pre-deployment checklist. Estimate the value range in decades from historical data. Compute required buckets for the desired alpha. Compare with the memory budget per sketch and the number of sketches. If the budget falls short, decide the sacrifice and document trusted quantiles. Export collapsed mass fraction and alert when it crosses the lowest trusted quantile. Review the range estimate after incidents, since incidents widen ranges. Each step is cheap; skipping them is what the measured failures punish.\n\nA numerical example ties the findings into a sizing exercise. Suppose a service spans five decades and wants alpha 0.01. The formula requires about 576 buckets. Suppose the memory budget allows 256 buckets per sketch. Solving the formula for alpha at 256 buckets gives roughly 0.0225. The honest options are alpha near 0.0225 with full coverage, or alpha 0.01 with collapsed low quantiles. The simulation shows the second option can destroy the median. The first option keeps every quantile within about 2.25 percent. For most monitoring purposes, the first option is strictly more trustworthy. Nominal precision is not the same as usable precision.\n\nSketch count multiplies the decision across a fleet. One sketch per endpoint, per host and per minute adds up quickly. Aggregation reduces count but requires merging, which preserves collapsing damage. Retention of historical sketches multiplies storage further. Each multiplier argues for solving the budget equation once, carefully, at design time. Retrofitting alpha after dashboards depend on it is far more painful. The equation is short enough to put in a design document verbatim."
+    },
+    {
+      "title": "Conclusion",
+      "text": "DDSketch keeps its relative-error promise exactly as long as its buckets cover the value range. In this simulation, uncapped errors stayed inside alpha for five distributions, four alpha values and quantiles up to the 99.9th. Bucket count grew with the logarithm of the range divided by alpha. The widest distribution needed 1,447 buckets at alpha 0.005 and 766 at alpha 0.01. Six decades at one-percent accuracy need about 691 buckets by formula. Memory is therefore predictable from range and alpha before any data arrives.\n\nCollapsing changes the promise rather than merely weakening it. Merging the lowest buckets preserved 99th-percentile accuracy almost exactly under every cap tested. The same merging destroyed medians, with errors from 41.12 percent to over 1,161.0 percent at a 256-bucket cap. The boundary between protected and sacrificed quantiles is the collapsed mass fraction. Above it, the alpha guarantee survives intact. Below it, error is bounded only by the width of the merged region. The sketch returns both kinds of estimate with equal confidence.\n\nThe operational rule is to budget alpha, range and buckets as one equation. Compute required buckets from the expected range before choosing alpha. If the budget cannot cover the range, choose consciously among larger alpha, narrower range, or sacrificed low quantiles. Export the collapsed mass fraction alongside estimates so consumers know which quantiles to trust. A median reported from collapsed buckets should be labelled as such, or not reported at all.\n\nFuture work could study range drift, where a sketch sized for one range meets wider values later. Sliding-window variants would show how long collapsing damage persists after an incident. A byte-level memory model would translate bucket counts into implementation costs. None of these extensions changes the core arithmetic. Relative error over a wide range costs buckets in proportion to decades divided by alpha. Whoever sets alpha is spending that budget, whether the spending is planned or discovered.\n\nThree quantities should travel together in any DDSketch deployment: alpha, bucket count and collapsed mass fraction. Alpha states the promised relative error. Bucket count states the memory spent keeping that promise over the observed range. Collapsed mass fraction states where the promise has been withdrawn. Reporting only the first invites the silent median failure measured here. Reporting all three turns sketch configuration into an auditable budget.\n\nThe design rule remains simple. Compute required buckets from expected range and alpha before deployment. If the budget falls short, choose the sacrifice explicitly: larger alpha, clamped range, or collapsed low quantiles. Document which quantiles consumers may trust. A sketch configured that way is a measurement instrument. A sketch configured by defaults alone is a random number generator with good tail behaviour.\n\nQuantile sketches reward operators who treat configuration as budgeting. Alpha, range and bucket count form one equation with no free variables. Collapsing resolves an over-constrained budget by sacrificing low quantiles. That resolution is legitimate when chosen and labelled. It is harmful when inherited from defaults and discovered through bad decisions. The measurements here price both paths.\n\nA final recommendation concerns documentation. Every dashboard built on a sketch should state its alpha, its bucket cap and its trusted quantile range. That one line lets readers judge whether a median movement is signal or artefact. Monitoring data deserves the same provenance as any other measurement. DDSketch makes provenance easy to state, because its guarantee has a precise boundary. Stating the boundary is the difference between an instrument and an oracle.\n\nTrust in monitoring data is earned by stating error boundaries. DDSketch provides an unusually precise boundary: relative error alpha above the collapsed mass fraction. Deployments that export that boundary let every consumer judge the numbers. Deployments that hide it ask consumers to trust medians that may be artefacts. The measurements here show how large that artefact can grow. Stating the boundary costs one exported number and prevents the worst failure mode entirely."
+    }
+  ],
+  "slug": "ddsketch-relative-error-alpha-bucket-count-collapsing-cap",
+  "tables": [
+    {
+      "caption": "Occupied buckets and maximum absolute quantile error percent by alpha",
+      "rows": [
+        [
+          "Distribution",
+          "Alpha 0.005 buckets",
+          "Alpha 0.01 buckets",
+          "Alpha 0.02 buckets",
+          "Alpha 0.05 buckets"
+        ],
+        [
+          "Lognormal sigma 1",
+          "765",
+          "401",
+          "208",
+          "86"
+        ],
+        [
+          "Lognormal sigma 2",
+          "1447",
+          "766",
+          "401",
+          "171"
+        ],
+        [
+          "Pareto shape 1.5",
+          "587",
+          "316",
+          "171",
+          "75"
+        ],
+        [
+          "Bimodal mixture",
+          "726",
+          "380",
+          "200",
+          "88"
+        ],
+        [
+          "Uniform 1 to 1000",
+          "687",
+          "346",
+          "173",
+          "70"
+        ]
+      ],
+      "source": "Author simulation, 200000 samples per distribution"
+    },
+    {
+      "caption": "Median and 99th percentile error percent at alpha 0.01 under collapsing caps",
+      "rows": [
+        [
+          "Distribution",
+          "Cap",
+          "Median error %",
+          "99th percentile error %"
+        ],
+        [
+          "Lognormal sigma 2",
+          "256",
+          "1161.0",
+          "0.13"
+        ],
+        [
+          "Lognormal sigma 2",
+          "512",
+          "-0.56",
+          "0.13"
+        ],
+        [
+          "Pareto shape 1.5",
+          "256",
+          "110.69",
+          "-0.78"
+        ],
+        [
+          "Bimodal mixture",
+          "256",
+          "41.12",
+          "-0.29"
+        ],
+        [
+          "Bimodal mixture",
+          "128",
+          "412354.96",
+          "-0.29"
+        ],
+        [
+          "Uniform 1 to 1000",
+          "128",
+          "-0.74",
+          "-0.79"
+        ]
+      ],
+      "source": "Author simulation, lowest buckets merged"
+    }
+  ],
+  "title": "Relative error is a range budget: DDSketch alpha, bucket count and the cost of collapsing low buckets"
+}
