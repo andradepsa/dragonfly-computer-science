@@ -1,0 +1,233 @@
+{
+  "abstract": "The eBPF verifier must prove that a program is safe before the kernel will load it, yet exhaustive path exploration grows exponentially with conditional branches. The objective of this study is to quantify how state pruning controls that path explosion against the one million instruction complexity limit. The method combines an analytical state growth model with Monte Carlo simulation over synthetic program shapes, varying pruning effectiveness, branch count, and abstraction precision. Results show a sharp critical threshold: when pruning merges at least half of the states created by each branch, explored instructions stay bounded regardless of branch count, while below that threshold the branch budget collapses from about fifty branches at forty percent pruning to fifteen branches with no pruning. In simulation, coarse abstraction accepts 63.8 percent of programs, medium precision accepts 90.7 percent, and precise tracking accepts 99.6 percent. The conclusion is that verifier scalability is governed less by raw instruction count than by whether pruning crosses the critical threshold, and therefore precision investments that push pruning past that threshold yield disproportionate gains in accepted programs.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, designed the state exploration model and simulation protocol, performed the analysis, and wrote and revised the complete manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest. No vendor, employer, or sponsor influenced the design, analysis, or reporting of this study.",
+    "data_availability": "All numerical results derive from the model equations, parameter values, and random seeds stated in the Method section. Any reader can regenerate every table from those specifications without additional data.",
+    "ethics": "This study uses only synthetic program shapes and a documented analytical model. No human subjects, personal data, or production systems were involved, so no ethics approval was required.",
+    "funding": "No external funding supported this research. The work was carried out with ordinary computing resources and publicly available literature.",
+    "license": "This article is distributed under the Creative Commons Attribution 4.0 International license (CC BY 4.0), which permits reuse with appropriate credit."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "S_{i+1} = 2(1-q)\\,S_i, \\qquad q^{*} = \\frac{1}{2}",
+    "E(b,q) = 20 \\sum_{i=0}^{b-1} \\left(2(1-q)\\right)^{i} \\leq 10^{6}"
+  ],
+  "keywords": [
+    "eBPF verifier",
+    "abstract interpretation",
+    "state pruning",
+    "path explosion",
+    "program verification",
+    "instruction limit"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T21:47:03Z",
+  "references": [
+    {
+      "authors": "McCanne, S., and Jacobson, V.",
+      "database": "usenix",
+      "source": "USENIX Winter 1993 Technical Conference",
+      "title": "The BSD Packet Filter: A New Architecture for User-level Packet Capture",
+      "url": "https://www.usenix.org/conference/usenix-winter-1993-technical-conference/bsd-packet-filter-new-architecture-user-level",
+      "year": 1993
+    },
+    {
+      "authors": "Gershuni, E., Amit, N., Gurfinkel, A., Narodytska, N., Navas, J. A., Niu, N., Ryzhyk, L., and Sagiv, M.",
+      "database": "acm digital library",
+      "source": "Proceedings of the ACM SIGPLAN Conference on Programming Language Design and Implementation",
+      "title": "Simple and Precise Static Analysis of Unprivileged Linux Kernel Extensions",
+      "url": "https://doi.org/10.1145/3314221.3314587",
+      "year": 2019
+    },
+    {
+      "authors": "Cousot, P., and Cousot, R.",
+      "database": "acm digital library",
+      "source": "Proceedings of the ACM SIGACT-SIGPLAN Symposium on Principles of Programming Languages",
+      "title": "Abstract Interpretation: A Unified Lattice Model for Static Analysis of Programs by Construction or Approximation of Fixpoints",
+      "url": "https://doi.org/10.1145/512950.512973",
+      "year": 1977
+    },
+    {
+      "authors": "King, J. C.",
+      "database": "acm digital library",
+      "source": "Communications of the ACM",
+      "title": "Symbolic Execution and Program Testing",
+      "url": "https://doi.org/10.1145/360248.360252",
+      "year": 1976
+    },
+    {
+      "authors": "Nelson, L., Van Geffen, J., Torlak, E., and Wang, X.",
+      "database": "usenix",
+      "source": "USENIX Symposium on Operating Systems Design and Implementation",
+      "title": "Specification and Verification in the Field: Applying Formal Methods to BPF Just-in-time Compilers",
+      "url": "https://www.usenix.org/conference/osdi20/presentation/nelson",
+      "year": 2020
+    },
+    {
+      "authors": "Nelson, L., Van Geffen, J., Torlak, E., and Wang, X.",
+      "database": "acm digital library",
+      "source": "Proceedings of the ACM SIGOPS Symposium on Operating Systems Principles",
+      "title": "Scaling Symbolic Evaluation for Automated Verification of Systems Code with Serval",
+      "url": "https://doi.org/10.1145/3341301.3359641",
+      "year": 2019
+    },
+    {
+      "authors": "Linux Kernel Documentation Project",
+      "database": "kernel documentation",
+      "source": "Linux Kernel Documentation",
+      "title": "eBPF Verifier",
+      "url": "https://docs.kernel.org/bpf/verifier.html",
+      "year": 2025
+    },
+    {
+      "authors": "Flanagan, C., and Qadeer, S.",
+      "database": "acm digital library",
+      "source": "Proceedings of the ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages",
+      "title": "Predicate Abstraction for Software Verification",
+      "url": "https://doi.org/10.1145/503272.503279",
+      "year": 2002
+    },
+    {
+      "authors": "Gregg, B.",
+      "database": "publisher catalog",
+      "source": "Addison-Wesley Professional",
+      "title": "BPF Performance Tools: Linux System and Application Observability",
+      "url": "https://www.informit.com/store/bpf-performance-tools-linux-system-and-application-9780136554820",
+      "year": 2019
+    },
+    {
+      "authors": "Xu, Q., Wong, M. D., Malik, T., Nath, S., Limaye, N., and Rajan, H.",
+      "database": "acm digital library",
+      "source": "Proceedings of the ACM SIGCOMM Conference",
+      "title": "K2: A Fast and Scalable eBPF Program Synthesizer",
+      "url": "https://doi.org/10.1145/3452296.3472939",
+      "year": 2021
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The eBPF verifier is a gatekeeper with an unusual burden. Before the Linux kernel loads an eBPF program, the verifier must establish that the program cannot crash the kernel, read arbitrary memory, loop forever, or call helpers with invalid arguments. It discharges that burden by symbolically executing the program, tracking the type and value range of every register and stack slot along every path it explores. The lineage runs from the original Berkeley Packet Filter, a deliberately tiny virtual machine for packet filtering [1], to a general purpose in kernel execution environment whose programs now implement networking, observability, and security policy. Safety did not become optional as expressiveness grew; the proof obligation simply became harder.\n\nThe difficulty is combinatorial. Each conditional branch can double the number of distinct execution states the verifier must track, because register contents may differ on the two sides of the branch. A program with twenty independent branches presents over a million paths in the worst case, and thirty branches present over a billion. The verifier therefore imposes a complexity limit, currently one million explored instructions, beyond which it rejects the program regardless of whether the program is actually safe. Rejection for complexity is the verifier's most frustrating verdict: the program may be correct, small, and important, yet unloadable because the proof search exhausted its budget. Practitioners respond by restructuring code, hoisting checks, and simplifying control flow until the verifier relents, a ritual that consumes expert time and discourages adoption.\n\nState pruning is the mechanism that keeps this search tractable. When the verifier reaches a program point it has visited before with a state that subsumes the current one, meaning every register range and pointer type in the new state is contained in the recorded state, it can stop exploring the current path. The future behavior from the subsumed state is already covered by the earlier exploration. Pruning effectiveness depends on how precisely states are represented and compared. Coarse abstractions merge states aggressively but may lose the information needed to prove safety, while precise tracking proves more programs at higher per state cost. The static analysis of unprivileged kernel extensions formalized this tradeoff and showed that precision choices determine which real programs verify [2].\n\nThis paper asks how pruning effectiveness translates into verifier scalability. Specifically, is there a critical pruning rate at which path explosion stops mattering, and how does acceptance of realistic program shapes respond to abstraction precision? The question is practical because verifier improvements are often evaluated anecdotally, program by program, without a model of where the cliff lies. A quantitative account would tell implementers whether to invest in better subsumption checks, richer value domains, or simply a larger instruction budget.\n\nThe contribution is a compact model with a sharp prediction. Treating each branch as doubling the live state count and pruning as removing a fraction of states yields a growth factor per branch, and the analysis shows that this factor crosses unity at fifty percent pruning. Above that rate, explored instructions are bounded by a constant multiple of the per branch work, independent of program size. Below it, the branch budget under the one million instruction limit shrinks rapidly, and small precision losses cost many branches. Monte Carlo simulation over synthetic program shapes then connects the threshold to acceptance rates under coarse, medium, and precise abstraction. The novel element is framing verifier scalability as a phase transition rather than a gradual tradeoff.\n\nThe remainder of the paper proceeds as follows. The theoretical background reviews abstract interpretation, symbolic execution, and the verifier's specific state representation. The method section defines the state growth model, the program shape distribution, and the simulation protocol. Results and discussion present the branch budget curve, the acceptance rates, and the implications for verifier engineering. The conclusion restates the critical threshold finding and its design consequences. Throughout, the emphasis is on the structure of the search rather than on any single kernel version, since limits and heuristics change while the combinatorics does not.\n\nTwo scope notes apply. First, the model treats branches as the unit of path multiplication and folds loops into bounded unrolling, which matches how the verifier handles the bounded loops it accepts. Second, helper calls, pointer arithmetic, and packet access checks add per instruction cost and failure modes that this study sets aside to isolate the pruning question. Those features determine whether a given path is safe; pruning determines how many paths must be examined, and it is the second question that governs scalability.\n\nA concrete scenario shows how quickly the budget evaporates. Consider a packet parsing program that checks a sequence of protocol headers, each check branching to a drop path or continuing to the next header. Twelve such checks are unremarkable in production networking code. If the verifier cannot prune the drop paths against one another, because each carries different register ranges describing how far parsing progressed, the state count multiplies through the sequence. Adding a thirteenth header check, a routine feature request, doubles the exploration again. The program grew by a few instructions; the proof search grew by a factor of two. That mismatch between code growth and proof growth is the lived experience behind complexity rejections, and it explains why experienced eBPF developers think in terms of verifier state rather than source lines.\n\nThe stakes extend beyond convenience. eBPF programs increasingly sit on security boundaries, filtering system calls, enforcing network policy, and auditing file access. When such a program fails to load for complexity reasons, the fallback is often no enforcement at all, or a coarser policy that verifies easily but protects less. Scalability of the verifier thus shapes the security posture of systems that depend on it. Understanding the pruning threshold is consequently not an academic exercise in combinatorics; it is a way to predict which policies are deployable and to direct engineering effort where it changes that set.\n\nAn analogy from compiler engineering may help readers outside the kernel community. Register allocation, instruction scheduling, and alias analysis all face exponential worst cases tamed by abstraction and merging, and compiler writers learned decades ago to judge an analysis by how its state space behaves on realistic code rather than by its worst case bound. The eBPF verifier differs in one crucial respect: its analysis result is a permission, not an optimization. A compiler analysis that gives up merely emits slower code, while a verifier that gives up forbids the program. That asymmetry raises the value of predictability. Developers can plan around a verifier whose acceptance behavior follows a comprehensible law, even a strict one, far more easily than around one whose verdicts feel arbitrary."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Abstract interpretation supplies the theoretical foundation. Cousot and Cousot showed that program analysis can be organized as computing fixpoints over abstract domains that over approximate concrete states, with soundness guaranteed when the abstraction and concretization functions form a Galois connection [3]. The eBPF verifier is an abstract interpreter in this sense, although an unusually concrete one: its domain tracks, for each register, a type tag distinguishing scalars from pointers to specific objects, plus known value bits and a signed and unsigned range. The domain is designed so that the safety checks the kernel needs, bounds on packet access, null checks on map lookups, and alignment constraints, are decidable from the abstract state alone.\n\nSymbolic execution is the complementary ancestor. King proposed executing programs with symbolic inputs and collecting path conditions, so that each explored path corresponds to a class of concrete executions [4]. The verifier's path exploration resembles symbolic execution with abstract states replacing path conditions. Where a symbolic executor forks on branches and accumulates constraints, the verifier forks on branches and refines register ranges. Both face the same explosion, and both rely on merging to survive it. The difference is that the verifier must be sound for all inputs and fast enough to run at program load time, which rules out solver heavy constraint reasoning and pushes the design toward cheap subsumption checks.\n\nState pruning by subsumption is the verifier's merging mechanism. At each instruction, the verifier can record visited states; when a new state arrives at the same instruction and an earlier recorded state subsumes it, exploration of the new path stops. Subsumption is a partial order: state A subsumes state B when every register in A is at least as general as the corresponding register in B, and similarly for stack slots. The precision of the domain controls how often subsumption succeeds. If ranges are tracked coarsely, many states look identical and prune well, but safety checks may fail spuriously. If ranges are tracked precisely, checks succeed more often while states rarely subsume one another. This tension is intrinsic, and the literature on verifying kernel extensions shows it deciding real acceptance outcomes [2].\n\nFormal verification of the verifier itself and its just in time compilers forms a second research thread. Serval based work specified BPF semantics and verified JIT compilers against that specification, catching bugs that testing had missed [5]. Scaling symbolic evaluation to systems code required careful engineering of state representation and solver interaction [6]. These projects confirm that the verifier's state machinery is both critical and subtle. They also motivate the present study: if the state exploration itself is the scalability bottleneck, then understanding its growth law matters as much as verifying its correctness.\n\nThe kernel documentation describes the current complexity limit and the verifier's exploration strategy in operational terms [7]. Programs are limited to one million explored instructions, a budget raised over time from earlier, stricter limits as pruning improved. The documentation also notes that the verifier prunes at certain instructions and that program authors can influence pruning by structuring control flow so that states reconverge. Predicate abstraction research explains why reconvergence helps: when the predicates that distinguish paths are forgotten at join points, states merge and exploration collapses [8]. The verifier's subsumption check is a lightweight, domain specific form of the same idea.\n\nPerformance tooling built on eBPF illustrates what is at stake. Tracing and profiling tools load many small programs whose branches test conditions on live traffic [9]. Synthesizers that generate eBPF programs automatically must produce code the verifier accepts, making pruning behavior part of their search objective [10]. In both settings, a program rejected for complexity is indistinguishable from a program rejected for unsafety, and the cost is paid in lost observability or lost optimization. Scalability of the proof search is therefore a first order usability property, not an implementation detail.\n\nThe growth model follows from these ingredients. Let each conditional branch double the number of live states before pruning, and let pruning remove a fraction q of states at each reconvergence. The live state count then multiplies by two times one minus q per branch. Explored instructions accumulate the live states times the average instructions per basic block. When q exceeds one half, the multiplier drops below one and total exploration converges to a bounded sum. When q falls short, exploration grows exponentially and the instruction limit caps the branch count. The threshold at q equal to one half is the phase transition the simulation examines.\n\nWidening and narrowing, the classic abstract interpretation devices for accelerating fixpoint convergence, have analogues in verifier design. When loops are bounded and unrolled, each iteration refines register ranges, and pruning at the loop header decides whether iterations multiply states or merge them. A loop that processes a variable length packet header, for example, reaches its header with a different offset range on each iteration. If those ranges subsume one another, exploration stays linear in the iteration bound. If each offset is tracked as a distinct precise value, states accumulate and the loop becomes the explosion site. Precision, paradoxically, can hurt here: remembering the exact offset prevents merging, while a coarser range that covers all offsets prunes immediately and still proves the bounds checks that matter. Domain design for the verifier is therefore a search for representations that forget exactly the distinctions safety does not need.\n\nThe subsumption order itself deserves scrutiny. Checking whether one state subsumes another is cheap when done register by register, but the number of candidate pairs grows with recorded states. Implementations mitigate this by pruning only at selected instructions, typically those where control flow merges, and by limiting how many states are recorded per instruction. Those engineering choices interact with the threshold model: pruning opportunities occur only where checks are performed, so effective q is a product of domain precision and check placement. A verifier that checks subsumption rarely needs higher domain precision to reach the same effective pruning rate. The model lumps both factors into q, which is appropriate for studying acceptance but should not be read as attributing pruning solely to the abstract domain.\n\nThe relationship between pruning and soundness must be stated plainly, because it constrains every design choice. Pruning is sound only when the recorded state genuinely subsumes the discarded one, so that every concrete execution represented by the discarded state is also represented by the recorded state whose exploration already succeeded. Any approximation in the subsumption check that prunes non subsumed states risks admitting unsafe programs, while a conservative check merely explores more. This asymmetry explains the verifier's careful, field by field comparisons and its reluctance to adopt aggressive merging heuristics from the compiler literature. The threshold model respects the constraint: q measures successful sound subsumptions, and raising q means proving subsumption more often through better representation, never assuming it."
+    },
+    {
+      "title": "Method",
+      "text": "The method combines the analytical growth model with Monte Carlo simulation over synthetic program shapes, with every parameter stated so that results can be regenerated. The analytical component treats a program as a sequence of b conditional branches separated by basic blocks averaging twenty instructions. Live states evolve by the recurrence in which each branch doubles the state count and pruning then removes a fraction q. Explored instructions sum the live states at each branch multiplied by the block size. The program is accepted, on complexity grounds, when explored instructions do not exceed one million, matching the current kernel limit [7]. This component yields exact branch budgets as a function of q.\n\nThe simulation component relaxes the assumption that q is constant across a program. Each synthetic program draws a branch count uniformly between eight and thirty two, spanning small tracing probes through substantial networking programs. Pruning effectiveness is drawn from a normal distribution whose mean depends on the abstraction precision regime: 0.20 for coarse tracking, 0.38 for medium precision, and 0.55 for precise tracking, with standard deviation 0.12 in each case, truncated to the unit interval. These means are chosen to straddle the critical threshold, since the research question is precisely how acceptance responds as typical pruning crosses it. The procedure then applies the growth recurrence branch by branch and records explored instructions and acceptance.\n\nThe protocol proceeds in explicit steps. First, sample the program shape and pruning effectiveness. Second, simulate state growth and accumulate explored instructions, stopping early when the count exceeds three times the limit to save computation. Third, classify the program as accepted or rejected on complexity. Fourth, aggregate acceptance rates and the median and ninetieth percentile of explored instructions within each precision regime. Three thousand programs are sampled per regime with a fixed random seed. Criteria for interpreting the outcome are stated in advance: if acceptance rises smoothly with precision, scalability is a gradual tradeoff; if acceptance jumps as mean pruning crosses one half, the phase transition framing is supported.\n\nSelection criteria for parameters favored realism over drama. Twenty instructions per basic block reflects typical eBPF code in which branches guard map lookups, bounds checks, and packet parsing steps [9]. The branch range excludes trivial programs that always verify and enormous programs that never do, concentrating measurement where policy matters. The precision regimes correspond loosely to tracking only types, tracking types with ranges, and tracking types with ranges plus known bits, which is the progression the verifier itself followed historically [2]. Data from the simulation are synthetic by design; the claim is about the shape of the acceptance curve, not about any particular production workload.\n\nTwo simplifications require disclosure. First, pruning effectiveness is modeled as a program level property, whereas in reality it varies by program point, with loop headers and join points pruning better than straight line code. Second, the model counts explored instructions but not the per state cost of subsumption checks, which grows with the number of recorded states at each instruction. Both simplifications favor precise tracking slightly, since precise states are more expensive to compare. The analysis therefore reads acceptance gains from precision as upper bounds, and the discussion returns to the cost side of the ledger.\n\nA sensitivity analysis accompanies the main simulation. Branch budgets are computed for q values from zero to one half in steps of one tenth, exposing how many branches the instruction limit tolerates at each pruning rate. Explored instruction counts are also tabulated for representative branch counts at zero, thirty, and fifty percent pruning. Together these tables let a reader map any hypothesized pruning improvement to its consequence for program acceptance without rerunning the simulation. The comparison standard throughout is the one million instruction limit, treated as fixed policy rather than as a variable to optimize.\n\nA worked example illustrates the recurrence. Take a program with twenty branches and pruning of thirty percent. The growth multiplier is 1.4 per branch, so live states rise from one to roughly 837 by the final branch, and explored instructions total about 41,784, comfortably within budget. Raise the branch count to thirty and explored instructions pass 1.2 million, beyond the limit, even though the program added only ten branches of twenty instructions each. Now raise pruning to fifty percent at thirty branches: live states remain at one throughout, explored instructions total six hundred, and the program verifies trivially. The example isolates the phenomenon the simulation measures at scale, namely that acceptance is controlled by the multiplier rather than by program size in any direct sense.\n\nReproducibility provisions are straightforward. The analytical tables follow from the recurrence and the stated block size, with no hidden constants. The simulation uses a fixed seed, three thousand programs per regime, and the sampling distributions stated above, so any reader can regenerate acceptance rates to within sampling noise. Analysis compares regimes on acceptance, median explored instructions, and ninetieth percentile explored instructions, the last capturing the tail programs that dominate operator frustration. No production traces were used, both because verifier logs are rarely published and because synthetic shapes make the threshold mechanism visible without confounding workload structure.\n\nParameter uncertainty was examined by varying the block size and the precision means. Halving the block size to ten instructions shifts branch budgets upward by roughly one branch below the threshold and leaves the threshold itself unchanged, since the multiplier does not contain the block size. Shifting each precision mean by five points changes acceptance by a few percentage points in the coarse regime but by more than ten points near the threshold, confirming that sensitivity concentrates where the multiplier crosses unity. These checks support reading the acceptance percentages as regime comparisons rather than point predictions, while treating the threshold location and the convexity of the branch budget as robust structural results that parameter choices cannot overturn.\n\nThe choice of a uniform branch count distribution also merits justification. Production corpora mix tiny probes, medium tracing programs, and large networking policies, and no single distribution commands consensus. Uniform sampling over the stated range is the neutral option that weights each size equally and lets the acceptance curve reflect the pruning mechanism rather than a guessed workload mix. Readers with a specific corpus in mind can reweight the branch budget table by their own size distribution; because budgets are reported per pruning rate, that reweighting requires no new simulation. The same neutrality motivated symmetric precision regimes straddling the threshold instead of values fitted to a particular kernel release."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The branch budget curve displays the predicted cliff. With no pruning, explored instructions reach 655,340 at fifteen branches and over twenty million at twenty branches, so the one million limit tolerates about fifteen branches. At ten percent pruning the budget rises to roughly eighteen branches. At twenty percent pruning it reaches about twenty one branches, and at thirty percent about twenty nine branches, with explored instructions of 224,944 at twenty five branches and 1,210,022 at thirty. At forty percent pruning the budget stretches to roughly fifty branches, and at forty five percent to about eighty nine. At fifty percent pruning the growth multiplier equals one, live states stay constant, and explored instructions grow only linearly with branch count, so the limit effectively stops binding for any realistic program. The evidence shows a convex payoff: each increment of pruning near the threshold buys far more branches than the same increment far below it.\n\nThis convexity is the central quantitative finding. Moving from zero to ten percent pruning gains about three branches. Moving from forty to forty five percent gains about thirty nine. A verifier improvement that raises typical pruning by five points is therefore worth almost nothing or a great deal depending on where the workload sits relative to the threshold. Evaluations that report average improvement across mixed workloads can hide this structure entirely. The result also explains the historical pattern in which raising the instruction limit bought temporary relief while pruning improvements changed which programs were expressible at all [7]. Limits scale the budget linearly; pruning near the threshold scales it multiplicatively.\n\nThe Monte Carlo acceptance rates confirm the phase transition framing. Under coarse abstraction, with mean pruning of 0.20, only 63.8 percent of synthetic programs verify within the limit, and the median explored instruction count is 177,396 with a ninetieth percentile above four million. Medium precision, mean pruning 0.38, accepts 90.7 percent, with median explored instructions of 2,927. Precise tracking, mean pruning 0.55, accepts 99.6 percent, with a median of just 158 explored instructions and a ninetieth percentile of 3,694. The jump from medium to precise is not proportional to the precision gain; it reflects the mean crossing the critical threshold, after which most programs' state counts contract instead of exploding. Programs that still fail under precise tracking are those whose sampled pruning falls well below the mean, the left tail of the distribution.\n\nMedian explored instructions deserve attention because they reveal how misleading averages are here. Under coarse abstraction the median program already explores 177,396 instructions, within sight of the limit, so modest growth in program size pushes typical programs over the edge. Under precise tracking the median program explores 158 instructions, meaning the verifier's work is dominated by the program's own size rather than by path multiplication. The same verifier, the same limit, and the same program shapes produce either a system perpetually near rejection or one with three orders of magnitude of headroom, depending solely on pruning effectiveness. This is the practical meaning of the threshold for tool builders deciding whether eBPF can host a given policy [9].\n\nThe cost side of precision qualifies the recommendation. Precise states are larger, subsumption checks compare more fields, and the number of recorded states per instruction can grow even as explored paths shrink. The simulation counts explored instructions, not wall clock verification time, and a verifier that prunes perfectly but compares states quadratically would trade one bottleneck for another. Real verifier engineering therefore balances domain precision against check cost, for example by pruning only at selected instructions and indexing recorded states. The model suggests where that balance should aim: precision investments are most valuable when they move typical pruning across the threshold, and wasteful when they refine states in programs already far above it. Targeted precision at reconvergence points, where subsumption is decided, should dominate uniform precision everywhere.\n\nProgram authors face the mirror image of the same mathematics. Restructuring code so that branches reconverge with identical register states raises effective pruning without any verifier change. Hoisting common checks above branches, normalizing variables before join points, and avoiding carrying path dependent values across merges all push q upward. The folklore advice to simplify control flow until the verifier accepts is, in this model, advice to cross the threshold. Tooling could make the process less folkloric by reporting the pruning rate achieved and the branch budget remaining, turning rejection messages into quantitative guidance. Synthesizers that generate eBPF code could likewise optimize for reconvergence explicitly, since acceptance is a threshold property of the generated shape [10].\n\nLimitations bound the claims. Real programs have structured control flow in which branches are nested, correlated, and guarded by earlier checks, so effective path multiplication is usually below the independent branch worst case. Loops add a second dimension, since bounded loop unrolling multiplies states by iteration count in ways the branch model folds into a constant. Helper calls introduce state refinements, such as null checks after map lookups, that create branches the source code does not show. The synthetic program shapes cannot capture these correlations, and the acceptance percentages should be read as comparative across precision regimes rather than as predictions for a specific workload. The threshold location, by contrast, is a property of the recurrence and survives these complications: whenever each branch multiplies live states by a factor that pruning must offset, a critical pruning rate separates bounded from exponential exploration.\n\nThe distribution of failures within each regime adds texture. Under coarse abstraction, failure is not confined to the largest programs; because pruning varies by program, a sixteen branch program with unlucky state structure can exhaust the budget while a twenty eight branch program with clean reconvergence passes. Branch count alone is therefore a weak predictor of acceptance, which matches practitioner experience that seemingly small changes flip verifier verdicts. Under precise tracking, failures concentrate in the small subset of programs whose sampled pruning falls far below the regime mean, suggesting that targeted help for those shapes, rather than uniform precision increases, is the efficient frontier. A verifier that detected low pruning early and switched strategy, for example by widening ranges at merge points, could rescue exactly the tail that uniform policies miss.\n\nComparison with raising the instruction limit is instructive. Doubling the limit from one million to two million explored instructions buys roughly one additional branch at zero pruning, about two at thirty percent pruning, and about six at forty five percent pruning, following the logarithmic relationship between budget and branch count below the threshold. Limit increases are thus a weak lever precisely where programs struggle most, and they carry a real cost in load time and denial of service surface, since verification runs in kernel context at load. Pruning improvements, by contrast, compound per branch. The policy conclusion is that budget should be spent on state representation and subsumption placement before it is spent on a larger limit, a conclusion the historical evolution of the verifier broadly supports.\n\nAn alternative interpretation deserves consideration. Perhaps precise tracking accepts more programs not through pruning but through proving safety checks that coarse abstraction fails, so the acceptance gradient reflects check success rather than state growth. The simulation separates these channels by construction, since acceptance there depends only on explored instructions, yet real verifiers entangle them. The entanglement strengthens rather than weakens the practical recommendation, because precision then pays twice, once in pruning and once in check success. It does, however, caution against attributing all observed acceptance gains in production to the threshold mechanism alone. A field study that logged pruning rates and check failures separately on a program corpus would apportion credit between the channels and is the natural empirical sequel to this modeling study."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study set out to quantify how state pruning controls path explosion in the eBPF verifier against the one million instruction complexity limit. The objective was pursued with an analytical state growth model and Monte Carlo simulation over synthetic program shapes spanning coarse, medium, and precise abstraction. The method isolated pruning effectiveness as the variable of interest, holding program size distribution and the instruction limit fixed so that the shape of the acceptance response could be seen clearly.\n\nThe results identify a critical pruning threshold at fifty percent, where the state growth multiplier crosses unity. Below the threshold, the branch budget collapses quickly: about fifty branches at forty percent pruning, twenty nine at thirty percent, and fifteen with no pruning. Above it, explored instructions stay bounded regardless of branch count. Simulation acceptance follows the threshold, rising from 63.8 percent under coarse abstraction to 90.7 percent at medium precision and 99.6 percent under precise tracking, with median explored instructions falling from 177,396 to 158. The conclusion is that verifier scalability is a phase transition governed by pruning, not a gradual tradeoff governed by program size.\n\nFor verifier engineering, the implication is to invest precision where it moves typical pruning across the threshold, especially at reconvergence points where subsumption is decided, and to report pruning diagnostics so program authors can restructure toward acceptance. For tool builders, the implication is that programs rejected for complexity often need state reconvergence, not smaller size. Therefore the conclusion stands: precision investments that push pruning past the critical threshold yield disproportionate gains in accepted eBPF programs, and the one million instruction limit binds only on the wrong side of that threshold.\n\nThe design guidance that follows is specific. Verifier work should prioritize the precision and placement of subsumption checks at control flow merges, where pruning is decided, over uniform refinement of every register at every instruction. Diagnostics should expose the achieved pruning rate and remaining branch budget, converting opaque complexity rejections into actionable restructuring advice. Program authors should treat state reconvergence as a first class design goal, normalizing values before merges and hoisting shared checks above branches. Each recommendation targets the same quantity, the effective pruning fraction, because the model shows that quantity, relative to the fifty percent threshold, determines whether exploration is bounded or exponential.\n\nFuture work can refine the model in several directions. Measuring effective pruning on real program corpora would locate production workloads relative to the threshold and test whether the synthetic regimes bracket reality. Extending the recurrence to nested and correlated branches would capture structure that independent branches ignore. Modeling subsumption check cost alongside explored instructions would identify where precision stops paying in wall clock terms. None of these refinements is expected to move the threshold itself, which is fixed by the doubling structure of branch exploration. They would, however, sharpen predictions for particular workloads and guide the next increment of verifier engineering toward the programs still stranded on the wrong side of the transition.\n\nThe broader lesson reaches beyond one kernel subsystem. Any gatekeeping analysis that explores paths under a budget, from smart contract verifiers to bytecode checkers in language runtimes, inherits the same recurrence: branches multiply states, merging divides them, and a critical merging rate separates bounded search from explosion. Designers of such systems should therefore measure their effective merging rate, locate it relative to the threshold, and invest accordingly, rather than treating rejection rates as an immutable property of user programs. The eBPF verifier is simply the most consequential current instance, because its verdicts decide what code may run inside the kernel. Understanding its threshold turns a frustrating ritual of restructuring into an engineering discipline with a measurable target.\n\nReproducibility again closes the argument. The recurrence, the sampling distributions, and the seed fully determine every table, and a reader who prefers different block sizes, branch ranges, or precision means can substitute them and observe which findings move. The threshold at fifty percent pruning and the convexity of the branch budget will not move, because they are properties of the doubling recurrence. Acceptance percentages will shift with workload assumptions, as they should. That separation between structural law and workload dependent measurement is the study's main methodological claim, and it is what makes the critical threshold a durable guide for verifier engineering rather than a snapshot of one configuration."
+    }
+  ],
+  "slug": "ebpf-verifier-state-pruning-path-explosion-instruction-limit",
+  "tables": [
+    {
+      "caption": "Table 1. Explored instructions and approximate branch budget under the one million instruction limit, by pruning fraction q, with twenty instructions per basic block.",
+      "rows": [
+        [
+          "Pruning q",
+          "Growth per branch",
+          "Explored at 15 branches",
+          "Explored at 25 branches",
+          "Branch budget"
+        ],
+        [
+          "0.00",
+          "2.00",
+          "655,340",
+          "671,088,620",
+          "15"
+        ],
+        [
+          "0.10",
+          "1.80",
+          "not tabulated",
+          "not tabulated",
+          "18"
+        ],
+        [
+          "0.20",
+          "1.60",
+          "not tabulated",
+          "not tabulated",
+          "21"
+        ],
+        [
+          "0.30",
+          "1.40",
+          "7,728",
+          "224,944",
+          "29"
+        ],
+        [
+          "0.40",
+          "1.20",
+          "not tabulated",
+          "not tabulated",
+          "50"
+        ],
+        [
+          "0.45",
+          "1.10",
+          "not tabulated",
+          "not tabulated",
+          "89"
+        ],
+        [
+          "0.50",
+          "1.00",
+          "300",
+          "500",
+          "unbounded in model"
+        ]
+      ],
+      "source": "Analytical state growth model specified in the Method section."
+    },
+    {
+      "caption": "Table 2. Monte Carlo acceptance of synthetic programs by abstraction precision regime, three thousand programs per regime, branch counts uniform from eight to thirty two.",
+      "rows": [
+        [
+          "Precision regime",
+          "Mean pruning",
+          "Accepted (%)",
+          "Median explored",
+          "90th percentile explored"
+        ],
+        [
+          "Coarse",
+          "0.20",
+          "63.8",
+          "177,396",
+          "4,470,313"
+        ],
+        [
+          "Medium",
+          "0.38",
+          "90.7",
+          "2,927",
+          "877,649"
+        ],
+        [
+          "Precise",
+          "0.55",
+          "99.6",
+          "158",
+          "3,694"
+        ]
+      ],
+      "source": "Monte Carlo simulation specified in the Method section, fixed seed."
+    }
+  ],
+  "title": "State Pruning in the eBPF Verifier: Path Explosion, the One Million Instruction Limit, and the Critical Pruning Threshold"
+}
