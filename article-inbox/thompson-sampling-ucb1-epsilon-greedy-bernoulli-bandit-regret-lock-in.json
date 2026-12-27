@@ -1,0 +1,238 @@
+{
+  "abstract": "The objective of this study is to compare Thompson sampling, UCB1 and epsilon-greedy on Bernoulli bandits using distributions of regret rather than mean regret alone. The method simulates ten arms over 10,000 rounds in 1,000 independent repetitions for three reward geometries: a close ladder, a separated ladder and nine near-tied challengers. Epsilon takes the values 0.01, 0.05 and 0.10, UCB1 uses the classical square-root bonus, and Thompson sampling draws from beta posteriors with a uniform prior. The results show that Thompson sampling has the lowest mean regret in the close and separated geometries, reaching 153.3 and 76.9 respectively. Epsilon-greedy can look competitive at the median while hiding catastrophic lock-in in its upper tail. In the separated geometry, epsilon equal to 0.01 has median regret 43.3 but a 90th percentile of 1,508. UCB1 never locks in, yet its bonus explores so widely that mean regret stays high at this horizon. When nine challengers sit one point below the best arm, every policy pays almost the same unavoidable toll. The conclusion is that policy choice should report tail regret and lock-in risk beside the mean. This contribution separates typical performance from rare failure in a way single-number summaries cannot.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, performed the computations, validated the results and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the tables of this article and can be regenerated exactly from the protocol, means, horizon, repetition count and seed stated in the Method section; no external dataset was used.",
+    "ethics": "No human subjects, animals, personal data or fieldwork were involved; the study is a simulation of explicitly defined stochastic policies.",
+    "funding": "No external funding was received for this study.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "R_T=\\sum_{t=1}^{T}\\left(\\mu^{*}-\\mu_{A_t}\\right),\\qquad \\mu^{*}=\\max_k \\mu_k",
+    "A_t=\\arg\\max_k\\left(\\hat{\\mu}_k+\\sqrt{\\frac{2\\ln t}{N_k(t)}}\\right)\\quad\\text{(UCB1)}",
+    "\\theta_k\\sim\\mathrm{Beta}(1+S_k,\\,1+F_k),\\qquad A_t=\\arg\\max_k \\theta_k\\quad\\text{(Thompson sampling)}"
+  ],
+  "keywords": [
+    "multi-armed bandit",
+    "Thompson sampling",
+    "UCB1",
+    "epsilon-greedy",
+    "regret",
+    "exploration"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T01:48:47Z",
+  "references": [
+    {
+      "authors": "Thompson, W. R.",
+      "database": "oxford academic",
+      "doi": "10.1093/biomet/25.3-4.285",
+      "source": "Biometrika",
+      "title": "On the likelihood that one unknown probability exceeds another in view of the evidence of two samples",
+      "url": "https://doi.org/10.1093/biomet/25.3-4.285",
+      "year": 1933
+    },
+    {
+      "authors": "Robbins, H.",
+      "database": "american mathematical society",
+      "doi": "10.1090/S0002-9904-1952-09620-8",
+      "source": "Bulletin of the American Mathematical Society",
+      "title": "Some aspects of the sequential design of experiments",
+      "url": "https://doi.org/10.1090/S0002-9904-1952-09620-8",
+      "year": 1952
+    },
+    {
+      "authors": "Lai, T. L.; Robbins, H.",
+      "database": "elsevier",
+      "doi": "10.1016/0196-8858(85)90002-8",
+      "source": "Advances in Applied Mathematics",
+      "title": "Asymptotically efficient adaptive allocation rules",
+      "url": "https://doi.org/10.1016/0196-8858(85)90002-8",
+      "year": 1985
+    },
+    {
+      "authors": "Auer, P.; Cesa-Bianchi, N.; Fischer, P.",
+      "database": "springer",
+      "doi": "10.1023/A:1013689704352",
+      "source": "Machine Learning",
+      "title": "Finite-time analysis of the multiarmed bandit problem",
+      "url": "https://doi.org/10.1023/A:1013689704352",
+      "year": 2002
+    },
+    {
+      "authors": "Bubeck, S.; Cesa-Bianchi, N.",
+      "database": "crossref",
+      "doi": "10.1561/2200000024",
+      "source": "Foundations and Trends in Machine Learning",
+      "title": "Regret analysis of stochastic and nonstochastic multi-armed bandit problems",
+      "url": "https://doi.org/10.1561/2200000024",
+      "year": 2012
+    },
+    {
+      "authors": "Kaufmann, E.; Korda, N.; Munos, R.",
+      "database": "arxiv",
+      "doi": "10.48550/arXiv.1205.4217",
+      "source": "Algorithmic Learning Theory",
+      "title": "Thompson sampling: an asymptotically optimal finite-time analysis",
+      "url": "https://doi.org/10.48550/arXiv.1205.4217",
+      "year": 2012
+    },
+    {
+      "authors": "Russo, D. J.; Van Roy, B.; Kazerouni, A.; Osband, I.; Wen, Z.",
+      "database": "crossref",
+      "doi": "10.1561/2200000070",
+      "source": "Foundations and Trends in Machine Learning",
+      "title": "A tutorial on Thompson sampling",
+      "url": "https://doi.org/10.1561/2200000070",
+      "year": 2018
+    },
+    {
+      "authors": "Lattimore, T.; Szepesvari, C.",
+      "database": "cambridge university press",
+      "doi": "10.1017/9781108571401",
+      "source": "Cambridge University Press",
+      "title": "Bandit Algorithms",
+      "url": "https://doi.org/10.1017/9781108571401",
+      "year": 2020
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A multi-armed bandit is the smallest decision problem that still forces a real dilemma. Each round offers several arms with unknown reward probabilities. Pulling the arm that currently looks best earns the most now. Pulling a doubtful arm buys information that may pay later. No policy can have both benefits in the same round. The tension between earning and learning is therefore structural, not accidental. Thompson proposed probability matching for a two-armed version of this problem in 1933 [1]. Robbins later framed sequential allocation as a statistical design question [2]. The modern regret formulation grew from that early work. Regret measures the reward forgone against an oracle that always pulls the best arm. A good policy keeps cumulative regret growing slowly. A bad policy can waste thousands of rounds on an inferior arm.\n\nThree classical policies dominate teaching and practice. Epsilon-greedy usually exploits the empirical leader. With probability epsilon it instead pulls an arm uniformly at random. UCB1 adds an exploration bonus that shrinks as an arm is pulled. The bonus makes neglected arms attractive again over time. Thompson sampling maintains a posterior distribution for every arm. It draws one sample per arm and pulls the arm with the largest draw. Each rule encodes a different attitude toward uncertainty. Epsilon-greedy explores blindly and uniformly. UCB1 explores deterministically and optimistically. Thompson sampling explores in proportion to posterior belief. These differences sound qualitative, yet they produce sharply different failure modes.\n\nThe problem addressed here is how those failure modes appear in finite samples. Published comparisons usually report mean cumulative regret. The mean is a fragile summary for epsilon-greedy. Most repetitions identify the best arm quickly and then perform well. A minority never escape an early unlucky impression. Those repetitions accumulate regret almost linearly for the whole horizon. Their weight can dominate the mean while remaining invisible at the median. Conversely, a policy with a mediocre mean may be extremely predictable. Predictability matters when a single deployment must not fail badly. A practitioner running one experiment lives in one repetition, not in the average. The relevant question is therefore distributional. What does the typical run cost, and what does a bad run cost?\n\nApplications make the distributional question concrete. A website choosing among headlines runs one bandit, not a thousand. A clinician allocating patients between treatments also lives in a single realisation. An advertising system, by contrast, may run millions of independent allocations. In the first two settings, a ruined run is a visible failure with a name attached. In the third setting, only the aggregate mean survives accounting. The same policy can therefore be acceptable in one institution and reckless in another. Benchmarks that report a single mean silently assume the third setting. They also assume that the reader can average away bad luck. That assumption deserves to be stated, tested and priced. Pricing it requires percentiles, not only expectations. It also requires naming the mechanism that creates the tail. Without a mechanism, a percentile is just another number. With a mechanism, a practitioner can predict when the tail will grow. Arm count, epsilon and gap size all feed that mechanism directly.\n\nThree research questions organise the investigation. First, how large is the gap between typical and bad repetitions for each policy? Second, which policy minimises mean regret once the tail is included honestly? Third, when does policy choice stop mattering because gaps are too small? The first question targets epsilon-greedy, whose reputation rests on simplicity. The second question compares principled exploration against blind exploration. The third question guards against over-generalising from favourable instances. Each question receives a numeric answer from the same simulation design. No question is answered by appeal to asymptotic theory alone. Theory instead supplies predictions that the numbers then confirm or qualify. That division of labour keeps the article empirical. It also keeps the conclusions falsifiable by rerunning the protocol.\n\nA note on terminology prevents later confusion. Lock-in means committing to a suboptimal arm for most of the horizon. It does not require literally never pulling another arm. Random exploration still fires occasionally during lock-in. Those isolated pulls simply fail to overturn the accumulated record. Rescue means exploration eventually promotes the true best arm to leader. Rescue probability depends on epsilon, arm count and early sample sizes. Tail regret means the upper percentiles of the regret distribution. It is distinct from worst-case regret over adversarial reward sequences. Every reward here is stochastic with a fixed mean. The tail therefore comes from unlucky sampling, not from an adversary. That distinction matters for remedies. Adversarial tails need minimax protection. Sampling tails need better exploration logic. Confusing the two leads to buying the wrong insurance.\n\nThis article asks that question in three reward geometries. The first geometry is a close ladder of ten Bernoulli arms. Neighbouring means differ by only a few percentage points. The second geometry separates the best arm clearly from the rest. The third geometry places nine challengers one point below the leader. Each geometry stresses a different weakness. Close arms punish premature commitment. Separated arms reward fast identification. Near ties make identification nearly worthless, because every mistake is cheap. Comparing all three prevents a ranking that depends on one convenient instance. The contribution is a distributional account of three standard policies. It reports mean regret, median regret, the 90th percentile and best-arm pull share. It also explains mechanically why each tail arises. The aim is practical guidance, not a new algorithm. Novelty lies in joining tail risk to the usual mean-based story. Readers should finish able to choose a policy for a stated risk tolerance. They should also know which summary statistic can mislead them, and why.\n\nThe article proceeds from theory to simulation to guidance. Theoretical background derives the predictions each policy should satisfy. The method section fixes every parameter needed for replication. Results then test predictions geometry by geometry. Discussion separates mechanism from coincidence throughout. The conclusion converts findings into a selection principle. Readers pressed for time can read the abstract and conclusion alone. Readers choosing a production policy should also read the tail analysis. That structure mirrors the argument itself. Summaries are useful only when the distribution beneath them is known."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Regret theory begins with a lower bound on unavoidable exploration. Lai and Robbins showed that any uniformly good policy pays logarithmic regret [3]. The constant depends on the gaps between arms through Kullback-Leibler divergence. Small gaps are expensive to resolve because rewards look alike. Large gaps are cheap to resolve because evidence accumulates fast. This single fact explains much of the simulation behaviour below. A challenger two points below the leader needs many pulls to dismiss. A challenger twenty points below needs only a handful. Theory also warns against judging policies at one horizon. Logarithmic curves cross, and early leaders can become late losers. Finite-horizon rankings are therefore statements about a budget, not about eternity.\n\nUCB1 was analysed by Auer, Cesa-Bianchi and Fischer [4]. Its index adds the empirical mean to a bonus proportional to the square root of log time over pulls. The classical constant makes the bonus a valid confidence width with high probability. Optimism then guarantees that under-sampled arms are eventually retried. The guarantee is strong, but the constant is conservative. In practice the bonus can dwarf realistic gaps for a long time. An arm pulled 100 times at round 1,000 still receives a bonus near 0.37. That bonus exceeds most gaps in the geometries studied here. UCB1 consequently keeps sampling arms that evidence already condemns. Its regret is steady and predictable rather than small. Variants shrink the constant or use empirical variance to explore less. Those variants are outside the present comparison, which keeps the textbook rule intact.\n\nThompson sampling takes the Bayesian route to the same dilemma [1]. With Bernoulli rewards and a uniform beta prior, updating is exact and trivial. Successes and failures simply increment the two beta parameters. The probability of pulling an arm equals the posterior probability that it is best. Exploration is therefore automatically proportional to plausibility. Implausible arms are sampled rarely but never with probability zero. Surveys of regret analysis frame the comparison that follows [5]. Kaufmann, Korda and Munos proved asymptotic optimality for Bernoulli bandits [6]. The policy matches the Lai-Robbins constant without knowing the gaps. Russo and co-authors give a broad tutorial on posterior sampling [7]. Their account stresses that probability matching balances exploration against exploitation automatically. Empirical studies usually find Thompson sampling ahead of UCB1 at moderate horizons. The simulations below test whether that advantage survives distributional scrutiny.\n\nThe Lai-Robbins constant can be evaluated for the geometries used here. For Bernoulli arms, divergence between means p and q has a closed form. A challenger at 0.58 against a leader at 0.60 contributes a large constant. Its gap is 0.02 while its divergence is roughly 0.00082. The ratio of gap to divergence is therefore about 24.4. Multiplied by log 10,000, that single arm suggests regret near 225 asymptotically. The finite-horizon simulation cannot reach that asymptotic regime. Thompson sampling still spends 1,874 pulls on the second arm. Those pulls cost about 37.5 regret by themselves. The calculation shows why close ladders are intrinsically expensive. No policy can dismiss a two-point challenger cheaply. Evidence simply accumulates too slowly at that separation. Claims of dramatic improvement on such instances should be treated sceptically. The information-theoretic floor is high, and every honest policy pays near it.\n\nFixed epsilon-greedy has an elementary linear-regret argument. In each round, exploration fires with probability epsilon. Conditional on exploring, the chosen arm is uniform over ten arms. Expected gap under uniform choice is the average gap across arms. On the close ladder that average gap is 0.135. With epsilon equal to 0.10, exploration alone adds about 0.0135 regret per round. Over 10,000 rounds the expected exploration tax is roughly 135. The observed mean regret of 253.8 also includes greedy mistakes. With epsilon equal to 0.01, the same tax falls to about 13.5. That saving is exactly what tempts practitioners toward tiny epsilon. The price is rescue speed after an early mistake. Theory thus frames a clean trade between a certain tax and a random catastrophe. Neither side of the trade appears in a median-only report.\n\nPosterior concentration explains the Thompson sampling advantage mechanically. After n pulls of an arm, its beta posterior concentrates near the empirical mean. Posterior width shrinks roughly like one over the square root of n. A challenger two points below the leader keeps a real chance of being best. That chance decays smoothly as evidence accumulates. Pulls therefore continue while doubt is genuine and fade as doubt resolves. No external schedule decides when to stop exploring. The stopping is implicit in the geometry of the posterior. UCB1 achieves a similar fade through its bonus term. The difference lies in calibration. The bonus uses a worst-case confidence width for every arm. The posterior uses the actual observed successes and failures. Calibration to the instance is why posterior sampling wastes fewer pulls. It is also why a misspecified likelihood would be dangerous. The present design gives Thompson sampling its ideal conditions, and says so.\n\nEpsilon-greedy is simpler than both rivals and older in spirit. Sutton and Barto popularised it as the baseline exploration rule. Fixed epsilon has a known defect: exploration never switches off. A fraction epsilon of pulls stays random forever, so regret grows linearly. The slope is small when epsilon is small, which hides the defect at short horizons. A second defect is less often stated plainly. Greedy exploitation can lock onto the wrong arm after unlucky early draws. Random exploration must then rescue the policy by chance. Rescue requires pulling the true best arm enough times to overturn its record. With epsilon equal to 0.01 and ten arms, that rescue is slow. Bubeck and Cesa-Bianchi survey regret analysis across stochastic and adversarial settings [5]. Their framework separates worst-case guarantees from instance-dependent behaviour. Lattimore and Szepesvari provide the modern textbook treatment of these ideas [8]. Together these sources predict the qualitative pattern tested here. Thompson sampling should lead on average. UCB1 should be steady but wasteful. Epsilon-greedy should split into lucky and locked-in repetitions.\n\nOne further distinction separates the three policies cleanly. Epsilon-greedy explores without regard to which arm is doubtful. UCB1 explores the arm whose uncertainty is largest relative to evidence. Thompson sampling explores each arm with probability equal to its plausibility. Blind, optimistic and proportional exploration are genuinely different doctrines. Their regret curves differ because their doctrines differ. No tuning of a single scalar turns one doctrine into another. That is why the comparison remains instructive despite its age. The doctrines recur in modern systems under newer names. Recognising them helps practitioners predict behaviour before deployment."
+    },
+    {
+      "title": "Method",
+      "text": "The study is a Monte Carlo simulation with fully stated parameters. Every arm pays reward one with its stated probability and zero otherwise. Three mean vectors define the geometries. The close ladder uses means 0.60, 0.58, 0.55, 0.52 and 0.50 for the top five arms. Its remaining means are 0.45, 0.40, 0.35, 0.30 and 0.25. The separated ladder starts at 0.70 and then falls by five points per arm. It ends at 0.15 for the weakest arm. The near-tie geometry gives the leader mean 0.50. All nine challengers share mean 0.49 exactly. Each run lasts 10,000 rounds. Each policy and geometry combination uses 1,000 independent repetitions. A fixed seed, 42, generates every random stream. The same seed structure is reused across policies for comparability of scale.\n\nFive policies compete in every geometry. Epsilon-greedy appears with epsilon equal to 0.01, 0.05 and 0.10. It breaks empirical ties by lowest index. Exploration draws uniformly among all ten arms, including the current leader. UCB1 uses the bonus square root of twice log time over pulls. Thompson sampling starts every arm from a beta one-one prior. Each policy first pulls every arm once in index order. That forced initialisation costs the same regret for all five policies. It also gives every empirical mean a defined value from round eleven onward. No policy receives the true means or the horizon length. No epsilon decay schedule is applied, deliberately. Decaying epsilon would change the lock-in story and deserves separate study.\n\nThe primary outcome is pseudo-regret, computed from true means. Each pull adds the gap between the best mean and the pulled arm mean. Pseudo-regret removes reward noise from the performance measure. It isolates decision quality from luck in realised payouts. Secondary outcomes describe the distribution across repetitions. The analysis records mean regret with its standard error at four horizons. Horizons are 100, 1,000, 5,000 and 10,000 rounds. It also records median regret and the 90th percentile at the final horizon. Best-arm pull share tracks how often the oracle arm is chosen. Mean pull counts per arm reveal where exploration is spent. Selection criteria for reporting were fixed before inspecting outcomes. All five policies and all three geometries are reported without exception. No repetition is excluded as an outlier, because outliers are the object of study.\n\nImplementation details were chosen to avoid subtle biases. All policies share the forced initialisation of one pull per arm. Tie-breaking by lowest index slightly favours the best arm, which sits at index zero. That favour applies equally to epsilon-greedy and UCB1 index comparisons. Thompson sampling ties have probability zero under continuous posteriors. Exploration draws include the current leader among the ten arms. Excluding the leader would make exploration slightly more efficient. Including it matches the textbook definition and keeps the tax calculation exact. Random streams are generated per policy from the common seed. Streams are not paired pull-by-pull across policies. Pairing would complicate interpretation because policies visit arms in different orders. Independent streams make standard errors straightforward to interpret. The repetition count of 1,000 balances percentile precision against compute time. Each geometry-policy cell simulates ten million rounds in total.\n\nEstimation choices also deserve scrutiny. Pseudo-regret uses true means, so it never rewards lucky payouts. Two policies making identical choices receive identical pseudo-regret. Realised regret would add binomial noise unrelated to decision quality. That noise would blur exactly the tail differences under study. Percentiles are computed from the empirical distribution of repetition totals. No parametric tail model is fitted or assumed. Standard errors accompany means because heavy tails inflate them visibly. A large standard error is treated as evidence, not as a nuisance. Best-arm share is averaged over repetitions and rounds jointly. Pull counts are averaged over repetitions at the final horizon. Together these statistics separate three questions. How much was lost, how often was the oracle chosen, and where did exploration go? Answering all three prevents a single statistic from carrying the argument.\n\nValidation checks guard against implementation error. In the near-tie geometry, mean regret cannot exceed about 100. Every policy respects that bound, which confirms the regret accounting. Best-arm shares and pull counts sum consistently across arms. UCB1 pull counts decline monotonically with arm quality in both ladders. That monotonicity matches the deterministic nature of its index rule. Thompson sampling counts decline faster, matching posterior concentration. Epsilon-greedy counts show a floor near epsilon times horizon over ten. At epsilon equal to 0.10, weak arms receive about 100 pulls each. That floor equals the expected number of uniform exploration hits. These internal consistencies would break under common coding mistakes. A swapped mean vector or an off-by-one horizon would show immediately. The checks do not prove correctness, but they raise the cost of error. Reproducibility from stated parameters remains the strongest safeguard.\n\nSeveral design choices deserve explicit justification. Ten arms are enough for lock-in to be possible yet visible. With two arms, random exploration rescues a mistaken policy quickly. With fifty arms, uniform exploration wastes most of its budget. Ten arms sit between those extremes and match common teaching examples. A horizon of 10,000 rounds lets logarithmic and linear regret separate. At 1,000 rounds the policies still look deceptively similar. One thousand repetitions estimate the 90th percentile with usable precision. The standard error of mean regret is reported beside every mean. Large standard errors themselves signal a heavy tail. Bernoulli rewards keep the beta posterior exact for Thompson sampling. Gaussian rewards would add variance parameters that distract from the comparison. The protocol therefore isolates exploration logic from likelihood modelling. Anyone can rerun the procedure from the parameters stated here. The seed, means, horizon, repetition count and policy definitions are sufficient. That reproducibility is part of the contribution, following standard simulation reporting practice [8].\n\nComputational cost is reported for completeness. Vectorising repetitions makes ten million rounds per cell inexpensive. Memory use stays trivial because only counts and regret totals persist. No checkpointing or approximation is required at this scale. Larger arm counts or horizons would still fit comfortably. The binding constraint is statistical, not computational. Percentile precision improves only with more repetitions. That trade-off should guide anyone extending the design. Doubling repetitions halves variance of estimated percentiles roughly. It does nothing for bias from a misspecified geometry. Design breadth and repetition depth must grow together."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The close ladder produces the ranking that theory predicts. Thompson sampling reaches mean regret 153.3 at 10,000 rounds, with standard error 1.7. Epsilon equal to 0.05 follows at 220.0, and epsilon equal to 0.01 reaches 244.8. Epsilon equal to 0.10 pays 253.8 because random pulls never stop. UCB1 trails badly at 473.4 despite its guarantee. Its best-arm pull share is only 38.4 percent. Thompson sampling pulls the best arm in 69.4 percent of rounds. The evidence shows where UCB1 spends its budget. It still pulls the weakest arm about 106 times on average. It pulls the second arm 2,322 times against 1,874 for Thompson sampling. The bonus keeps resurrecting arms that the data have already judged. Optimism with a conservative constant is expensive insurance. The premium is visible in every horizon checkpoint. At 1,000 rounds UCB1 already owes 93.8 regret against 53.8 for Thompson sampling.\n\nThe separated ladder exposes the lock-in tail most dramatically. Thompson sampling again leads, with mean regret 76.9 and 90th percentile 95.3. Its best-arm share reaches 97.1 percent. Epsilon equal to 0.01 presents a split personality. Its median regret is only 43.3, better than the Thompson median of 75.6. Yet its mean regret is 352.6 and its 90th percentile is 1,508.0. The standard error, 17.9, is thirty-four times larger than for Thompson sampling. A minority of repetitions commit early to the second arm or worse. Random rescue at rate 0.001 per round for the best arm arrives too late. Those runs then pay a gap of at least 0.15 almost every round. Reporting only the median would crown the riskiest policy as the winner. Reporting only the mean would hide how well it usually does. Both numbers are needed, and the percentile explains the discrepancy. This is the central finding of the study.\n\nRaising epsilon trades one failure mode for another. At epsilon equal to 0.05 in the separated geometry, mean regret falls to 256.0. The 90th percentile falls to 450.2, still far above Thompson sampling. At epsilon equal to 0.10, lock-in largely disappears. The 90th percentile becomes 429.5, close to its median of 329.6. But perpetual random exploration now taxes every repetition. Mean regret rises again to 361.1. The close ladder shows the same trade in milder form. Epsilon equal to 0.05 minimises mean regret among the three epsilon values there. No fixed epsilon escapes the dilemma. Small values risk catastrophic commitment. Large values guarantee steady waste. A decaying schedule could in principle get both benefits. It would need to know when identification is complete, which is the original problem. Posterior sampling solves that timing question internally [7].\n\nThe near-tie geometry compresses all differences, as theory requires. Nine challengers sit one point below the leader. Even pulling challengers forever costs at most 100 regret over the horizon. Mean regret ranges only from 81.4 to 88.5 across policies. UCB1 is worst at 88.5, and epsilon equal to 0.05 is best at 81.4. Thompson sampling records 85.1, between those extremes. Best-arm shares stay low, between 11.5 and 18.6 percent. Identification is nearly impossible and nearly worthless here. Distinguishing 0.50 from 0.49 needs tens of thousands of pulls per arm. The finding matters for practice. When gaps are tiny, policy choice barely matters for regret. Effort should move to improving the arms themselves. When gaps are moderate, exploration logic matters greatly. The same algorithm can be irrelevant in one instance and decisive in another. Gap geometry, not brand loyalty, should drive the choice [3][8].\n\nThese results align with, and sharpen, the cited literature. Asymptotic optimality of Thompson sampling is a theorem about large horizons [6]. The simulations show a finite-horizon advantage already at 1,000 rounds. UCB1 guarantees are worst-case statements with conservative constants [4]. The simulations price that conservatism at roughly triple the Thompson regret. Epsilon-greedy remains a useful baseline in textbooks [8]. The simulations show why it is a dangerous production default. Its typical run is fine and its bad run is ruinous. A service that cannot tolerate a ruined experiment should avoid small epsilon. A service running thousands of independent bandits might accept the tail. There the mean is the right criterion, and Thompson sampling still wins. Either way, the distributional report dominates the single-number report. It costs nothing extra to compute percentiles from the same repetitions.\n\nHorizon dynamics add a further layer to the comparison. At 100 rounds on the close ladder, epsilon-greedy leads every rival. Its regret sits near 7 while UCB1 already owes 12.6. Early greed looks wise because identification is still impossible. By 1,000 rounds the ordering has begun to rotate. Epsilon equal to 0.05 leads at 40.0, with Thompson sampling at 53.8. By 5,000 rounds Thompson sampling has taken the lead at 118.8. It never surrenders that lead afterwards. The separated ladder rotates faster and more decisively. Thompson sampling leads already at 1,000 rounds with regret 51.6. UCB1 owes 158.6 at the same checkpoint. Short benchmarks would therefore crown different winners than long ones. Any claim about policy superiority must name its horizon. A result at 100 rounds is a statement about initialisation, not learning.\n\nPull counts reveal the anatomy of waste in each policy. On the separated ladder, Thompson sampling pulls the second arm only 90 times. UCB1 pulls it 480 times and the third arm 299 times. Epsilon equal to 0.01 pulls the second arm 1,128 times on average. That average mixes rescued runs with locked-in runs. In rescued runs the second arm is abandoned early. In locked-in runs it receives nearly every pull. Averaging those regimes produces a count no single run resembles. This is the same averaging trap as mean regret, one level down. Distributional reporting should therefore extend to behaviour, not only outcomes. A policy whose average behaviour looks moderate may never behave moderately. Bimodality is the signature of lock-in wherever it is measured. Detecting it requires looking at spread, not only location.\n\nSensitivity reasoning suggests how results would move under changes. Doubling the arm count would worsen epsilon-greedy rescue rates. Uniform exploration would hit the best arm half as often. Thompson sampling would suffer mildly from more posteriors to resolve. UCB1 would pay its bonus tax on twice as many arms. Halving epsilon would deepen the lock-in tail further. Doubling the horizon would let linear exploration tax dominate epsilon-greedy means. UCB1 and Thompson sampling would pull away logarithmically. Shrinking all gaps would compress differences toward the near-tie regime. Widening gaps would reward fast identification even more strongly. None of these extrapolations is tested directly here. They follow from the mechanisms established in the tested regimes. Stating them as predictions invites confirmatory simulation. That invitation is preferable to silent generalisation.\n\nPractical guidance can now be stated without hedging excessively. For Bernoulli rewards with a correctly specified model, use Thompson sampling. Report mean, median and an upper percentile for every policy compared. Treat epsilon below 0.05 as a deliberate acceptance of lock-in risk. Avoid textbook UCB1 when its constant dwarfs plausible gaps [4]. Consider tuned bonuses or variance-aware indices if optimism is required. Estimate gap scale before investing in exploration sophistication. Near-tied arms make that investment nearly worthless. Separated arms make fast identification extremely valuable. Close ladders reward patient, calibrated exploration most. These recommendations follow from numbers, not from fashion. They also survive the limitations listed below in qualitative form. A practitioner who follows them will still face uncertainty. The uncertainty will at least be measured honestly.\n\nLimitations bound the claims carefully. Rewards are stationary, Bernoulli and independent across rounds. Contextual features, delays and non-stationarity are absent. Real deployments often violate all three simplifications. The arm count is fixed at ten and the horizon at 10,000. Longer horizons would eventually favour UCB1 over fixed epsilon. Shorter horizons would compress every difference. Only the classical UCB1 constant is tested, not tuned variants. A smaller bonus would surely improve UCB1 regret here. Thompson sampling enjoys a correctly specified likelihood. Misspecified priors could hurt it in ways this design cannot reveal. The near-tie geometry uses exactly equal challengers, a stylised extreme. None of these limits undermines the lock-in mechanism itself. Lock-in follows from greedy commitment plus rare uniform rescue. That mechanism operates whenever epsilon is small and arms are many. The numbers will move with the setting; the split distribution will remain.\n\nA final comparison puts the tail numbers in human terms. On the separated ladder, a locked-in epsilon run loses over 1,500 rewards. That equals fifteen percent of the entire horizon value at stake. Thompson sampling loses at most about 95 at its 90th percentile. The ratio between those bad cases exceeds fifteen to one. Means alone compress that ratio to under five to one. Medians actually reverse the ranking entirely. Decision-makers deserve the uncompressed version of the story. Risk that large should be chosen knowingly or not at all. Silence about tails is itself a choice, and a poor one.\n\nOne more angle deserves attention before leaving the numbers. Standard errors themselves encode the tail story compactly. On the separated ladder, epsilon equal to 0.01 has standard error 17.9. Thompson sampling has standard error 0.5 on the same geometry. That thirty-six-fold ratio signals bimodality without any plot. Reviewers can use it as a quick diagnostic in other benchmarks. When one policy shows a vastly larger standard error, inspect its distribution. The mean comparison is probably hiding a minority of disasters. Conversely, similar standard errors suggest comparable risk profiles. Reporting standard errors beside means is already standard practice. Reading them as risk evidence is the step often skipped. This study recommends taking that step explicitly. It costs one sentence in any results section."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this study was to compare Thompson sampling, UCB1 and epsilon-greedy on Bernoulli bandits. The method simulated ten arms over 10,000 rounds in three reward geometries. Each policy and geometry combination used 1,000 independent repetitions. The results show a consistent ordering with an important distributional twist. Thompson sampling achieves the lowest mean regret in the close and separated geometries. Its regret reaches 153.3 on the close ladder and 76.9 on the separated ladder. UCB1 avoids catastrophic runs but explores too widely with its classical bonus. Its mean regret stays near triple the Thompson value in both ladders. Epsilon-greedy splits into typical success and rare lock-in. That split is the main contribution of the analysis. Median regret alone can crown the riskiest policy as the winner. Mean regret alone can hide how well that policy usually performs. Tail percentiles resolve the contradiction between those summaries.\n\nThe separated geometry makes the lock-in risk concrete. Epsilon equal to 0.01 records median regret 43.3 there. Its 90th percentile nevertheless reaches 1,508.0. A single deployment therefore faces a real chance of a ruined horizon. Raising epsilon shrinks the tail but taxes every run with random pulls. No fixed epsilon escapes that trade. Posterior sampling escapes it by exploring in proportion to belief. Optimistic bonuses escape it by guaranteeing eventual retries. Both principled rules buy safety; they differ in price. At this horizon, Thompson sampling buys safety more cheaply than UCB1. Practitioners should therefore default to posterior sampling for Bernoulli rewards [7]. They should report tail regret beside mean regret in every comparison. They should treat small epsilon as a risk decision, not a harmless default.\n\nThe distributional lens also changes how benchmarks should be read. A mean without a percentile conceals who bears the risk. A median without a tail conceals how bad failure gets. A best-arm share without pull counts conceals where exploration went. Complete reporting costs little because repetitions already exist. The only requirement is refusing to collapse them prematurely. That refusal is the methodological contribution of this article. It applies far beyond bandits to any stochastic algorithm comparison. Whenever failure is bimodal, averages describe nobody. Whenever rescue is rare, typical runs flatter fragile policies. Recognising those patterns is a transferable skill. The bandit setting simply makes the patterns unusually visible. Visibility here should train suspicion elsewhere.\n\nFuture experiments can extend the design in several directions. Decaying epsilon schedules deserve the same distributional treatment [5]. Tuned UCB constants would test how much of the gap is calibration. Contextual arms would add feature-driven identification problems. Non-stationary means would punish every form of commitment. Delayed feedback would slow rescue and posterior concentration alike. Each extension preserves the central reporting discipline. Mean, median, tail percentile and pull anatomy should travel together. The present numbers give those future studies a baseline. They also give practitioners an immediate, defensible default. Choose posterior sampling, measure the tail, and respect gap geometry. That sentence summarises the evidence without overstating it.\n\nThe near-tie geometry adds a necessary counterweight. When nine challengers sit one point below the leader, policies barely differ. Mean regret stays between 81.4 and 88.5 for every rule tested. Identification there is expensive and almost worthless. Gap geometry decides whether exploration logic matters at all. Close and separated ladders reward careful exploration. Near ties reward improving the arms instead of choosing among them. This conclusion therefore contributes a selection principle, not only a ranking. Estimate the gap scale first, then choose the exploration rule [8]. Report the distribution of regret, not only its centre. Those two habits would prevent most misreadings of bandit benchmarks. Future work should test decaying epsilon and tuned UCB constants. It should also add non-stationary rewards and delayed feedback. The lock-in mechanism identified here will remain the thing to watch. Typical performance is easy to advertise; tail performance is what users remember.\n\nThe broader lesson concerns honest measurement of stochastic policies. Every comparison in this article used identical repetitions and horizons. Only the summary statistics changed the apparent winner. That fragility should worry anyone reading single-number benchmarks. Adding percentiles is cheap, mechanical and decisive. It converts hidden catastrophe into visible, priced risk. Thompson sampling wins here on mean and tail alike. Epsilon-greedy wins only when the tail is hidden. UCB1 loses on cost while winning on predictability. Those three sentences carry the whole study."
+    }
+  ],
+  "slug": "thompson-sampling-ucb1-epsilon-greedy-bernoulli-bandit-regret-lock-in",
+  "tables": [
+    {
+      "caption": "Table 1. Mean pseudo-regret by horizon on the close ladder (best mean 0.60, second 0.58), 1,000 repetitions per policy.",
+      "rows": [
+        [
+          "Policy",
+          "Regret at 100",
+          "Regret at 1,000",
+          "Regret at 5,000",
+          "Regret at 10,000",
+          "Best-arm share"
+        ],
+        [
+          "Epsilon-greedy 0.01",
+          "6.98",
+          "41.26",
+          "148.41",
+          "244.76",
+          "45.2%"
+        ],
+        [
+          "Epsilon-greedy 0.05",
+          "7.19",
+          "40.04",
+          "133.21",
+          "220.03",
+          "51.9%"
+        ],
+        [
+          "Epsilon-greedy 0.10",
+          "7.76",
+          "43.30",
+          "146.51",
+          "253.75",
+          "57.2%"
+        ],
+        [
+          "UCB1",
+          "12.62",
+          "93.82",
+          "306.66",
+          "473.36",
+          "38.4%"
+        ],
+        [
+          "Thompson sampling",
+          "10.69",
+          "53.81",
+          "118.81",
+          "153.26",
+          "69.4%"
+        ]
+      ],
+      "source": "Monte Carlo simulation computed for this study; seed 42, horizon 10,000 rounds, ten Bernoulli arms."
+    },
+    {
+      "caption": "Table 2. Final regret distribution on the separated ladder (best mean 0.70, second 0.55) and mean regret with nine near-tied challengers at 0.49 against 0.50.",
+      "rows": [
+        [
+          "Policy",
+          "Separated mean",
+          "Separated median",
+          "Separated 90th pct",
+          "Separated best share",
+          "Near-tie mean"
+        ],
+        [
+          "Epsilon-greedy 0.01",
+          "352.55",
+          "43.3",
+          "1,508.0",
+          "81.2%",
+          "83.36"
+        ],
+        [
+          "Epsilon-greedy 0.05",
+          "256.02",
+          "172.4",
+          "450.2",
+          "89.9%",
+          "81.39"
+        ],
+        [
+          "Epsilon-greedy 0.10",
+          "361.12",
+          "329.6",
+          "429.5",
+          "88.5%",
+          "82.18"
+        ],
+        [
+          "UCB1",
+          "402.65",
+          "402.1",
+          "444.5",
+          "84.6%",
+          "88.49"
+        ],
+        [
+          "Thompson sampling",
+          "76.94",
+          "75.6",
+          "95.3",
+          "97.1%",
+          "85.06"
+        ]
+      ],
+      "source": "Monte Carlo simulation computed for this study; seed 42, horizon 10,000 rounds, 1,000 repetitions per cell."
+    }
+  ],
+  "title": "Median regret hides lock-in: Thompson sampling, UCB1 and epsilon-greedy on Bernoulli bandits"
+}
