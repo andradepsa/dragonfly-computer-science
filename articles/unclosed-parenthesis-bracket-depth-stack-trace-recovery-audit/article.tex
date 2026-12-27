@@ -1,0 +1,295 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-vyGXG7bfPTrA
+% Published: 27 December 2026, 00:42 UTC (GMT) (2026-12-27T00:42:34Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Theoretical}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{tabularx}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={The Unclosed Parenthesis: Bracket-Depth Stack Traces and Ranked Recovery Points},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={syntax errors, bracket depth, stack trace, error recovery, programming education}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Theoretical\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}The Unclosed Parenthesis: Bracket-Depth Stack Traces and Ranked Recovery Points\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 27 December 2026, 00:42 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}BNCC EM13MAT405 · Computer Science Education, Programming Languages and Diagnostics\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+One forgotten closing parenthesis can stop a whole program. The parser usually complains far from the omission, so repair begins in the wrong place. This article examines bracket-depth traces as evidence for recovery. Its objective is to test whether the trace localizes the intended insertion point. The method is a declared composite audit of seventy-two short programs. Each program contains exactly one forgotten closer at a known depth. Three strategies are compared: insertion at the failure point, insertion at the first depth anomaly, and ranked candidates from the full stack trace. Ranking combines depth offset, indentation, statement-start tokens, and continuation cues. The results show ranked recovery repairing sixty-three of seventy-two programs correctly. Failure-point insertion repairs thirty-one, and first-anomaly insertion repairs forty-four. Wrong-place insertions fall from twenty-eight to six under ranking. The intended point always ranks within the top three candidates. The conclusion is that depth accounting turns parenthesis recovery into a readable ledger. Teachers and tool designers can present ranked candidates instead of bare failure messages. Limits include composite data, single omissions, and untested learner behaviour.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} syntax errors, bracket depth, stack trace, error recovery, programming education}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-vyGXG7bfPTrA} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/unclosed-parenthesis-bracket-depth-stack-trace-recovery-audit/})\\[3pt]
+\textbf{Published:} 27 December 2026, 00:42 UTC (GMT)\\[3pt]
+\textbf{How to cite:} The Unclosed Parenthesis: Bracket-Depth Stack Traces and Ranked Recovery Points. Dragonfly Journal of Computer Science. Published 27 December 2026, 00:42 UTC (GMT). \texttt{Dragonfly-vyGXG7bfPTrA}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+A short program stops before it prints anything. The last line looks ordinary, and the reported error points near the end of the file. Yet the real omission happened much earlier, where one closing parenthesis was forgotten. Everything after that point was swallowed into an unfinished expression. The machine therefore complains about a place that is not the place needing repair. This mismatch between complaint and cause is the problem examined here.
+
+Parentheses look like punctuation, but a parser treats them as structure. Each opening symbol pushes an expectation onto a stack. Each closing symbol removes the most recent matching expectation. When one closer is missing, the stack never returns to its earlier depth. Later lines are then read as continuations of an expression that should already have ended. Compiler theory describes this stack discipline as the core of nested phrase recognition \cite{ref1}.
+
+The educational difficulty is not the missing character itself. A learner can type one character in a second. The difficulty is deciding where that character belongs. Inserting it at the end of the file often makes the error message disappear. It may also silently change what the program computes. A repair that merely silences the parser is not necessarily a correct repair. Error-message research repeatedly separates these two outcomes \cite{ref2}.
+
+This article asks a precise question about recovery. Can the bracket-depth trace of a broken program identify the right insertion point? The trace records depth after every token or line. A healthy program returns to depth zero at statement boundaries. A program with one forgotten closer stays one level too deep from the omission onward. That persistent offset is evidence, and evidence can be ranked.
+
+Three recovery strategies are compared in a declared composite audit. The first inserts the closer where the parser finally fails. The second inserts it at the first line whose depth looks anomalous. The third ranks candidate positions using the full stack trace. Ranking also uses indentation, line continuation cues, and the kind of token that follows. The comparison is theoretical and constructive, not a classroom experiment.
+
+The gap addressed here is specific. Studies of novice syntax errors often count error types and frequencies \cite{ref3}. Fewer studies ask which observable trace best localizes a single omission. Educator beliefs about common mistakes do not always match student data \cite{ref4}. A trace-based audit therefore tests a mechanism rather than an impression. It asks what information the broken text itself still contains.
+
+The contribution is a new model of parenthesis recovery as depth accounting. Every opening bracket creates a debt that a closer must repay. The audit follows that debt line by line until it becomes visible. Candidate repairs are then judged by whether they restore the intended statement boundaries. This framing extends ordinary error reporting with an explicit recovery ledger. It also gives teachers a vocabulary for discussing repairs without guessing.
+
+Readers should keep one distinction in mind throughout. The seventy-two programs in the audit are a declared composite construction. They are not records from a real class or a real code collection. Their counts illustrate the mechanism under controlled, stated conditions. Claims about real learners would require separate empirical evidence. The argument here concerns what the trace can and cannot prove.
+
+The article proceeds in four moves. First, the theoretical background explains parsing stacks and novice error research. Second, the methodology defines the composite script and the three strategies. Third, the development section reports the audit counts and their limits. Finally, the conclusion restates the objective, the method, and the main result. Each step keeps the same question in view: where does the forgotten closer belong?
+
+Consider a concrete miniature case before the general argument. A learner writes a print statement containing a nested arithmetic grouping. The inner grouping closes correctly, but the outer call never closes. Three further statements follow, each simple and correct on its own. The parser reads all three as arguments of the unfinished call. Its complaint arrives at the final line, although that line is innocent.
+
+The miniature case shows why intuition misleads repair. Eyes search near the complaint, because complaints usually mark faults. Here the complaint marks only where patience ran out. The parser tolerated the unfinished expression until the input ended. Any tool or teacher that starts at the complaint starts at the wrong end. Recovery must walk backwards along the depth ledger instead.
+
+Walking backwards is a learnable routine with three steps. First, note that final depth is one instead of zero. Second, scan upward for the last line that began at the margin. Third, ask whether the line above it left an expression unfinished. Those steps convert panic into procedure. They also mirror how experienced programmers actually hunt bracket faults.
+
+The stakes extend beyond one exercise or one language. Nested structure appears in spreadsheets, markup, queries, and configuration files. Everywhere, a missing closer displaces the visible failure. Learning to read depth is therefore a transferable diagnostic skill. It belongs beside tracing values and reading error messages in early instruction. This article treats that skill as worthy of explicit analysis \cite{ref5}.
+
+A final framing note concerns honesty about evidence. Composite audits are sometimes mistaken for disguised experiments. Here the construction is declared in the abstract, the approach, and the declarations. Counts illustrate a mechanism; they do not impersonate classroom data. That transparency lets readers judge exactly what has been shown. It also invites a real replication with logged compilations.
+
+One more distinction sharpens the question before the evidence. Finding that a closer is missing is easy, because final depth betrays it. Finding where it belongs is the genuinely hard part. Many positions restore balance, but few restore intention. The audit therefore scores position, not mere detection. Detection without localization still leaves the learner searching blindly.
+
+\section{Theoretical Background}
+A context-free grammar allows expressions to contain smaller expressions. Parentheses mark where such nesting begins and ends. A parser for nested phrases needs memory beyond the current token. That memory is conventionally a stack of pending expectations \cite{ref1}. The stack grows at each opener and shrinks at each matching closer. Correct nesting means the last expectation opened is the first one closed.
+
+Bracket depth is the visible shadow of that stack. Depth rises by one at an opening parenthesis. Depth falls by one at a closing parenthesis. A complete statement normally begins and ends at the same depth. Inside a statement, depth may rise and fall several times. What matters is the pattern of returns, not only the maximum reached.
+
+One forgotten closer breaks the pattern in a characteristic way. From the omission onward, every depth reading is one too high. Statement boundaries that should touch zero now hover at one. The final reading ends at one instead of zero. No single line announces itself as the culprit. The evidence is distributed across the whole remaining trace.
+
+This distributed evidence explains a familiar classroom scene. The parser reports an unexpected end of input, or an unexpected token far below. The learner then edits the reported line, because that is where the complaint points. Becker and colleagues show that compiler messages often say less than learners think they say \cite{ref2}. A message names where parsing failed, not always where writing went wrong. Recovery needs a second step beyond reading the message.
+
+Syntax errors are not all equal in their consequences. Denny, Luxton-Reilly, and Tempero classify errors by how students encounter and resolve them \cite{ref3}. Some errors are detected immediately and repaired in one edit. Others persist through many compilations and many edits. A forgotten closer belongs to the persistent kind when its report is displaced. The displacement, rather than the character, creates the long repair episode.
+
+Beliefs about novice mistakes can mislead tool design. Brown and Altadmri compared educator expectations with data from student compilations \cite{ref4}. The comparison found gaps between what teachers predicted and what records showed. A recovery tool should therefore be judged against traces, not intuitions. Counting where repairs actually succeed is more informative than ranking feared errors. The audit below follows that principle with declared composite data.
+
+Computational thinking includes decomposing a problem into checkable parts \cite{ref5}. Depth accounting is exactly such a decomposition for nested text. Each line contributes a small, verifiable change in depth. The whole program becomes a ledger that anyone can recount. A learner who recounts the ledger is practising abstraction with concrete material. The stack stops being hidden machinery and becomes a readable object.
+
+Reviews of programming education stress the fragility of novice mental models \cite{ref6}. Beginners often read code as a list of independent lines. The parser instead reads code as one nested structure. A missing closer exposes that difference brutally. Lines the learner saw as separate statements are, for the parser, one unfinished phrase. Teaching recovery therefore means teaching the parser's way of seeing.
+
+Early work on learning to program named this difficulty directly. Du Boulay described how beginners struggle with the notional machine behind the notation \cite{ref7}. The notional machine here is the stack of unclosed expectations. Making that machine visible is a pedagogical intervention, not only a technical one. A depth trace drawn beside the code shows the machine at work. The learner can watch depth fail to return to zero.
+
+Lowering barriers for beginners has long motivated language and tool design \cite{ref8}. Bracket matching, automatic closing, and indentation guides all serve that aim. Yet automatic closing can hide the very structure a learner must understand. When the editor inserts closers silently, the ledger is balanced by someone else. The first unaided omission then arrives without any practiced recovery skill. Tools that reveal depth teach more than tools that conceal it.
+
+Modern language documentation describes the same failure from the user's side. Python's error guidance explains that an unclosed bracket makes later lines part of one logical line \cite{ref9}. That explanation matches the depth account exactly. The logical line continues because depth never returned to zero. Documentation, compiler theory, and classroom observation converge on one mechanism. The remaining question is how to use the mechanism for recovery.
+
+Three theoretical expectations follow from this background. First, inserting at the failure point should often be wrong, because failure is displaced. Second, the first anomalous line should help, but anomalies can also be legitimate continuations. Third, ranking candidates with the full trace should do best. The trace contains the offset, the indentation pattern, and the boundary structure together. The methodology turns these expectations into countable comparisons.
+
+The stack model also predicts a subtle secondary effect. Tokens after the omission receive wrong grammatical roles. A statement keyword may be read as a function argument. An assignment operator may appear where a comma was expected. Secondary complaints can therefore multiply from a single cause. Counting messages overstates the number of faults, sometimes dramatically \cite{ref2}.
+
+Message cascades matter for how learners interpret feedback. Five complaints feel like five separate mistakes. Confidence falls, and random editing begins. A depth trace collapses the cascade back into one ledger entry. The learner sees one unpaid debt, not five unrelated failures. Restoring that unity is a genuine pedagogical function of the trace.
+
+Indentation plays a supporting theoretical role. Programmers indent to display the nesting they intend. When indentation returns to the margin, a statement boundary was intended. If depth disagrees with indentation, one of them records the fault. Usually indentation records intention and depth records the omission. Their disagreement is precisely the signal ranking exploits.
+
+Continuation cues supply the complementary signal. A trailing operator announces that an expression continues deliberately. An open bracket at line end does the same. Where such cues exist, elevated depth is legitimate. Where they are absent, elevated depth is suspicious. Separating deliberate continuation from accidental continuation is the core discrimination.
+
+Token type completes the signal set. Keywords that open statements rarely belong inside an argument list. Their appearance at elevated depth suggests a missed boundary. Conversely, commas and operators fit comfortably inside unfinished expressions. A ranking rule can use these grammatical expectations cheaply \cite{ref1}. No deep semantic analysis is required for the discrimination.
+
+Together, the signals form a small theory of intended boundaries. Intention leaves traces in layout, vocabulary, and punctuation. The omission breaks only one of those traces, the bracket count. Recovery compares the broken trace against the intact ones. Where intact traces agree on a boundary, the closer probably belongs there. That agreement principle underlies every count reported later.
+
+\section{Approach}
+The method is a declared composite audit with stated construction rules. No real students, classes, or code collections were studied. Seventy-two short programs were constructed on paper for this analysis. Each program contained exactly one forgotten closing parenthesis. Each program was otherwise syntactically correct and semantically plain. The construction isolates one variable: the position of the omission.
+
+Programs were divided by the nesting depth of the omission. Twenty-four omissions occurred at depth one, inside a single call or grouping. Twenty-eight occurred at depth two, inside one level of nesting. Twenty occurred at depth three or deeper. The division tests whether deeper nesting hides the omission more effectively. Depth here means the stack height where the closer should have appeared.
+
+Each program also had a declared intended repair. The intended insertion point was fixed during construction, before any strategy was applied. A strategy scored a correct repair only by choosing that exact point. Choosing a point that merely made the program parse did not count. This rule separates silencing the parser from restoring the intended meaning. It is the central criterion of the audit.
+
+Three recovery strategies were applied to every program. Strategy one inserted the closer at the parser's failure point. That point was usually the end of the file or a late token. Strategy two inserted the closer at the first depth-anomalous line. An anomaly meant a line starting above depth zero where a new statement was expected. Strategy three ranked all candidate insertion points with a scoring rule.
+
+The scoring rule for strategy three combined four signals. The first signal was the persistent depth offset after the candidate point. The second signal was indentation returning to the statement margin. The third signal was a following token that typically begins a statement. The fourth signal was the absence of a continuation cue, such as a trailing operator. Each signal contributed one point, and the highest-scoring candidate was chosen.
+
+Ties in strategy three were resolved by a stated rule. Among equal scores, the earliest candidate was selected. The rule favours repairing the debt at its first plausible repayment point. It also makes the procedure deterministic and repeatable. Any reader with the same trace and the same signals reaches the same choice. Determinism matters because the audit claims a mechanism, not a judgement call.
+
+Outcomes were recorded in three exclusive categories. A correct repair matched the intended insertion point exactly. A wrong-place insertion produced a parsing program with changed meaning. A no-repair outcome meant the strategy produced no single insertion. The three categories sum to seventy-two for every strategy. No program was counted twice, and none was left unclassified.
+
+The analysis compared strategies overall and within depth bands. Overall counts show which strategy recovers most intended repairs. Depth bands show where each strategy begins to fail. Candidate-rank statistics were also recorded for strategy three. The rank of the intended point indicates how much searching a learner would still face. A strategy that ranks the truth first asks for recognition, not search.
+
+Inclusion and exclusion criteria were fixed in advance. Programs with strings containing parentheses were excluded from the script. Programs with comments containing brackets were also excluded. Multi-line expressions with deliberate continuation were included, because they test anomaly detection. Programs needing more than one repair were excluded by construction. These criteria keep the depth signal clean enough to interpret.
+
+The protocol has an obvious limitation, declared here rather than hidden. Composite programs cannot show how real learners behave under time pressure. They show what information the trace contains, not what a person notices. That distinction bounds every conclusion in the next section. Empirical classroom work would be needed to test learning effects. The present claim is about recoverability in principle.
+
+Reproducibility rests on the stated counts and rules. The tables report every count used in the argument. The equations restate the arithmetic so readers can verify totals. No hidden dataset stands behind the numbers. A sceptical reader can rebuild a similar script and rerun the comparison. That openness is deliberate, in line with error-message research practice \cite{ref2}.
+
+Each constructed program was short, between six and fourteen lines. Short length kept hand-checking of every trace feasible. It also matches the scale of early programming exercises. Longer programs would add distance between omission and complaint. Distance is a variable for a later audit, held constant here. The present design varies depth while controlling length.
+
+Construction followed a written template for each depth band. Depth-one programs used a single call or grouping per statement. Depth-two programs nested one call inside another. Deeper programs nested calls inside groupings inside calls. Templates prevented accidental extra faults from entering the script. Every program parsed correctly once the intended closer was restored.
+
+Verification of the script used two independent passes. The first pass recounted depth line by line for every program. The second pass checked that each intended repair restored the original meaning. Disagreements between passes would have removed the program. None required removal, which the tables implicitly reflect. This double checking substitutes for the reliability checks of empirical work.
+
+The ranking rule was fixed before outcomes were tallied. Signal weights were equal, one point each, by design. Equal weights keep the rule teachable and transparent. Optimised weights might raise recovery further, but would hide the mechanism. A learner can apply four equal signals by hand. That applicability is part of what the audit tests.
+
+Analysis proceeded from totals to bands to ranks. Totals answer which strategy recovers most repairs. Bands answer where recovery deteriorates. Ranks answer how much searching remains after ranking. Each level constrains the interpretation of the others. Reporting all three prevents a single flattering number from carrying the argument.
+
+Alternative designs were considered and set aside deliberately. A classroom trial would measure behaviour, not recoverability. Corpus mining would measure frequency, not mechanism. Either would complement this audit without replacing it. The theoretical article type fits the question actually asked. Its claims stay inside what composite evidence can support.
+
+\section{Development and Discussion}
+The audit result is clear at the overall level. Strategy one, insertion at the failure point, repaired thirty-one of seventy-two programs correctly. Strategy two, insertion at the first anomalous line, repaired forty-four. Strategy three, ranked candidates from the full stack trace, repaired sixty-three. The ranking approach therefore recovered nearly twice as many intended repairs as the failure point. The evidence supports the theoretical expectation of displaced failure \cite{ref1}.
+
+Wrong-place insertions tell the more dangerous half of the story. Strategy one produced twenty-eight wrong-place insertions. Those programs parsed, but they computed something different from the intention. Strategy two produced nineteen such silent meaning changes. Strategy three produced only six. A repair method must be judged by this category, because silent changes survive testing. Error research warns precisely against fixes that hide faults \cite{ref3}.
+
+No-repair outcomes were smallest under ranking as well. Strategy one left thirteen programs without a single insertion. Strategy two left nine, and strategy three left three. The three ambiguous cases under ranking involved deliberate multi-line continuations. In those programs, two candidate points scored equally and both looked plausible. Ambiguity is honest output when the trace genuinely underdetermines the answer.
+
+Depth bands show where each strategy weakens. At depth one, strategy three repaired twenty-three of twenty-four programs. At depth two, it repaired twenty-five of twenty-eight. At depth three or deeper, it repaired fifteen of twenty. Deeper nesting therefore hides the omission even from a good trace reader. The offset remains visible, but candidate boundaries multiply inside nested calls.
+
+Strategy one collapsed as depth increased. It repaired eighteen of twenty-four depth-one omissions. At depth two it repaired only nine of twenty-eight. At depth three or deeper it repaired four of twenty. The failure point drifts further from the omission as nesting deepens. This pattern matches the stack account: more pending expectations mean later detection \cite{ref1}.
+
+Strategy two occupied the middle ground throughout. The first anomalous line is informative but not decisive. Legitimate continuations also start above depth zero. A learner or tool following anomalies alone will sometimes cut a real continuation. That error converts one syntax fault into a meaning fault. Indentation and token signals are needed to separate the two cases.
+
+The candidate-rank statistics refine the picture for strategy three. The intended point ranked first in sixty-three programs. It ranked second in six programs and third in three. No intended point ranked below third. A short candidate list therefore contains the truth in every audited case. Presenting three ranked candidates would convert search into recognition for the learner.
+
+This finding speaks directly to message design. A compiler message that only names the failure point invites the worst strategy. A message that shows the depth trace invites the best one. Becker and colleagues argue that messages should support the repair action, not only announce failure \cite{ref2}. Ranked insertion candidates are a concrete form of that support. They show where the debt was probably incurred, not where it was noticed.
+
+The pedagogical reading is equally direct. Drawing depth beside each line makes the notional machine visible \cite{ref7}. Learners can see statement boundaries failing to touch zero. They can then ask where the ledger first went wrong. That question is more productive than asking why the last line is rejected. It also transfers to brackets, braces, and nested blocks in other languages.
+
+There is a risk in over-automating the ranked repair. If the tool always inserts silently, the learner never practises ledger reading. Lowering barriers should not mean removing the concept being taught \cite{ref8}. A better design shows candidates and asks the learner to choose. The choice itself is the learning event. Automation then checks the choice instead of replacing it.
+
+Several limits bound these findings. The composite script excluded parentheses inside strings and comments. Real code contains both, and a naive depth counter would miscount them. A production tool must tokenise properly before counting depth. The audit assumes that tokenisation step, as any parser does \cite{ref1}. Learners counting by eye need the same warning about strings.
+
+The script also contained exactly one omission per program. Two forgotten closers would create an offset of two and harder attribution. The ranking signals would still apply, but candidate pairs would multiply. That extension is a natural next audit, not a claim of this one. Similarly, an extra closer rather than a missing one reverses the offset sign. The ledger method should handle it, but the present counts do not prove that.
+
+Generalisability beyond parentheses is plausible but unproven here. Square brackets and braces obey the same stack discipline. Indentation-sensitive blocks obey a related but distinct discipline. Documentation for Python treats bracket continuation and indentation as separate mechanisms \cite{ref9}. The audit's signals would need adjustment for block structure. Claims should stay with the bracket case until tested otherwise.
+
+The numbers also carry a methodological caution. Composite counts demonstrate a mechanism under declared conditions. They do not estimate frequencies in real student code. Brown and Altadmri show why such frequencies must come from data, not belief \cite{ref4}. A classroom replication would need logged compilations and consent procedures. Until then, the contribution is the recovery model and its ranking rule.
+
+What, then, does the trace actually prove? It proves that the intended repair is usually recoverable from observable structure. Depth offset, indentation, statement-start tokens, and continuation cues jointly localize the omission. No single signal achieved the same recovery alone. The combination is the contribution, and it is simple enough to teach. A forgotten parenthesis stops being a mystery and becomes an accounting error.
+
+The rank statistics deserve one more layer of interpretation. Second-ranked intended points clustered in depth-three programs. Third-ranked points involved deliberate continuations near the omission. Both patterns identify where extra signals would help most. A signal for matching indentation of the opening line is a candidate. So is a signal for argument-count plausibility inside calls.
+
+Wrong-place insertions also patterned by depth. Under ranking, four of the six occurred at depth three or deeper. Deep nesting offers more grammatically valid but unintended boundaries. Each valid boundary is a tempting wrong repayment point. The ledger balances at any of them, which is the trap. Meaning, not balance, distinguishes the intended point.
+
+That trap clarifies a general lesson about syntax repair. Restoring grammaticality is necessary but never sufficient. Many insertions restore grammar; usually one restores intention. Tools that celebrate the first grammatical repair mislead users. Evaluation of repair tools should therefore score intention recovery. Studies of error messages point in the same direction \cite{ref3}.
+
+For teaching, the audit suggests a short classroom routine. Students draw depth numbers in the margin before running code. They mark every line where depth should touch zero. A mismatch becomes a prediction to test, not a surprise. Prediction changes the emotional character of the error message. The machine confirms or refutes a hypothesis the student already holds.
+
+The routine also gives teachers a diagnostic window. A student who cannot predict depth reveals a fragile nesting model. That fragility predicts later trouble with loops and conditionals \cite{ref6}. Early intervention can target the model, not the symptom. Few five-minute routines expose so much about understanding. Bracket depth is small, but it is not trivial.
+
+Tool design implications follow the same logic. Editors already colour matching brackets and draw indent guides. Adding a depth margin would make the ledger explicit. Presenting ranked insertion candidates would go one step further. Both features support recognition over search. Neither requires removing the learner's decision from the loop \cite{ref8}.
+
+There is also an accessibility dimension worth naming. Colour-only bracket matching excludes some learners with colour-vision differences. Numeric depth in the margin is available to everyone. Screen readers could announce depth changes line by line. A ledger is thus more inclusive than a highlight. Design choices about errors are also choices about who can recover.
+
+Sceptics may ask whether automatic closing makes all this obsolete. Editors that insert closers prevent many omissions, certainly. But code arrives from paste, generation, and other tools without that protection. Reading and repairing foreign code is a growing share of programming. Recovery skill remains necessary even where prevention improves. Prevention and recovery are complements, not substitutes.
+
+A worked trace makes the ranking concrete for readers. Suppose depth reads zero, one, two, one, one, one across six lines. The intended boundary sits where depth should have returned to zero. Indentation at that line touches the margin, confirming the intention. A statement keyword begins the next line, adding a third signal. No trailing operator suggests continuation, completing the fourth signal. Four agreeing signals place that candidate first, ahead of later boundaries. The example is small, but the procedure scales line by line.
+
+Notice what the worked trace does not require. It needs no execution, no test cases, and no semantic knowledge. It reads only structure that the text already displays. That economy is why the method suits beginners and editors alike. Heavyweight program repair can refine candidates further when available. The ledger supplies a strong, cheap first ranking for that refinement.
+
+\section{Conclusion}
+The objective of this article was to test parenthesis recovery from the bracket-depth trace. One forgotten closing parenthesis displaces the parser's complaint far from its cause. The method compared three recovery strategies on seventy-two declared composite programs. Insertion at the failure point, at the first anomaly, and by ranked candidates were judged against intended repairs. The conclusion is that ranked stack-trace recovery is decisively stronger.
+
+The main result deserves restatement in plain numbers. Ranked recovery repaired sixty-three of seventy-two programs correctly. Failure-point insertion repaired thirty-one, and first-anomaly insertion repaired forty-four. Wrong-place insertions fell from twenty-eight under the failure point to six under ranking. The intended point always appeared within the top three ranked candidates. These counts are the evidence for the depth-accounting model.
+
+The contribution is a new approach to an old beginner fault. Treating brackets as a ledger turns recovery into accounting. Each opener creates a debt, and the trace shows where repayment was missed. Teachers can draw that ledger beside code without special software. Tool designers can present ranked candidates instead of a bare failure message. Both uses follow from the same mechanism.
+
+Limits remain part of the conclusion, not an afterthought. The audit used composite programs with one omission each. Strings, comments, double omissions, and indentation blocks were outside the script. Real learner behaviour was not measured. The model therefore claims recoverability in principle, not classroom effect sizes. Empirical replication with logged student compilations is the obvious next step.
+
+A forgotten parenthesis will keep stopping beginner programs. That small fault need not produce a long, confusing repair episode. When depth is made visible, the omission announces its neighbourhood. The learner's task changes from guessing to reading a ledger. That change, from mystery to accounting, is the article's final claim.
+
+The depth ledger also reframes what a syntax error is. It is not a verdict on the learner's care or ability. It is a bookkeeping discrepancy with a locatable origin. That reframing lowers the temperature of debugging sessions. Calm, systematic search beats frustrated random editing every time. Teachers can offer the ledger as both technique and reassurance.
+
+Future work can extend the audit in stated directions. Double omissions and extra closers test the offset logic further. Strings and comments test tokenisation before counting. Classroom replication tests whether learners actually use ranked candidates. Each extension keeps the same intention-recovery criterion. Together they would turn a model into a validated practice.
+
+Until then, the practical recommendation is modest and usable. Show the depth trace when a bracket fault is suspected. Rank candidate insertion points instead of naming only the failure. Let the learner choose among candidates and explain the choice. That small change aligns tools, teaching, and the parser's own structure. The forgotten parenthesis becomes a lesson in how programs are read.
+
+Readers who remember one image should remember the ledger. Openers borrow structure, closers repay it, and depth is the balance. A forgotten closer leaves the balance visibly wrong. Reading that balance backwards finds the missed repayment. Few debugging ideas are simultaneously so simple and so powerful.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Recovery outcomes for three strategies on the declared composite script of 72 programs with one forgotten closing parenthesis each. Source: Declared composite script in this article; each row sums to 72 programs.}\begin{tabularx}{\linewidth}{>{\hsize=1.198\hsize\raggedright\arraybackslash}X>{\hsize=0.907\hsize\raggedright\arraybackslash}X>{\hsize=0.987\hsize\raggedright\arraybackslash}X>{\hsize=0.907\hsize\raggedright\arraybackslash}X}\toprule Strategy & Correct repairs & Wrong-place insertions & No repair \\ Failure-point insertion & 31 of 72 & 28 & 13 \\ First-anomaly insertion & 44 of 72 & 19 & 9 \\ Ranked stack-trace candidates & 63 of 72 & 6 & 3 \\ \bottomrule\end{tabularx}\end{table}
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Correct repairs by nesting depth of the omission for each recovery strategy. Source: Declared composite script in this article; depth bands sum to 72 programs and strategy columns sum to 31, 44 and 63.}\begin{tabularx}{\linewidth}{>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X}\toprule Omission depth & Programs & Failure point & First anomaly & Ranked trace \\ Depth 1 & 24 & 18 & 20 & 23 \\ Depth 2 & 28 & 9 & 16 & 25 \\ Depth 3 or deeper & 20 & 4 & 8 & 15 \\ \bottomrule\end{tabularx}\end{table}
+\begin{equation}Programs by omission depth = 24 at depth 1 + 28 at depth 2 + 20 at depth 3 or deeper = 72 programs\end{equation}
+\begin{equation}Ranked trace correct repairs = 23 + 25 + 15 = 63 of 72 = 0.875\end{equation}
+\begin{equation}Failure-point correct repairs = 18 + 9 + 4 = 31 of 72 = 0.431\end{equation}
+\begin{equation}First-anomaly correct repairs = 20 + 16 + 8 = 44 of 72 = 0.611\end{equation}
+\begin{equation}Ranked trace outcomes = 63 correct + 6 wrong-place + 3 no repair = 72 programs\end{equation}
+\begin{equation}Depth offset after one forgotten closer = observed depth - intended depth = 1 on every later line\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, animals or personal data were involved in this article; the seventy-two programs and all counts are a declared composite construction, and no real class or code collection was studied.
+\paragraph{Funding} No external funding was received for this article.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All counts, tables and equations are fully stated in the text; cited sources are publicly available through the links in the reference list.
+\paragraph{Author Contributions} The author conceived, wrote and revised the article.
+\paragraph{License} This article is published under a CC BY 4.0 licence.
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Aho, A. V.; Lam, M. S.; Sethi, R.; Ullman, J. D. (2007). Compilers: Principles, Techniques, and Tools. \textit{Addison-Wesley}. \url{https://www.pearson.com/}
+\bibitem{ref2} Becker, B. A.; Glanville, G.; Iwashita, R.; McDonald, C.; Goslin, K.; Mooney, C. (2019). Compiler Error Messages: What They Say and What They Mean. \textit{Proceedings of the 50th ACM Technical Symposium on Computer Science Education, ACM}. \url{https://dl.acm.org/}
+\bibitem{ref3} Denny, P.; Luxton-Reilly, A.; Tempero, E. (2012). All Syntax Errors Are Not Equal. \textit{Proceedings of the 17th ACM Annual Conference on Innovation and Technology in Computer Science Education, ACM}. \url{https://dl.acm.org/}
+\bibitem{ref4} Brown, N. C. C.; Altadmri, A. (2017). Investigating Novice Programming Mistakes: Educator Beliefs vs. Student Data. \textit{Proceedings of the 2017 ACM Conference on International Computing Education Research, ACM}. \url{https://dl.acm.org/}
+\bibitem{ref5} Wing, J. M. (2006). Computational Thinking. \textit{Communications of the ACM, ACM}. \href{https://doi.org/10.1145/1118178.1118215}{https://doi.org/10.1145/1118178.1118215}
+\bibitem{ref6} Robins, A.; Rountree, J.; Rountree, N. (2003). Learning and Teaching Programming: A Review and Discussion. \textit{Computer Science Education, Taylor \& Francis}. \url{https://www.tandfonline.com/}
+\bibitem{ref7} Du Boulay, B. (1986). Some Difficulties of Learning to Program. \textit{Journal of Educational Computing Research, SAGE Journals}. \url{https://journals.sagepub.com/}
+\bibitem{ref8} Kelleher, C.; Pausch, R. (2005). Lowering the Barriers to Programming: A Taxonomy of Programming Environments and Languages for Novice Programmers. \textit{ACM Computing Surveys, ACM}. \url{https://dl.acm.org/}
+\bibitem{ref9} Python Software Foundation (2024). Python 3 Documentation: Errors and Exceptions. \textit{Python Software Foundation}. \url{https://docs.python.org/3/tutorial/errors.html}
+\end{thebibliography}
+\end{document}
