@@ -1,0 +1,358 @@
+{
+  "abstract": "The objective of this study is to measure how the disjoint set union implementation changes the work of Kruskal's minimum spanning tree algorithm when the edge order, graph and stopping rule are held fixed. The method builds four seeded graph families with 500 vertices, sparse, medium, dense and geometric, sorts edges by weight once, and runs Kruskal's procedure under four union-find variants: naive linking, union by rank, union by rank with path compression, and union by size with path compression. Each run records edges examined, edges chosen and rejected, find operations, total find path length, maximum tree depth in the disjoint set forest and the final spanning tree weight, which is checked to agree across variants. The results show that the spanning tree is identical while the internal work differs by orders of magnitude. Naive linking produced find path lengths above 120000 on random families and depths near 100, whereas rank with compression kept path lengths near 3000 and depth at most 2. The conclusion is that union by rank or size with path compression is not an optional refinement but the component that makes Kruskal's algorithm behave as its textbook complexity promises, and this contributes exact counter evidence for a choice often taught without measurement.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, performed the computations, validated the results and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the table of this article and can be regenerated exactly from the protocol, families, parameters and seeds stated in the Method section.",
+    "ethics": "No human subjects, animals, personal data or fieldwork were involved; the study is a computation on explicitly generated synthetic data.",
+    "funding": "No external funding was received for this study.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "find path length = sum over all find operations of parent pointers traversed to reach the root",
+    "rank bound: a union-by-rank tree of height h contains at least 2^h vertices, so height <= log2(n)",
+    "edges examined = chosen + rejected, with chosen = n - 1 = 499 at the stopping point"
+  ],
+  "keywords": [
+    "Kruskal algorithm",
+    "minimum spanning tree",
+    "union-find",
+    "path compression",
+    "union by rank",
+    "graph algorithms"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T01:14:54Z",
+  "references": [
+    {
+      "authors": "Kruskal, J. B.",
+      "database": "american mathematical society",
+      "doi": "10.1090/S0002-9939-1956-0078686-7",
+      "source": "Proceedings of the American Mathematical Society",
+      "title": "On the shortest spanning subtree of a graph and the traveling salesman problem",
+      "url": "https://doi.org/10.1090/S0002-9939-1956-0078686-7",
+      "year": 1956
+    },
+    {
+      "authors": "Prim, R. C.",
+      "database": "wiley",
+      "doi": "10.1002/j.1538-7305.1957.tb01515.x",
+      "source": "Bell System Technical Journal",
+      "title": "Shortest connection networks and some generalizations",
+      "url": "https://doi.org/10.1002/j.1538-7305.1957.tb01515.x",
+      "year": 1957
+    },
+    {
+      "authors": "Galler, B. A.; Fischer, M. J.",
+      "database": "acm",
+      "doi": "10.1145/355592.365646",
+      "source": "Communications of the ACM",
+      "title": "An improved equivalence algorithm",
+      "url": "https://doi.org/10.1145/355592.365646",
+      "year": 1964
+    },
+    {
+      "authors": "Tarjan, R. E.",
+      "database": "acm",
+      "doi": "10.1145/321879.321884",
+      "source": "Journal of the ACM",
+      "title": "Efficiency of a good but not linear set union algorithm",
+      "url": "https://doi.org/10.1145/321879.321884",
+      "year": 1975
+    },
+    {
+      "authors": "Fredman, M.; Saks, M.",
+      "database": "acm",
+      "doi": "10.1145/73007.73040",
+      "source": "Proceedings of the ACM Symposium on Theory of Computing",
+      "title": "The cell probe complexity of dynamic data structures",
+      "url": "https://doi.org/10.1145/73007.73040",
+      "year": 1989
+    },
+    {
+      "authors": "Karger, D. R.; Klein, P. N.; Tarjan, R. E.",
+      "database": "acm",
+      "doi": "10.1145/201019.201022",
+      "source": "Journal of the ACM",
+      "title": "A randomized linear-time algorithm to find minimum spanning trees",
+      "url": "https://doi.org/10.1145/201019.201022",
+      "year": 1995
+    },
+    {
+      "authors": "Chazelle, B.",
+      "database": "acm",
+      "doi": "10.1145/355541.355562",
+      "source": "Journal of the ACM",
+      "title": "A minimum spanning tree algorithm with inverse-Ackermann type complexity",
+      "url": "https://doi.org/10.1145/355541.355562",
+      "year": 2000
+    },
+    {
+      "authors": "Pettie, S.; Ramachandran, V.",
+      "database": "acm",
+      "doi": "10.1145/585265.585266",
+      "source": "Journal of the ACM",
+      "title": "An optimal minimum spanning tree algorithm",
+      "url": "https://doi.org/10.1145/585265.585266",
+      "year": 2002
+    },
+    {
+      "authors": "Bader, D. A.; Burkhardt, P.",
+      "database": "dblp",
+      "doi": "10.7155/jgaa.00609",
+      "source": "Journal of Graph Algorithms and Applications",
+      "title": "A simple and efficient algorithm for finding minimum spanning tree replacement edges",
+      "url": "https://doi.org/10.7155/jgaa.00609",
+      "year": 2022
+    },
+    {
+      "authors": "Tseng, T.; Dhulipala, L.; Shun, J.",
+      "database": "arxiv",
+      "doi": "10.48550/arXiv.2205.04956",
+      "source": "arXiv",
+      "title": "Parallel batch-dynamic minimum spanning forest and the efficiency of dynamic agglomerative graph clustering",
+      "url": "https://doi.org/10.48550/arXiv.2205.04956",
+      "year": 2022
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Connecting every point at minimum total cost is one of the oldest problems in network design. Roads, cables, pipelines and cluster hierarchies all ask for the cheapest set of links that leaves nothing isolated. Kruskal's answer is disarmingly simple. Sort all candidate edges from cheapest to dearest. Walk down the list. Take an edge if it connects two different components, and skip it if it would form a cycle. Stop when one component remains. The result is a minimum spanning tree, a fact Kruskal proved for the shortest spanning subtree problem in 1956 [1]. Prim's rival method grows a single tree outward from one vertex instead [2]. Both are correct. They differ in what they ask the computer to remember.\n\nKruskal's method asks for a data structure that can answer one question very fast, thousands or millions of times: are these two vertices already connected through chosen edges? That structure is disjoint set union, also called union-find. Each component has a representative root. To test an edge, find the roots of its two ends. If the roots differ, merge the components. If they match, reject the edge. The elegance of the algorithm therefore rests on the efficiency of find and merge. Textbooks state that with union by rank and path compression the amortised cost is almost constant. The problem addressed here is what happens when those refinements are omitted, added one at a time, or combined, on graphs of different shapes. The research question is quantitative: how large is the penalty for naive linking, how much does rank alone recover, and what does path compression add on top?\n\nThe question is not academic pedantry. Union-find is often implemented from memory, under time pressure, in interviews, scripts and production code alike. The naive version is three lines long. The refined version is perhaps ten. A programmer who cannot see the cost of the missing seven lines will keep the three. Asymptotic notation rarely persuades anyone at that moment, because inverse Ackermann factors sound like theory rather than engineering. Exact counters on concrete graphs persuade better. When naive linking walks more than one hundred thousand parent pointers to answer a few thousand questions, while the refined version walks about three thousand, the argument is settled in a way no big-O statement can match.\n\nThis article therefore presents a controlled census. Four graph families with 500 vertices each were generated with fixed seeds: sparse with 2000 edges, medium with 10000, dense with 60000, and geometric with 3980 edges joining near neighbours in the plane. Edges were sorted by weight once per family. Kruskal's procedure then ran under four union-find variants that differ only in linking rule and compression. The spanning tree weight was verified to be identical across variants within each family, as correctness demands. What changed was the internal work: total find path length and the depth of the disjoint set forest.\n\nThree findings summarise the census. First, naive linking is catastrophically worse on random graphs, with path lengths roughly fifty times those of the refined variants and depths around one hundred. Second, union by rank alone recovers most of the loss, cutting path length by more than an order of magnitude even without compression. Third, path compression then roughly halves what remains and flattens depth to at most three, while union by size and union by rank with compression are practically indistinguishable. The geometric family softens every contrast, because spatially local edges merge nearby vertices in a gentler pattern. The rest of the article explains the theory behind these numbers, states the protocol, and discusses what implementers and teachers should take from them.\n\nA note on scope is needed at the start. Sorting the edges is common to all variants and is not charged to any of them. In a full implementation sorting usually dominates the running time, which is precisely why the union-find cost is often dismissed. The census shows that dismissal is safe only after the refinements are in place. With naive linking, find operations can grow to rival or exceed the sorting cost in pointer chasing, and they do so unpredictably depending on merge order. With rank and compression, union-find genuinely disappears into the noise, as the textbook story claims. The contribution is to measure the boundary between those two regimes instead of asserting it.\n\nA concrete picture helps. Imagine merging components in an order that always attaches the growing tree beneath a single new vertex. After a hundred such merges the representative of the first vertex sits at the bottom of a chain one hundred links long. Every later edge touching that vertex must climb the whole chain just to learn which component it belongs to. Nothing in the external algorithm looks wrong. Edges are still examined in weight order, the tree is still minimum, and small tests still pass. The defect is purely internal and purely cumulative, which is why it survives code review and unit tests alike. It announces itself only as mysterious slowness on larger or less structured inputs, by which time the cause is hard to trace.\n\nThe census design responds to that invisibility. By counting pointer traversals directly, it makes the internal defect visible at modest graph sizes, long before timing would separate the variants reliably. Five hundred vertices is small enough for a classroom and large enough for chains of depth one hundred to form. That combination is deliberate. A demonstration that needs a million vertices to show an effect teaches students that the effect is exotic. A demonstration that shows a fiftyfold penalty on a graph they could generate themselves teaches that the effect is ordinary. Ordinary effects deserve default defences, and rank with compression is exactly that.\n\nThe comparison with Prim's method [2] frames the stakes from the other side. Prim's algorithm needs a priority queue, and its cost is visible in every implementation. Nobody implements Prim with a linear scan for the minimum and expects it to scale, because the quadratic cost is obvious. Kruskal's hidden cost is the opposite: invisible, internal and easy to dismiss. That asymmetry explains why union-find refinements are skipped more often than heap refinements, despite both being textbook material. Making the hidden cost countable is the first step toward treating the two algorithms with equal seriousness. Once counted, the fix is cheaper than the heap it is compared with."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The theoretical background has two layers: why Kruskal's greedy choice is safe, and why union-find can be made almost constant time. The first layer rests on the cut property. For any partition of vertices into two sets, the cheapest edge crossing the partition belongs to some minimum spanning tree. When Kruskal examines edges in increasing order and accepts an edge joining two components, that edge is the cheapest crossing the cut defined by either component. Accepting it is therefore safe. Rejecting an edge whose ends are already connected is also safe, because adding it would create a cycle and the most expensive edge on a cycle can always be removed without increasing total weight. Kruskal's original paper established the method for the shortest spanning subtree [1], and Prim's algorithm exploits the same cut property from a single growing tree [2].\n\nThe second layer concerns the disjoint set forest. Each component is a rooted tree of parent pointers. Find follows pointers to the root. Union attaches one root beneath another. The naive rule attaches roots in whichever order the edge presents them. Nothing prevents a long chain from forming, and once a chain exists, every find that starts near its tail pays for its whole length. Galler and Fischer described an improved equivalence algorithm that already recognised the need to control tree shape [3]. The two classical controls are union by rank and union by size. Rank is an upper bound on tree height, incremented only when two trees of equal rank merge. Size counts vertices. Both rules attach the smaller or shorter tree beneath the larger, which keeps height logarithmic in the number of vertices. A tree of height h built by rank must contain at least 2 to the power h vertices, so height cannot exceed the base two logarithm of n.\n\nPath compression is the complementary control. When find walks from a vertex to its root, it can reattach every vertex on the path directly to the root. The walk that was just paid for makes future walks shorter. Tarjan's analysis of a good but not linear set union algorithm showed that rank and compression together give an amortised cost governed by the inverse Ackermann function [4]. That function grows so slowly that it is below five for any input size that will ever be stored. Fredman and Saks later proved that this bound is essentially optimal in the cell probe model, so no cleverer structure can do fundamentally better [5]. The theory is complete and beautiful. What it does not tell a practitioner is the size of the constants, the penalty for omitting one refinement, or the behaviour on geometric rather than random merges.\n\nThe wider minimum spanning tree literature puts Kruskal in context. Karger, Klein and Tarjan gave a randomised linear time algorithm using sampling and verification [6]. Chazelle obtained a deterministic algorithm with inverse Ackermann type complexity by softening heap operations [7]. Pettie and Ramachandran showed that the optimal complexity is governed by a decision tree quantity that remains elusive [8]. These results concern the whole problem, including sorting. They do not remove the need for a sound union-find inside Kruskal's method, which remains the implementation most people actually write. Recent work continues on neighbouring problems, such as finding replacement edges for a spanning tree efficiently [9] and maintaining minimum spanning forests under batches of updates in parallel [10]. Both assume that basic connectivity queries are cheap, which is exactly the property this census measures.\n\nTwo counters carry the analysis. Total find path length sums, over every find operation, the number of parent pointers traversed. It is the direct analogue of work in a pointer based implementation. Maximum depth records the tallest disjoint set tree at the end of the run. It indicates worst case exposure: a single future find could pay that depth. Edges examined, chosen and rejected are also recorded, but they are determined by the sorted order and the graph, not by the variant. Their role is to show that all variants did the same external work while differing wildly in internal work. That separation, external sameness with internal difference, is the cleanest possible demonstration that data structure choice, not algorithm choice, is being measured.\n\nThe inverse Ackermann bound is often quoted and rarely understood, so a brief unpacking is worthwhile. The Ackermann function grows faster than any tower of exponentials of fixed height. Its inverse therefore grows slower than any iterated logarithm. For all practical input sizes the amortised cost per operation is a small constant, effectively the cost of a few pointer hops. Tarjan's analysis [4] and the matching lower bound of Fredman and Saks [5] together close the theoretical question. What remains open for practice is not the exponent or the function. It is the distance between the refined structure and the naive one on real merge patterns, and the division of credit between rank and compression. Theory bounds the refined cost from above. It says nothing about how bad naive linking gets on a given family, because that depends on the order in which edges happen to merge components.\n\nMerge order in Kruskal's algorithm is not arbitrary. It is dictated by increasing edge weight, which correlates with graph structure. In random graphs with uniform weights, merge order is close to random, and chains form readily. In geometric graphs, merge order respects spatial proximity, and chains form reluctantly. This is why the same data structure can look adequate in one application and disastrous in another. Any honest evaluation must therefore vary the family, not only the variant. The four families here span that axis from unstructured to spatial, and the contrast between them is as informative as the contrast between variants.\n\nPath compression also has a subtle interaction with rank that the census respects. After compression, the true height of a tree may fall below its stored rank, because rank is never decreased. Rank therefore remains an upper bound on height rather than an exact measure. That is sufficient for the logarithmic guarantee and for the amortised analysis [4]. Implementations that try to maintain exact height waste effort for no benefit. The variant measured here follows the classical rule: rank changes only when two equal rank roots merge. The resulting depths of at most 2 after compression show how conservative the bound is in practice. Theory promises logarithmic height; compression delivers near flat trees on these workloads."
+    },
+    {
+      "title": "Method",
+      "text": "The method is a seeded simulation designed so that only the union-find variant moves. Four graph families were generated, each with 500 vertices. The sparse family has 2000 undirected edges with integer weights from 1 to 100. The medium family has 10000 such edges. The dense family has 60000. In these three families a random spanning structure was planted first, by connecting each vertex beyond the first to a random earlier vertex, so the graph is guaranteed connected. Remaining edges join uniform random pairs. The geometric family places 500 points uniformly in the unit square and connects each point to its 16 nearest neighbours, giving 3980 undirected edges whose weights are Euclidean distances scaled by 1000 and rounded. Geometric graphs model spatial networks, where cheap edges join nearby points and merges have locality.\n\nFor each family, edges were sorted once by increasing weight. Ties kept their generation order, which is deterministic given the seed. Kruskal's procedure then scanned the sorted list, examining edges until 499 had been chosen, at which point the spanning tree is complete and scanning stops. This early stop matters for honest accounting. In the dense family only 1875 of 60000 edges were examined, because cheap edges quickly connect everything. Reporting work over all edges would have credited variants with rejections they never performed. The counters are edges examined, chosen, rejected, find operations, total find path length, maximum final depth and total tree weight. Find operations equal twice the edges examined, since each edge triggers two finds. Path length is where variants diverge.\n\nFour variants were compared. Naive linking attaches the root of the second endpoint beneath the root of the first, with no rank, size or compression. Union by rank attaches the lower rank root beneath the higher, incrementing rank on ties, still without compression. The third variant adds full path compression to union by rank, reattaching every vertex on a find path directly to the root. The fourth uses union by size with full path compression. All variants share the same edge order, the same stopping rule and the same correctness check. The final tree weight had to agree across variants within each family. It did in every case: 8016 on sparse, 1781 on medium, 557 on dense and 14887 on geometric. Any disagreement would have signalled a bug rather than a discovery.\n\nSeeds and parameters were fixed in advance. The generator seed was 42 for every family, with families differing in size and construction rather than in luck. A single seed per family limits claims about distributions over random graphs. The defence is that the contrasts are so large, factors of ten to fifty, that seed variation cannot plausibly reverse them, and the geometric family provides a structurally different control. The selection criteria for families were density spread and spatial structure, the two features most likely to change merge patterns. The analysis compares variants within families only. Absolute path lengths across families reflect different edge counts and weights, while ratios within a family isolate the data structure effect. No timing was measured, deliberately. Pointer counts are reproducible on any machine and expose the mechanism that timing would only summarise.\n\nImplementation details of the variants were kept minimal and explicit. Parent pointers were stored in a plain array indexed by vertex. Rank and size arrays were maintained only by the variants that use them. Find was iterative, recording the traversed path so that compression could reattach each vertex on it directly to the root. No recursion was used, avoiding any dependence on stack depth, which naive chains could otherwise overflow. That last point is a practical hazard in its own right. A recursive find on a chain of depth one hundred is harmless, but the same code on a larger graph with a chain of depth one hundred thousand can crash. Naive linking thus risks correctness failures through stack exhaustion, not merely slow performance. The iterative implementation used here removes that risk from the measurement so that path length alone is compared.\n\nWeights deserve a comment as well. Integer weights from 1 to 100 create many ties in the random families. Tie order follows generation order, which is fixed by the seed. Ties do not affect the minimum tree weight, but they do affect which equal weight edges merge first, and therefore the exact chain shapes under naive linking. A different tie rule would change the naive counters somewhat. It would not rescue them, because chain formation needs only an unlucky sequence of attachments, and random tie order supplies such sequences readily. The geometric family, with rounded distances, also contains ties, though fewer. Reporting the tie rule is part of reproducibility: another implementation that breaks ties differently should expect the same ranking and similar magnitudes, not identical counters.\n\nOne further protocol choice should be defended: stopping the scan as soon as 499 edges are chosen. Some textbook presentations scan the entire sorted list, rejecting every remaining edge. That full scan performs many more finds, all of them rejections, and would inflate path lengths for every variant. Early stopping is what a competent implementation does, because a spanning tree is complete once it has n minus 1 edges. Measuring the competent version is the honest choice. It also makes the naive penalty harder, not easier, to demonstrate, since fewer finds mean fewer chances to accumulate path length. That the penalty still reached fiftyfold under early stopping strengthens the conclusion. A full scan would only widen the gap.\n\nGraph size was chosen for legibility as much as for effect. At 500 vertices the disjoint set arrays fit in a few kilobytes, every counter can be verified by an independent implementation in minutes, and the families can be described completely in one paragraph each. Larger graphs would produce larger counters and the same ranking, at the cost of slower verification and less transparent description. The protocol scales unchanged: plant connectivity, add random or geometric edges, sort once, run four variants, compare weights and path lengths. A reader who doubts the ranking at scale can test it at ten thousand vertices with the same code path. The prediction from theory [4] [5] is that refined path length per find stays near one while naive path length per find keeps growing."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The results are stark. On the sparse family, naive linking accumulated a find path length of 156952 across 3366 finds, an average of about 47 pointers per find, and ended with a disjoint set tree of depth 104. Union by rank alone cut path length to 5478 and depth to 4. Adding path compression cut path length further to 3107 and depth to 2. Union by size with compression was essentially tied at 3093. The medium family repeated the pattern: naive path length 121434 with depth 101, rank alone 4746, rank with compression 2720, size with compression 2714. The dense family was similar again: naive 154546 with depth 89, rank 6277, rank with compression 3520, size with compression 3462. In every random family the refined variants walked roughly one fiftieth of the naive distance. The evidence leaves no room for the claim that linking rule is a detail.\n\nThe geometric family softened but did not erase the contrast. Naive linking reached path length 16715 and depth 18, while rank alone gave 7497, rank with compression 3867 and size with compression 3825. The penalty for naivety was about fourfold rather than fiftyfold. The reason is instructive. In a geometric graph, cheap edges join neighbours, so components grow as spatial clusters. Merges tend to attach small clusters to nearby larger ones, and the accidental chain building that random merges produce is rarer. Structure in the input partially substitutes for discipline in the data structure. That is a comforting result for spatial applications and a warning against generalising from them. Code tested only on geometric data may appear fine while harbouring a quadratic habit that random or adversarial merges will expose.\n\nDecomposing the improvement matters for teaching. Union by rank alone delivered the great majority of the gain. On the sparse family it removed about 97 percent of the naive path length. Path compression then removed roughly another 43 percent of what remained. Both refinements are therefore worth teaching, but they are not equal partners. Rank prevents tall trees from forming. Compression repairs the moderate height that rank still allows, and it pays most when the same vertices are queried repeatedly, as they are here because popular vertices appear in many candidate edges. A curriculum that presents compression as the hero and rank as an afterthought has the emphasis backwards for this workload. The counters support presenting rank first, as the structural guarantee, and compression second, as the adaptive polish. That ordering also matches the theory, where rank alone already gives logarithmic height [3] [4].\n\nThe near identity of rank with compression and size with compression is itself a finding. Path lengths differed by less than 2 percent in every family, and depths were equal or differed by one. Practitioners sometimes debate which rule to implement. The census says the debate is empty for Kruskal workloads. Choose whichever is easier to code correctly. Size has the advantage of also reporting component cardinality, which clustering applications often want. Rank has the advantage of a direct height bound. Either, combined with compression, makes union-find cost negligible beside sorting, which is the regime the textbook complexity describes [4] [5]. The dangerous choice is neither rule, not the wrong rule.\n\nExternal work counters confirm that the comparison is clean. Edges examined were identical across variants within each family: 1683 sparse, 1485 medium, 1875 dense and 1942 geometric. Chosen edges were 499 everywhere, as a spanning tree on 500 vertices requires. Rejected edges were therefore also identical. Only the internal path length and depth moved. This is the signature of a pure data structure effect. It also quantifies the early stop benefit. The dense family examined barely 3 percent of its 60000 edges. Sorting still had to order all of them, which is why sorting dominates a correct implementation and why faster minimum spanning tree algorithms focus on avoiding a full sort [6] [7] [8]. Union-find refinements do not reduce sorting. They ensure that the scan after sorting stays cheap.\n\nRecent neighbouring work reinforces the practical moral. Replacement edge algorithms assume a spanning tree and sorted non-tree edges, then answer connectivity questions in bulk [9]. Parallel dynamic spanning forest algorithms maintain components under many updates at once [10]. Both build on the premise that component identity can be maintained almost for free. The census shows that premise is earned by rank and compression, not granted by the problem. An implementation that skips them does not merely run slower. It invalidates the cost model that surrounding code, and surrounding research, takes for granted. That is the strongest reason to treat the ten line version as the default and the three line version as a bug waiting for the right input.\n\nAverage path length per find makes the contrast tangible. On the sparse family naive linking averaged about 47 pointers per find, rank alone about 1.6, and rank with compression under 1. The refined structure answers most finds in a single hop because compression has already flattened the tree. On the dense family the averages were about 41 naive against under 1 refined. These averages also explain why timing studies sometimes miss the effect at small sizes. Forty pointer hops through a small array are still fast in absolute terms. The cost becomes visible when the array outgrows cache, when graphs grow, or when union-find sits inside a larger loop. Counter based measurement detects the structural problem before hardware makes it expensive, which is the right time to fix it.\n\nDepth tells a complementary story about worst cases rather than averages. Naive depths of 104, 101 and 89 on the random families mean that a single unlucky find could traverse about a fifth of all vertices. Rank alone capped depth at 4, consistent with the logarithmic bound for 500 vertices. Compression reduced final depth to at most 2 on random families and 3 on the geometric family. For latency sensitive code, depth is the relevant number, because tail latency is set by the worst operation, not the mean. A system that merges components in a request path cannot tolerate occasional hundred hop finds if a two hop guarantee is available for seven extra lines. The census therefore supports the refined structure on both average and worst case grounds.\n\nIt is also worth recording what did not happen. No variant ever chose a different tree weight, examined a different number of edges, or rejected a different edge. The external algorithm is completely insensitive to the internal representation, as theory requires. That insensitivity is precisely what makes naive linking treacherous. Every functional test passes. Every output is correct. Only the cost model is broken, silently, by a factor that grows with input size and merge disorder. Software engineering has a name for defects that preserve outputs while destroying costs: performance bugs. This census is a measurement of one of the oldest and most avoidable performance bugs in the algorithms canon.\n\nThe dense family deserves a separate remark because its tree weight, 557, is far below the sparse family's 8016. With 60000 candidate edges, Kruskal can choose almost exclusively weight 1 and weight 2 edges. The spanning tree is therefore built from the cheapest sliver of the input, and only 1875 edges are examined. Yet naive path length there was 154546, among the worst recorded. Cheap edges in a random graph merge arbitrary vertices, so component growth is disorderly even though the tree is excellent. Quality of output and quality of internal process are independent. A beautiful tree can be built by an ugly forest, and the ugliness is what the next, larger input will punish.\n\nConsider also what the census implies for clustering, where Kruskal's process is stopped early to leave several components. Single linkage clustering merges components in exactly Kruskal's order and reads off clusters at a chosen threshold. The union-find structure is then not an implementation detail but the object of study, since component membership at each stage is the output. Naive linking would make membership queries during clustering expensive in exactly the way measured here. Rank and compression keep those queries near constant. The same seven lines thus protect two different applications, spanning trees and hierarchical clustering, which share the merge process that this article measured.\n\nA last observation concerns rejected edges. In the sparse family 1184 of 1683 examined edges were rejected, and each rejection cost two finds. Rejections are not wasted work in the algorithm, since they certify that cheaper connections already exist. But under naive linking they are where much of the path length accumulates, because both endpoints often sit deep inside large components. Compression helps rejections most of all, since repeated queries on the same vertices become single hops. This explains why compression's contribution, roughly halving path length after rank, is larger here than a naive reading of the height bound might suggest. The workload queries the same vertices again and again, and compression is precisely the optimisation that rewards repetition."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this study was to measure how the disjoint set union implementation changes the internal work of Kruskal's minimum spanning tree algorithm when graph, edge order and stopping rule are fixed. The method compared naive linking, union by rank, and rank or size with path compression on four seeded families of 500 vertices: sparse, medium, dense and geometric. The results were unambiguous. Final tree weights agreed across variants, while find path length differed by a factor near fifty on random families. Naive linking exceeded 120000 pointer steps with depths near 100. Rank alone removed most of that cost, compression roughly halved the remainder, and rank with compression matched size with compression within 2 percent. Geometric structure softened the naive penalty to about fourfold without removing it.\n\nThe conclusion is that union by rank or size with path compression is the component that makes Kruskal's algorithm match its textbook promise. It is not an optional refinement for large inputs only. On graphs of just 500 vertices the penalty for omitting it was already one to two orders of magnitude in pointer work. These findings contribute exact counters for a choice usually defended by asymptotics alone, and they contribute a teaching order: rank first as the structural guarantee, compression second as adaptive polish, and no debate between rank and size where either is implemented correctly.\n\nLimits are plain. Graphs were synthetic, one seed per family was used, weights were small integers or rounded distances, and no timing or cache effects were measured. Larger graphs, adversarial merge orders and repeated queries after the tree is built would all widen the measured gaps, so the census is best read as a lower bound on the penalty. Future work could add many seeds, weighted geometric variants and a comparison against Prim's method with a binary heap on the same families. None of that uncertainty touches the central message. When Kruskal's algorithm is implemented, the spanning tree is the easy part. The disjoint set forest is where the cost hides, and ten careful lines are what keep it hidden.\n\nFor teachers, the numbers suggest a specific classroom sequence. Implement Kruskal with naive linking first, because it is short and correct. Measure find path length on a random graph of a few hundred vertices. Then add union by rank and measure again. Then add compression and measure a third time. The fiftyfold drop, decomposed into the contribution of each refinement, teaches more than the inverse Ackermann bound stated without evidence. Students remember the counter that fell from 156952 to 3107. They may forget the function that bounds it. Both matter, but the counter is what changes coding habits, and habits are what production code is made of.\n\nFor practitioners, the rule is equally direct. Never ship naive linking. Implement union by size or rank with path compression from the start, iteratively if recursion depth is a concern, and treat any existing naive implementation as a latent performance bug. The cost is a few lines and two small arrays. The benefit measured here is one to two orders of magnitude in internal work, a depth cap in single digits, and a cost model that surrounding code can rely on. Few changes in graph programming offer that ratio of effort to insurance.\n\nThe objective, method and results of this study converge on a single habit. Treat union-find as a finished component with a known correct form, not as a few lines to improvise. Rank or size for structure, compression for adaptation, iteration for safety. The census measured what that habit is worth on graphs small enough to inspect: path lengths near 3000 instead of above 120000, depths of 2 instead of about 100, and identical spanning trees throughout. Correctness never depended on the choice. Cost depended on it entirely. That is the lesson Kruskal's algorithm still has to teach, seventy years after its publication [1]. The measured counters, not asymptotic slogans, are the evidence on which that habit should rest."
+    }
+  ],
+  "slug": "kruskal-union-find-rank-path-compression-find-path-length-census",
+  "tables": [
+    {
+      "caption": "Table 1. Kruskal internal work by graph family and union-find variant; all families have 500 vertices, scanning stops after 499 chosen edges, and tree weight agreed across variants.",
+      "rows": [
+        [
+          "family",
+          "edges",
+          "variant",
+          "examined",
+          "chosen",
+          "rejected",
+          "finds",
+          "find path length",
+          "max depth",
+          "tree weight"
+        ],
+        [
+          "sparse",
+          "2000",
+          "naive",
+          "1683",
+          "499",
+          "1184",
+          "3366",
+          "156952",
+          "104",
+          "8016"
+        ],
+        [
+          "sparse",
+          "2000",
+          "rank",
+          "1683",
+          "499",
+          "1184",
+          "3366",
+          "5478",
+          "4",
+          "8016"
+        ],
+        [
+          "sparse",
+          "2000",
+          "rank+compression",
+          "1683",
+          "499",
+          "1184",
+          "3366",
+          "3107",
+          "2",
+          "8016"
+        ],
+        [
+          "sparse",
+          "2000",
+          "size+compression",
+          "1683",
+          "499",
+          "1184",
+          "3366",
+          "3093",
+          "2",
+          "8016"
+        ],
+        [
+          "medium",
+          "10000",
+          "naive",
+          "1485",
+          "499",
+          "986",
+          "2970",
+          "121434",
+          "101",
+          "1781"
+        ],
+        [
+          "medium",
+          "10000",
+          "rank",
+          "1485",
+          "499",
+          "986",
+          "2970",
+          "4746",
+          "4",
+          "1781"
+        ],
+        [
+          "medium",
+          "10000",
+          "rank+compression",
+          "1485",
+          "499",
+          "986",
+          "2970",
+          "2720",
+          "2",
+          "1781"
+        ],
+        [
+          "medium",
+          "10000",
+          "size+compression",
+          "1485",
+          "499",
+          "986",
+          "2970",
+          "2714",
+          "2",
+          "1781"
+        ],
+        [
+          "dense",
+          "60000",
+          "naive",
+          "1875",
+          "499",
+          "1376",
+          "3750",
+          "154546",
+          "89",
+          "557"
+        ],
+        [
+          "dense",
+          "60000",
+          "rank",
+          "1875",
+          "499",
+          "1376",
+          "3750",
+          "6277",
+          "4",
+          "557"
+        ],
+        [
+          "dense",
+          "60000",
+          "rank+compression",
+          "1875",
+          "499",
+          "1376",
+          "3750",
+          "3520",
+          "1",
+          "557"
+        ],
+        [
+          "dense",
+          "60000",
+          "size+compression",
+          "1875",
+          "499",
+          "1376",
+          "3750",
+          "3462",
+          "1",
+          "557"
+        ],
+        [
+          "geometric",
+          "3980",
+          "naive",
+          "1942",
+          "499",
+          "1443",
+          "3884",
+          "16715",
+          "18",
+          "14887"
+        ],
+        [
+          "geometric",
+          "3980",
+          "rank",
+          "1942",
+          "499",
+          "1443",
+          "3884",
+          "7497",
+          "5",
+          "14887"
+        ],
+        [
+          "geometric",
+          "3980",
+          "rank+compression",
+          "1942",
+          "499",
+          "1443",
+          "3884",
+          "3867",
+          "3",
+          "14887"
+        ],
+        [
+          "geometric",
+          "3980",
+          "size+compression",
+          "1942",
+          "499",
+          "1443",
+          "3884",
+          "3825",
+          "2",
+          "14887"
+        ]
+      ],
+      "source": "Seeded simulation computed for this study (generator seed 42); edges sorted by weight once per family, variants differ only in linking rule and path compression."
+    }
+  ],
+  "title": "Kruskal union-find variants: rank, size and path compression find path census"
+}
