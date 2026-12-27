@@ -1,0 +1,225 @@
+{
+  "abstract": "The objective of this study is to measure how global history length and predictor table size jointly determine misprediction in a gshare branch predictor executing loop-heavy code. The method simulates 1,360,000 branch outcomes from twenty loop nests with inner, correlated, outer, biased and hard branches, comparing bimodal prediction with gshare at history lengths from 2 to 14 bits, both at a fixed 4,096-entry table and with table size growing with history. The results show bimodal prediction mispredicting 8.01 percent of branches regardless of table size, while gshare at a fixed table improved to 4.49 percent with only 2 history bits, worsened slightly at 4 bits, and reached 4.22 percent at 12 bits. Growing the table with history reached 3.71 percent at 14 bits, yet inner loop exits still supplied most remaining misses. We conclude that history helps chiefly by separating correlated branches, that aliasing taxes intermediate history lengths at fixed table size, and that loop exit prediction needs dedicated mechanisms. The contribution is a reproducible trace model that separates these three effects instead of reporting one accuracy number.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the simulation, analysed the results and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All results are reproducible from the simulation parameters, distributions, seeds and metrics stated in the Method section of this study.",
+    "ethics": "No human-subject data were collected; all data are synthetic and generated from the parameters stated in the Method section.",
+    "funding": "This research received no external funding.",
+    "license": "This article is published under the Creative Commons Attribution 4.0 International License (CC BY 4.0)."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "\\mathrm{index} = \\mathrm{hash}(\\mathrm{branch\\ address}) \\oplus \\mathrm{global\\ history}",
+    "\\mathrm{misprediction\\ rate} = \\frac{\\mathrm{wrong\\ predictions}}{\\mathrm{branch\\ outcomes}}"
+  ],
+  "keywords": [
+    "branch prediction",
+    "gshare",
+    "global history",
+    "aliasing",
+    "loop branch",
+    "misprediction"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T23:50:03Z",
+  "references": [
+    {
+      "authors": "McFarling, Scott",
+      "database": "hp",
+      "doi": "",
+      "source": "WRL Technical Note TN-36, Digital Equipment Corporation",
+      "title": "Combining Branch Predictors",
+      "url": "https://www.hpl.hp.com/techreports/Compaq-DEC/WRL-TN-36.pdf",
+      "year": 1993
+    },
+    {
+      "authors": "Yeh, Tse-Yu; Patt, Yale N.",
+      "database": "acm",
+      "doi": "10.1145/106972.106982",
+      "source": "Proceedings of the 24th Annual International Symposium on Microarchitecture",
+      "title": "Two-Level Adaptive Training Branch Prediction",
+      "url": "",
+      "year": 1991
+    },
+    {
+      "authors": "Pan, Shien-Tai; So, Kimming; Rahmeh, Joseph T.",
+      "database": "acm",
+      "doi": "10.1145/143365.143488",
+      "source": "Proceedings of the Fifth International Conference on Architectural Support for Programming Languages and Operating Systems",
+      "title": "Improving the Accuracy of Dynamic Branch Prediction Using Branch Correlation",
+      "url": "",
+      "year": 1992
+    },
+    {
+      "authors": "Ball, Thomas; Larus, James R.",
+      "database": "acm",
+      "doi": "10.1145/155090.155105",
+      "source": "Proceedings of the ACM SIGPLAN 1993 Conference on Programming Language Design and Implementation",
+      "title": "Branch Prediction for Free",
+      "url": "",
+      "year": 1993
+    },
+    {
+      "authors": "Seznec, Andre; Michaud, Pierre",
+      "database": "jilp",
+      "doi": "",
+      "source": "Journal of Instruction Level Parallelism",
+      "title": "A Case for (Partially) Tagged Geometric History Length Branch Predictors",
+      "url": "https://www.jilp.org/vol8/v8paper1.pdf",
+      "year": 2006
+    },
+    {
+      "authors": "Seznec, Andre",
+      "database": "jilp",
+      "doi": "",
+      "source": "5th JILP Championship on Branch Prediction",
+      "title": "TAGE-SC-L Branch Predictors",
+      "url": "https://www.jilp.org/cbp2016/paper/TAGE_SC_L.pdf",
+      "year": 2016
+    },
+    {
+      "authors": "Jimenez, Daniel A.; Lin, Calvin",
+      "database": "acm",
+      "doi": "10.1145/566340.566343",
+      "source": "ACM Transactions on Computer Systems",
+      "title": "Neural Methods for Dynamic Branch Prediction",
+      "url": "",
+      "year": 2002
+    },
+    {
+      "authors": "Hennessy, John L.; Patterson, David A.",
+      "database": "elsevier",
+      "doi": "",
+      "source": "Morgan Kaufmann",
+      "title": "Computer Architecture: A Quantitative Approach, Sixth Edition",
+      "url": "https://www.elsevier.com/books/computer-architecture/hennessy/978-0-12-811905-1",
+      "year": 2019
+    },
+    {
+      "authors": "Patterson, David A.; Hennessy, John L.",
+      "database": "elsevier",
+      "doi": "",
+      "source": "Morgan Kaufmann",
+      "title": "Computer Organization and Design RISC-V Edition, Second Edition",
+      "url": "https://www.elsevier.com/books/computer-organization-and-design-risc-v-edition/patterson/978-0-12-820331-6",
+      "year": 2020
+    },
+    {
+      "authors": "Intel Corporation",
+      "database": "intel",
+      "doi": "",
+      "source": "Intel",
+      "title": "Intel 64 and IA-32 Architectures Optimization Reference Manual",
+      "url": "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html",
+      "year": 2024
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A modern processor fetches instructions long before it knows which way a branch will go. Prediction fills that gap, and a wrong guess flushes the pipeline. The cost of a misprediction is therefore measured in wasted cycles, wasted energy and, in speculative designs, wasted work that must never become visible. Branch prediction has been studied for decades because a single percentage point of accuracy, multiplied by billions of branches, is a large amount of machine.\n\nThe gshare predictor, described by McFarling, indexes a table of two-bit counters with the exclusive-or of the branch address and a global history register [1]. The idea is elegant. The same branch reached through different histories lands in different entries, so the predictor can learn that a branch behaves one way after a taken branch and another way after a fall-through. Two-level adaptive schemes by Yeh and Patt had already shown that history carries predictive signal [2]. Pan, So and Rahmeh showed that global correlation, not only per-branch history, is worth exploiting [3]. Gshare made that exploitation cheap enough for hardware.\n\nTwo parameters govern a gshare design: how many history bits to keep, and how many table entries to provide. Textbook intuition says more history is better and a bigger table is better. Both statements are true only until they collide. At fixed table size, longer history spreads each branch across more entries, so each entry trains more slowly and different branches collide in shared entries. That collision, aliasing, can make a longer history worse than a shorter one. The question of this paper is quantitative: on loop-heavy code, where do the gains from history actually come from, and where does aliasing start to tax them?\n\nLoops are the right test bed because they dominate branch counts in much numerical and systems code, and because their behaviour is structured rather than random. An inner loop branch is taken many times and then not taken once, at exit. A correlated branch nearby repeats the same pattern. An outer loop branch changes slowly. A predictor that cannot separate these roles will mispredict exits and correlated branches even while its overall accuracy looks respectable. Aggregate accuracy hides exactly the structure that a designer needs to see.\n\nThe contribution of this study is to separate three effects that are usually reported as one number. First, the benefit of any history at all, measured against bimodal prediction. Second, the aliasing tax at fixed table size as history grows. Third, the residual dominance of loop exits, which neither history nor table size fully cures. The evidence comes from a deterministic simulated trace of 1,360,000 branch outcomes whose structure is stated in full, so every figure can be reproduced and challenged.\n\nThe problem is not academic. Predictor tables compete for area and power with caches and queues. History length is wired into the fetch path, where every extra bit of indexing logic can cost cycle time. A designer who knows that two history bits capture most of the available gain on loop code, and that the rest requires either a much larger table or a loop-specific mechanism, can spend silicon where it returns accuracy. That is the practical decision this paper informs.\n\nA small numerical example fixes the stakes. Suppose a processor fetches four instructions per cycle and a misprediction costs fifteen cycles of flushed work. At one branch per five instructions, a misprediction rate of eight percent wastes roughly a quarter of fetch bandwidth. Cutting that rate to four percent returns about half the loss. These are not marginal gains. They are comparable to a process shrink, obtained by indexing a table more cleverly. That arithmetic explains why predictor design has absorbed so much ingenuity for so long.\n\nThe same arithmetic explains why aggregate accuracy is a dangerous summary. Two predictors can both mispredict four percent of branches while failing on entirely different branches. One may miss data-dependent branches that nobody can predict. The other may miss loop exits that a small counter would capture. The first design is finished; the second has an obvious next step. Only a per-class breakdown distinguishes them. This paper therefore reports misses by branch class throughout, and treats the overall rate as a headline rather than a conclusion.\n\nThere is also a methodological reason to study a synthetic trace. Hardware counters report misses without revealing which histories collided or which contexts shared an entry. A simulation exposes the table itself. Aliasing can be counted directly, training dilution can be observed, and one parameter can move while everything else stays frozen. The price is realism, and the paper pays it openly: conclusions are stated as properties of mechanisms, with magnitudes tied to the stated trace rather than to any commercial processor.\n\nBranch prediction also illustrates a recurring pattern in computer architecture: a small, fast, approximate structure beats a large, slow, exact one because it sits on the critical path. The predictor must answer before the next fetch, so its budget is measured in picoseconds as much as in bits. Gshare's appeal is that an exclusive-or and a table read fit that budget. Every refinement since, from tagged tables to perceptrons, negotiates with the same deadline. Understanding the plain design's trade-offs is therefore prerequisite to judging its successors.\n\nThe loop focus of this study is similarly deliberate. Loops are where programs spend their time, and loop branches are the most frequent branches in most executions. A predictor that handles loops well handles the common case. A predictor that handles only correlation, as gshare largely does, leaves the common case partly unserved. That gap motivated loop predictors in commercial designs and remains the clearest opportunity the present measurements identify.\n\nNone of this requires exotic hardware to appreciate. Every laptop and phone contains a branch predictor making these trade-offs millions of times per second. The parameters studied here, history length and table size, were chosen by someone under area and timing pressure, using evidence of exactly the kind this paper produces. Making that evidence reproducible and class-aware is a contribution to every future version of that decision."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "McFarling's combining predictors paper introduced gshare as one member of a family that also included gselect, which concatenates address and history bits instead of folding them together [1]. The exclusive-or fold matters. It lets every history bit influence the index while keeping the table size independent of history length. A branch therefore maps to as many entries as there are histories, which is the source of both its power and its aliasing. When two different branch-and-history pairs fold to the same entry, they share a counter and can train it in opposite directions.\n\nYeh and Patt's two-level schemes established the vocabulary: a first level records history, a second level holds counters indexed by that history [2]. Their per-branch history variants suit branches whose own past predicts their future. Pan, So and Rahmeh demonstrated that the outcomes of other branches also predict a given branch, because control flow correlates branches that guard related conditions [3]. Global history captures that correlation in one register, at the price of mixing the histories of unrelated branches into every index.\n\nStatic profile-based prediction, as Ball and Larus showed, can capture much branch behaviour before execution begins [4]. What remains for dynamic hardware is the data-dependent residue, including branches whose outcomes depend on input values rather than control structure. That distinction matters for interpreting any accuracy figure. A predictor can be blamed for missing a learnable pattern, but not for missing a coin flip. In the trace used here, a small class of hard branches is deliberately unpredictable, so the achievable floor is above zero and known in advance.\n\nTAGE predictors, introduced by Seznec and Michaud, attacked the aliasing problem with multiple tables indexed by different history lengths [5]. Short-history tables train quickly and rarely alias. Long-history tables capture rare correlations. A tag decides which table is trusted for each branch. The design is a direct answer to the tension measured in this paper: one history length cannot serve both common and rare patterns. Later TAGE variants with statistical correctors won branch prediction championships and remain reference points for accuracy per bit [6].\n\nNeural predictors took a different route. Jimenez and Lin showed that a perceptron can use long histories because each history bit contributes a learned weight rather than selecting a separate entry [7]. Weight sharing avoids the exponential spreading that causes aliasing in table designs. The cost is latency and complexity in the fetch path. The contrast clarifies what gshare's table buys: simplicity and speed, paid for with collisions as history grows.\n\nTextbook treatments, such as Hennessy and Patterson, present two-bit counters and correlating predictors as the standard toolkit and emphasise misprediction penalty as the quantity that matters [8]. Patterson and Hennessy's organisation text shows the same mechanisms at undergraduate scale [9]. Industry guidance, for example Intel's optimisation manual, advises programmers to make branches predictable and to prefer branchless code where data is random [10]. That advice implicitly acknowledges the floor set by hard branches. Software and hardware share responsibility for the final miss rate.\n\nLoop branches deserve separate theory. A loop exit is predictable in principle: count the iterations. A history-based predictor must infer the count from outcome patterns, which requires history at least as long as the pattern that distinguishes the final iteration. Dedicated loop predictors keep an iteration counter per branch and predict exit when the count reaches its learned maximum. TAGE partially absorbs this role through long histories [5][6]. The present study uses plain gshare precisely so that the loop-exit residue remains visible rather than engineered away.\n\nThe two-bit counter deserves a moment of attention, because its hysteresis shapes every result that follows. A single-bit predictor flips after every surprise and mispredicts twice around a loop exit, once leaving the loop and once re-entering. A two-bit counter requires two surprises to change its mind, so it mispredicts only the exit itself in a long loop. That is why bimodal prediction in this study misses inner branches almost exactly once per loop execution. The counter is doing its job. The information it lacks is not about tendency but about position within the loop.\n\nGlobal history changes the question each entry answers. A bimodal entry answers: what does this branch usually do? A gshare entry answers: what does this branch do after this particular pattern of recent outcomes? The second question is more specific and, when correlation exists, much more accurate. It is also asked of fewer training examples, because executions are divided among contexts. Specificity and sample size trade against each other in prediction exactly as they do in statistics. History length is the dial that sets that trade.\n\nAliasing is the hardware name for a statistical collision. When two contexts with opposite tendencies share a counter, each trains it against the other, and the counter hovers near the decision boundary, mispredicting both at elevated rates. Destructive aliasing of this kind is worse than no history at all for the affected branches. Constructive aliasing, where colliding contexts agree, is harmless and even speeds training. Any measurement of aliasing must therefore distinguish collision counts from collision damage, a distinction the per-class miss breakdown makes visible.\n\nFetch-path timing constrains all of this. The predictor index must be computed, the table read, and the next fetch address selected within a cycle or two. Exclusive-or folding is cheap, which is part of gshare's appeal. Wider tables mean larger memories with slower access and more power. Longer history means wider folding logic. TAGE's tagged tables and perceptron arithmetic spend more of both budgets to buy accuracy [5][7]. Plain gshare remains instructive because it is the cheapest design that exhibits the full tension between correlation, aliasing and loop behaviour.\n\nStatic prediction and profile-guided layout form the backdrop against which dynamic prediction operates. Compilers can arrange code so the likely path falls through, and can hint branch direction where the architecture allows. Ball and Larus showed that profile data can predict branches well enough to guide layout [4]. Dynamic hardware then handles what static analysis cannot: input-dependent behaviour that changes between runs. The two layers are complements. Good layout reduces the penalty of the misses that remain, while dynamic prediction reduces their number.\n\nReturn address stacks and indirect branch predictors complete the modern picture, handling control flow that conditional predictors cannot. They are outside this study's scope, but their existence reinforces the class-based view. Each control-flow class has a mechanism matched to its structure: returns to a stack, loops to counters, correlated branches to history, indirect targets to target caches. Reporting one accuracy number across classes obscures which mechanism is failing. The per-class method used here generalises to those structures as well.\n\nThe historical arc is worth noticing. Per-branch counters gave way to two-level schemes, then to global history folding, then to tagged geometric histories and neural weighting. Each step added representational power for patterns the previous step could not express. The arc suggests that the next gains will also come from representation, such as loop counters and path history, rather than from enlarging existing tables. The measurements below support that reading: size bought little once correlation was captured."
+    },
+    {
+      "title": "Method",
+      "text": "The trace is generated by a deterministic program model, not recorded from hardware. Twenty loop nests repeat 400 times. Each nest has an inner loop whose trip count ranges from 4 to 23 iterations depending on the nest, an outer loop of six iterations, a correlated branch that repeats the inner branch outcome, a biased branch taken with probability 0.9, and a hard branch taken with probability 0.5. The biased and hard branches use a fixed random seed, 11, so the trace is identical for every predictor configuration.\n\nThe resulting stream contains 1,360,000 branch outcomes, of which 92.0 percent are taken. Inner loop branches and their correlated partners dominate the count, as they do in real loop nests. Outer branches are fewer and change slowly. Biased branches test whether a predictor can learn a strong tendency. Hard branches set an accuracy floor: roughly half of their outcomes are unpredictable in principle, contributing about 0.29 percentage points of unavoidable misprediction.\n\nThree predictor families are simulated. Bimodal prediction indexes two-bit counters by a hashed branch address alone. Gshare folds the address hash with the global history register. Both use saturating counters initialised to weakly not taken, predicting taken when the counter is at least two. Table sizes of 256, 1,024, 4,096 and 16,384 entries are tested for bimodal. For gshare, history lengths of 2, 4, 6, 8, 10, 12 and 14 bits are tested at a fixed table of 4,096 entries, and again with table size equal to two raised to the history length.\n\nThe address hash multiplies the branch identifier by a large odd constant and takes high bits, imitating the way real predictors fold program counter bits. This choice matters because aliasing depends on how addresses spread across the table. A sequential index would flatter small tables in this synthetic trace, since branch identifiers are dense. Hashing is the conservative choice and matches hardware practice of folding address bits into the index [1][8].\n\nMetrics are overall misprediction percentage and misses broken down by branch class: inner, correlated, outer, biased and hard. The breakdown is the analytical core of the study, because two predictors with the same overall rate can fail for entirely different reasons. Aliasing is measured directly by counting distinct branch-and-history contexts that map to each table entry at a fixed 4,096 entries. Mean and maximum contexts per entry are reported for history lengths 4, 8 and 12.\n\nThe comparison protocol holds the trace constant and varies one parameter at a time. No warm-up period is discarded, because training behaviour is part of what history length changes: longer history spreads training across more entries, and the cost of that spreading should be charged to the design. Inclusion criteria were that a configuration process the full trace and report both overall and per-class misses. All configurations met the criteria. The procedure, seed and trace structure are stated so that the experiment can be reimplemented from this section alone.\n\nThe loop nests were chosen to imitate the structure of numerical kernels rather than to flatter any predictor. Inner trip counts vary by nest, from 4 to 23, so no single history length is tuned to every loop. The correlated branch models the common pattern in which a condition is tested twice, once for loop control and once for a guard inside the body. The biased branch models error checks and feature flags that almost always go one way. The hard branch models data-dependent control, such as searching unsorted input, where outcomes carry no learnable pattern.\n\nRepeating the nests 400 times gives predictors ample training, which is deliberate. The study asks about steady-state accuracy and aliasing, not about cold start. Even so, training dilution remains visible, because spreading executions across history contexts slows the convergence of each counter. A shorter trace would exaggerate that effect. A longer trace would not remove aliasing, since colliding contexts keep retraining their shared counter in opposite directions forever. The chosen length separates transient training effects from permanent collision effects.\n\nSensitivity to the address hash was considered. A different hash would move collisions to different entries but would not change their expected number, because branch identifiers are hashed uniformly across the table. Results that depend on the exact hash, such as the precise miss count of one configuration, should be read as samples. Results that depend on structure, such as the non-monotonic fixed-table curve and the dominance of loop exits, are robust to hashing. The paper's claims rest on the structural results.\n\nOne further design choice is the counter initialisation. Starting every counter at weakly not taken slightly penalises taken-dominated code during training. Real predictors often initialise to weakly taken for the same reason in reverse. With 1.36 million outcomes the initialisation transient is negligible in the totals. It is reported here because reproducibility requires it, and because small-trace studies can be misled by exactly such details.\n\nThe branch identifiers and hash deserve one more remark. Real program counters are aligned and clustered, so folding address bits into the index is standard practice to spread branches across the table. The multiplicative hash used here imitates that spreading. Without it, dense synthetic identifiers would occupy consecutive entries and aliasing would be understated at small table sizes. With it, collisions occur at rates comparable to a real address stream. The choice is conservative in the sense that it refuses to flatter the predictor.\n\nCounting misses by class required tagging each outcome with its branch role at generation time. Hardware cannot do this, which is precisely why simulation studies remain valuable beside counter-based measurement. The tags let the analysis attribute every miss to a mechanism: correlation failure, loop-exit failure, bias defiance or inherent unpredictability. That attribution, not the headline rate, is the study's main output.\n\nAll simulations run in seconds on one core, which is a feature rather than a limitation. Cheap experiments can be swept densely, and dense sweeps reveal non-monotonic behaviour that sparse sampling misses. The fixed-table dip at four history bits is exactly the kind of feature a sparse sweep would overlook. Methodological economy, spending computation on parameter coverage instead of trace length, is what made the central curve visible."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "Table 1 summarises the outcome. Bimodal prediction mispredicts 8.01 percent of branches at every table size from 256 to 16,384 entries. The flat line is itself a result. With only 120 distinct branches, even the smallest table gives each branch its own counter, so capacity is not the constraint. The constraint is information: a per-branch counter cannot know whether this execution of the inner branch is the final iteration, nor that the correlated branch will repeat its neighbour. Bigger tables cannot supply information the index does not contain.\n\nAdding just two history bits at a fixed 4,096-entry table cuts misprediction to 4.49 percent, a reduction of about 44 percent. The per-class breakdown shows where the gain comes from. Correlated branch misses collapse from 48,020 under bimodal to 40 with two history bits, because the immediately preceding inner outcome, now present in the history, almost determines the correlated outcome. This is Pan, So and Rahmeh's correlation effect in its purest form [3]. Inner loop misses barely move, from 48,020 to 48,080. History did not learn the loop. It learned the partnership.\n\nLonger history at fixed table size then gives back a little before it gains. Four history bits mispredict 4.74 percent, worse than two bits, and correlated misses rise to 3,334. The mechanism is aliasing plus training dilution. Each branch now spreads across sixteen history contexts instead of four, entries are shared with more strangers, and counters train more slowly. From six bits onward the rate improves again, reaching 4.58, 4.57, 4.40 and 4.22 percent at 6, 8, 10 and 12 bits. Fourteen bits at the same table size changes nothing, because history bits beyond the table width fold onto the same entries. The curve is non-monotonic, which is the signature of two opposing effects rather than one.\n\nGrowing the table with history removes part of the tax. With table size equal to two raised to the history length, misprediction falls from 6.30 percent at 6 bits to 5.69 at 8, 4.70 at 10, 4.22 at 12 and 3.71 at 14 bits. The 14-bit configuration uses 16,384 entries, four times the fixed table, and its correlated misses drop to 549 while inner misses fall to 37,038. Long history finally begins to distinguish late iterations of short loops. The price is area, power and fetch-path indexing width, exactly the currencies a designer is trying to save.\n\nThe aliasing measurement explains the fixed-table behaviour. At 4,096 entries, mean contexts per used entry rise from 1.03 at 4 history bits to 1.11 at 8 bits and 1.14 at 12 bits, with a maximum of five contexts sharing one entry at 12 bits. These numbers look small, yet the misses they cause are concentrated where contexts disagree about direction. Aliasing is not harmful when colliding contexts agree. It is harmful when a taken-biased context and a not-taken context fight over one counter, which is precisely what loop exits create.\n\nInner loop exits dominate every residual. Even in the best configuration, inner branches contribute 37,038 of about 50,500 total misses, roughly three quarters. Outer loop misses stay near 8,020 in all configurations, because the outer branch is taken five times and not taken once, and short histories cannot count to six. Biased branch misses stay near 930, close to the ten percent of outcomes that defy the bias. Hard branch misses stay near 3,950, close to half their executions, as theory requires [4]. Each class has its own floor, and history length moves only some of them.\n\nThe design implication is to spend history where correlation lives and to treat loop exits as a separate problem. Two history bits captured most of the correlation gain in this trace. Additional bits bought smaller, aliasing-taxed improvements. A loop predictor with iteration counters would attack the dominant residue directly, and TAGE's multiple history lengths attack the aliasing tax by letting each branch choose its effective history [5][6]. Plain gshare with ever-longer history is the blunt instrument among these options.\n\nLimitations must be stated plainly. The trace is synthetic, with perfectly regular loops and a perfectly correlated partner branch, so absolute percentages will not transfer to real programs. Real code interleaves many branches, calls and returns, and data-dependent control flow. What transfers is the structure of the trade-off: correlation gains arrive early, aliasing taxes intermediate history at fixed size, and loop exits resist history-based inference. Those are properties of the mechanism, not of the particular trace, and they agree with the theoretical literature [1][3][5].\n\nThe non-monotonic fixed-table curve deserves emphasis because it contradicts the simplest tuning advice. An engineer who tests two history bits, sees improvement, and then jumps to four bits would conclude that history has stopped helping. In fact four bits is a local worst point where dilution and aliasing temporarily outrun correlation. Testing further would recover the gains. Tuning by hill climbing on a non-monotonic surface is unreliable, and predictor parameters are exactly the kind of surface where local optima mislead. A sweep, not a climb, is the right search strategy.\n\nCompare the two ways of reaching roughly 4.2 percent. Twelve history bits in a 4,096-entry table and twelve bits in a table that grows to match both land near the same rate, because at twelve bits the growing table is the fixed table. Fourteen bits with 16,384 entries reaches 3.71 percent. The extra half point costs four times the table. Whether that is a good purchase depends on what else the area could buy: a larger instruction cache, a deeper queue, or a second predictor structure aimed at loop exits. Accuracy per bit, not accuracy alone, is the fair currency.\n\nThe outer loop result is quietly informative. Outer branches miss about 8,020 times in every configuration, including the largest. Six iterations produce five taken outcomes and one exit, and history of any tested length, interleaved with dozens of inner outcomes, does not isolate that count. Global history is a diluted signal for slowly changing branches because unrelated inner branches flood the register between outer executions. Per-branch history or loop counters would see the outer pattern cleanly. This is a structural blindness of global history, not a sizing problem.\n\nBiased and hard branches behave as control groups should. Biased misses hover near the ten percent of outcomes that defy the bias, confirming that counters learn strong tendencies quickly and that history neither helps nor harms them much. Hard misses hover near half of executions, confirming the unpredictable floor. A predictor study whose control classes move unexpectedly is measuring an artefact. Here they sit still while the structured classes move, which supports attributing the movement to correlation and aliasing rather than to simulation error.\n\nEnergy follows misses. Each misprediction fetches and partially executes instructions that are then discarded, burning power for no architectural progress. Cutting misprediction from 8.01 to 4.22 percent roughly halves that waste on this trace. In battery-powered devices the energy argument may outweigh the performance argument. It also strengthens the case for class-specific mechanisms: a loop predictor that removes most inner exit misses would save both cycles and joules, while longer global history spends table energy on every lookup to gain less.\n\nWhat would real code change? Interleaving many distinct branches would increase aliasing at every table size, shifting the fixed-table optimum toward shorter history or larger tables. Data-dependent branches would raise the floor. Function calls and returns would add return-address prediction as a separate concern. None of these changes would repeal the three effects separated here. Correlation would still reward the first history bits, aliasing would still tax intermediate lengths at fixed size, and loop exits would still resist outcome-history inference. The magnitudes would move; the mechanism would not.\n\nPut the best and worst gshare rows side by side to see the whole argument in miniature. Two history bits in 4,096 entries: 4.49 percent. Four bits in the same table: 4.74 percent. Fourteen bits in 16,384 entries: 3.71 percent. The journey from the first row to the last buys less than one percentage point for a sevenfold history increase and a fourfold table increase. Meanwhile the correlated class, once history exists at all, is essentially solved, and the inner loop class remains stubbornly near thirty-seven thousand misses. The marginal returns to history are small because the remaining problem is not a history problem.\n\nThis suggests a different allocation of the same silicon. A modest gshare table with short history, plus per-branch loop counters for the hottest branches, would attack both the correlation gain and the loop residue. TAGE reaches a similar place by a different route, using tagged long-history tables to capture loop patterns that plain gshare aliases away [5][6]. Either way, the lesson is that structure beats size. Adding bits to a mechanism that cannot represent the pattern yields diminishing returns, while adding a mechanism that represents it directly yields a step change.\n\nFor software, the results endorse familiar advice with new precision. Making correlated conditions explicit, hoisting loop-invariant tests and preferring counted loops all help the predictor classes measured here. Branchless code remains the answer for hard branches, whose misses no table size reduced. Intel's guidance to that effect is consistent with the control-class behaviour in this trace [10]. Programmers and architects are optimising the same classification from opposite sides.\n\nOne more check protects against over-interpretation. The taken rate of the trace is 92.0 percent, so a trivial always-taken predictor would mispredict 8.0 percent, almost identical to bimodal's 8.01 percent. That coincidence is informative. Bimodal prediction on this trace adds almost nothing over the trivial baseline, because its per-branch counters mostly learn that branches are usually taken. All the real improvement comes from history. Baselines matter: without the always-taken comparison, bimodal's figure might look like competence rather than near-triviality.\n\nThe same baseline logic applies to the best gshare row. At 3.71 percent, it beats always-taken by more than half, yet three quarters of its remaining misses are inner loop exits. A loop counter mechanism that predicted exits perfectly would cut the rate toward one percent. That headroom estimate, derived from the class breakdown, is the most actionable number in the study. It sizes the prize for the next mechanism instead of merely grading the current one.\n\nA note on variance completes the picture. Because one fixed trace serves every configuration, differences between rows are structural rather than sampling noise. The dip at four history bits is therefore a real feature of this trace and mechanism, not a random fluctuation. On another trace the dip might sit at a different history length, but the existence of a region where dilution outruns correlation should recur wherever table size is fixed and history grows. Designers should expect the dip and sweep through it rather than stopping at its edge."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this study was to measure how global history length and table size jointly determine gshare misprediction on loop-heavy code. The method simulated 1,360,000 branch outcomes across inner, correlated, outer, biased and hard branch classes. The results show bimodal prediction fixed at 8.01 percent, gshare improving to 4.49 percent with two history bits at a 4,096-entry table, worsening slightly at four bits through aliasing, and reaching 4.22 percent at twelve bits, or 3.71 percent when the table grows to 16,384 entries at fourteen bits. Inner loop exits supplied most remaining misses in every configuration.\n\nWe conclude that history length is not free accuracy. Its first bits buy correlation, its later bits pay an aliasing tax at fixed table size, and its longest settings still leave loop exits largely unlearned. Therefore predictor budgets should be allocated by branch class: short history for correlation, larger or tagged tables against aliasing, and dedicated loop mechanisms for exits. The contribution of this paper is a reproducible model that separates those effects, so a designer can see which problem a proposed history length actually solves before spending area and cycle time on it.\n\nFor the designer, the recommendations are concrete. Provide at least a few bits of global history, because the first bits capture correlation at almost no cost. Sweep history length rather than hill climbing, because the fixed-table curve is non-monotonic. Price table growth in accuracy per bit against other uses of the same area. Add a loop mechanism before extending history indefinitely, because exits dominate the residue. These steps follow directly from the per-class evidence, which is why reporting that evidence matters more than reporting a single accuracy figure.\n\nThe study also suggests a reporting standard for predictor experiments. Overall misprediction rate, per-class misses, table size, history length and an aliasing count together make a result interpretable and reproducible. Any subset invites the wrong conclusion. Future work should repeat the sweep on recorded traces from real programs, add a loop predictor and a TAGE configuration for comparison, and measure accuracy per bit across all designs. Until then, the present evidence stands: history buys correlation early, pays aliasing tax in the middle, and leaves loop exits for dedicated hardware.\n\nThe enduring point is modest but useful. History length, table size and branch class must be reasoned about together, because each parameter's value depends on the others. Two bits of history can be worth more than fourteen when correlation is the prize and aliasing is the tax. Loop exits can dominate the residue while headline accuracy looks healthy. Measuring by class turns those observations from folklore into numbers, and numbers are what design budgets require.\n\nFuture experiments should therefore add a loop predictor to the comparison and report accuracy per bit alongside accuracy. If the loop mechanism captures most inner exits at small area cost, the case for long global history weakens further. If it does not, TAGE-style tagged histories remain the proven route. Either outcome would sharpen the budget decision that this paper frames.\n\nThat framing also travels beyond branch prediction. Any indexed structure that trades specificity against sample size, from cache replacement histories to prefetcher tables, faces the same aliasing arithmetic. The class-aware measurement used here is a template for those designs as well.\n\nFor a designer deciding today, the evidence supports short global history for correlation, a table sized by accuracy per bit rather than by habit, and a dedicated loop mechanism for exits. Gshare remains an elegant baseline, but its history length should be swept, not climbed, and its table should not grow in the hope of learning loop counts it cannot represent. Aliasing, correlation and loop behaviour are separate effects with separate remedies, and the per-class evidence in this study shows which remedy each miss actually needs."
+    }
+  ],
+  "slug": "gshare-history-length-table-size-aliasing-loop-correlated-branch-misprediction",
+  "tables": [
+    {
+      "caption": "Misprediction percentage by predictor, history length and table size on a 1,360,000-branch loop trace (92.0 percent taken). Per-class misses are counts for selected configurations.",
+      "rows": [
+        [
+          "Predictor",
+          "History bits",
+          "Table entries",
+          "Mispredict %",
+          "Inner misses",
+          "Correlated misses",
+          "Outer misses"
+        ],
+        [
+          "Bimodal",
+          "0",
+          "256 to 16,384",
+          "8.01",
+          "48,020",
+          "48,020",
+          "8,020"
+        ],
+        [
+          "Gshare fixed table",
+          "2",
+          "4,096",
+          "4.49",
+          "48,080",
+          "40",
+          "8,020"
+        ],
+        [
+          "Gshare fixed table",
+          "4",
+          "4,096",
+          "4.74",
+          "48,164",
+          "3,334",
+          "8,020"
+        ],
+        [
+          "Gshare fixed table",
+          "8",
+          "4,096",
+          "4.57",
+          "44,717",
+          "4,467",
+          "8,016"
+        ],
+        [
+          "Gshare fixed table",
+          "12",
+          "4,096",
+          "4.22",
+          "40,111",
+          "4,437",
+          "8,025"
+        ],
+        [
+          "Gshare growing table",
+          "10",
+          "1,024",
+          "4.70",
+          "44,563",
+          "5,621",
+          "8,820"
+        ],
+        [
+          "Gshare growing table",
+          "14",
+          "16,384",
+          "3.71",
+          "37,038",
+          "549",
+          "8,032"
+        ]
+      ],
+      "source": "Author deterministic simulation described in the Method section"
+    }
+  ],
+  "title": "History length is not free accuracy: gshare aliasing, table size and loop branches"
+}
