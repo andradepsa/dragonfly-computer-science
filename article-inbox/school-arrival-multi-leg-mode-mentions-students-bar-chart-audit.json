@@ -1,0 +1,287 @@
+{
+  "title": "One Student, Three Bars: Multi-Leg School Journeys, Mention Counts and the Modal Bar Chart Audit",
+  "slug": "school-arrival-multi-leg-mode-mentions-students-bar-chart-audit",
+  "discipline": "Computer Science",
+  "bncc": "EM13MAT406",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T01:49:41Z",
+  "language": "en",
+  "article_type": "theoretical",
+  "abstract": "A bar chart of school journeys can count one student three times. That happens when a journey has several legs and each leg becomes one bar entry. The objective of this article is to audit that counting choice. The study uses a declared composed sample of 120 invented students. Each student walks, cycles, rides a bus, travels by car, or combines modes. The method applies five explicit counting rules to the same records. These rules are any-use mentions, mention shares, main mode, first tick and fractional allocation. The results show 161 mode mentions for only 120 students. Bus use reaches 63 students, or 52.5 percent, under any-use counting. Walking reaches 54 students, or 45.0 percent, under the same rule. Main-mode counting instead gives 53 bus students and 34 walking students. First-tick counting reverses the modal bar, with walking ahead of bus. We conclude that a modal bar is partly a property of the counting rule. Honest charts should name the unit, denominator and allocation rule beside every bar. Three bars for one multi-leg student are data, not three students.",
+  "keywords": [
+    "multiple response",
+    "bar chart",
+    "denominator",
+    "school journeys",
+    "distinct count",
+    "data modelling"
+  ],
+  "classification": [
+    "Computer Science"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A class survey asks how students arrive at school. The form offers walking, bicycle, bus and car. Some students tick only one box. Others tick two or three boxes. A pupil may walk to a stop, ride a bus, then walk again. Another may cycle to a relative's house and continue by car. The journey is one trip to school. Yet its legs use several modes. Software must turn those ticks into bars. That translation looks mechanical. This article shows that it is not. The problem is a hidden counting decision. The question is which unit the chart actually counts. Is the unit a student, a mention, a leg or a share? Each answer produces a different bar chart. One answer can even change the modal bar. The tallest bar then stops being a simple fact. It becomes a joint product of journeys and rules.\n\nSpreadsheets encourage a quick pivot table. The analyst selects the mode column and counts rows. If the data were reshaped into one row per tick, rows are mentions. A count of rows is then a count of mentions. Calling that count students is a category error. Tidy data principles separate observations, variables and values [1]. A student journey and a mode mention are different observations. Mixing them in one table invites silent double counting [1]. Relational modelling makes the same point through keys [2]. A student identifier can repeat across mention rows. Counting distinct identifiers answers a different question from counting rows [2]. Neither count is wrong by itself. The error lies in labelling one with the other's name. Chart titles rarely disclose which count was used. Readers therefore compare bars as if all were students.\n\nSurvey practice has long recognised multiple-response items [3]. Respondents may select several categories for one question. Percentages then need an explicit base. The base may be respondents or responses. Those bases give different percentages from identical ticks [3]. School transport is a natural multiple-response setting. Access legs are real parts of journeys. Deleting them loses information about walking and cycling. Keeping them without a denominator rule creates confusion. A bus passenger who walks to the stop is both. Policy may care about both facts. A pavement plan needs the walking leg. A bus plan needs the riding leg. A headline about the main mode needs another rule. One chart cannot serve all three purposes silently. It must declare which purpose it serves.\n\nThis article makes a novel contribution through exact enumeration. It builds one declared composed sample of 120 students. Every journey pattern is listed with its frequency. Five counting rules are then applied without sampling noise. The contribution is a small, fully retraceable audit. It separates any-use reach, mention share and main mode. It also tests two software defaults that users rarely notice. The first default keeps the first ticked category. The second overwrites earlier ticks with the last one. A fractional rule splits each student equally across modes. Comparing all five exposes where rankings survive. It also exposes where the modal bar reverses. The aim is practical guidance for school data work. The advance is a denominator discipline for bar charts. Charts should state unit, base and allocation rule. That discipline costs nothing and prevents a false headline.\n\nThree research questions organise the audit. First, how large is the gap between mentions and students? Second, which mode is modal under each defensible rule? Third, which claims survive every rule and which collapse? The composed sample is deliberately ordinary. Bus and walking dominate, as in many urban schools. Cycling and car use form smaller groups. Thirty percent of students combine modes. That share is large enough to matter. It is not an extreme constructed corner case. Exact counts let readers verify every percentage by hand. No real pupil was surveyed for this exercise. The numbers are a model, declared as such. Their role is to reveal a counting mechanism. The mechanism applies wherever multi-leg journeys are charted.\n\nThe stakes extend beyond one classroom exercise. Municipal transport teams read school travel surveys every year. Their budgets fund crossings, cycle lanes and bus contracts. A mislabelled bar can steer money toward the wrong asset. Suppose walking appears modal through a first-tick default. Planners might widen pavements while buses stay overcrowded. Suppose bus reach is reported as exclusive share instead. Planners might cut walking provision that bus riders still need. Both errors waste scarce public funds. Both arise from arithmetic that looks correct. The spreadsheet computed exactly what it was asked. Nobody asked whether rows meant students or mentions. That single unasked question carries the whole risk. Teaching students to ask it is a computing outcome. It joins programming skill to statistical judgement. Code that counts the wrong unit is buggy code. The bug survives because output looks plausible. Plausible output is the hardest kind to debug. Explicit units are the cheapest test available.\n\nEveryday language hides the same ambiguity. People say students travel by bus in ordinary speech. That phrase can mean any use or main use. Context usually resolves the meaning between speakers. Charts strip away that conversational context. A bar labelled bus with 52.5 percent seems precise. Precision invites trust that wording has not earned. The number is exact for one interpretation only. Another interpretation gives 44.2 percent. A third gives 39.1 percent of mentions. All three numbers describe the same children. Choosing among them is an editorial act. Software should not make editorial acts silently. Neither should form order or sorting defaults. The analyst must own the choice publicly. Ownership means printing the rule with the result. Readers can then disagree productively. They can recompute under a rival rule. Pattern tables make that recomputation possible. Transparency converts argument into arithmetic."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Data modelling begins with the grain of a table. Grain means what one row represents. One row per student gives 120 rows here. One row per mode mention gives 161 rows. Both tables can be tidy for their own purpose [1]. Trouble starts when a chart inherits the wrong grain. A pivot count then reports mentions as people. The remedy is naming the grain before counting. Analysts should write the unit beside the measure. Students, mentions and legs are distinct units. A bar label should carry that unit explicitly. This habit follows from tidy data practice [1]. It also follows from relational keys and distinct counts [2]. A repeated student key signals a one-to-many relation. Counting keys and counting distinct keys differ. Software functions make both operations easy. Ease does not choose between them. The research question must choose.\n\nMultiple-response analysis supplies the survey vocabulary [3]. In such items, category percentages can exceed one hundred. That excess is not automatically an error. It signals that respondents could choose repeatedly. The base must still be printed with the result. Percent of respondents answers a reach question. Percent of responses answers a composition question. Reach asks how many people touched a mode. Composition asks how mentions divide across modes. Main-mode share answers a third question. It asks which mode carried the longest leg. Each question is legitimate in transport planning. Confusing them is the illegitimate step. Survey methodology stresses question wording and response format [3]. A tick-all-that-apply item promises multiple answers. Forcing it into one category breaks that promise. The break should be visible, not silent.\n\nArray tools make mention counting especially easy [4]. A boolean matrix can hold one column per mode. Column sums give any-use counts directly. Row sums give modes per student. The matrix total gives total mentions. These three summaries answer different questions. NumPy-style arrays support all of them cleanly [4]. Plotting libraries then draw whatever vector they receive [5]. Matplotlib does not know whether values are students. It draws heights faithfully and labels them as told [5]. That fidelity can lend false authority. A polished bar looks measured even when mislabelled. Grammar-of-graphics thinking separates data from mapping [6]. The mapping step should include the counting rule. A bar geometry alone cannot repair a wrong unit. Visual polish is downstream of data semantics.\n\nBar length judgement is comparatively accurate for readers [7]. Cleveland and McGill ranked position and length highly [7]. That accuracy raises the stakes for correct heights. Readers trust bar comparisons because lengths are legible. A reversed modal bar will be read confidently. The chart will persuade precisely where it misleads. Data visualisation guidance therefore stresses honest encoding [8]. Wilke warns against misleading axes and unclear labels [8]. Denominator labels belong to that honesty requirement. A percentage without a base is incomplete. A count without a unit is incomplete too. Titles should carry both pieces of information. Footnotes can carry the allocation rule. Small print is better than a false headline. The modal claim itself needs the rule attached.\n\nData analysis workflows add another layer of defaults [9]. Pandas groupby counts rows within each group. Exploding a list column creates one row per mention. A subsequent count therefore counts mentions. Distinct counting requires an explicit nunique step [9]. First and last aggregation keep boundary values. Those functions suit timestamps and ordered events. Applied to tick order, they invent a main mode. Form order is not journey importance. Alphabetical order is not importance either. Yet both can decide a single-category field. Truthful chart practice asks what claim the graphic makes [10]. Cairo links design choices to the argument presented [10]. A modal bar argues that one mode dominates. That argument needs a defensible dominance rule. Longest leg is defensible. First tick is usually not.\n\nTransport concepts clarify why several rules coexist. Access and egress legs connect homes to stops. Walking often appears as a supporting leg. Cycling may serve the whole trip or one segment. Car travel may be a lift for part of the route. Main mode conventions usually select the longest distance. Some surveys instead select the longest time. Others ask respondents to name their main mode. Each convention answers a planning need. Network design needs every leg that uses infrastructure. Pavements serve access walks to bus stops. Cycle parking serves bicycle legs ending at school. Bus capacity serves every boarding student. None of these needs a single exclusive category. Exclusivity is a reporting choice, not a journey fact. The audit therefore treats rules as lenses. A lens can be useful without being neutral. Naming the lens is the minimum honesty standard.\n\nFrequency tables in school mathematics carry the same lesson. A frequency needs a defined event and a total. Relative frequency needs a denominator. When categories overlap, frequencies need not sum to the sample size. That single sentence prevents much confusion. Students can check whether bar counts sum to 120. If they sum to 161, the unit is mentions. If percentages sum above one hundred, overlap exists. If they sum to one hundred, some allocation occurred. The allocation may be main mode or fractional splitting. It may also be a silent first-tick rule. Asking which one is a statistical habit. It is also a computing habit. Programs should log the rule they applied. Reports should print that log beside the chart.\n\nSet theory gives a compact language for overlap. Each mode defines a set of students. Walking set size is 54 in this model. Bus set size is 63. Their intersection contains 19 students. Those students appear in both reach bars. Inclusion-exclusion explains why reach sums exceed the sample. Union size counts each student once overall. Sum of set sizes counts intersections repeatedly. Neither quantity is an error. They answer different set questions. Venn diagrams show overlap for two or three modes. Four modes already strain simple diagrams. Pattern tables scale better than pictures here. Eleven nonempty patterns fit in one small table. That table is the complete joint distribution. Every marginal rule derives from it. Publishing marginals without the joint table hides structure. The joint table is therefore the archival record. Bars are views; patterns are evidence.\n\nDatabase normalisation reinforces the same architecture [2]. Student facts belong in a student table. Mode mentions belong in a mention table. A foreign key links mentions to students. Queries then state their aggregation level. Count of mention rows gives 161. Count of distinct student keys gives 120. Grouped distinct counts give reach by mode. The schema makes wrong aggregation harder to write. It does not make it impossible. A careless join can still multiply rows. Fan-out joins are a known analytics hazard. Joining students to mentions repeats student attributes. Averaging a repeated attribute weights multi-mode students more. That weighting may be intended or accidental. Declaring grain prevents accidental weighting. Data contracts can assert expected row counts. Tests can assert distinct keys after joins. Such checks belong in school data projects too. They teach that correctness includes cardinality."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach uses a declared composed sample, not field data. The sample contains 120 invented students. Four modes are available: walking, bicycle, bus and car. Each student has a nonempty set of modes. Journey order and leg distances are summarised separately. Pattern frequencies are fixed before any counting begins. Single-mode patterns contain 84 students. Two-mode patterns contain 31 students. Three-mode patterns contain 5 students. Multi-mode students therefore total 36. That is exactly 30.0 percent of the sample. The design keeps arithmetic transparent. Every later count can be retraced from the pattern table. No random simulation is involved. No measurement error is simulated either. Exact enumeration replaces estimation throughout the audit. The method is closer to a unit test than a survey. It tests counting rules on known input.\n\nPattern frequencies were chosen to resemble a plausible school. Bus-only travel is the largest single pattern, with 34 students. Walking only follows with 28 students. Bicycle only contributes 12 students. Car only contributes 10 students. Walking plus bus is the largest combination, with 14 students. Bicycle plus bus adds 8 students. Walking plus car adds 4 students. Walking plus bicycle adds 3 students. Bus plus car adds 2 students. Two three-mode patterns add 5 students together. These choices create a close contest at the top. Bus leads walking in any-use reach. Walking has many access legs, however. That structure stresses first-tick defaults. It also stresses the meaning of a majority claim. A close contest reveals rule sensitivity clearly. A landslide would hide the mechanism.\n\nFive counting rules form the comparison set. Rule one is any-use counting by distinct students. A student counts once in every mode used. Rule two is mention share across 161 mentions. Its denominator is responses, not respondents. Rule three is main mode by longest leg. Each student contributes exactly one main mode. Rule four keeps the first tick in form order. Form order is walking, bicycle, bus, car. Rule five allocates each student fractionally. A two-mode student contributes one half to each mode. A three-mode student contributes one third to each. Two diagnostic variants supplement the main five. Last-tick overwriting mimics a single-cell spreadsheet field. Alphabetical-first mimics sorted category handling. Excluding multi-mode students mimics complete-case analysis. These diagnostics show how defaults behave. They are not recommended reporting rules.\n\nMain-mode allocation needs leg information beyond ticks. The composed model therefore declares longest-leg outcomes. Among 14 walking-plus-bus students, bus is longest for 10. Walking is longest for the remaining 4. Among 8 bicycle-plus-bus students, bus leads for 5. Bicycle leads for 3 of them. Walking plus car splits 1 to walking and 3 to car. Walking plus bicycle splits 1 to walking and 2 to bicycle. Bus plus car splits evenly, one each. The walking-bicycle-bus pattern gives bus 2 and bicycle 1. The walking-bus-car pattern gives bus 1 and car 1. These allocations are assumptions of the model. They are printed so readers can challenge them. Sensitivity to them is discussed later. Any-use and mention counts need no such assumption. That asymmetry is itself informative. Main mode demands extra data collection.\n\nAnalysis criteria were fixed before interpreting rankings. A claim is robust if it holds under all five rules. A claim is fragile if any defensible rule reverses it. Majority means strictly more than half the stated base. Modal means the largest bar under the stated rule. Percentages are reported to one decimal place. Counts are exact integers except fractional allocation. Fractional totals may carry repeating thirds. They are shown to two decimal places. Rounding never changes a ranking in this sample. The nearest modal margin is nine students. That margin appears under any-use counting. Other margins are larger. Tie handling is therefore unnecessary here. The absence of ties keeps attention on denominators. Every section cites sources for its method choices [1][3]. Results are checked by independent row and column sums. Pattern totals, mention totals and rule totals must reconcile.\n\nVerification used three independent reconciliations. First, pattern frequencies sum to 120 students. Second, pattern mentions sum to 161. Third, exclusive rules sum back to 120. Any-use bars sum to 161, matching mentions. Fractional weights sum to 120 exactly. Main-mode bars sum to 120 by construction. First-tick bars also sum to 120. These identities cross-check the enumeration. A single mistyped pattern would break an identity. The audit also recomputed percentages from counts. Rounded percentages were never used as inputs. Rankings were decided on exact counts. Margins were recorded in students, not points. The smallest modal margin is nine students. That margin separates bus and walking reach. No rounding choice can overturn it. Sensitivity checks varied longest-leg allocations separately. They left tick patterns untouched. This separation isolates assumption effects cleanly.\n\nLimitations of the composed model deserve explicit statement. Journey distances are summarised, not measured. Leg order is known only through pattern labels. Weather, season and weekday variation are absent. Siblings travelling together are not modelled. Non-response and duplicate submissions are excluded. Those exclusions are deliberate for a counting audit. They would matter greatly in field research. A real survey should record leg distance or time. It should also ask respondents for main mode directly. Comparing stated main mode with longest leg is informative. Disagreement reveals perception and convenience effects. The composed sample cannot estimate population shares. Its percentages illustrate mechanisms, not prevalence. Generalisation rests on logic, not sampling. Wherever overlap exists, denominator choice matters. The size of distortion grows with overlap share. At zero overlap, all rules coincide. At thirty percent overlap, they diverge sharply."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first result is the size of the mention excess. The 120 students generate 161 mode mentions. The excess is 41 mentions beyond one per student. Average modes per student equal 1.34. Multi-mode students explain the whole excess. Thirty-one two-mode students add 31 extra mentions. Five three-mode students add 10 extra mentions. Together they add exactly 41. This identity is a useful audit check [1]. If mentions minus students does not match pattern structure, rows are wrong. Duplicate submissions would break the identity. Missing ticks would break it too. The check costs one subtraction. It should precede any chart drawing. A bar total of 161 cannot describe 120 students exclusively. Either overlap or duplication must be present. Naming which one is the analyst's job.\n\nAny-use counting gives the reach of each mode. Bus reaches 63 distinct students. Walking reaches 54 distinct students. Bicycle reaches 26 distinct students. Car reaches 18 distinct students. As percentages of 120 students, these are 52.5, 45.0, 21.7 and 15.0. Their sum is 134.2 percent. The excess over one hundred equals overlap. It matches 41 extra mentions divided by 120 students. That is 34.2 percentage points of overlap. Reach answers infrastructure questions well. Sixty-three students need bus capacity at some point. Fifty-four students need safe walking space somewhere. Twenty-six students need cycle routes or parking. Eighteen students arrive partly by car. These needs overlap in the same children. Planning budgets may still treat them separately. A single exclusive chart would hide shared needs.\n\nMention share uses 161 as its denominator. Bus mentions form 39.1 percent of mentions. Walking mentions form 33.5 percent. Bicycle mentions form 16.1 percent. Car mentions form 11.2 percent. The ranking matches any-use ranking exactly. That agreement is mathematically guaranteed here. Mention counts equal any-use counts mode by mode. Only the denominator changes. Dividing every bar by 161 instead of 120 rescales uniformly. Rankings cannot change under uniform rescaling. Percentages nevertheless tell a different story. Bus falls from a student majority to a mention plurality. Both statements are true with their bases attached. Removing the base makes them sound contradictory. Survey reporting rules exist for this reason [3]. Percent of respondents and percent of responses differ. The chart must say which percent it shows.\n\nMain-mode counting restores exclusivity at a price. Bus is main mode for 53 students, or 44.2 percent. Walking is main mode for 34 students, or 28.3 percent. Bicycle leads for 18 students, or 15.0 percent. Car leads for 15 students, or 12.5 percent. The bars now sum to 120 students and 100 percent. Bus remains modal, but loses its majority. The majority claim was a reach claim, not a main-mode claim. Walking drops by 20 students from reach to main mode. Those 20 students walk supporting legs. Their walking still uses pavements and crossings. A main-mode chart makes that demand invisible. Cycling drops by 8 students from reach to main. Car drops by only 3 students. Car legs are usually the longest when present. Each mode loses a different share to exclusivity. The loss pattern is policy-relevant evidence.\n\nFirst-tick counting reverses the modal bar. Form order lists walking before bicycle, bus and car. Keeping the first tick gives walking 54 students. Bus falls to 36 students. Bicycle receives 20 students. Car receives only its 10 single-mode students. Walking becomes modal by a margin of 18. Nothing about journeys changed. Only the order of boxes on the form mattered. Had bus been listed first, bus would keep 63. The modal bar is then a form-design artefact. This is the audit's sharpest finding. A silent default can manufacture a headline. The headline would read that walking dominates. It would be reproducible and completely misleading. Reproducibility alone does not confer validity. The rule must match the question being asked.\n\nOther defaults produce still other charts. Last-tick overwriting gives bus 59 students. Walking falls to 28, bicycle to 15 and car rises to 18. Bus then holds 49.2 percent, near a majority. Alphabetical-first gives bus 52 and walking 28. Bicycle keeps all 26 of its reach under that rule. Car receives 14 students. Excluding multi-mode students leaves 84 single-mode pupils. Bus then holds 40.5 percent of the reduced base. Walking holds 33.3 percent of that base. Each diagnostic is internally consistent. Each answers a question nobody asked. Defaults are dangerous precisely because they run silently. Groupby first and last functions invite this error [9]. Sorted category lists invite the alphabetical variant. Complete-case filtering invites the exclusion variant. Explicit rule selection prevents all three.\n\nFractional allocation offers a compromise with clear meaning. Each student contributes a total weight of one. Bus receives 47.67 weighted students, or 39.7 percent. Walking receives 40.17, or 33.5 percent. Bicycle receives 18.50, or 15.4 percent. Car receives 13.67, or 11.4 percent. Bus stays modal with a margin of 7.50. The percentages resemble mention shares closely. They are not identical, because weighting differs. Mention share weights multi-mode students more heavily. Fractional allocation weights every student equally. That equality suits student-centred reporting. It suits infrastructure planning less well. A half-weighted bus rider still needs a whole seat. Fractional bars must not guide capacity decisions. They summarise journey composition per student. The label must say weighted students, not students. Honest labelling again carries the meaning [8][10].\n\nRanking robustness separates safe claims from fragile ones. Bus ranks first under any-use, mention, main and fractional rules. Walking ranks second under those same four rules. Bicycle ranks third and car fourth throughout. That ordering is robust across defensible lenses. It fails only under first-tick defaulting. Majority claims are far more fragile. Bus exceeds half only in any-use reach. It reaches 52.5 percent of students there. Under main mode it holds 44.2 percent. Under fractional allocation it holds 39.7 percent. A headline saying most students travel by bus needs qualification. Most students use a bus at some point is accurate. Most students mainly travel by bus is false here. The adverb carries the denominator. Removing it changes truth value. Editors should protect such adverbs fiercely.\n\nSensitivity analysis shows which conclusions depend on assumptions. Any-use counts depend only on tick patterns. Mention shares depend only on those patterns too. First-tick counts depend on form order alone. Main-mode counts depend on longest-leg allocations. If all 14 walking-plus-bus students had walking longest, results shift. Walking main mode would rise by 10 to 44. Bus main mode would fall by 10 to 43. The main-mode modal bar would flip to walking. That extreme is unlikely but instructive. It shows main mode needs measured leg lengths. Guessing longest legs from ticks is unsafe. Fractional allocation needs no leg data. It assumes equal importance across modes instead. Equal importance is also an assumption. Declaring it makes the chart auditable. Hidden assumptions are the enemy, not assumptions themselves.\n\nPractical reporting can combine lenses without confusion. A school report can show reach bars for infrastructure. It can show main-mode bars for headline composition. Two small charts beat one ambiguous chart. Each title should name unit and denominator. Reach title: students using each mode at any point, n equals 120. Main title: main mode by longest leg, n equals 120. Percentages may exceed one hundred in the first chart. A footnote should explain overlap in one sentence. Data tables should publish pattern frequencies. Pattern tables let others reproduce every rule. They also reveal combination journeys directly. Walking plus bus, with 14 students, deserves visibility. That group links pavement quality to bus use. Policy for one mode affects the other. Exclusive charts sever that link visually.\n\nSoftware design can enforce this discipline cheaply. Survey tools should store ticks as separate boolean fields. A single text field invites overwriting and parsing errors. Analysis templates should compute distinct students by default. Mention counts should require an explicit toggle. Chart export should embed unit and denominator in titles. Form builders should warn when categories can overlap. Analysts should run the mentions-minus-students check. A positive excess triggers a multiple-response warning. That warning can offer reach and main-mode views. It should block unlabelled exclusive percentages. These are small interface decisions with large effects. Plotting libraries draw what they receive [5]. Upstream tools must send the right vector. Grammar-based tools can encode the rule in the specification [6]. The specification then travels with the chart. Future readers can audit the claim from the file itself.\n\nOverlap structure explains which modes suffer most from exclusivity. Walking appears in 54 journeys but leads only 34. Twenty walking students mainly use another mode. That is 37.0 percent of walking reach. Bus appears in 63 journeys and leads 53. Only ten bus students mainly use another mode. That is 15.9 percent of bus reach. Bicycle appears in 26 journeys and leads 18. Eight cycling students mainly use another mode. Car appears in 18 journeys and leads 15. Car reach is mostly main-mode travel. Access modes lose most under exclusive reporting. Walking is the classic access mode here. Its infrastructure need is therefore understated by main mode. A city reading only main-mode charts underfunds pavements. Reach charts correct that bias. Neither chart alone tells the full story. Together they bound the planning problem.\n\nIntersection counts add a further planning layer. Nineteen students combine walking with bus. That group links two networks directly. Safe routes to stops serve them daily. Eleven students combine bicycle with bus. Secure cycle parking at stops or school serves them. Six students combine walking with car. Drop-off points and crossings serve them. Six students combine walking with bicycle. Shared paths may serve both legs. Four students combine bus with car. Park-and-ride style arrangements may serve them. These intersections come from the pattern table. Marginal bars cannot recover them. Two schools could share identical reach bars. Their intersection structures could still differ completely. Interventions would then differ too. Publishing patterns preserves that actionable detail. Privacy requires care with small cells in real data. Aggregation thresholds can protect rare patterns. Suppression should be declared when applied.\n\nClassroom use turns the audit into a programming exercise. Students can store patterns in a dictionary. They can compute reach with set operations. They can compute mentions with row explosion. They can implement each rule as a function. Unit tests can assert the reconciliation identities. A test can assert that exclusive bars sum to 120. Another can assert that reach bars sum to 161. A third can assert the first-tick reversal. Writing those tests teaches specification thinking. The specification must name the unit first. Only then does code have a target. Debugging shifts from syntax to semantics. That shift mirrors professional data work. Most production data bugs are semantic. Wrong joins and wrong grains dominate incident reports. Early exposure builds defensive habits. Students learn to print denominators by default. They learn to distrust unlabelled percentages. Those habits transfer far beyond transport surveys."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This audit set out to test a simple bar chart. The objective was to see how counting rules shape modal claims. The method applied five explicit rules to 120 composed students. The same journeys produced 161 mode mentions. Bus reached 63 students under any-use counting. Walking reached 54 students under that rule. Main-mode counting gave bus 53 and walking 34. First-tick counting reversed the modal bar entirely. Walking then led bus by 54 to 36. Fractional allocation kept bus first with 39.7 percent. Mention share also kept bus first, at 39.1 percent. The results show that denominators decide headlines. A majority existed only for bus reach. It vanished under main-mode and fractional rules. Ranking survived every defensible rule. It collapsed under a silent software default.\n\nWe conclude that three bars can belong to one student. Those bars record legs, not extra children. Honest charts must name unit, denominator and allocation rule. Reach bars serve infrastructure planning. Main-mode bars serve composition headlines. Mention shares serve response composition. Fractional bars serve equal-weight student summaries. First-tick bars serve no legitimate question here. Schools should publish pattern frequencies beside charts. Analysts should check mentions against distinct students. Software should warn when overlap is present. The contribution is a denominator discipline for everyday data. It costs one sentence under every chart. That sentence prevents a false modal claim. It also protects walking and cycling access legs. Those legs matter even when they are not main modes. Counting them honestly is the whole lesson.\n\nThe broader lesson concerns every overlapping category system. Club memberships overlap across students. Symptoms overlap across patients. Tags overlap across documents. Skills overlap across job applicants. In each case, mentions outnumber people. Percentages need a declared base. Modal categories can flip under silent defaults. First-listed options enjoy an unearned advantage. Alphabetical sorting creates similar artefacts. Exclusive reporting hides supporting categories. Reach reporting preserves them at the cost of overlap. Fractional reporting balances equality against capacity meaning. No single rule wins for every purpose. Purpose must select the rule openly. That selection belongs in the chart title. It also belongs in the data table footnote. Readers deserve both placements. Auditors deserve the underlying pattern counts. With patterns published, any rule can be checked. Without them, trust replaces verification.\n\nFuture work could test these rules on real school surveys. Leg distances would replace declared allocations. Stated main mode could be compared with longest leg. Seasonal repeats could show overlap stability. Form-order experiments could measure first-tick bias directly. Interface warnings could be evaluated with novice analysts. Each extension keeps the same denominator discipline. The composed audit supplies the test cases. Its exact counts make software validation easy. A correct tool must reproduce all five rule outputs. It must also label each output distinctly. Failure on any case reveals a counting bug. That is a practical legacy for a small model. One hundred twenty invented students suffice. They expose a flaw that real data would obscure. Clarity, not scale, was the design goal."
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Composed journey patterns for 120 invented students. Multi-mode patterns contain 36 students and generate 41 mentions beyond one per student.",
+      "source": "Author's declared composed model described in the Approach section; no real students were surveyed.",
+      "rows": [
+        [
+          "Journey pattern",
+          "Students",
+          "Mentions"
+        ],
+        [
+          "Walking only",
+          "28",
+          "28"
+        ],
+        [
+          "Bicycle only",
+          "12",
+          "12"
+        ],
+        [
+          "Bus only",
+          "34",
+          "34"
+        ],
+        [
+          "Car only",
+          "10",
+          "10"
+        ],
+        [
+          "Walking + bus",
+          "14",
+          "28"
+        ],
+        [
+          "Bicycle + bus",
+          "8",
+          "16"
+        ],
+        [
+          "Walking + car",
+          "4",
+          "8"
+        ],
+        [
+          "Walking + bicycle",
+          "3",
+          "6"
+        ],
+        [
+          "Bus + car",
+          "2",
+          "4"
+        ],
+        [
+          "Walking + bicycle + bus",
+          "3",
+          "9"
+        ],
+        [
+          "Walking + bus + car",
+          "2",
+          "6"
+        ],
+        [
+          "Total",
+          "120",
+          "161"
+        ]
+      ]
+    },
+    {
+      "caption": "Modal bar under five counting rules applied to the same 120 composed students. First-tick counting reverses the modal mode; defensible rules keep bus first.",
+      "source": "Author's exact enumeration of the declared composed model; percentages use the denominator named in each row.",
+      "rows": [
+        [
+          "Counting rule",
+          "Denominator",
+          "Walking",
+          "Bicycle",
+          "Bus",
+          "Car",
+          "Modal mode"
+        ],
+        [
+          "Any-use reach (students)",
+          "120 students",
+          "54 (45.0%)",
+          "26 (21.7%)",
+          "63 (52.5%)",
+          "18 (15.0%)",
+          "Bus"
+        ],
+        [
+          "Mention share",
+          "161 mentions",
+          "54 (33.5%)",
+          "26 (16.1%)",
+          "63 (39.1%)",
+          "18 (11.2%)",
+          "Bus"
+        ],
+        [
+          "Main mode, longest leg",
+          "120 students",
+          "34 (28.3%)",
+          "18 (15.0%)",
+          "53 (44.2%)",
+          "15 (12.5%)",
+          "Bus"
+        ],
+        [
+          "First tick, form order",
+          "120 students",
+          "54 (45.0%)",
+          "20 (16.7%)",
+          "36 (30.0%)",
+          "10 (8.3%)",
+          "Walking"
+        ],
+        [
+          "Fractional allocation",
+          "120 weighted students",
+          "40.17 (33.5%)",
+          "18.50 (15.4%)",
+          "47.67 (39.7%)",
+          "13.67 (11.4%)",
+          "Bus"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "Mentions = 84 x 1 + 31 x 2 + 5 x 3 = 161; excess over students = 161 - 120 = 41",
+    "Average modes per student = 161 / 120 = 1.34; multi-mode share = 36 / 120 = 30.0%",
+    "Any-use reach: bus 63/120 = 52.5%; walking 54/120 = 45.0%; bicycle 26/120 = 21.7%; car 18/120 = 15.0%; sum = 134.2%",
+    "Mention share: bus 63/161 = 39.1%; walking 54/161 = 33.5%; bicycle 26/161 = 16.1%; car 18/161 = 11.2%",
+    "Main mode: bus 53/120 = 44.2%; walking 34/120 = 28.3%; bicycle 18/120 = 15.0%; car 15/120 = 12.5%",
+    "First tick (walking, bicycle, bus, car order): walking 54, bus 36, bicycle 20, car 10; modal mode reverses to walking"
+  ],
+  "references": [
+    {
+      "authors": "Wickham, H.",
+      "year": 2014,
+      "title": "Tidy data",
+      "source": "Journal of Statistical Software",
+      "url": "https://www.jstatsoft.org/article/view/v059i10",
+      "database": "journal of statistical software",
+      "source_site": "https://www.jstatsoft.org"
+    },
+    {
+      "authors": "Codd, E. F.",
+      "year": 1970,
+      "title": "A relational model of data for large shared data banks",
+      "source": "Communications of the ACM",
+      "url": "https://dl.acm.org/doi/10.1145/362384.362685",
+      "database": "acm",
+      "source_site": "https://dl.acm.org"
+    },
+    {
+      "authors": "Groves, R. M.; Fowler, F. J.; Couper, M. P.; Lepkowski, J. M.; Singer, E.; Tourangeau, R.",
+      "year": 2009,
+      "title": "Survey Methodology",
+      "source": "Wiley",
+      "url": "https://www.wiley.com/en-us/Survey+Methodology%2C+2nd+Edition-p-9780470465462",
+      "database": "wiley",
+      "source_site": "https://www.wiley.com"
+    },
+    {
+      "authors": "Harris, C. R.; Millman, K. J.; van der Walt, S. J.; et al.",
+      "year": 2020,
+      "title": "Array programming with NumPy",
+      "source": "Nature",
+      "url": "https://www.nature.com/articles/s41586-020-2649-2",
+      "database": "nature",
+      "source_site": "https://www.nature.com"
+    },
+    {
+      "authors": "Hunter, J. D.",
+      "year": 2007,
+      "title": "Matplotlib: A 2D graphics environment",
+      "source": "Computing in Science and Engineering",
+      "url": "https://ieeexplore.ieee.org/document/4160265",
+      "database": "ieee xplore",
+      "source_site": "https://ieeexplore.ieee.org"
+    },
+    {
+      "authors": "Wickham, H.",
+      "year": 2010,
+      "title": "A layered grammar of graphics",
+      "source": "Journal of Computational and Graphical Statistics",
+      "url": "https://www.tandfonline.com/doi/abs/10.1198/jcgs.2009.07098",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com"
+    },
+    {
+      "authors": "Cleveland, W. S.; McGill, R.",
+      "year": 1984,
+      "title": "Graphical perception: Theory, experimentation, and application to the development of graphical methods",
+      "source": "Journal of the American Statistical Association",
+      "url": "https://www.tandfonline.com/doi/abs/10.1080/01621459.1984.10478080",
+      "database": "taylor francis",
+      "source_site": "https://www.tandfonline.com"
+    },
+    {
+      "authors": "Wilke, C. O.",
+      "year": 2019,
+      "title": "Fundamentals of Data Visualization",
+      "source": "O'Reilly Media",
+      "url": "https://clauswilke.com/dataviz/",
+      "database": "o'reilly media",
+      "source_site": "https://clauswilke.com"
+    },
+    {
+      "authors": "McKinney, W.",
+      "year": 2022,
+      "title": "Python for Data Analysis",
+      "source": "O'Reilly Media",
+      "url": "https://wesmckinney.com/book/",
+      "database": "o'reilly media",
+      "source_site": "https://wesmckinney.com"
+    },
+    {
+      "authors": "Cairo, A.",
+      "year": 2016,
+      "title": "The Truthful Art: Data, Charts, and Maps for Communication",
+      "source": "New Riders",
+      "url": "https://www.albertocairo.com/books/the-truthful-art",
+      "database": "new riders",
+      "source_site": "https://www.albertocairo.com"
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved. The sample is a declared composed model of 120 invented students; no real school or pupil was surveyed.",
+    "funding": "This work received no external funding.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: the eleven journey-pattern frequencies are listed in full and every count can be retraced from them.",
+    "author_contributions": "The author conceived the audit, composed the model sample, performed the exact enumeration and wrote the article.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  }
+}
