@@ -1,0 +1,253 @@
+{
+  "title": "Seven Guesses Are Enough, Six Are Not: The Higher-or-Lower Number Game Audit",
+  "slug": "guessing-number-higher-lower-seven-questions-interval-halving-audit",
+  "discipline": "Computer Science",
+  "bncc": "EM13MAT315",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T02:15:33Z",
+  "language": "en",
+  "article_type": "theoretical",
+  "abstract": "A higher-or-lower guessing game looks too small to audit. This article treats it as a complete search algorithm with a testable promise. The objective is to determine how many guesses guarantee finding a secret integer from 1 to 100. The method combines a decision-tree capacity proof, an interval invariant, exact enumeration of all 100 secrets and an adversarial host. Midpoint guessing needs at most seven guesses and averages 5.80 guesses for a uniform secret. Six guesses cannot guarantee success because they distinguish at most 63 secrets. The same audit exposes three common flowchart faults: stale endpoints, excluded boundary values and a missing termination measure. It also shows where midpoint play stops being optimal. When one value carries half the probability, a probability-aware first guess cuts the expected cost from 5.90 to 3.89 guesses. The conclusion is that seven is not a lucky classroom number. It is a tight bound, proved from below by counting and from above by halving. The flowchart is correct only when its invariant, endpoint updates and stopping rule are stated together.",
+  "keywords": [
+    "binary search",
+    "guessing game",
+    "decision tree",
+    "loop invariant",
+    "worst-case analysis",
+    "flowchart audit"
+  ],
+  "classification": [
+    "Computer Science"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A student chooses a secret number between 1 and 100. A classmate guesses, and each answer says only higher, lower or correct. The game ends when the guess matches the secret. It feels like entertainment, but every turn performs a precise operation. The set of possible secrets shrinks, and the player must choose the next test. That is exactly the structure of a search algorithm. The catalogue variant behind this article is the guessing game with higher-or-lower hints. It belongs to the algorithms and flowcharts object coded EM13MAT315 in the Brazilian BNCC. This article audits the promise usually attached to the game. The promise says that seven guesses always suffice for the range 1 to 100. Many classroom presentations state the number without proving either direction. Some learners hear seven as a trick that depends on luck. Others hear it as permission to guess any middle value carelessly. Both readings miss the real content of the algorithm. The number is a bound with two separate proofs. One proof shows that six guesses cannot cover 100 secrets. The other shows that a disciplined halving strategy always finishes in seven. Between those proofs sits a flowchart that can still be written incorrectly. Endpoint updates, rounding choices and stopping conditions decide whether the bound survives implementation. The audit therefore examines the game at three levels. It examines the information carried by each answer. It examines the interval state maintained by the flowchart. It also examines the assumptions hidden in words such as always and average.\n\nThe scenario is a composite scenario declared for analysis. No classroom was observed, and no student performance was measured. The secret range, honest answers and adaptive guesses are model assumptions stated in full. Every numerical result follows from those assumptions by proof or enumeration. This declaration matters because small changes alter the answer. A host who may lie once creates a different search problem. A secret drawn from a skewed distribution changes the optimal first guess. A range that excludes an endpoint changes both coverage and fairness. A guess outside the current interval wastes information in a measurable way. The audit treats each variation as a separate claim requiring its own check. That discipline mirrors good software practice. A program specification should say which inputs are allowed and which outputs are promised. Structured control flow makes those promises inspectable [1]. Algorithm textbooks likewise separate correctness, worst-case cost and average cost [2]. The guessing game is small enough for students to verify every step by hand. It is also rich enough to expose errors that appear in larger systems. Off-by-one faults, stale state and unproved termination are not beginner curiosities. They are recurring causes of defects in production search code. Studying them inside a transparent game gives each fault a concrete counterexample. The counterexample can be traced on paper before any code is written.\n\nThree results organise the article. First, seven guesses are tight for 100 secrets. Six guesses distinguish at most 63 possible secrets, so no strategy can guarantee success in six. Midpoint guessing finishes within seven for every secret, so seven are sufficient. Second, the exact uniform distribution of game lengths is uneven. Only one secret is found on the first guess, while 37 secrets need the seventh. The mean of 5.80 therefore coexists with a large group at the maximum. Third, midpoint play is optimal for the uniform worst case and uniform mean. It is not optimal for every distribution. If the secret equals 1 with probability one half, guessing 1 first is far better. The expected cost falls from 5.90 guesses under midpoint play to 3.89 guesses. That contrast prevents a correct theorem from becoming a false universal rule. The theorem depends on symmetry among the secrets. Remove the symmetry and the design objective changes. A flowchart audit should therefore record the distribution assumption beside the strategy. Without that record, later readers cannot tell which optimality claim was proved. The same caution applies to the host. Honest answers make the interval invariant valid. One permitted lie breaks the invariant and demands a different state representation. Searching with lies is a studied problem with different bounds [3]. It is not a minor variation that the same flowchart absorbs silently.\n\nThe article also audits implementation details that proofs often leave implicit. A midpoint can be rounded down or rounded up. For the range 1 to 100, both choices give the same total of 580 guesses over all secrets. That equality is a computed fact, not a general law for every range. Endpoint updates are less forgiving. After a higher answer at guess g, the new lower endpoint must be g plus 1. Writing g instead can make the flowchart repeat the same guess forever. After a lower answer, the new upper endpoint must be g minus 1. Writing g creates the symmetric stall. Excluding the original endpoints is another quiet fault. Searching only from 2 to 99 can never find two of the 100 secrets. Under a uniform secret, that fault fails in two percent of games. A termination measure completes the audit. The interval size must strictly decrease after every wrong guess. Midpoint guessing at least halves that size, rounded down, at each step. The measure turns the intuitive phrase getting closer into a checkable quantity. It also gives students a debugging tool when a flowchart loops. If the interval size stops decreasing, the update rule is wrong. The game thus teaches specification, proof and debugging in one compact object."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Binary search is the standard name for the halving strategy used here. Algorithm textbooks present it as searching an ordered array by probing the middle element [2]. The guessing game removes the array and keeps the comparison oracle. Each guess asks whether the secret is below, above or equal to a chosen value. The ordered structure is what makes one answer eliminate many candidates. A higher answer eliminates the guess and everything below it. A lower answer eliminates the guess and everything above it. A correct answer eliminates everything else and stops the search. Without order, a wrong guess would eliminate only the guessed value. That contrast explains the gap between seven guesses and one hundred guesses. Linear guessing in increasing order needs 100 guesses in the worst case. Its uniform mean is 50.50 guesses, because the secret is equally likely at each position. Random guessing without repetition has the same mean and the same worst case. Randomness alone does not create the improvement. Order plus feedback creates it, because each answer discards a whole side of the interval. The flowchart state is therefore an interval, not a list of past guesses. Past guesses matter only through the endpoints they have established. This state compression is a key idea in algorithm design. A good state keeps exactly the information needed for the next decision. Keeping less loses the secret, and keeping more obscures the invariant.\n\nThe interval invariant states that the secret always lies between lo and hi inclusive. Initially lo equals 1 and hi equals 100, so the invariant holds by the rules. A guess inside the interval splits it into three parts. Values below the guess, the guess itself and values above the guess exhaust the possibilities. An honest answer selects one part and discards the other two. Updating the endpoint past the guess restores the invariant on the smaller interval. Induction then shows that the secret can never be discarded. The invariant is the correctness core of the flowchart. Every arrow in the diagram should be justified by preserving it. Structured programming arguments make the same demand on loops and branches [1]. A loop is trustworthy when its invariant and its progress measure are both explicit. The guessing loop needs both ingredients. The invariant says the secret remains reachable. The progress measure says the interval shrinks until one value remains. When lo equals hi, the invariant forces that value to be the secret. One final guess, or the forced deduction, ends the game. Textbook treatments of binary search emphasise the same endpoint discipline [2]. Most binary search bugs are invariant bugs disguised as arithmetic slips. The midpoint formula receives the attention, but the endpoint updates carry the proof. An audit should therefore read the update arrows before admiring the midpoint box.\n\nInformation theory gives a second language for the same bound. A uniform secret from 100 values carries log base 2 of 100 bits of uncertainty. That quantity is about 6.64 bits [4]. Each higher-or-lower answer can supply at most one bit of directional information. The correct answer ends the game, so it does not continue splitting candidates. This suggests that seven answers are needed in the worst case. The suggestion becomes a proof through decision-tree counting. A strategy with at most k guesses is a decision tree of depth k. Each internal node is a guess that can terminate on equality. The two non-terminating branches continue to lower and higher subproblems. If T of k is the largest number of secrets coverable in k guesses, then T satisfies a recurrence. One secret is covered by the first guess itself. Each side can cover T of k minus 1 secrets with the remaining guesses. Hence T of k equals 2 times T of k minus 1, plus 1. Solving the recurrence gives T of k equals 2 to the power k, minus 1. Six guesses cover at most 63 secrets, and seven cover at most 127. Cover and Thomas develop the entropy and coding ideas behind this counting [5]. The decision tree is a prefix code in disguise. Each secret corresponds to a leaf reached by its answer sequence. No answer sequence can serve two different secrets. Counting leaves therefore bounds every possible strategy, not only midpoint play.\n\nAverage-case analysis needs a probability distribution over secrets. Under the uniform distribution, each secret has probability one hundredth. The expected number of guesses is the average depth of secrets in the decision tree. To minimise that average, secrets should occupy the shallowest available nodes. Level one holds one secret, level two holds two, and level three holds four. Continuing, levels four, five and six hold 8, 16 and 32 secrets. Those six levels account for 63 secrets in total. The remaining 37 secrets occupy level seven. The total number of guesses over all secrets is therefore 580. Dividing by 100 gives the uniform mean of 5.80 guesses. Midpoint guessing achieves exactly this level filling. Its tree places the shallowest possible count at every depth. That is why midpoint play is mean-optimal under uniformity, not merely worst-case optimal. The argument changes when probabilities differ across secrets. A frequent secret deserves a shallow node even if it sits at an endpoint. Optimal decision trees then balance probability mass rather than interval length. This is the same principle that shapes optimal prefix codes [5]. The flowchart midpoint rule encodes an implicit uniform assumption. Naming that assumption prevents overclaiming. A teacher can ask students which secret the class actually chooses most often. Human-chosen secrets are rarely uniform, and round numbers attract extra probability. The audit does not measure that behaviour, but it shows how to price it."
+    },
+    {
+      "title": "Approach",
+      "text": "The audit uses four methods that check one another. The procedure follows a fixed protocol: each step applies stated selection criteria to the declared data, and the analysis compares every result against the capacity bound [2]. The first method is proof by counting decision-tree capacity. It establishes that six guesses cannot guarantee success for 100 secrets. The second method is an invariant and termination argument for midpoint guessing. It establishes that seven guesses always suffice under honest feedback. The third method is exact enumeration of all 100 secrets. A short program simulates midpoint play against every secret and records each game length. The enumeration confirms the distribution, the total of 580 guesses and the mean of 5.80. The fourth method is adversarial construction. An adversary answers each guess to keep the larger side alive. The adversary never fixes a secret in advance, yet every answer stays consistent. This construction shows that the worst case is attainable, not merely an upper bound. Together the methods close the gap between necessary and sufficient. Counting forbids six, halving achieves seven, enumeration prices the average, and the adversary exhibits the hard path. No sampling is involved, so there is no sampling error to report. Every secret in the declared range is examined exactly once. Reproducibility follows from stating the midpoint rule and endpoint updates precisely. Python documentation describes the integer arithmetic used for the enumeration [6]. Any reader can rerun the same simulation in a few lines. The article reports the rules in enough detail for that retracing.\n\nThe midpoint rule is fixed before enumeration begins. Given inclusive endpoints lo and hi, the guess is the integer part of lo plus hi over 2. This rounds the midpoint down when the sum is odd. The first guess for 1 to 100 is therefore 50. A higher answer sets lo to the guess plus 1. A lower answer sets hi to the guess minus 1. A correct answer stops the game and counts that guess. Game length includes the final correct guess. This counting convention matters when comparing results across sources. Some presentations count questions before the final naming, which shifts every value by one. The audit counts guesses a player actually speaks aloud. Under that convention, a range of one secret needs one guess, not zero. The capacity formula matches the same convention. One guess covers one secret, and seven guesses cover up to 127 secrets. A rounded-up midpoint variant is enumerated separately for comparison. Its first guess is 51, and its endpoint updates are identical. Both variants total 580 guesses over the 100 secrets. The audit reports that equality as a checked fact for this range. It does not claim equality for every range size. Small ranges can favour one rounding rule in total cost. The worst case, however, is governed by capacity and stays at seven for both.\n\nThe adversarial host follows a simple rule. For each guess, the adversary compares the sizes of the lower and higher sides. It answers toward the larger side and never answers correct until forced. Forced means the interval contains exactly one value. Against midpoint guessing from 1 to 100, the adversary always answers higher. The intervals become 1 to 100, 51 to 100, 76 to 100 and 89 to 100. They continue as 95 to 100, 98 to 100 and finally 100 to 100. The guesses are 50, 75, 88, 94, 97, 99 and 100. Seven guesses occur, and the secret is revealed as 100 only at the end. Every earlier answer remains consistent with that secret. The adversary therefore proves that midpoint play cannot promise six. Combined with the capacity proof, it shows the bound is tight from both sides. Adversarial reasoning is a standard audit tool for online algorithms. It replaces a vague claim about hard inputs with an explicit hard interaction. Students can play the adversary role against any proposed strategy. If the strategy survives seven adversarial answers, its guarantee is credible. If it fails earlier, the transcript is a concrete counterexample. The transcript also checks honesty, because each answer must keep at least one candidate alive. An adversary who empties the interval has cheated and proves nothing.\n\nFault injection is the next audit method. Three plausible flowchart faults are inserted one at a time. The first fault updates lo to the guess instead of the guess plus 1. The second fault updates hi to the guess instead of the guess minus 1. The third fault initialises the interval as 2 to 99 instead of 1 to 100. Each fault is traced against secrets chosen to expose it. The stale lower endpoint stalls when the interval becomes 99 to 100. The guess is 99, the answer is higher, and lo stays at 99. The same guess repeats forever, so termination fails. The stale upper endpoint stalls symmetrically near the bottom of the range. The excluded-endpoint fault fails immediately for secrets 1 and 100. Those secrets lie outside the initial interval, so the invariant is false from the start. Under uniformity, the failure probability is exactly two percent. Fault injection turns abstract warnings into traceable transcripts. It also separates faults that loop from faults that answer wrongly. A looping flowchart never delivers a result. An excluding flowchart delivers a wrong result or an empty interval. Both are correctness failures, but they need different tests. A test suite should include both endpoints and near-endpoint secrets. Testing only a middle secret would miss all three faults."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The capacity proof settles the lower bound first. With k guesses, a strategy forms a decision tree of depth at most k. The first guess can be correct for exactly one secret. Every other secret goes to the higher branch or the lower branch. Each branch then has k minus 1 guesses remaining. By induction, each branch covers at most 2 to the power k minus 1, minus 1 secrets. Adding the guessed secret gives the capacity 2 to the power k, minus 1. For k equal to 6, the capacity is 63 secrets. The range contains 100 secrets, so 37 secrets cannot be covered. No choice of first guess escapes this arithmetic. Guessing near an endpoint makes one branch larger and the other smaller. The total capacity stays fixed, because both branches share the same remaining budget. Adaptivity is already counted, since each branch chooses its own guesses. Randomisation cannot create a guarantee that every realised path violates. Six guesses are therefore impossible as a guarantee, full stop. This proof also tells students where to stop searching for cleverness. Effort should move from beating the bound to meeting it cleanly. Meeting it requires a strategy whose tree actually covers 100 secrets in seven levels. Midpoint guessing is that strategy, and the invariant proof shows why. The two proofs interlock like a lock and key. Counting says seven is the smallest possible budget [2]. Decision-tree counting of this kind is standard in searching theory [7]. Halving says seven is an achievable budget. Together they make seven the exact answer.\n\nMidpoint guessing achieves the bound through controlled shrinkage. The interval begins with 100 candidates. A wrong guess at 50 leaves 50 candidates above or 49 below. The worst remaining size is 50, exactly half of 100. The next wrong guess leaves at most 25 candidates. Continuing, the worst sizes are 12, 6, 3 and then 1. After six wrong guesses, at most one candidate remains. The seventh guess names it, or an earlier guess already succeeded. Hence seven guesses always suffice. The invariant guarantees the remaining candidate is the secret. Shrinkage alone would not suffice without the invariant. A strategy could shrink the interval by discarding the wrong side. It would terminate quickly with a wrong answer. Correctness needs both the invariant and the measure. This pairing is the heart of the flowchart audit. Each decision diamond must preserve the invariant. Each loop iteration must reduce the measure. When both hold, the guarantee follows by induction. When either fails, a counterexample transcript exists. The fault-injection results below exhibit those transcripts explicitly. Students can check each arrow of the flowchart against the two conditions. That check is mechanical enough to do on paper. It is also strong enough to catch the classic binary search bugs.\n\nExact enumeration gives the full distribution of game lengths. One secret needs one guess, namely the first midpoint 50. Two secrets need two guesses, and four need three guesses. Eight secrets need four guesses, and 16 need five guesses. Thirty-two secrets need six guesses, and 37 need seven guesses. The counts sum to 100, as they must. The weighted total is 580 guesses across all secrets. The uniform mean is therefore 5.80 guesses per game. The median game length is six guesses. Sixty-three percent of games finish within six guesses. Thirty-seven percent use the full budget of seven. This distribution corrects a common misreading of the mean. A mean of 5.80 does not mean most games end near six by luck. It reflects a tree whose lower levels are densely populated. The shallow levels are small because capacity doubles downward. Most secrets necessarily sit deep in any decision tree for 100 values. No strategy can move many secrets to shallow levels. Level capacities forbid it, regardless of guessing style. The distribution is thus forced at its upper levels and nearly forced overall. Midpoint play fills every level to capacity before using the next. That filling pattern is exactly what mean optimality requires under uniformity [5]. Entropy arguments give the same level structure from information content [4]. Any other optimal tree must produce the same level counts. It may permute which secrets sit at each depth, but not how many.\n\nThe adversarial transcript shows the worst case is real. The adversary answers higher to guesses 50, 75, 88, 94, 97 and 99. Each answer keeps the larger side of the interval alive. The candidate counts fall as 100, 50, 25, 12, 6, 3 and 1. The seventh guess, 100, is forced and correct. No earlier answer contradicts the final secret. A student playing against this adversary experiences the full budget. The experience refutes the hope that good play usually finishes in five. Adversarial transcripts are a standard way to certify worst cases [7]. Against an adversary, good play finishes in exactly seven. Against a uniform secret, good play finishes in seven for 37 percent of secrets. Both statements describe the same strategy under different host models. The audit keeps host models separate for this reason. A guarantee must survive the adversary. An average must name its distribution. Marketing language often blends the two into a single impressive number. The blend hides who bears the worst case. In interactive systems, some user always draws the deep leaf. Designers should know how deep that leaf is and how many users reach it. The distribution table answers both questions exactly. Thirty-seven of 100 secrets sit at maximum depth. That is not a rare tail, and capacity counting shows it cannot be rare. Any honest presentation of the game should say so.\n\nThe stale-endpoint fault is the most instructive failure. Suppose a higher answer sets lo to the guess instead of the guess plus 1. Early guesses still make progress, because the midpoint moves upward. The fault hides until the interval narrows to 99 and 100. The midpoint of that interval, rounded down, is 99. If the secret is 100, the answer is higher. The faulty update sets lo to 99, leaving the interval unchanged. The next guess is again 99, and the loop never ends. The invariant still holds, since 100 remains inside the interval. Termination fails, because the interval size stops decreasing. This separation of faults is exactly what the audit criteria predict. A test with secret 100 exposes the loop immediately. A test with secret 50 passes on the first guess and exposes nothing. Test selection therefore matters as much as test count. Boundary secrets are the revealing tests for endpoint logic. The symmetric fault, setting hi to the guess after a lower answer, stalls near 1. It loops when the interval is 1 and 2 and the secret is 1. Both faults arise from a plausible intuition. Keeping the guess inside the interval feels safe, because the guess was a candidate. But the answer has already eliminated the guess itself. Retaining an eliminated candidate breaks the progress measure. The correct update discards the guess along with the rejected side.\n\nExcluding the endpoints is a quieter fault with a different signature. A flowchart initialised from 2 to 99 searches only 98 secrets. Secrets 1 and 100 lie outside the initial interval. The invariant is false before the first guess is made. Play proceeds normally until the interval empties or a wrong value is forced. The failure probability under uniformity is two percent. That rate is small enough to survive casual testing. A class might play twenty games without hitting an endpoint secret. The flowchart would look correct while being wrong. Exact enumeration over all secrets catches the fault at once. Two secrets have no valid game length, and the table shows the gap. This is the audit argument for exhaustive checking at small scale. Sampling estimates failure rates, but enumeration proves coverage. When the state space is small, proof by exhaustion is legitimate and cheap. Larger systems replace exhaustion with invariant arguments. The invariant argument also catches this fault, at the initialisation box. Checking the invariant before the loop is as important as preserving it inside. Many binary search defects live in initialisation, not in the loop body. The audit checklist therefore starts with the initial interval. It asks whether every legal secret lies inside it. Only then does it examine updates, rounding and termination. Order matters, because later correctness cannot repair a false start.\n\nScaling results place the 100-secret game in a wider landscape. Ten secrets need at most four guesses, with a uniform mean of 2.90. Twenty secrets need at most five guesses, with a mean of 3.70. Fifty secrets need at most six guesses, with a mean of 4.86. One hundred secrets need at most seven, with a mean of 5.80. A full tree of 127 secrets also needs at most seven, with a mean near 6.06. Adding one secret to reach 128 raises the worst case to eight. The mean rises only slightly, to about 6.07. One thousand secrets need at most ten guesses, with a mean near 8.99. One million secrets need at most twenty guesses, with a mean near 18.95. Each doubling of the range adds roughly one guess. This logarithmic growth is the signature of halving search. It also explains why the game scales to phone books and databases. The guarantee grows slowly while the range grows fast. Students can test the pattern by predicting the budget for 10000 secrets. Capacity counting gives 14 guesses, since 2 to the power 14 minus 1 exceeds 10000. Enumeration would confirm the prediction exactly. Prediction followed by verification is the audit habit in action. The table supplies enough points to see the pattern and check it.\n\nThe non-uniform scenario marks the boundary of midpoint optimality. When secret 1 has probability one half, midpoint play averages about 5.90 guesses. The frequent secret sits at depth six, so half the games run long. Guessing 1 first ends half the games immediately. Optimal play then averages about 3.89 guesses overall. The saving is about two guesses per game. Worst-case performance worsens for the remaining secrets, but the objective has changed. Average-case optimisation trades worst-case depth for probability-weighted depth [5]. A lying host would change the problem again, as the searching-with-lies literature shows [3]. Neither objective is universally correct. A game show may care about the guaranteed maximum. A repeated service may care about the expected cost. The flowchart should declare which objective it serves. Midpoint play serves the worst case and the uniform average simultaneously. That coincidence is special to symmetric distributions. Under skew, the two objectives pull the first guess in different directions. Designers of real search systems face the same tension. Caches and indexes exploit skewed access patterns deliberately. A frequently requested record deserves a shallow position. The guessing game shows the principle with exact numbers. It also shows the cost of ignoring it. Two extra guesses per game, repeated over many games, is a measurable waste. Probability-aware design is not decoration on top of the algorithm. It changes the algorithm's first decision."
+    },
+    {
+      "title": "Conclusion",
+      "text": "Seven guesses are the exact price of certainty for secrets from 1 to 100. Six guesses distinguish at most 63 secrets, so they cannot guarantee success. Midpoint guessing always finishes within seven under honest feedback. The bound is tight from below by counting and from above by halving. The uniform mean is 5.80 guesses, with 37 secrets needing the seventh guess. Those numbers answer different questions and should never be blended. The guarantee survives any distribution over secrets. The mean depends on the distribution and must be quoted with it. Under strong skew, probability-aware play beats midpoint play by about two guesses per game. Under lying feedback, the interval method itself no longer applies. Each result carries its assumptions, and the assumptions do the protective work. A flowchart audit that states them prevents false promises. It also prevents false refutations when preconditions are violated. The game thus teaches specification discipline alongside search technique.\n\nThe practical checklist is short. Initialise the interval to cover every legal secret, endpoints included. State the midpoint rule with its rounding convention. Update endpoints past the guess, never to the guess itself. Keep the invariant visible: the secret always lies inside the interval. Track the interval size as a strictly decreasing measure. Test the boundary and near-boundary secrets, not only the centre. Report worst case and mean separately, with the distribution named. Declare whether feedback is honest and whether the secret is fixed. A flowchart passing these checks earns its seven-guess promise. A flowchart failing any check has a named fault and a traceable counterexample. That is the difference between a diagram that looks right and an algorithm that is right. Students can apply the checklist to their own flowcharts in minutes. Programmers can apply it to binary search code with equal effect [8]. The faults are the same, and so are the repairs.\n\nThe wider lesson concerns how numbers should travel. A bound detached from its assumptions becomes folklore. Folklore cannot be tested, priced or repaired. The audit format keeps each number attached to its proof and scope. Capacity counting, invariant reasoning, enumeration and adversarial transcripts form the evidence base. Fault injection shows where the evidence breaks under small changes. Scaling tables show how the result grows with problem size. Together they give a complete account of a small algorithm. Completeness at small scale builds judgement for larger systems. Engineers who audit a guessing game this way will audit a search index similarly. They will ask for invariants, measures, distributions and counterexamples. Those questions are the durable contribution of the exercise. The secret number is forgotten after one game. The audit habits remain available for every algorithm that follows.\n\nFor the catalogue variant behind this article, the verdict is favourable but conditional. The higher-or-lower guessing game deserves its place in algorithms teaching. It rewards exact reasoning and punishes vague promises. Its flowchart fits on one page, yet its audit uses counting, induction, enumeration and adversarial play. Few classroom objects offer that density of checkable ideas. Teachers should present the seven-guess bound with its two proofs. Students should be asked to break the flowchart before they are asked to trust it. That order, challenge before trust, is the audit habit this article recommends.\n\nOne final caution concerns presentation in class. The bound should be announced together with its two proofs, never as a bare number. Students who only memorise seven cannot tell when the promise breaks. Students who can reproduce the counting argument and the halving argument can audit new variants themselves. They can price a larger range, a skewed host or a faulty flowchart without waiting for authority. That independence is the real learning outcome behind the game. The number seven is only its most visible souvenir."
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Exact distribution of midpoint game lengths over all 100 secrets. Level counts fill each decision-tree level to capacity before using the next.",
+      "source": "Author's exact enumeration of midpoint play against every secret from 1 to 100 under the declared honest-feedback model; no classroom was observed.",
+      "rows": [
+        [
+          "Guesses needed",
+          "Secrets",
+          "Cumulative secrets",
+          "Share finishing by then (%)"
+        ],
+        [
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "2",
+          "3",
+          "3"
+        ],
+        [
+          "3",
+          "4",
+          "7",
+          "7"
+        ],
+        [
+          "4",
+          "8",
+          "15",
+          "15"
+        ],
+        [
+          "5",
+          "16",
+          "31",
+          "31"
+        ],
+        [
+          "6",
+          "32",
+          "63",
+          "63"
+        ],
+        [
+          "7",
+          "37",
+          "100",
+          "100"
+        ]
+      ]
+    },
+    {
+      "caption": "Worst case and uniform mean of midpoint guessing by range size. The worst case jumps at 128 secrets while the mean barely moves.",
+      "source": "Author's exact enumeration for each declared range size, checked against the capacity formula 2 to the power k minus 1.",
+      "rows": [
+        [
+          "Secrets in range",
+          "Worst case (guesses)",
+          "Uniform mean (guesses)",
+          "Capacity at worst case"
+        ],
+        [
+          "10",
+          "4",
+          "2.90",
+          "15"
+        ],
+        [
+          "20",
+          "5",
+          "3.70",
+          "31"
+        ],
+        [
+          "50",
+          "6",
+          "4.86",
+          "63"
+        ],
+        [
+          "100",
+          "7",
+          "5.80",
+          "127"
+        ],
+        [
+          "127",
+          "7",
+          "6.06",
+          "127"
+        ],
+        [
+          "128",
+          "8",
+          "6.07",
+          "255"
+        ],
+        [
+          "1000",
+          "10",
+          "8.99",
+          "1023"
+        ],
+        [
+          "1000000",
+          "20",
+          "18.95",
+          "1048575"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "Capacity: T(k) = 2 x T(k-1) + 1, so T(k) = 2^k - 1 secrets in k guesses",
+    "Six guesses cover at most 2^6 - 1 = 63 secrets; seven cover at most 2^7 - 1 = 127",
+    "Midpoint rule: guess = floor((lo + hi) / 2), with lo = guess + 1 after higher and hi = guess - 1 after lower",
+    "Uniform mean: (1x1 + 2x2 + 3x4 + 4x8 + 5x16 + 6x32 + 7x37) / 100 = 580 / 100 = 5.80 guesses",
+    "Information content: log2(100) = 6.64 bits for a uniform secret",
+    "Interval shrinkage: a wrong midpoint guess leaves at most floor(m / 2) of m candidates"
+  ],
+  "references": [
+    {
+      "authors": "Dijkstra, E. W.",
+      "year": 1968,
+      "title": "Go to statement considered harmful",
+      "source": "Communications of the ACM",
+      "url": "https://dl.acm.org/doi/10.1145/362929.362947",
+      "database": "acm",
+      "source_site": "https://dl.acm.org"
+    },
+    {
+      "authors": "Cormen, T. H.; Leiserson, C. E.; Rivest, R. L.; Stein, C.",
+      "year": 2022,
+      "title": "Introduction to Algorithms",
+      "source": "MIT Press",
+      "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+      "database": "mit press",
+      "source_site": "https://mitpress.mit.edu"
+    },
+    {
+      "authors": "Pelc, A.",
+      "year": 2002,
+      "title": "Searching games with errors: fifty years of coping with liars",
+      "source": "Theoretical Computer Science",
+      "url": "https://doi.org/10.1016/S0304-3975(01)00278-6",
+      "database": "elsevier",
+      "source_site": "https://www.sciencedirect.com"
+    },
+    {
+      "authors": "Shannon, C. E.",
+      "year": 1948,
+      "title": "A mathematical theory of communication",
+      "source": "Bell System Technical Journal",
+      "url": "https://doi.org/10.1002/j.1538-7305.1948.tb01338.x",
+      "database": "wiley",
+      "source_site": "https://onlinelibrary.wiley.com"
+    },
+    {
+      "authors": "Cover, T. M.; Thomas, J. A.",
+      "year": 2006,
+      "title": "Elements of Information Theory",
+      "source": "Wiley",
+      "url": "https://doi.org/10.1002/047174882X",
+      "database": "wiley",
+      "source_site": "https://onlinelibrary.wiley.com"
+    },
+    {
+      "authors": "Python Software Foundation",
+      "year": 2024,
+      "title": "The Python Tutorial",
+      "source": "Python Documentation",
+      "url": "https://docs.python.org/3/tutorial/",
+      "database": "python documentation",
+      "source_site": "https://docs.python.org"
+    },
+    {
+      "authors": "Knuth, D. E.",
+      "year": 1998,
+      "title": "The Art of Computer Programming, Volume 3: Sorting and Searching",
+      "source": "Addison-Wesley",
+      "url": "https://www-cs-faculty.stanford.edu/~knuth/taocp.html",
+      "database": "addison-wesley",
+      "source_site": "https://www-cs-faculty.stanford.edu"
+    },
+    {
+      "authors": "Mehlhorn, K.; Sanders, P.",
+      "year": 2008,
+      "title": "Algorithms and Data Structures: The Basic Toolbox",
+      "source": "Springer",
+      "url": "https://doi.org/10.1007/978-3-540-77978-0",
+      "database": "springer",
+      "source_site": "https://link.springer.com"
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved. All scenarios are declared composite models analysed by proof and exact enumeration; no classroom, student or host was observed or measured.",
+    "funding": "This work received no external funding.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every range, midpoint rule, endpoint update, distribution count and formula input is stated in full and can be retraced exactly.",
+    "author_contributions": "The author conceived the audit, performed the exact enumeration analysis and wrote the article.",
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact computation.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  }
+}
