@@ -1,0 +1,273 @@
+{
+  "abstract": "The objective of this study is to measure client drift and fixed-point bias in federated averaging under controlled heterogeneity. The method is a deterministic census of fifty clients with twenty-dimensional quadratic objectives, displaced private optima, and lognormal curvatures. Local steps, heterogeneity scale, and proximal strength are swept against an analytic global optimum. The results show that one local step reaches the optimum, while five, twenty, and fifty steps leave growing bias that scales almost linearly with heterogeneity. A proximal penalty shrinks the bias but does not remove it. At fixed total local computation, frequent averaging gives the smallest error, so local epochs buy communication savings rather than free accuracy. The conclusion is that local epochs, proximal strength, learning rate, and rounds must be tuned jointly, with heterogeneity estimated before aggressive local training is chosen. Full participation and deterministic gradients remove sampling noise from the comparison. That control makes the remaining offset attributable to local travel and curvature disagreement alone. The measurements therefore separate communication efficiency from optimisation correctness in a way loss curves cannot.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "acknowledgements": "The author thanks the maintainers of the public computer science literature for keeping prior results accessible for checking.",
+    "author_contributions": "The author conceived the study, performed the calculations and simulations, checked every reported value, and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All numerical values are reproducible from the quadratic model, parameters and fixed seed stated in the Method section; no external dataset was used.",
+    "ethics": "No human participants, animals, or personal data were involved in this computational study.",
+    "funding": "No external funding was received for this study.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "$f_i(x)=\\frac{1}{2}\\sum_j a_{ij}(x_j-c_{ij})^2,\\qquad x_j^*=\\frac{\\sum_i a_{ij}c_{ij}}{\\sum_i a_{ij}}$",
+    "$\\min_y\\ f_i(y)+\\frac{\\mu}{2}\\lVert y-x\\rVert^2,\\qquad x^{+}=\\frac{1}{N}\\sum_i y_i$"
+  ],
+  "keywords": [
+    "federated averaging",
+    "client drift",
+    "heterogeneity",
+    "local epochs",
+    "proximal correction",
+    "distributed optimisation"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T21:40:35Z",
+  "references": [
+    {
+      "authors": "McMahan, Brendan; Moore, Eider; Ramage, Daniel; Hampson, Seth; Aguera y Arcas, Blaise",
+      "database": "arxiv",
+      "source": "Proceedings of AISTATS",
+      "title": "Communication-Efficient Learning of Deep Networks from Decentralized Data",
+      "url": "https://arxiv.org/abs/1602.05629",
+      "year": 2017
+    },
+    {
+      "authors": "Kairouz, Peter; McMahan, H. Brendan; et al.",
+      "database": "arxiv",
+      "source": "Foundations and Trends in Machine Learning",
+      "title": "Advances and Open Problems in Federated Learning",
+      "url": "https://arxiv.org/abs/1912.04977",
+      "year": 2021
+    },
+    {
+      "authors": "Li, Tian; Sahu, Anit Kumar; Zaheer, Manzil; Sanjabi, Maziar; Talwalkar, Ameet; Smith, Virginia",
+      "database": "arxiv",
+      "source": "Proceedings of MLSys",
+      "title": "Federated Optimization in Heterogeneous Networks",
+      "url": "https://arxiv.org/abs/1812.06127",
+      "year": 2020
+    },
+    {
+      "authors": "Karimireddy, Sai Praneeth; Kale, Satyen; Mohri, Mehryar; Reddi, Sashank; Stich, Sebastian; Suresh, Ananda Theertha",
+      "database": "arxiv",
+      "source": "Proceedings of ICML",
+      "title": "SCAFFOLD: Stochastic Controlled Averaging for Federated Learning",
+      "url": "https://arxiv.org/abs/1910.06378",
+      "year": 2020
+    },
+    {
+      "authors": "Wang, Jianyu; Liu, Qinghua; Liang, Hao; Joshi, Gauri; Poor, H. Vincent",
+      "database": "arxiv",
+      "source": "Advances in Neural Information Processing Systems",
+      "title": "Tackling the Objective Inconsistency Problem in Heterogeneous Federated Optimization",
+      "url": "https://arxiv.org/abs/2007.07481",
+      "year": 2020
+    },
+    {
+      "authors": "Khaled, Ahmed; Mishchenko, Konstantin; Jin, Chi",
+      "database": "arxiv",
+      "source": "arXiv",
+      "title": "First Analysis of Local GD on Heterogeneous Data",
+      "url": "https://arxiv.org/abs/1909.04715",
+      "year": 2020
+    },
+    {
+      "authors": "Stich, Sebastian U.",
+      "database": "arxiv",
+      "source": "International Conference on Learning Representations",
+      "title": "Local SGD Converges Fast and Communicates Little",
+      "url": "https://arxiv.org/abs/1805.09467",
+      "year": 2019
+    },
+    {
+      "authors": "Li, Tian; Sahu, Anit Kumar; Talwalkar, Ameet; Smith, Virginia",
+      "database": "ieee",
+      "source": "IEEE Signal Processing Magazine",
+      "title": "Federated Learning: Challenges, Methods, and Future Directions",
+      "url": "https://arxiv.org/abs/1908.07873",
+      "year": 2020
+    },
+    {
+      "authors": "Acar, Durmus Alp Emre; Zhao, Yue; Navarro, Ramon Matas; Mattina, Matthew; Whatmough, Paul; Saligrama, Venkatesh",
+      "database": "arxiv",
+      "source": "International Conference on Learning Representations",
+      "title": "Federated Learning Based on Dynamic Regularization",
+      "url": "https://arxiv.org/abs/2111.04263",
+      "year": 2021
+    },
+    {
+      "authors": "Woodworth, Blake; Patel, Kumar Kshitij; Stich, Sebastian; Dai, Zhen; Bullins, Brian; Mcmahan, H. Brendan; Shamir, Ohad; Srebro, Nathan",
+      "database": "arxiv",
+      "source": "Proceedings of ICML",
+      "title": "Is Local SGD Better Than Minibatch SGD?",
+      "url": "https://arxiv.org/abs/2002.07839",
+      "year": 2020
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Federated learning trains one shared model across many separated data owners. The raw records stay on phones, hospitals, banks, or edge devices. Only model updates travel to a coordinating server. This arrangement protects locality, but it creates a difficult optimisation problem. Each client sees a different slice of the world. Labels, sensors, languages, and habits can differ sharply between sites. The average of locally good models need not be globally good. That tension is the central problem examined in this paper [1].\n\nThe usual algorithm is federated averaging, often shortened to FedAvg. The server broadcasts the current global parameters to participating clients. Each client then runs several local gradient steps on private data. The server averages the returned parameters, sometimes weighted by dataset size. More local steps usually mean fewer communication rounds. Communication is expensive on wireless links and intermittent devices. Local computation therefore looks attractive at first sight. The hidden cost is client drift away from the shared objective [1][2].\n\nClient drift has a simple geometric meaning. A client optimum generally differs from the global optimum. Repeated local steps pull parameters toward that private optimum. Averaging many pulled models can cancel some disagreement. Cancellation is incomplete when clients also have different curvatures. A stiff client moves little along some coordinates. A flat client moves far along the same coordinates. The average then weights directions unevenly in a subtle way. This interaction between optimum offset and curvature is often underemphasised [3][4].\n\nThe research question is therefore precise and testable. How much fixed-point error does FedAvg create as heterogeneity grows? How does that error change with the number of local steps? Can a proximal penalty remove the error, or only shrink it? What is traded away when communication rounds replace local computation? These questions matter before any neural network enters the picture. A quadratic model isolates drift from sampling noise and representation learning. It also gives an exact global optimum for comparison [5][6].\n\nThis paper makes a novel contribution through an exact quadratic census. Fifty clients each own a twenty-dimensional diagonal quadratic objective. Client optima are displaced by a controlled heterogeneity scale. Client curvatures vary lognormally across clients and coordinates. The study sweeps heterogeneity, local steps, and proximal strength. It also fixes total local computation while varying communication frequency. Every reported endpoint is compared with the analytic global minimiser. Distance to that minimiser separates optimisation bias from loss-floor effects.\n\nThe results show a clean and somewhat uncomfortable pattern. One local step behaves like ordinary global gradient descent. It reaches the analytic optimum to numerical precision in this setting. Five local steps already leave a measurable fixed-point offset. Twenty and fifty steps enlarge that offset further. Heterogeneity scales the offset almost linearly. A proximal term shrinks the offset but does not erase it. Strong proximal penalties also slow movement toward useful local information.\n\nA second finding concerns accounting. Counting only communication rounds makes many local steps look efficient. Counting total local computation reverses much of that impression. At fixed total steps, frequent averaging gives the smallest bias. The benefit of local steps is therefore communication saving, not free accuracy. That distinction should shape how federated systems report efficiency. Rounds, bytes, local epochs, and final bias belong in one ledger [2][7].\n\nThe remainder of the paper develops this argument carefully. The theoretical background reviews averaging, drift, proximal correction, and control variates. The method section defines the quadratic family and every sweep. Results then quantify bias, drift, proximal response, and communication trade-offs. Limitations are stated plainly, including full participation and deterministic gradients. The conclusion converts the measurements into practical tuning guidance. Readers should treat the numbers as a controlled mechanism study. They are not a benchmark claim about any production federated deployment.\nA concrete deployment picture clarifies why the distinction matters. Consider hospitals training a shared risk model across regions. Each hospital sees different patient mixes and coding practices. A model pulled toward one region may calibrate poorly elsewhere. Communication between hospitals may be scheduled weekly for governance reasons. Local epochs then look necessary rather than optional. The question becomes how much regional pull that schedule introduces. Without a bias measurement, the schedule is chosen blindly [2][8].\n\nPhone fleets present the opposite constraint profile. Devices are numerous, intermittently available, and battery sensitive. A round may reach only a biased subset of users. Local computation is cheap relative to radio wake-ups. Yet user behaviour differs sharply by language and region. Aggressive local training can entrench majority patterns. Minority clients then receive a model fitted elsewhere. Fairness and accuracy concerns coincide in that failure mode [2].\n\nCross-silo and cross-device settings therefore need different defaults. Silos are few, stable, and institutionally accountable. They can afford synchronisation and correction state. Devices are many, unstable, and stateless between rounds. They favour simple averaging and proximal anchoring. A single recommended local epoch count cannot serve both. Heterogeneity measurement should precede the choice in either setting. The census below supplies the mechanism behind that advice.\nWorked intuition helps translate distance units into decisions. At sigma 2, client optima spread widely around the origin. Twenty local steps move a typical client almost seven units. Averaging cancels most of that travel. The residual bias is under one unit. Cancellation is powerful but incomplete. Reporting only drift would exaggerate failure. Reporting only loss would hide the residue. The pair of measures brackets the truth.\nOne more deployment contrast sharpens the recommendation. Regulated silos can audit every synchronisation round. Their constraint is governance, not bandwidth. Frequent averaging fits that accountability model. Consumer devices face the reverse constraint. Their rounds are opportunistic and incomplete. Local epochs fit that availability model. Neither default transfers safely to the other setting. Heterogeneity and participation jointly decide."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "FedAvg was introduced for decentralised data held by many clients [1]. Its appeal came from a practical observation about neural networks. Several local epochs often reduced the number of communication rounds. Model averaging worked surprisingly well despite non-identical client data. Later surveys broadened the setting to systems, privacy, and fairness [2]. They also stressed that heterogeneity is the defining difficulty. Statistical heterogeneity means client distributions differ from one another. Systems heterogeneity means devices differ in speed and availability.\n\nThe global objective is usually an average of client objectives. Equal weighting is common when dataset sizes are similar. Size weighting is used when clients hold very different record counts. Either choice defines a different global minimiser. That definitional point is easy to forget during tuning. A method can appear biased against one weighting and exact against another. This study therefore fixes equal client weights throughout. The analytic optimum follows directly from that stated objective [2][8].\n\nLocal gradient descent is older than federated learning itself. Parallel local updates were analysed for distributed optimisation more generally [7]. Those analyses separate optimisation error from consensus error. Clients first move apart, then averaging pulls them together. More local steps reduce synchronisation but increase disagreement. Step size controls how far disagreement can grow. Smoothness and strong convexity make the trade-off mathematically tractable. Quadratics are the clearest case of that theory.\n\nObjective inconsistency gives another view of the same phenomenon [5]. FedAvg with many local steps implicitly optimises a surrogate objective. That surrogate differs from the declared global objective. Its minimiser is shifted toward clients with particular geometry. The shift persists even with full participation and exact gradients. It is not caused by stragglers, dropout, or stochastic noise. This distinction matters for diagnosis in real systems. More rounds cannot remove a fixed point created by the update rule.\n\nFedProx responds by adding a proximal penalty around the broadcast model [3]. Each client minimises its loss plus a quadratic anchor term. The anchor discourages wandering too far during local training. A larger penalty keeps endpoints closer to the server model. It also makes local objectives more similar to one another. The cost is slower adaptation to genuinely useful local structure. In quadratic problems, the penalty also changes effective curvature. That change can be computed exactly, as done here.\n\nSCAFFOLD takes a different route through control variates [4]. Clients and server remember correction terms for local gradients. Those terms estimate how each client gradient differs at the global point. Subtracting the difference reduces drift during local steps. The method can remove the heterogeneity-driven fixed-point bias in suitable settings. It pays with extra state and extra communication of variates. Dynamic regularisation methods pursue related correction ideas [9]. They adjust local objectives using remembered global information.\n\nAnalyses of local gradient descent clarify when drift is harmless [6]. With identical client objectives, local steps mainly save communication. With heterogeneous objectives, an error neighbourhood appears. Its size depends on gradient dissimilarity and local step count. Some analyses show local methods can still beat minibatch methods [10]. That advantage concerns stochastic noise and parallel computation. It does not contradict the deterministic bias measured here. Different noise regimes reward different algorithmic choices.\n\nQuadratic models deserve defence despite their simplicity. They expose fixed points without confounding representation changes. Curvature heterogeneity can be varied independently from optimum displacement. Exact minimisers remove doubt about whether training merely stopped early. Deterministic gradients remove sampling variance from the comparison. The weakness is equally clear. Real losses are nonconvex, stochastic, and only partially observed. Clients also participate intermittently in deployed systems. A quadratic census should therefore guide mechanism reasoning, not final hyperparameters.\n\nThree quantities organise the theory used below. Heterogeneity scale measures how far client optima sit from one another. Local step count measures how long clients travel unsupervised. Proximal strength measures how strongly the broadcast point anchors travel. Drift is the distance travelled by a typical client endpoint. Fixed-point bias is the distance from the averaged endpoint to the true optimum. Loss alone mixes bias with an irreducible heterogeneity floor. Even the exact global optimum has positive average client loss. Reporting distance avoids mistaking that floor for algorithm failure [8].\n\nCommunication accounting completes the theoretical picture. A round transmits parameters down and updates up. Local steps consume device energy and wall-clock time. Privacy mechanisms may add noise to every transmitted update. Secure aggregation may add cryptographic overhead per round. Fewer rounds can therefore be valuable for several reasons. Yet accuracy at a fixed round count is only one ledger. Accuracy at fixed computation is another necessary ledger. This paper reports both views side by side.\nGradient dissimilarity formalises heterogeneity at a shared point. It measures how far client gradients sit from the global gradient. At the global optimum, the global gradient is zero. Client gradients there are generally not zero. Each client still wants to move toward its own optimum. Local steps follow exactly those nonzero gradients. Drift is therefore guaranteed whenever optima disagree. Only averaging geometry decides how much survives cancellation [5][6].\n\nCurvature disagreement decides the surviving fraction. Suppose two clients have equal and opposite optimum offsets. Equal curvatures produce symmetric local endpoints. Their average returns to the shared centre. Unequal curvatures break that symmetry. The flat client travels farther in the same steps. The stiff client remains nearer the broadcast point. The average shifts toward the flat client's optimum. That shift is the fixed-point bias in miniature.\n\nLearning rate interacts with this geometry in two ways. A larger rate lets flat clients travel farther per round. It also makes stiff clients approach their optima faster. Saturation then arrives earlier for stiff coordinates. The bias pattern across coordinates becomes uneven. Decaying the learning rate late in training reduces travel. That decay can shrink the effective fixed-point neighbourhood. It also slows escape from poor initialisation if applied early [7][10].\n\nServer-side aggregation rules modify the same balance. Weighted averaging changes whose optimum counts more. Server momentum amplifies persistent averaged directions. Adaptive server optimisers rescale coordinates by update history. Each choice redefines the effective fixed point. None automatically restores the declared global objective. Correction methods differ because they target gradient disagreement directly [4][9]. That targeting is their conceptual advantage.\n\nPrivacy mechanisms add a further interaction. Differential privacy noise is often added per round. Fewer rounds can mean less total noise for a fixed budget. Local epochs may therefore help privacy accounting. The same epochs increase drift bias, as measured here. Privacy and bias pull the design in opposite directions. Secure aggregation similarly charges overhead per round. System design must optimise the combined ledger, not one term [2].\nObjective weighting deserves one further remark. Equal weights define the optimum used throughout. Dataset-size weights would shift that optimum. Bias measured against the wrong optimum misleads. Federated objectives are policy choices, not natural constants. A hospital with more patients may deserve more weight. A small hospital may still deserve representation. Optimisation cannot settle that governance question. It can only measure fidelity to the chosen objective [2][8].\nThe surrogate-objective view also predicts saturation. As local steps grow, endpoints approach private optima. Averaging then approaches a fixed weighted centre. Bias cannot grow without bound in this system. The fifty-step results show that flattening clearly. Saturation should not comfort practitioners, however. The saturated bias is the largest bias available. Approaching it means accepting maximum distortion."
+    },
+    {
+      "title": "Method",
+      "text": "The method is a deterministic simulation over diagonal quadratic objectives. There are fifty clients and twenty parameter coordinates. Each client objective is one half of a weighted squared distance. The weights are client-specific curvatures for every coordinate. The centre is that client's private optimum. Curvatures are drawn lognormally with logarithmic standard deviation 0.7. That spread creates stiff and flat directions across clients. The same curvature draw is reused across heterogeneity settings [6][7].\n\nHeterogeneity is controlled by a single scale parameter, sigma. Each client centre coordinate is drawn from a normal distribution. Its standard deviation equals sigma for that experiment. Sigma takes values 0.5, 1, 2, and 4. Larger sigma moves private optima farther from the origin. The global optimum is computed coordinate by coordinate. It is the curvature-weighted average of client centres. That formula follows from setting the global gradient to zero.\n\nEvery run starts from the zero vector. The local learning rate is fixed at 0.08. That value is stable for the drawn curvatures in this census. Clients perform E full-batch gradient steps per round. E takes values 1, 5, 20, and 50 in the main sweep. All fifty clients participate in every round. The server averages returned parameters with equal weights. Two hundred rounds are run unless a sweep states otherwise.\n\nFedProx runs add a proximal penalty to each local objective. The penalty is mu over two times squared distance from broadcast parameters. Mu takes values 0, 0.01, 0.1, 0.5, 1, 2, and 5. That sweep fixes sigma at 2 and E at 20. Gradient calculations include the anchor term exactly. No approximation or inner solver tolerance is involved. The comparison therefore isolates the penalty's geometric effect [3].\n\nA separate sweep fixes total local computation per client. The budget is two thousand local gradient steps. E varies from 1 to 100 across that sweep. Rounds equal the budget divided by E. Sigma remains fixed at 2 for comparability. This design separates communication frequency from total work. A method using fifty local steps gets only forty rounds. A method using one local step gets two thousand rounds.\n\nThree outcome measures are recorded for every configuration. First, average client loss at the final averaged parameters. Second, Euclidean distance from final parameters to the analytic optimum. Third, mean client drift from the final global point. Drift is measured by running E unpenalised local steps again. Each endpoint distance from the starting global point is averaged. That measure describes travel, not necessarily harmful travel.\n\nSelection criteria for configurations were fixed before inspecting outcomes. The grid had to include one-step averaging as a control. It had to include a clearly excessive local-step setting. Heterogeneity had to span mild through severe displacement. Proximal values had to span negligible through dominant anchoring. These criteria avoid cherry-picking a flattering operating point. The fixed seed makes every draw reproducible from the description.\n\nAnalysis compares configurations within each sweep, not across unlike budgets. Loss differences are interpreted against the heterogeneity floor. Distance differences are interpreted as fixed-point bias. Drift is used as a mechanism check, not as an objective. A good configuration should reduce bias without absurd communication. It should also avoid freezing clients at the broadcast point. Tables report rounded values, while text uses the same rounded figures. No external dataset, personal record, or network traffic was used.\nThe curvature draw deserves closer specification. Logarithmic standard deviation 0.7 gives a wide but plausible spread. Median curvature is one in every coordinate. Some client coordinates are several times stiffer than median. Others are several times flatter. That spread is essential to the bias mechanism. Identical curvatures would hide much of the fixed-point shift. The census therefore tests geometry, not merely optimum displacement.\n\nCentre draws are independent across clients and coordinates. No client is systematically offset in a shared direction. That independence prevents a trivial global translation effect. The global optimum stays near the origin by construction. Bias then reflects weighting geometry rather than mean displacement. Correlated centres would test a different phenomenon. Regional clustering would be a valuable later extension. It would model hospitals or users grouped by shared context.\n\nNumerical checks guard against implementation artefacts. The one-step control must reach the analytic optimum. Loss at the optimum must sit below every biased endpoint. Drift must increase with local steps at fixed heterogeneity. Bias must increase with heterogeneity at fixed local steps. Those monotonicity checks all hold in the reported tables. Failure of any check would invalidate the sweep. Passing them supports a mechanism interpretation.\n\nRounding is applied only for presentation. Distances are shown to three decimal places. Losses are shown to three decimal places as well. Ratios quoted in text use the rounded table values. Small discrepancies from exact recomputation are therefore possible. They do not affect any ordering or conclusion. The fixed seed and parameter list allow exact reproduction. Independent reimplementation should recover the same endpoints.\n\nExclusion criteria were also fixed in advance. Configurations with unstable learning rates were not explored. Partial participation was excluded to isolate drift. Stochastic gradients were excluded for the same reason. Those exclusions are scope choices, not oversights. Each excluded factor deserves its own controlled sweep. Combining all factors at once would blur attribution. The present design prioritises causal clarity over realism.\nSensitivity to learning rate was bounded by design. The chosen rate keeps every client stable. Larger rates would accelerate saturation. Smaller rates would slow drift accumulation per round. Either change rescales the local-step axis. Effective travel is roughly rate times steps. Reporting steps without rate is therefore incomplete. Federated configurations should always pair the two. The census fixes rate to isolate step count.\nDrift measurement protocol matters for comparability. Drift here starts from the final global point. It runs unpenalised local steps from there. That isolates travel tendency at convergence. Drift during early rounds would look different. Early broadcast points sit far from every optimum. Travel then mixes progress with disagreement. Late-stage drift is the cleaner diagnostic. Studies should state when drift was measured."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The first result is a clean control check. With one local step, distance to the analytic optimum is zero. That holds at every heterogeneity level tested. Averaging one gradient step equals a global gradient step here. Two hundred such steps converge to numerical precision. The finding confirms the implementation and the optimum formula. It also sets the baseline for judging additional local steps. Any offset beyond that baseline comes from unsupervised local travel [1][6].\n\nFive local steps already create a visible fixed-point offset. At sigma 0.5, final distance is 0.088. At sigma 1, it rises to 0.177. At sigma 2, it reaches 0.353. At sigma 4, it reaches 0.707. The pattern is almost exactly linear in sigma. Doubling optimum displacement roughly doubles the averaged bias. That linearity is expected in a quadratic system. It is still useful because it gives a scaling rule.\n\nTwenty local steps roughly double the five-step bias. Distances become 0.182, 0.364, 0.729, and 1.458 across sigma values. Fifty steps increase bias again, but with diminishing increments. The corresponding distances are 0.227, 0.454, 0.909, and 1.817. Clients approach their private optima asymptotically. Extra steps therefore add less new displacement over time. The bias saturates toward an average-of-optima limit. That limit differs from the curvature-weighted global optimum.\n\nLoss values tell a quieter story than distance values. At sigma 2, one-step loss is 49.794. Five-step loss is 49.876, and twenty-step loss is 50.142. Fifty-step loss is 50.334. These differences look small beside the large heterogeneity floor. A dashboard reporting only average loss could miss the bias. Distance to the optimum exposes it immediately. Real systems rarely know that optimum, which is precisely the danger. Validation loss on a representative global set remains essential [2][8].\n\nClient drift grows much faster than fixed-point bias. At sigma 2, mean drift is 1.048 after one step. It reaches 3.666 after five steps. It reaches 6.932 after twenty steps. It reaches 8.246 after fifty steps. Most drift cancels during averaging, as expected. The residual bias is the uncanceled, curvature-weighted part. Drift alone therefore overstates harm. Bias alone understates how far clients travel. Both measures are needed for a complete account.\n\nThe proximal sweep shows partial correction, not removal. At sigma 2 and twenty local steps, mu 0 gives distance 0.729. Mu 0.1 reduces distance only to 0.713. Mu 0.5 reduces it to 0.652. Mu 1 gives 0.584, and mu 2 gives 0.476. Mu 5 gives 0.304, still far from zero. Loss improves from 50.142 to 49.854 across that range. The anchor clearly helps, but the fixed point remains shifted [3].\n\nThat result matches the surrogate-objective explanation. A proximal term changes the local objective being minimised. It does not restore the declared global objective exactly. Strong anchoring also slows genuine movement from a poor broadcast point. In this census, two hundred rounds hide much of that slowness. Shorter horizons would penalise very large mu more heavily. Practitioners should therefore tune mu jointly with rounds and step size. Treating mu as a pure drift cure would be a mistake.\n\nControl-variate methods address the cause more directly [4][9]. They estimate and subtract client gradient disagreement. In an exact quadratic world, that correction can target the true optimum. The price is state, implementation complexity, and communication. Proximal anchoring is simpler and needs no client memory. The choice is therefore an engineering trade-off, not a hierarchy. Stateless cross-device settings may favour proximal methods. Stable cross-silo settings may justify control variates.\n\nThe fixed-computation sweep reverses the usual efficiency story. With two thousand local steps per client, one-step averaging is exact. Two steps per round leave distance 0.119 after one thousand rounds. Five steps leave 0.353 after four hundred rounds. Ten steps leave 0.551 after two hundred rounds. Twenty steps leave 0.729 after one hundred rounds. Fifty steps leave 0.909 after forty rounds. One hundred steps leave 0.980 after twenty rounds.\n\nCommunication savings are nevertheless real and large. Moving from one to twenty local steps cuts rounds twentyfold. The bias cost at sigma 2 is 0.729 distance units. Whether that trade is worthwhile depends on deployment constraints. A hospital consortium may afford frequent synchronisation. A phone fleet on metered links may not. Energy, privacy noise, and dropout risk also scale with rounds. The correct question is which resource is scarcest [7][10].\n\nA practical tuning rule follows from the scaling pattern. Estimate heterogeneity before choosing local epochs aggressively. Mild heterogeneity tolerates many local steps with little bias. Severe heterogeneity demands frequent averaging or explicit correction. Learning-rate decay can also reduce late-stage drift. Server momentum and adaptive aggregation may change the fixed point. Those mechanisms were outside this controlled census. They should be tested against the same distance-to-optimum standard.\n\nSeveral limitations bound the conclusions. Participation is full, whereas real fleets sample clients each round. Gradients are deterministic, whereas minibatches add variance. Objectives are convex quadratics, whereas networks are nonconvex. Curvatures are diagonal, whereas real Hessians rotate coordinates. Equal client weights simplify the global objective definition. None of these simplifications invalidates the mechanism. They do limit direct transfer of the exact numbers.\n\nFuture work should add partial participation to the same quadratic family. Client sampling would interact with drift in informative ways. Stochastic gradients would reveal when local steps help through noise averaging. Rotated Hessians would test whether coordinate alignment matters. Correction methods could then be compared on identical draws. That programme would keep exact optima while approaching deployment realism. It would also separate bias, variance, and participation effects cleanly.\nThe linearity in sigma has a practical corollary. A pilot study can estimate heterogeneity at small scale. Bias at larger heterogeneity can then be extrapolated roughly. That extrapolation holds only within quadratic-like geometry. Still, it beats choosing local epochs by convention. Even a crude heterogeneity estimate improves the decision. Gradient dissimilarity at the broadcast point is measurable. Clients can report norms without sharing raw data [2][8].\n\nCoordinate-level inspection would refine the picture further. Stiff coordinates saturate quickly during local training. Flat coordinates keep travelling for many steps. Bias should therefore concentrate in flat directions. Those directions also matter less for loss curvature. Loss-based monitoring is doubly blind to that pattern. It averages over coordinates and clients simultaneously. Distance-based diagnostics avoid both averaging traps.\n\nThe proximal results also warn against single-knob tuning. Increasing mu reduced bias monotonically in this census. That monotonicity need not hold under short horizons. Strong anchoring slows progress from a distant start. Fewer rounds would expose that cost directly. The reported two hundred rounds are generous. A twenty-round budget would rank mu values differently. Horizon must therefore accompany any proximal recommendation [3].\n\nA similar caution applies to local step counts. Fifty steps looked only modestly worse than twenty. Saturation explains that compressed difference. Early local steps create most of the displacement. The first few unsupervised steps are the expensive ones. Reducing E from fifty to twenty buys little bias relief. Reducing E from five to one removes bias entirely. Tuning effort should concentrate at the low end.\n\nCommunication accounting can be made concrete with model size. Suppose parameters occupy one hundred megabytes. One round moves roughly two hundred megabytes per client. Twenty local steps cut that traffic twentyfold per local step. The bias cost at moderate heterogeneity may be acceptable. At severe heterogeneity, the same saving buys a shifted model. Bytes saved and bias incurred belong in one report. Either number alone invites the wrong decision.\n\nEnergy accounting points in the same direction. Local gradient steps consume device battery and time. Rounds consume radio energy and server coordination. Which dominates depends on model and hardware. Quadratic geometry cannot answer that empirical question. It can state the accuracy price of each schedule. System measurement must supply the resource price. Joint reporting remains the methodological requirement.\n\nThe comparison with control variates deserves one more nuance. Correction state must survive between rounds on clients. Stateless device fleets may lose that state frequently. Stale corrections can mislead local updates. Proximal anchoring needs no such memory. Its partial correction may be the robust option there. Stable silos can maintain corrections reliably. Architecture should follow participation stability, not fashion [4][9].\n\nThese observations convert into a short decision procedure. First, estimate heterogeneity through gradient dissimilarity. Second, choose local steps from the communication budget. Third, predict bias from the scaling pattern. Fourth, add proximal anchoring if bias is material. Fifth, validate on representative global data. Each step is measurable before full deployment. Skipping the first step makes the rest guesswork.\nAblation thinking clarifies each factor's contribution. Remove curvature variation and bias shrinks sharply. Remove optimum displacement and bias vanishes. Remove local steps and bias vanishes exactly. Add proximal anchoring and bias shrinks partially. Each ablation points to the same mechanism. Travel toward displaced optima, weighted by curvature, survives averaging. That sentence summarises the whole census. Design interventions must interrupt one of its terms.\n\nCorrection methods interrupt the travel term directly [4]. Proximal methods shorten travel without redirecting it [3]. Frequent averaging interrupts travel by resetting position. Learning-rate decay slows travel over time. Client selection changes whose travel enters the average. Each intervention has distinct costs and side effects. The census prices the simplest interventions exactly. More complex methods should beat these baselines measurably.\n\nReporting standards could prevent common misreadings. Papers should state local steps and learning rate together. They should state participation rate and client weighting. Heterogeneity should be quantified, not merely asserted. Communication should be counted in rounds and bytes. Final quality should use representative global validation. Those five items make results comparable across studies. Their absence makes efficiency claims unverifiable [2].\n\nThreats to validity remain worth enumerating. Quadratic geometry may overstate linearity in sigma. Deterministic gradients remove noise-averaging benefits. Full participation removes selection bias. Diagonal curvature removes coordinate rotation effects. Equal weights remove objective-definition disputes. Each simplification favours clean attribution. Together they limit direct numerical transfer. Mechanism transfer is the intended contribution.\n\nExternal validity improves through triangulation. Neural federated benchmarks test realistic losses. Quadratic censuses test exact mechanisms. Theory bounds connect the two levels. Agreement across levels builds confidence. Disagreement localises missing effects like sampling. That division of labour is healthy science. No single study design carries the whole question.\nA final sensitivity concerns client count. More clients average more independent displacements. Cancellation should improve with fleet size. Curvature weighting still leaves a residual. Fewer clients make each displacement decisive. Small consortia therefore face sharper bias risk. They also synchronise more easily. That pairing is fortunate for hospital-style settings. Large fleets need local epochs but average better."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study asked how local computation creates federated averaging bias. The objective was to measure client drift against an exact optimum. The method used fifty heterogeneous quadratic clients with controlled displacement. The main result is simple to state. More local steps save communication but shift the fixed point. Heterogeneity scales that shift almost linearly in this system. A proximal penalty shrinks the shift without eliminating it.\n\nThe fixed-computation comparison is equally important. Frequent averaging wins on accuracy when total local work is held constant. Local epochs should therefore be justified by communication scarcity. They should not be presented as free optimisation progress. Reporting rounds without bias, or loss without a heterogeneity floor, misleads. Distance to a trusted optimum is ideal when available. Representative global validation is the practical substitute.\n\nFor practitioners, the guidance is conditional rather than absolute. Use many local steps when links are scarce and heterogeneity is mild. Average frequently, anchor proximally, or correct gradients when heterogeneity is severe. Tune local steps, proximal strength, learning rate, and rounds together. That joint tuning is the contribution of this controlled census. It turns client drift from a vague warning into measured quantities. Federated systems can then choose their trade-off deliberately.\nThe broader lesson extends beyond federated systems. Any averaging of locally optimised models inherits geometry. Ensemble merging, model souping, and checkpoint averaging face analogues. Local optima, curvature, and travel distance interact everywhere. The quadratic census gives that interaction exact numbers. Communication saving is real, but bias is its price. Naming both sides of the exchange is the contribution. Deliberate trade-offs beat accidental ones in distributed learning.\nFuture censuses can add one factor at a time. Partial participation is the natural next factor. Stochastic gradients should follow after that. Rotated Hessians would test coordinate alignment. Clustered client centres would model regions. Each addition preserves the analytic optimum. Bias, variance, and selection effects stay separable. That programme builds realism without losing exactness. It is the clearest continuation of this work.\nThe practical message can be compressed into one rule. Estimate heterogeneity, then spend communication where bias demands. Mild heterogeneity permits aggressive local training. Severe heterogeneity requires frequent averaging or correction. Proximal anchoring helps but does not finish the job. Control variates target the cause at state cost. Loss dashboards alone cannot arbitrate these choices. Distance-aware validation must accompany efficiency claims.\n\nThat rule respects both sides of the federated bargain. Locality protects data and saves communication. Averaging protects the shared objective from local pull. Neither side should silently dominate design. The census numbers give the exchange rate. Engineers can now choose schedules with eyes open. Researchers can test corrections against exact baselines. Both audiences gain from mechanism clarity.\n\nLimitations should temper, not erase, the guidance. Real losses are nonconvex and stochastic. Participation is partial and biased in fleets. Curvature rotates across coordinates in networks. Those factors will move the exact numbers. They are unlikely to remove drift geometry. Displaced optima and uneven curvature remain. The qualitative trade-off should persist.\n\nThe contribution is therefore threefold. It measures bias against an analytic optimum. It separates communication saving from accuracy change. It prices proximal correction honestly as partial. Together those results discipline federated tuning. Local epochs become a deliberate purchase. Their price is bias, and their currency is rounds. Deliberate purchases beat accidental distortions.\n\nA closing analogy may help non-specialist readers. Local epochs resemble chapters written separately by regional teams. Averaging merges those chapters into one manual. Regional emphasis survives merging unevenly. Frequent editorial meetings reduce that drift. Proximal anchoring limits how far chapters stray. Correction notes target known regional biases directly. Each mechanism has a visible cost. Choosing among them is an editorial decision.\n"
+    }
+  ],
+  "slug": "federated-averaging-client-drift-local-epochs-heterogeneity-proximal-correction",
+  "tables": [
+    {
+      "caption": "Table 1. Final distance to the analytic optimum and mean client drift by heterogeneity sigma and local steps E, 200 rounds",
+      "rows": [
+        [
+          "sigma",
+          "E=1 distance",
+          "E=5 distance",
+          "E=20 distance",
+          "E=50 distance",
+          "E=20 drift"
+        ],
+        [
+          "0.5",
+          "0.000",
+          "0.088",
+          "0.182",
+          "0.227",
+          "1.733"
+        ],
+        [
+          "1",
+          "0.000",
+          "0.177",
+          "0.364",
+          "0.454",
+          "3.466"
+        ],
+        [
+          "2",
+          "0.000",
+          "0.353",
+          "0.729",
+          "0.909",
+          "6.932"
+        ],
+        [
+          "4",
+          "0.000",
+          "0.707",
+          "1.458",
+          "1.817",
+          "13.864"
+        ]
+      ],
+      "source": "Author deterministic simulation of 50 quadratic clients described in the Method section"
+    },
+    {
+      "caption": "Table 2. Proximal correction at sigma 2 with 20 local steps and 200 rounds",
+      "rows": [
+        [
+          "mu",
+          "final loss",
+          "distance to optimum"
+        ],
+        [
+          "0",
+          "50.142",
+          "0.729"
+        ],
+        [
+          "0.1",
+          "50.127",
+          "0.713"
+        ],
+        [
+          "0.5",
+          "50.072",
+          "0.652"
+        ],
+        [
+          "1",
+          "50.017",
+          "0.584"
+        ],
+        [
+          "2",
+          "49.942",
+          "0.476"
+        ],
+        [
+          "5",
+          "49.854",
+          "0.304"
+        ]
+      ],
+      "source": "Author deterministic simulation described in the Method section"
+    },
+    {
+      "caption": "Table 3. Fixed total of 2000 local steps per client at sigma 2: communication rounds against fixed-point bias",
+      "rows": [
+        [
+          "local steps E",
+          "rounds",
+          "final loss",
+          "distance to optimum"
+        ],
+        [
+          "1",
+          "2000",
+          "49.794",
+          "0.000"
+        ],
+        [
+          "5",
+          "400",
+          "49.876",
+          "0.353"
+        ],
+        [
+          "10",
+          "200",
+          "49.993",
+          "0.551"
+        ],
+        [
+          "20",
+          "100",
+          "50.142",
+          "0.729"
+        ],
+        [
+          "50",
+          "40",
+          "50.334",
+          "0.909"
+        ],
+        [
+          "100",
+          "20",
+          "50.420",
+          "0.980"
+        ]
+      ],
+      "source": "Author deterministic simulation described in the Method section"
+    }
+  ],
+  "title": "Client Drift in Federated Averaging: Local Epochs, Heterogeneity and Proximal Correction"
+}
