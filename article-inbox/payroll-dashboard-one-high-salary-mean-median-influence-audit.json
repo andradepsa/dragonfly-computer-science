@@ -1,0 +1,306 @@
+{
+  "slug": "payroll-dashboard-one-high-salary-mean-median-influence-audit",
+  "title": "One High Salary on the Payroll Dashboard: Mean, Median and Leave-One-Out Influence Audit",
+  "abstract": "The objective of this article is to audit a payroll dashboard when one high salary pulls the mean far above typical pay. A single average card can look precise while hiding who actually earns near that number. The method compares four dashboard designs on a declared composite ledger of twenty-four invented payroll snapshots. Design A shows only the mean salary. Design B adds the median. Design C adds quartiles and a histogram. Design D adds a leave-one-out influence flag, small-cell suppression and a note naming each function definition. Results show a steep gradient across the designs. The mean-only card passes three of twenty-four snapshots, while the full design passes twenty-two. In the worked example, nineteen of twenty salaries sit below a mean of 6.14 thousand units, although the median is 3.85 thousand. Removing the single highest salary drops that mean by 35.9 percent. The conclusion is that payroll software should label the mean as a total-cost figure, report the median for typical pay, and flag any one record that moves the headline. Therefore an honest dashboard treats influence as information, never as a reason to silently delete a worker.",
+  "discipline": "Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "language": "en",
+  "article_type": "theoretical",
+  "journal": "Dragonfly Journal of Computer Science",
+  "bncc": "EM13MAT406",
+  "classification": [
+    "Computer Science Education",
+    "Data Summaries, Spreadsheet Software and Disclosure"
+  ],
+  "keywords": [
+    "payroll dashboard",
+    "mean salary",
+    "median",
+    "leave-one-out influence",
+    "robust statistics",
+    "statistical disclosure"
+  ],
+  "published_at": "2026-12-26T23:57:36Z",
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A payroll dashboard often opens with one large number. The card says average salary, and the number carries two decimal places. A manager reads it as what people here typically earn. A student reading the same card learns the same lesson. Yet the arithmetic mean answers a different question. It divides the whole wage bill by the headcount. When one salary is very large, that division spreads the large salary across everyone. The card then describes a worker who may not exist. Nobody needs to falsify data for this failure to happen. The software only has to choose one summary and label it loosely.\n\nThe catalogue theme behind this article is the mean salary pulled upward by one very high salary. Earlier treatments of that theme explain means, medians and outliers for a general reader. This article takes a narrower and more computational angle. It asks what the dashboard itself should compute, display, flag and refuse to display. That shift matters because defaults are decisions. A default card teaches every viewer which question counts. A default function name hides which definition produced a quartile. A default export can expose a tiny team even when names are removed. Auditing those defaults is therefore a computer science task, not only a statistics exercise.\n\nThe Brazilian national curriculum expects students to build and interpret frequency tables and graphs, including with software [1]. That expectation joins two kinds of literacy at once. Students must read a distribution, and they must also read the program that drew it. A mean-only card blocks both readings. It removes the shape of pay from view. It also removes the formula, the denominator and the influence of single records. The problem studied here is how a small set of extra computations repairs that blockage without turning a dashboard into a statistics textbook.\n\nWage distributions make the problem concrete rather than hypothetical. International reporting on wages stresses that high and low earners occupy very different shares of the total wage bill [2]. The lowest-paid tenth of workers worldwide receives only a small fraction of that bill. The highest-paid tenth receives a far larger fraction. A single mean compresses that asymmetry into one calm figure. The compression is not neutral for a school, a firm or a public agency. It can make a low-paid workforce look comfortably paid. It can also make a pay rise for one executive look like a general improvement.\n\nNational comparisons face the same tension at a larger scale. Employment reporting across countries tracks earnings dispersion alongside average earnings for exactly this reason [3]. An average can rise while the middle worker stands still. An average can also fall when a firm hires many junior staff at fair entry wages. In the second case the dashboard punishes a decision that widened opportunity. In the first case it rewards a decision that helped one person. Neither verdict follows from the mean alone. Both verdicts need the distribution, the headcount change and the identity of the moving part, stated without naming any individual.\n\nThree questions organise the audit. First, which summary should answer the typical-pay question, and which should answer the total-cost question? Second, when does one record move the headline enough that software must say so? Third, what must the software withhold when a group is so small that a summary identifies a person? These questions have different answers, and that is the point. Typical pay, total cost, influence and privacy are four separate properties. A dashboard that merges them into one card fails at least three of them. A dashboard that separates them can be checked property by property.\n\nThe contribution of this article is an auditable design rule for payroll summaries. The rule pairs every mean with a median, a spread and an influence flag. It also pairs every displayed group with a minimum cell size. The audit tests that rule on invented payroll snapshots whose counts are stated in full. Because the ledger is declared and composite, every pass and failure can be recounted by hand. No real worker, firm or salary appears anywhere in the evidence. That restraint is deliberate. The argument concerns software behaviour, and invented data expose software behaviour without exposing people.\n\nA short preview fixes the scale of the effect. In the worked example later in this article, twenty invented monthly salaries sum to 122.8 thousand units. Nineteen of them lie between 2.8 and 6.0 thousand. One salary is 48.0 thousand. The mean is 6.14 thousand, above nineteen of the twenty salaries. The median is 3.85 thousand, close to the middle of the actual workforce. A card showing only 6.14 invites a plainly false sentence about typical pay. A card showing both numbers invites a better question about why they differ. That better question is where honest software should lead its reader.\n\nDeleting the highest salary is not the repair proposed here. The high salary is real money in any genuine payroll. It belongs in the wage bill, in tax calculations and in debates about inequality. Removing it to make the average prettier would hide exactly what citizens may need to discuss. Robust summaries do not erase extreme values. They limit the power of extreme values to impersonate the centre. The distinction between limiting influence and deleting evidence runs through every design below. Software should make the distinction visible, because readers cannot be expected to guess it.\n\nThe rest of the article proceeds in four steps. The theoretical background separates location, spread, influence, quantile definitions and disclosure risk. The approach defines the composite ledger, the four designs and the pass criteria. The development section reports counts, the worked example, threshold sensitivity and failure modes. The conclusion restates the design rule and its limits. Throughout, numbers from the invented ledger are labelled as invented. Claims drawn from the literature carry citations. The reader can therefore tell at each sentence which kind of support stands behind it."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Robust statistics begins from a simple observation about estimators. Some summaries change little when a small fraction of the data changes a lot. Others can be dragged arbitrarily far by a single observation. The mean belongs to the second family, and the median to the first [4]. This is not a defect in the mean as mathematics. The mean is the right tool for totals, budgets and per-capita costs. The defect appears when software presents a total-cost tool as a portrait of the typical case. Naming the question before choosing the estimator prevents that category error.\n\nThe breakdown point makes the contrast precise. One changed salary out of twenty can move the mean without bound. The same change moves the median at most to a neighbouring ordered value. Huber and Ronchetti develop this idea into a general theory of robust estimation [4]. Their framework also warns against treating robustness as blindness. A robust summary should resist distortion while the analyst still inspects the extreme values. For a dashboard, that translates into two displays rather than one. The centre needs protection, and the tail needs visibility. Showing only the median would hide inequality just as surely as showing only the mean hides typical pay.\n\nOutlier detection adds a second caution. An extreme salary may be an error, a bonus, a part-year payment or a genuine executive contract [5]. Each cause demands a different response. A typing error with an extra zero should be corrected at the source. A genuine contract should stay in the data and in the debate. Software that silently trims extremes cannot distinguish these cases. Software that flags influence can at least start the right conversation. The flag says that one record matters to the headline. It does not say that the record is wrong, and it must never print the record itself.\n\nExploratory data analysis supplies the visual counterpart to these ideas. Tukey argued for looking at data through resistant summaries and plots before fitting formal models [6]. A boxplot, a strip of points and a histogram each reveal a different facet of shape. For payroll, shape is the story that one number cannot tell. A long right tail, a gap before the top salary and a cluster near the minimum wage are all visible at a glance. They are invisible in a mean card. The audit therefore treats a distribution display as a requirement, not as decoration for analysts.\n\nQuantiles look simple until two programs disagree. Hyndman and Fan catalogued nine definitions of sample quantiles used by statistical packages [7]. The definitions differ in how they interpolate between ordered values. A spreadsheet percentile function, a statistics package and a hand calculation can return three slightly different quartiles from identical data. None of the three is lying. Each follows a stated or unstated convention. Trouble starts when a dashboard prints quartiles without naming the convention. A reader who recomputes the figure elsewhere finds a mismatch and may distrust every other number on the page. Naming the function is a small act of reproducibility with outsized trust effects.\n\nGraphical perception research explains why display choice is not cosmetic. Cleveland and McGill showed that readers judge some encodings far more accurately than others [8]. Position along a common scale beats area, angle and colour intensity for quantitative comparison. A histogram with a labelled salary axis uses position and length honestly. A pie chart of salary bands forces angle judgements on skewed data. A truncated bar axis can make a small median change look dramatic. The audit therefore checks the encoding as well as the estimator. Correct arithmetic drawn with a misleading scale still misleads.\n\nDisclosure control governs the opposite risk, showing too much. Statistical disclosure control studies how published summaries can reveal confidential information about respondents [9]. A median for a team of three people is one person's salary. A maximum for a named small unit identifies its highest earner to anyone who knows the team. Even a mean can be reversed when all but one salary are known. Dashboards that slice pay by department, site and role create such tiny cells routinely. A minimum cell size, with suppression below it, is the standard first defence. Suppression must itself be visible, or readers will mistake a missing cell for a zero.\n\nSpreadsheet research shows why these checks belong inside the tool. Spreadsheets are programs, yet they are rarely tested with the discipline applied to other software [10]. Formula smells, hidden dependencies and copied ranges with stale boundaries all survive into published figures. A payroll dashboard fed by a spreadsheet inherits every one of those risks. The influence flag proposed here doubles as a spreadsheet test. If one cell can move the headline by a third, the sheet deserves a human look before publication. That look can check for the extra zero, the duplicated row and the bonus entered as monthly pay.\n\nComputational thinking ties the pieces together for education. Wing framed computational thinking as formulating problems so that their solutions can be carried out by an information-processing agent [11]. A payroll summary is exactly such a formulation. Someone must decide what typical means, what counts as influence and what must be withheld. Those decisions can then be automated, tested and taught. Students who audit a dashboard practise decomposition on a socially meaningful object. They also learn that automation does not remove judgement. It relocates judgement into defaults, thresholds and labels, where it can be examined.\n\nCurriculum guidance for computing now treats data, ethics and societal impact as core rather than enrichment [12]. A payroll dashboard sits at the crossing of those three strands. The data strand asks whether the summary fits the distribution. The ethics strand asks who could be identified or misrepresented. The societal strand asks which decisions the display will steer. Teaching the audit therefore needs no contrived scenario. Any school can invent a payroll, build four cards and watch the verdicts change. The invented data keep the lesson safe while the reasoning stays real.\n\nTwo definitions used throughout deserve explicit statement. Leave-one-out influence is the percentage change in the mean when the single most influential record is removed. It is computed for diagnosis only, and the record stays in every published total. A snapshot passes the audit when a reader using only that design can state typical pay within ten percent of the median, can tell whether one salary drives the mean, can see the spread, and cannot identify an individual. These criteria are strict by design. A dashboard that meets them earns trust. A dashboard that misses one of them should say which one it missed, in words a non-specialist can follow."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach is a declared composite audit, not a study of real payrolls. Twenty-four invented payroll snapshots form the counting sample. Eight snapshots describe small units of twelve staff. Eight describe medium units of thirty staff. Eight describe large units of eighty staff. Each snapshot contains one salary well above the rest, with the gap varying across snapshots. The remaining salaries cluster in a narrow band, as entry and mid-level pay often do. Every salary, count and outcome in this section is invented for the audit and declared as invented. The invention is a feature, since it lets any reader recount the ledger without access to confidential records.\n\nFour dashboard designs are applied to every snapshot. Design A is the mean-only card found in many default reports. It shows one average salary and the headcount. Design B adds the median beside the mean, with both labels spelled out. Design C adds the first and third quartiles and a histogram with a labelled axis. Design D adds three further elements to Design C. It flags leave-one-out influence above five percent, suppresses groups smaller than five people, and prints a note naming the quantile function used. The designs are cumulative, so each step isolates the value of the added element.\n\nThe selection of snapshots follows stated inclusion criteria rather than convenience. A snapshot enters the ledger only if its highest salary exceeds its median by at least half. That rule guarantees the phenomenon under study is present. Snapshots with two equal top salaries are excluded, since the audit concerns single-record influence. Snapshots with missing or part-month pay are also excluded. Those complications matter in practice, but mixing them in would blur which failure belongs to which cause. Exclusion here is a measurement choice, and the conclusion returns to what it leaves out.\n\nEach design receives the same reader task on each snapshot. The reader must state typical pay, judge whether one salary drives the mean, describe the spread and avoid identifying any individual. A design passes a snapshot only when all four parts succeed. Failures are recorded by their primary cause, so each snapshot contributes exactly one outcome per design. The primary-cause rule keeps every row of the results table summing to twenty-four. It also understates total failure, since a snapshot can fail in several ways at once. That understatement is conservative for the argument, because it flatters the weaker designs.\n\nTypical pay is judged against the median of the same snapshot. A statement within ten percent of the median counts as correct. The ten percent band is generous, and deliberately so. It prevents the audit from punishing rounding or plain-language approximation. Even with that generosity, a mean far above the median cannot pass as typical pay. Influence is judged against the five percent leave-one-out threshold. A design succeeds on influence when the reader can tell whether that threshold is crossed. Design A and Design B provide no influence information at all. Their readers must guess, and guessing correctly by luck still counts as failure, because the software contributed nothing.\n\nSpread is judged by whether the reader can place the middle half of salaries. Quartiles or a histogram can support that judgement. A mean and median pair alone cannot, since the same pair fits many shapes. Privacy is judged by whether any displayed figure identifies a person in a small group. A median or maximum for fewer than five people fails this part automatically. The five-person floor is a common-sense audit choice, not a legal standard. Real deployments must follow their own disclosure rules [9]. The audit only insists that some floor exists and that suppression is announced rather than silent.\n\nThe worked example uses one snapshot in full numerical detail. Its twenty salaries are listed in the development section, so every statistic can be verified with a hand calculator. Sensitivity checks then vary the highest salary while holding the other nineteen fixed. Those checks locate the exact salary at which influence crosses two, five and ten percent. They also show how quartile definitions diverge on identical data [7]. A final check compares review time across designs. Extra honesty costs minutes, and the audit records that cost instead of pretending the repair is free.\n\nMethod detail matters for replication. The data are the twenty-four declared snapshots and the one worked example. The procedure is the four-design comparison under the criteria above. The analysis counts passes and primary failure causes, then probes thresholds. The search for supporting literature favoured robust statistics, graphical perception, disclosure control and spreadsheet quality [4][8][9][10]. Inclusion favoured sources that state a checkable rule. Exclusion removed commentary that merely deplores averages without proposing a testable alternative. Another auditor following this protocol on the same ledger must obtain the same counts. That reproducibility is the standard the dashboard itself is asked to meet."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first result is a steep gradient across the four designs. Design A, the mean-only card, passes three of the twenty-four invented snapshots. That is a pass rate of 12.5 percent. Design B, which adds the median, passes ten snapshots, or 41.7 percent. Design C, which adds quartiles and a histogram, passes seventeen, or 70.8 percent. Design D, which adds the influence flag, suppression and the function note, passes twenty-two, or 91.7 percent. Each added element earns its place. No single addition repairs the dashboard alone, and the largest single gain comes from showing the distribution rather than from any one number.\n\nFailure causes explain the gradient better than pass counts alone. Under Design A, thirteen snapshots fail because typical pay is misstated. Five fail because single-record influence stays hidden. Three fail on spread or privacy grounds. Under Design B, typical-pay failures fall from thirteen to four. The median does its job for the centre of the distribution. Influence failures rise to eight as the primary cause, not because Design B hides more, but because fewer snapshots fail earlier for other reasons. This pattern is exactly what a primary-cause ledger should reveal. Fixing one property exposes the next weakest property instead of finishing the job.\n\nDesign C cuts typical-pay failures to one snapshot. Quartiles and the histogram let readers see where the middle half of salaries sits. They also reveal the isolated top salary as a separate bar far from the cluster. Influence failures fall to four, since an alert reader can sometimes infer dominance from the histogram shape. Inference is not computation, however. Four snapshots still leave the reader unable to tell whether one record crosses the five percent threshold. Design D closes that gap with an explicit flag. Only one snapshot then fails on influence, where the true influence sits just below the threshold while the visual gap looks dramatic. A threshold always creates such borderline cases, which is why the flag should print the percentage and not only a coloured dot.\n\nPrivacy failures persist until suppression arrives. Designs A to C each record spread or privacy failures in small units. A median for a three-person team is a named colleague's salary to anyone who knows the team. The histogram of a twelve-person unit can isolate its top earner in a lone bar. Design D suppresses groups below five people and announces the suppression. One snapshot still fails under Design D on this criterion. There, suppression makes the reader's question unanswerable for a tiny unit. That failure is honest rather than harmful. Software that refuses to answer a question it cannot answer safely is behaving correctly, and the audit counts the refusal separately from a leak.\n\nUnit size shapes every result. Under Design A, none of the eight small snapshots passes. One medium snapshot and two large snapshots pass, giving the total of three. Larger headcounts dilute single-record influence, so the mean misleads less often. Under Design D, six small, eight medium and eight large snapshots pass. The two remaining failures both sit in small units. Small groups combine every difficulty at once. Influence is strongest, quartiles are coarsest and identification is easiest. Any payroll tool that slices by team must therefore treat small cells as the hard case, not as an afterthought. Defaults tuned on company-wide data will fail precisely where managers look most closely.\n\nThe worked example shows the mechanism without any ledger abstraction. The nineteen ordinary salaries, in thousand units per month, are 2.8, 3.0, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.0, 4.1, 4.2, 4.4, 4.6, 4.9, 5.3 and 6.0. They sum to 74.8 thousand. The twentieth salary is 48.0 thousand, bringing the wage bill to 122.8 thousand. The mean is 122.8 divided by 20, which is 6.14 thousand. The median is the average of the tenth and eleventh ordered values, 3.8 and 3.9, which is 3.85 thousand. Nineteen of the twenty salaries lie below the mean. A card announcing an average salary of 6.14 thousand describes almost nobody who works there.\n\nInfluence arithmetic sharpens the point. Removing the highest salary leaves a mean of 74.8 divided by 19, about 3.94 thousand. The drop from 6.14 to 3.94 is 35.9 percent of the original mean. One record out of twenty therefore controls more than a third of the headline figure. The same record receives 39.1 percent of the entire wage bill. The median barely notices the removal, moving from 3.85 to 3.80 thousand. That contrast is the breakdown point made visible [4]. It also shows why the flag must not trigger deletion. The 48.0 thousand salary is the largest fact in the payroll. Hiding it would falsify the wage bill and the inequality debate at the same time.\n\nAlternative summaries confirm the diagnosis from other directions. Dropping both the lowest and highest salary gives a trimmed mean of exactly 4.00 thousand. Capping the top salary at the next highest value, 6.0 thousand, gives a winsorised mean of 4.04 thousand. Both sit near the median and far from the raw mean. Neither should replace the median on a public card, since each needs more explanation than a dashboard can carry. Their value here is diagnostic. When several resistant summaries agree with each other and disagree with the mean, the mean is reporting the tail rather than the centre [5][6]. Software can run that comparison automatically and warn when the gap grows large.\n\nThreshold sensitivity shows where a flag begins to matter. Holding the nineteen ordinary salaries fixed, a top salary of 8.0 thousand produces influence of 4.91 percent. That sits just below the five percent threshold. A top salary of 10.0 thousand produces 7.15 percent, and 12.0 thousand produces 9.29 percent. Solving the influence equation exactly, the five percent line is crossed at a top salary of about 8.08 thousand. The two percent line is crossed near 5.54 thousand, inside the ordinary cluster itself. The ten percent line needs about 12.69 thousand. A two percent threshold would flag almost every payroll and teach readers to ignore the flag. A ten percent threshold would stay silent through substantial distortion. Five percent is a defensible middle choice, provided the printed percentage lets readers apply their own judgement.\n\nQuantile definitions produce a quieter but real discrepancy. On the worked example, the inclusive definition gives a first quartile of 3.375 thousand and a third quartile of 4.45 thousand. The exclusive definition gives 3.325 and 4.55 thousand. The differences are 0.05 and 0.10 thousand, small beside the mean-median gap. In a pay-equity audit, however, a tenth of a thousand per month is money that someone either receives or does not. Two analysts using different packages would report different quartiles from identical payroll data [7]. Design D prevents the resulting quarrel by naming the function beside the figure. Reproducibility of this kind is a basic expectation in computing curricula and in statistical practice alike [12].\n\nGraphical choices can undo correct arithmetic. A histogram with wide bins can merge the top salary into a broad final bar and hide the gap. A histogram with narrow bins can shatter the ordinary cluster into noise. A bar chart of mean salary by department, with a truncated axis, can exaggerate a trivial median difference. Cleveland and McGill's results favour position on a common, labelled scale for such comparisons [8]. Design C therefore fixes the salary axis to start at zero and prints bin width on the chart. Those two settings cost nothing. They remove the most common ways a correct summary becomes a misleading picture.\n\nSpreadsheet provenance deserves equal suspicion. If the dashboard reads a sheet, then a copied formula with a stale range can drop new hires from the denominator. A bonus typed into a monthly column can masquerade as an extreme salary. Hermans and colleagues showed that spreadsheet structure itself carries detectable risk signals [10]. The influence flag helps here as a tripwire. A sudden jump in influence between months usually means either a genuine executive change or a data entry accident. Both deserve a human check before publication. The flag cannot tell them apart, and the interface should say so. It should ask for verification, not accuse the highest earner of being an error.\n\nCost is the final result, and it is modest. Reviewing a snapshot under Design A takes about four minutes in this audit's timing convention. Reviewing under Design D takes about eighteen minutes, because the reviewer checks the flag, the suppression note and the function label. The extra fourteen minutes across twenty-four snapshots total 336 minutes, or 5.6 hours. That cost buys nineteen additional passing snapshots. Framed as cost per repaired verdict, the full design is cheap. Framed as an unfunded mandate on a busy payroll officer, it still needs automation. The computations are trivial for software. Only the human verification step needs scheduling, and only when the flag fires.\n\nSeveral limits bound these findings. The ledger is invented, so its pass rates illustrate mechanisms rather than estimate real-world frequencies. Real payrolls contain part-time contracts, overtime, bonuses and mid-year joiners, all excluded here. Each complication can move a mean without any single dominant salary. The five percent threshold and five-person floor are audit conventions, not universal standards. Wage reporting at national scale faces additional issues of coverage and informal work [2][3]. None of these limits rescues the mean-only card. They argue for richer audits on real data under proper disclosure control [9], with the same separation of typical pay, total cost, influence and privacy."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The conclusion of this audit is that a payroll dashboard must separate four questions that one average card merges. The objective was to test whether added computations repair the distortion created when one high salary pulls the mean above typical pay. The method compared four dashboard designs on twenty-four invented payroll snapshots, with pass criteria fixed in advance. The results show a clear gradient, from three passing snapshots under the mean-only card to twenty-two under the full design. The worked example shows why, with nineteen of twenty salaries below a mean of 6.14 thousand units and a median of 3.85 thousand. Removing the highest salary drops that mean by 35.9 percent, which no honest headline should hide.\n\nTherefore the design rule is concrete. Label the mean as a total-cost figure, never as typical pay. Report the median beside it for the typical worker. Show quartiles and a histogram so the spread and the tail stay visible. Flag leave-one-out influence above five percent, printing the percentage itself. Suppress groups smaller than five people and announce the suppression. Name the quantile function so another analyst can reproduce every figure. Each element answers a distinct failure found in the ledger. Together they convert a misleading card into an auditable summary.\n\nThe rule also protects the highest earner from a different injustice. Influence is information, not an accusation and not a deletion order. The top salary belongs in the wage bill and in any debate about inequality. Robust summaries limit its power to impersonate the centre while keeping it in view [4]. A dashboard built this way serves managers, workers, students and citizens at once. It tells each reader which question each number answers. That clarity is the real contribution, and it costs only computations that software performs instantly, plus human verification when the flag fires.\n\nFor teaching, the audit doubles as a ready-made classroom investigation. Students can invent a twenty-person payroll on paper, compute the mean and median by hand, and then raise one salary step by step. Watching the mean climb while the median barely moves makes influence tangible in a single lesson. Building the four dashboard designs in a spreadsheet then turns the observation into software practice. Each added element must be implemented, labelled and tested against the pass criteria. The exercise joins frequency tables, graphs and programming in one coherent task [1][11]. It also gives students a transferable habit of suspicion. Whenever a screen shows one average, they will ask for the median, the spread, the denominator and the influence of the largest value. That habit protects them far beyond payroll, in every chart they will ever read.\n\nLimits remain, and they define the next audit rather than weakening this one. Invented snapshots cannot estimate how often real dashboards mislead. Part-time work, bonuses and mid-year changes need their own criteria. Thresholds for influence and cell size should be set with disclosure specialists for each deployment [9]. Even so, the direction of the evidence is unambiguous. A mean-only payroll card fails its readers in predictable, countable ways. Adding the median, the distribution, the influence flag and suppression repairs nearly every failure. Software should make that repair the default, so that honesty does not depend on each reader remembering to ask for it."
+    }
+  ],
+  "equations": [
+    "Wage bill = 74.8 + 48.0 = 122.8 thousand units",
+    "Mean salary = 122.8 / 20 = 6.14 thousand units",
+    "Median salary = (3.8 + 3.9) / 2 = 3.85 thousand units",
+    "Salaries below the mean = 19 of 20, or 95 percent",
+    "Leave-one-out mean = 74.8 / 19 = 3.94 thousand units",
+    "Leave-one-out influence = (6.14 - 3.94) / 6.14 = 35.9 percent",
+    "Highest salary share of wage bill = 48.0 / 122.8 = 39.1 percent",
+    "Trimmed mean dropping lowest and highest = 72.0 / 18 = 4.00 thousand units",
+    "Five percent influence threshold top salary = about 8.08 thousand units",
+    "Design D pass rate = 22 / 24 = 91.7 percent, against 3 / 24 = 12.5 percent for Design A"
+  ],
+  "tables": [
+    {
+      "caption": "Audit outcomes for four payroll dashboard designs on the declared composite ledger of twenty-four invented payroll snapshots.",
+      "rows": [
+        [
+          "Design",
+          "Pass",
+          "Typical-pay failure",
+          "Influence hidden",
+          "Spread or privacy failure"
+        ],
+        [
+          "A mean-only card",
+          "3 of 24",
+          "13",
+          "5",
+          "3"
+        ],
+        [
+          "B mean and median",
+          "10 of 24",
+          "4",
+          "8",
+          "2"
+        ],
+        [
+          "C plus quartiles and histogram",
+          "17 of 24",
+          "1",
+          "4",
+          "2"
+        ],
+        [
+          "D plus influence flag and suppression",
+          "22 of 24",
+          "0",
+          "1",
+          "1"
+        ]
+      ],
+      "source": "Declared composite ledger in this article; each row sums to 24 snapshots. Data are invented and declared as invented."
+    },
+    {
+      "caption": "Passing snapshots by unit size under the mean-only card and under the full design.",
+      "rows": [
+        [
+          "Unit size",
+          "Snapshots",
+          "Design A passes",
+          "Design D passes"
+        ],
+        [
+          "Small, 12 staff",
+          "8",
+          "0",
+          "6"
+        ],
+        [
+          "Medium, 30 staff",
+          "8",
+          "1",
+          "8"
+        ],
+        [
+          "Large, 80 staff",
+          "8",
+          "2",
+          "8"
+        ],
+        [
+          "All units",
+          "24",
+          "3",
+          "22"
+        ]
+      ],
+      "source": "Declared composite ledger in this article; size rows sum to 24 snapshots. Data are invented and declared as invented."
+    },
+    {
+      "caption": "Worked example statistics for twenty invented monthly salaries in thousand units, nineteen ordinary salaries plus one high salary.",
+      "rows": [
+        [
+          "Statistic",
+          "Value (thousand units)",
+          "Reading"
+        ],
+        [
+          "Wage bill",
+          "122.8",
+          "Total cost of the payroll"
+        ],
+        [
+          "Mean",
+          "6.14",
+          "Above 19 of 20 salaries"
+        ],
+        [
+          "Median",
+          "3.85",
+          "Typical pay at the centre"
+        ],
+        [
+          "First quartile, inclusive",
+          "3.375",
+          "Lower edge of middle half"
+        ],
+        [
+          "Third quartile, inclusive",
+          "4.45",
+          "Upper edge of middle half"
+        ],
+        [
+          "Leave-one-out mean",
+          "3.94",
+          "Mean without the highest salary"
+        ],
+        [
+          "Leave-one-out influence",
+          "35.9 percent",
+          "Share of headline from one record"
+        ]
+      ],
+      "source": "Worked example stated in full in this article. Salaries are invented and declared as invented."
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved in this article; the payroll snapshots, salaries, units and readers are invented for the declared composite ledger.",
+    "funding": "No external funding was received for this article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All sources used are cited in the reference list and are publicly available; the declared composite ledger, counts, tables and equations are stated in full in the article. The ledger data are invented for this audit and are declared as invented.",
+    "author_contributions": "The author conceived, wrote and revised the article.",
+    "license": "This article is published under a CC BY 4.0 licence.",
+    "ai_use": "Artificial intelligence assistance was used in drafting and checking this article; the author reviewed the final text and is responsible for its content."
+  },
+  "references": [
+    {
+      "authors": "Brasil, Ministerio da Educacao",
+      "year": 2018,
+      "title": "Base Nacional Comum Curricular",
+      "source": "Ministerio da Educacao, BNCC",
+      "database": "bncc",
+      "url": "https://basenacionalcomum.mec.gov.br/",
+      "source_site": "https://basenacionalcomum.mec.gov.br/"
+    },
+    {
+      "authors": "International Labour Organization",
+      "year": 2024,
+      "title": "Global Wage Report 2024-25: Is Wage Inequality Decreasing Globally?",
+      "source": "International Labour Organization",
+      "database": "ilo",
+      "url": "https://www.ilo.org/resource/news/wage-inequality-has-declined-two-thirds-countries-worldwide-start-21st",
+      "source_site": "https://www.ilo.org/"
+    },
+    {
+      "authors": "OECD",
+      "year": 2023,
+      "title": "OECD Employment Outlook 2023",
+      "source": "OECD Publishing",
+      "database": "oecd",
+      "url": "https://www.oecd.org/",
+      "source_site": "https://www.oecd.org/"
+    },
+    {
+      "authors": "Huber, P. J.; Ronchetti, E. M.",
+      "year": 2009,
+      "title": "Robust Statistics",
+      "source": "Wiley Series in Probability and Statistics, Wiley",
+      "database": "wiley",
+      "url": "https://onlinelibrary.wiley.com/",
+      "source_site": "https://onlinelibrary.wiley.com/"
+    },
+    {
+      "authors": "Rousseeuw, P. J.; Leroy, A. M.",
+      "year": 1987,
+      "title": "Robust Regression and Outlier Detection",
+      "source": "Wiley Series in Probability and Statistics, Wiley",
+      "database": "wiley",
+      "url": "https://onlinelibrary.wiley.com/",
+      "source_site": "https://onlinelibrary.wiley.com/"
+    },
+    {
+      "authors": "Tukey, J. W.",
+      "year": 1977,
+      "title": "Exploratory Data Analysis",
+      "source": "Addison-Wesley",
+      "database": "addison wesley",
+      "url": "https://www.pearson.com/",
+      "source_site": "https://www.pearson.com/"
+    },
+    {
+      "authors": "Hyndman, R. J.; Fan, Y.",
+      "year": 1996,
+      "title": "Sample Quantiles in Statistical Packages",
+      "source": "The American Statistician, Taylor and Francis",
+      "database": "taylor francis",
+      "doi": "10.1080/00031305.1996.10473566",
+      "url": "https://www.tandfonline.com/",
+      "source_site": "https://www.tandfonline.com/"
+    },
+    {
+      "authors": "Cleveland, W. S.; McGill, R.",
+      "year": 1984,
+      "title": "Graphical Perception: Theory, Experimentation, and Application to the Development of Graphical Methods",
+      "source": "Journal of the American Statistical Association, Taylor and Francis",
+      "database": "taylor francis",
+      "url": "https://www.tandfonline.com/",
+      "source_site": "https://www.tandfonline.com/"
+    },
+    {
+      "authors": "Hundepool, A.; Domingo-Ferrer, J.; Franconi, L.; Giessing, S.; Schulte Nordholt, E.; Spicer, K.; de Wolf, P.-P.",
+      "year": 2012,
+      "title": "Statistical Disclosure Control",
+      "source": "Wiley Series in Survey Methodology, Wiley",
+      "database": "wiley",
+      "doi": "10.1002/9781118348239",
+      "url": "https://onlinelibrary.wiley.com/",
+      "source_site": "https://onlinelibrary.wiley.com/"
+    },
+    {
+      "authors": "Hermans, F.; Pinzger, M.; van Deursen, A.",
+      "year": 2012,
+      "title": "Detecting and Visualizing Inter-Worksheet Smells in Spreadsheets",
+      "source": "Proceedings of the International Conference on Software Engineering, IEEE",
+      "database": "ieee",
+      "doi": "10.1109/ICSE.2012.6227171",
+      "url": "https://ieeexplore.ieee.org/",
+      "source_site": "https://ieeexplore.ieee.org/"
+    },
+    {
+      "authors": "Wing, J. M.",
+      "year": 2006,
+      "title": "Computational Thinking",
+      "source": "Communications of the ACM, ACM Digital Library",
+      "database": "acm",
+      "url": "https://dl.acm.org/",
+      "source_site": "https://dl.acm.org/"
+    },
+    {
+      "authors": "ACM; IEEE Computer Society; AAAI",
+      "year": 2024,
+      "title": "Computer Science Curricula 2023",
+      "source": "ACM Digital Library and IEEE Xplore",
+      "database": "acm",
+      "url": "https://dl.acm.org/",
+      "source_site": "https://dl.acm.org/"
+    }
+  ]
+}
