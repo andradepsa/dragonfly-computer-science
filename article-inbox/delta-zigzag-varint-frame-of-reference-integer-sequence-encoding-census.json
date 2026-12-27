@@ -1,0 +1,226 @@
+{
+  "abstract": "The objective of this study is to measure when delta encoding with zigzag varints compresses integer sequences, when frame-of-reference block packing does better, and when both fail. The method generates five seeded sequences of 100000 integers each, timestamps, sorted identifiers, a random walk, a spiky mixture and small integers, and encodes each with six schemes: raw 64-bit, plain varint, delta with zigzag varint, delta-of-delta with zigzag varint, frame-of-reference blocks of 128 values, and frame-of-reference applied to deltas. Encoded sizes in bytes are recorded exactly, with no timing involved. The results show that delta varint reduced timestamps from 500000 bytes as plain varints to 100004 bytes, and sorted identifiers from 298372 to 100000 bytes, while frame-of-reference on deltas reached about 77000 bytes on the smooth families. On the spiky family every delta scheme expanded the data relative to plain varint, and on small integers plain frame-of-reference won at 51564 bytes. The conclusion is that the right encoding is determined by sequence structure, not by habit, and this contributes a measured decision rule: delta methods for smooth or sorted data, block packing for bounded ranges, and plain varint as the safe default when spikes dominate.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, performed the computations, validated the results and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the table of this article and can be regenerated exactly from the protocol, families, parameters and seeds stated in the Method section.",
+    "ethics": "No human subjects, animals, personal data or fieldwork were involved; the study is a computation on explicitly generated synthetic data.",
+    "funding": "No external funding was received for this study.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "zigzag mapping: zz(d) = 2d for d >= 0, and zz(d) = -2d - 1 for d < 0, so cost depends on magnitude only",
+    "varint length in bytes = 1 + number of times the value can be shifted right by 7 bits before reaching zero",
+    "frame-of-reference block cost = varint bytes for block minimum + 1 width byte + ceiling(block size x bit width / 8)"
+  ],
+  "keywords": [
+    "delta encoding",
+    "varint",
+    "zigzag encoding",
+    "frame of reference",
+    "integer compression",
+    "columnar storage"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T01:14:54Z",
+  "references": [
+    {
+      "authors": "Williams, H. E.; Zobel, J.",
+      "database": "oxford academic",
+      "doi": "10.1093/comjnl/42.3.193",
+      "source": "The Computer Journal",
+      "title": "Compressing integers for fast file access",
+      "url": "https://doi.org/10.1093/comjnl/42.3.193",
+      "year": 1999
+    },
+    {
+      "authors": "Lemire, D.; Boytsov, L.",
+      "database": "wiley",
+      "doi": "10.1002/spe.2203",
+      "source": "Software: Practice and Experience",
+      "title": "Decoding billions of integers per second through vectorization",
+      "url": "https://doi.org/10.1002/spe.2203",
+      "year": 2015
+    },
+    {
+      "authors": "Elias, P.",
+      "database": "ieee",
+      "doi": "10.1109/TIT.1975.1055349",
+      "source": "IEEE Transactions on Information Theory",
+      "title": "Universal codeword sets and representations of the integers",
+      "url": "https://doi.org/10.1109/TIT.1975.1055349",
+      "year": 1975
+    },
+    {
+      "authors": "Golomb, S. W.",
+      "database": "ieee",
+      "doi": "10.1109/TIT.1966.1053907",
+      "source": "IEEE Transactions on Information Theory",
+      "title": "Run-length encodings",
+      "url": "https://doi.org/10.1109/TIT.1966.1053907",
+      "year": 1966
+    },
+    {
+      "authors": "Goldstein, J.; Ramakrishnan, R.; Shaft, U.",
+      "database": "ieee",
+      "doi": "10.1109/ICDE.1998.655780",
+      "source": "Proceedings of the IEEE International Conference on Data Engineering",
+      "title": "Compressing relations and indexes",
+      "url": "https://doi.org/10.1109/ICDE.1998.655780",
+      "year": 1998
+    },
+    {
+      "authors": "Stepanov, A.; Coloma, K.; Chays, D.; Hennigan, M.; Ross, K.",
+      "database": "acm",
+      "doi": "10.1145/2063576.2063866",
+      "source": "Proceedings of the ACM International Conference on Information and Knowledge Management",
+      "title": "SIMD-based decoding of posting lists",
+      "url": "https://doi.org/10.1145/2063576.2063866",
+      "year": 2011
+    },
+    {
+      "authors": "Anh, V. N.; Moffat, A.",
+      "database": "springer",
+      "doi": "10.1007/s10791-005-3167-0",
+      "source": "Information Retrieval",
+      "title": "Inverted index compression using word-aligned binary codes",
+      "url": "https://doi.org/10.1007/s10791-005-3167-0",
+      "year": 2005
+    },
+    {
+      "authors": "Lemire, D.; Kurz, N.; Rupp, C.",
+      "database": "elsevier",
+      "doi": "10.1016/j.ipl.2017.09.003",
+      "source": "Information Processing Letters",
+      "title": "Stream VByte: faster byte-oriented integer compression",
+      "url": "https://doi.org/10.1016/j.ipl.2017.09.003",
+      "year": 2018
+    },
+    {
+      "authors": "Damme, P.; Habich, D.; Hildebrandt, J.; Lehner, W.",
+      "database": "dblp",
+      "doi": "10.5441/002/edbt.2017.06",
+      "source": "Proceedings of the International Conference on Extending Database Technology",
+      "title": "Lightweight data compression algorithms: an experimental survey",
+      "url": "https://doi.org/10.5441/002/edbt.2017.06",
+      "year": 2017
+    },
+    {
+      "authors": "Pelkonen, T.; Franklin, S.; Teller, J.; Cavallaro, P.; Huang, Q.; Meza, J.; Veeraraghavan, K.",
+      "database": "acm",
+      "doi": "10.14778/2824032.2824078",
+      "source": "Proceedings of the VLDB Endowment",
+      "title": "Gorilla: a fast, scalable, in-memory time series database",
+      "url": "https://doi.org/10.14778/2824032.2824078",
+      "year": 2015
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Integers are stored everywhere and stored badly. A timestamp that needs eight bytes as a 64-bit word may differ from its predecessor by a single second. A sorted list of document identifiers may advance by ones and twos while each identifier itself needs four bytes. A sensor reading may wander slowly around a value that never fits in one byte. In each case the stored form repeats information the decoder already has. Compression of integer sequences begins by refusing that repetition. Store the change, not the value. Store the offset from a block minimum, not the absolute number. Then store the resulting small numbers in a variable length code that spends one byte on small magnitudes and more only when forced.\n\nThat programme has three moving parts, and confusing them causes most design errors. The first part is a transform: delta encoding replaces each value by its difference from the previous value. The second part is a sign mapping: zigzag encoding turns small negative and positive differences into small unsigned numbers. The third part is a code: a varint writes seven bits per byte, using the eighth bit as a continuation flag. Alternatives replace the third part with block packing, where 128 values share a frame of reference and each offset uses a fixed number of bits. The problem studied here is how these parts interact with sequence structure. The research question is practical: for which kinds of integer sequences does each scheme win, by how much, and where does the fashionable choice actually expand the data?\n\nThe question matters because integer sequences sit inside search indexes, columnar databases, time series stores and telemetry pipelines. Williams and Zobel showed early that compressing integers can speed up file access as well as save space, because fewer bytes move through memory [1]. Lemire and Boytsov later showed that vectorised decoding can process billions of integers per second, removing the excuse that compression is too slow to use [2]. With speed largely solved, the remaining decision is which scheme matches which data. Choosing badly does not merely waste space. On spiky data, as this census shows, delta encoding can make the stored form larger than a plain varint, while still paying the decode cost of prefix sums.\n\nThis article presents a controlled census of five sequence families, each with 100000 values, encoded six ways. The families are timestamps with mostly small gaps, sorted identifiers with small advances, a random walk with steps between minus 20 and 20, a spiky mixture dominated by zeros but punctuated by values up to 50000, and small integers uniform from 0 to 15. The schemes are raw 64-bit storage, plain unsigned varint, delta with zigzag varint, delta-of-delta with zigzag varint, frame-of-reference block packing with blocks of 128, and frame-of-reference applied to the delta sequence. Sizes are exact byte counts computed from the definitions, not estimates and not timings.\n\nThree findings organise the results. First, on smooth and sorted data delta varint is transformative, cutting timestamps to about one fifth of plain varint size and sorted identifiers to about one third. Second, frame-of-reference on deltas does better still on those families, reaching roughly 77000 bytes where delta varint needs 100000, because bit packing spends fractions of a byte where varints spend whole bytes. Third, structure decides everything: on spiky data every delta scheme loses to plain varint, and on small bounded integers plain frame-of-reference wins outright at about half a byte per value. The contribution is a measured decision rule that an engineer can apply after inspecting a sample of the sequence, instead of a universal recommendation that the data will eventually embarrass.\n\nA small example shows the whole argument in miniature. Take the timestamps 1700000000, 1700000001, 1700000003 and 1700000006. As plain varints each needs five bytes, twenty in total, because the values are large. As deltas they become the starting value followed by 1, 2 and 3, each gap costing one byte after zigzag mapping. Almost all the stored information in the plain form was the shared prefix that every timestamp repeats. Delta encoding simply declines to store that prefix more than once. Now take the spiky sequence 0, 50000, 0, 1, 0. Plain varints cost one byte for each small value and three for the spike. Deltas become 50000, minus 50000, 1 and minus 1, so the spike is paid for twice, once going up and once coming down. The same transform that deleted redundancy in the first example manufactures redundancy in the second. Structure, not cleverness, decides which outcome occurs.\n\nEngineers often meet these schemes as defaults inside a storage format rather than as choices. A columnar file may delta encode every integer column. A metrics pipeline may varint encode every value. Defaults are dangerous precisely because sequence structure varies by column. Timestamps in one column are smooth, status codes in the next are bounded and independent, and error counts in a third are spiky. One default cannot be right for all three. The census quantifies the cost of pretending otherwise, family by family, so that per column selection can be argued from numbers instead of taste.\n\nThere is also a correctness adjacent reason to measure rather than assume. Encodings interact with the operations performed on stored data. Delta encoded columns must be prefix summed before filtering, unless the filter can be rewritten on differences. Block packed columns can be filtered in place with bit operations. Varint columns must be decoded sequentially. A scheme that saves 20 percent of space but forces full decoding on every query may lose overall. The census isolates size because size is the first decision and the easiest to measure exactly. Its results should then be combined with access pattern analysis, not treated as the whole design. Even so, a scheme that expands the data, as delta encoding did on spiky values, loses on every axis at once. Eliminating those choices is valuable before finer trade-offs begin.\n\nThe stakes are easiest to see at the level of a single column that nobody inspected. Suppose a metrics store delta encodes an error counter that is usually zero and occasionally jumps by thousands. Every jump is stored twice, once up and once down, and the column grows instead of shrinking. Suppose instead a timestamp column is stored as plain varints because that was the format default. It occupies five times the space of the delta form, and every scan pays for those bytes forever. Neither mistake announces itself. Both are prevented by the same habit: look at the sequence structure, then choose. This census exists to make that habit quantitative, with exact sizes for the structures an engineer is most likely to meet."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The theoretical background begins with variable length codes. Elias introduced universal codeword sets that assign short codewords to small integers without knowing the distribution in advance [3]. Golomb coding, designed for run lengths, assigns codewords according to a geometric model [4]. Variable byte codes trade a little optimality for byte alignment and fast decoding. A varint, or unsigned LEB128, stores seven payload bits per byte. Values below 128 take one byte, below 16384 take two, and so on. The code is wasteful for values just above a threshold, since 128 needs two bytes to carry eight bits of information. That waste is the price of simplicity, and block packing exists largely to reclaim it.\n\nDelta encoding is a transform, not a code. Given a sequence, store the first value and then each difference from the previous value. Decoding is a prefix sum. The transform helps exactly when differences are smaller in magnitude than values. Sorted identifiers and timestamps satisfy this by construction, since gaps are usually tiny compared with the values themselves. A random walk satisfies it because steps are bounded while the level drifts. Independent samples from a wide distribution violate it, because the difference of two independent values is typically larger than either value. That single observation predicts both the successes and the failure in this census. Delta encoding is a bet on local smoothness. Where smoothness is absent, the bet loses.\n\nZigzag mapping handles the sign of differences. A difference of minus one, written as an unsigned 64-bit number, is enormous and would take ten varint bytes. Zigzag interleaves negative and positive integers, mapping 0, minus 1, 1, minus 2, 2 to 0, 1, 2, 3, 4. Small magnitudes stay small regardless of sign, so a step of minus 20 costs one byte just as a step of plus 20 does. Without zigzag, delta varint would be useless on any sequence that ever decreases. With it, the cost of a difference depends only on its magnitude, which is the quantity smoothness controls. The mapping is a few bit operations and is standard in protocol buffer style encodings.\n\nFrame-of-reference coding takes the opposite approach to locality. Instead of comparing each value with its predecessor, it compares a block of values with the block minimum. Store the minimum once, store the bit width needed for the largest offset, then pack every offset in exactly that many bits. Goldstein, Ramakrishnan and Shaft introduced the technique for compressing relations and indexes [5]. It wins when values in a block occupy a narrow range, even if they jump around inside that range. It loses when one outlier stretches the range, because every value in the block then pays for the outlier's width. Patched variants store exceptions separately to fix that weakness, and vectorised descendants such as SIMD-BP128 made block packing extremely fast [2]. The census uses the plain unpatched form, so its weaknesses remain visible.\n\nThe two transforms compose. Applying frame-of-reference to the delta sequence combines smoothness across time with narrow range within blocks. Smooth deltas cluster near zero, so their block range is small and the bit width shrinks. Stepanov and coauthors showed that SIMD varint decoding could also be made very fast, narrowing the speed gap between byte codes and bit packing [6]. Anh and Moffat studied word aligned binary codes for inverted indexes, another point in the same design space [7]. More recent work includes Stream VByte, which separates control bytes from data bytes for faster decoding [8], and surveys of lightweight compression in database systems [9]. Gorilla style time series compression applies delta-of-delta and xor tricks to timestamps and values [10]. The census stays with the elementary schemes, because the decision between them is where most systems go wrong.\n\nEntropy language clarifies why no single scheme dominates. A code can approach the entropy of the distribution it models, and each scheme models a different distribution. Plain varint models values whose magnitude distribution decays roughly geometrically, with most mass below 128. Delta varint models differences with that same decay. Frame-of-reference models values uniformly spread over a narrow block range, spending equal bits on each. When the model matches the data, size approaches the information content. When it mismatches, the scheme spends bytes describing events its model considers rare. Spikes under delta encoding are exactly such events: large differences that the smoothness model prices as expensive because they are, under that model, surprising. The census is thus an empirical study of model mismatch, with byte counts as the price list.\n\nRandom access is the other theoretical axis, and it cuts against delta encoding. Decoding the millionth value of a delta sequence requires summing all previous differences, unless checkpoints store absolute values at intervals. Block packing supports direct access to a block, and within a block to a value, because offsets have fixed width. Plain varint supports neither without an index, since boundaries depend on continuation bits. Systems that need point lookups therefore favour block schemes even at equal size. The census measures size only, and its decision rule should be read with that scope in mind. Where random access matters, frame-of-reference gains an additional advantage that byte counts do not capture, while delta schemes must spend checkpoint bytes to compete.\n\nThe history of these codes explains their coexistence. Elias and Golomb codes [3] [4] came from information theory, where bit level optimality mattered most. Variable byte codes came from information retrieval, where decoding speed on posting lists mattered more [1] [7]. Frame-of-reference came from databases, where block structure and random access mattered [5]. Each community optimised for its own constraint and produced a different winner. Modern systems inherit all three constraints at once: space, speed and access. That inheritance is why scheme selection cannot be settled by citing one community's champion. It must be settled per sequence, with the constraint weights of the application in view. The census supplies the space term of that settlement with unusual precision.\n\nZigzag mapping deserves one more remark, because it is sometimes mistaken for compression itself. It compresses nothing. It merely reorders the integers so that a magnitude based code can work on signed data. The compression comes from the delta transform making magnitudes small and from the varint spending few bytes on small magnitudes. Forgetting which part does the work leads to cargo cult designs, such as zigzag encoding raw values that were never delta transformed. The census keeps the parts separate in its accounting: transform, sign mapping, code. Any proposed scheme can be decomposed the same way, and each part can be challenged on its own merits before the combination is trusted with real data."
+    },
+    {
+      "title": "Method",
+      "text": "The method is a seeded simulation with exact byte accounting. Five families of 100000 integers were generated. Timestamps start near 1700000000 and advance by a random choice from 1, 1, 1, 2, 3, 5 and 60 seconds, giving a mean gap near 10.44 and a final span of about 1044203. Sorted identifiers start near zero and advance by a random choice from 1, 1, 2, 3, 7 and 50, reaching about 1069961 with mean advance 10.70. The random walk starts at 10000, steps uniformly between minus 20 and 20, and is reflected at zero, wandering between 3283 and 10843. The spiky family draws each value independently from 0, 0, 0, 1, 2, 1000 and 50000, so most values are tiny but large spikes are frequent. Small integers are uniform from 0 to 15. The generator seed was 99 for every family.\n\nSix encodings were applied to each sequence. Raw storage charges eight bytes per value. Plain varint charges the unsigned LEB128 length of each value. Delta varint stores the first value and then zigzag varints of successive differences. Delta-of-delta stores the first value, the first difference, and then zigzag varints of changes in the difference. Frame-of-reference divides the sequence into blocks of 128, stores each block minimum as a zigzag varint, one byte for bit width, and the packed offsets rounded up to whole bytes. The sixth scheme applies the same block packing to the delta sequence, with the first delta defined as the first value. All sizes include these headers. No scheme was given free metadata. Decoding correctness follows from the definitions and was checked by construction of the size functions from the same transforms a decoder would invert.\n\nThe selection criteria for families were structural contrast. Timestamps and sorted identifiers are monotone with small gaps, the home ground of delta methods. The random walk is smooth but not monotone, testing zigzag handling of negative steps. The spiky family is independent with heavy outliers, the predicted failure case for deltas and for unpatched block packing. Small integers are independent but tightly bounded, the home ground of frame-of-reference. Together they span the axes that theory says should matter: monotonicity, step size, outlier frequency and range width. The analysis compares schemes within families using exact byte counts and bytes per value. Ratios to plain varint are emphasised, since plain varint is the safe default a designer would otherwise ship.\n\nLimitations of the protocol should be stated before the results. Only one seed and one length were used, block size was fixed at 128, and patched frame-of-reference, run length encoding and general purpose compressors were excluded. Those exclusions are deliberate. The census isolates the elementary decision among delta, varint and block packing. A production system would also consider patching for outliers and might layer a general compressor on top. Neither addition changes the ranking logic measured here, because both operate on whatever the elementary scheme produces. If delta encoding expands spiky data before patching, patching must first repay that expansion. Starting from the right elementary scheme remains the first decision.\n\nByte accounting rules were fixed before any sequence was generated, to prevent favourable bookkeeping. Every header byte counts: block minima, width bytes and the initial value of a delta sequence. Padding to whole bytes at block ends counts. No scheme receives credit for information stored elsewhere, such as a schema declaring that timestamps are monotone. That last rule matters because real formats sometimes exploit declared monotonicity to use unsigned gaps without zigzag. The census charges zigzag everywhere for uniformity. On monotone families an unsigned gap code would be marginally smaller still, since gaps below 64 already cost one byte either way. The ranking among schemes is unaffected, and uniformity keeps the comparison honest.\n\nFamily parameters were chosen to be recognisable rather than extreme. Timestamp gaps mix one second ticks with occasional minute jumps, as event logs do. Identifier advances mix dense runs with occasional skips, as posting lists do. The random walk step bound of 20 against a level near 10000 gives a smoothness ratio typical of sensor telemetry. The spiky mixture puts about 43 percent zeros, a few small counts and regular large spikes, resembling error or overflow counters. Small integers from 0 to 15 resemble category codes. None of these is a caricature built to make a scheme look good or bad. Each is a plausible column, and the schemes were not tuned to any of them.\n\nReproducibility was treated as a requirement, not a courtesy. The seed, family definitions, gap menus, block size and accounting rules together determine every byte count in the table. An independent implementation following the Method section should reproduce the table exactly, not approximately. That standard is achievable here because sizes are deterministic functions of the generated sequences. It is also the standard that makes the decision rule trustworthy. If a reader's implementation of delta varint produces a different size on the same family definition, the discrepancy points to a definitional difference, such as unsigned gaps instead of zigzag, that is worth surfacing. Exactness turns disagreement into diagnosis.\n\nSequence length was set at 100000 values for statistical stability and legibility. At that length, byte counts are large enough that header effects are visible but not dominant, and ratios are stable to three significant figures. Shorter sequences would exaggerate headers and initial values. Longer sequences would change little except in the sorted families, where growing values push plain varint into wider encodings and widen its disadvantage. The chosen length therefore understates, if anything, the long run benefit of delta methods on monotone data. That conservatism is acceptable. A decision rule that holds at 100000 values and strengthens with length is safe to adopt. The byte accounting follows the spirit of earlier integer compression evaluations, where exact stored size was reported alongside access cost [1]."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The results separate cleanly by family. On timestamps, plain varint needed 500000 bytes, five bytes per value, because epoch seconds exceed two to the thirtieth power. Delta varint needed 100004 bytes, essentially one byte per gap, since most gaps zigzag to values below 128. Delta-of-delta also needed 100004 bytes, because gaps were already small and their changes were no smaller in varint terms. Frame-of-reference on raw values needed 141040 bytes, hurt by storing large block minima and by range growth inside blocks. Frame-of-reference on deltas won at 76964 bytes, about 0.77 bytes per value, by packing mostly tiny gaps at a few bits each. The evidence shows two stacked wins: delta removes the large level, and bit packing removes the varint byte granularity.\n\nSorted identifiers told the same story with smaller levels. Plain varint needed 298372 bytes as identifiers grew past one and two byte thresholds. Delta varint needed exactly 100000 bytes, one byte per advance. Frame-of-reference on deltas again won at 76564 bytes. The random walk added negative steps and still behaved: plain varint 200000 bytes, delta varint 100002, frame-of-reference on deltas 76692, while frame-of-reference on raw values needed 103887 because the wandering level widens block ranges. Across the three smooth families, delta varint reliably delivered one byte per value and block packed deltas delivered about three quarters of a byte. An engineer choosing between them is trading decode simplicity against a further saving near 23 percent. That is a real trade, not a rounding error, and vectorised block decoding has made it cheaper to take [2] [6].\n\nThe spiky family reversed every ranking. Plain varint needed 143012 bytes, because most values are 0, 1 or 2 and cost one byte, while spikes cost two or three. Delta varint needed 169855 bytes, expanding the data by about 19 percent relative to plain varint. Delta-of-delta was worse at 200241 bytes. Frame-of-reference needed 201564 bytes on raw values and 215628 on deltas, the worst of all. The mechanism is exactly what theory predicts. Independent spikes make differences large in both directions, with mean absolute delta above 12000. Zigzag cannot rescue magnitudes that are genuinely big. Block packing suffers separately: almost every block of 128 contains a 50000 spike, so the bit width is set by the outlier and every zero in the block pays for sixteen bits. Unpatched frame-of-reference is fragile under outliers [5], and delta encoding is fragile under independence. The spiky family has both defects, and every clever scheme lost to the plain one.\n\nSmall integers produced the mirror image. Plain varint and delta varint both needed 100000 bytes, one byte per value, since values and zigzag differences alike fit below 128. Frame-of-reference on raw values needed 51564 bytes, about 0.52 bytes per value, because offsets within a block span at most 0 to 15 and pack into four bits. Frame-of-reference on deltas needed 64064 bytes, worse than on raw values, because differences range from minus 15 to 15, a wider span than the values themselves. Delta-of-delta gained nothing anywhere in the census. That null result is informative. Delta-of-delta pays when gaps themselves change smoothly, as in regularly sampled timestamps with slowly drifting period, the setting Gorilla exploits [10]. With random gaps drawn from a fixed menu, second differences are as large as first differences, and the extra transform is dead weight.\n\nA decision rule follows from the five families. Inspect a sample of the sequence before choosing. If values are monotone or steps are small relative to levels, use delta encoding, and prefer block packed deltas when the extra saving justifies bit level decoding. If values are independent but bounded in a narrow range, use frame-of-reference on raw values. If values are independent with frequent large outliers, use plain varint, or patched block packing if outliers are rare enough to store as exceptions. If gaps are regular with drifting period, consider delta-of-delta; otherwise skip it. Stream VByte and related byte codes improve decode speed within the varint family [8], and lightweight compression surveys confirm that scheme choice dominates implementation tuning in database storage [9]. The census numbers give that advice quantitative teeth: the wrong choice cost up to 51 percent extra space on spiky data, while the right choice saved up to 85 percent against plain varint on timestamps.\n\nBytes per value translate the table into storage intuition. Timestamps fell from 8 bytes raw to 5 as plain varint, 1.00 as delta varint and 0.77 as block packed deltas. A year of per second timestamps, about 31.5 million values, would occupy roughly 24 megabytes in the best scheme against 158 megabytes as plain varints. Sorted identifiers fell from about 2.98 bytes to 0.77. The random walk fell from 2.00 to 0.77. These are not marginal gains. They decide whether a dataset fits in memory, whether a scan is bound by storage bandwidth, and how much cache a working set consumes. Williams and Zobel's early finding that compression speeds access [1] becomes more valuable, not less, as these ratios grow.\n\nThe failure cases deserve equal emphasis because they are silent. Nothing warns an engineer that delta encoding expanded a spiky column by 19 percent. The file is simply larger, scans are slower, and the cause is invisible without a comparison the default never performs. Block packing on spiky data was worse still, at 201564 bytes against 143012 for plain varint, an expansion of about 41 percent. Outliers are common in operational data: retries, timeouts, batch sizes, queue depths. A scheme that is fragile under outliers will eventually meet one. Patched frame-of-reference exists for this reason, storing the few large offsets as exceptions while the block width fits the majority [5]. The census deliberately used the unpatched form to show the fragility that patching must repair, and to price the repair's necessity.\n\nDelta-of-delta's uniform failure also carries a design lesson. Each additional transform is a stronger bet on structure. First differences bet on smoothness. Second differences bet on smoothness of smoothness. When the stronger bet fails, it fails worse than the weaker one, as the spiky family shows with 200241 bytes against 169855 for plain delta. Transforms should therefore be adopted only with evidence about the specific sequence, ideally from a sampled profile of gap statistics. Gorilla's success with delta-of-delta on timestamps [10] came from regular sampling intervals, a property that can be checked in advance. Checking is cheap. Guessing is what the census prices.\n\nBlock size sensitivity is worth a brief analysis even though only 128 was measured. Smaller blocks adapt faster to changing ranges and reduce outlier damage, because a spike contaminates fewer neighbours. They also pay more headers: a minimum and width byte every 32 values instead of every 128. Larger blocks amortise headers but widen ranges. On smooth families the optimum is likely at or above 128, since deltas stay tiny for long stretches. On spiky families no block size rescues unpatched packing, because spikes are frequent enough to appear in almost every block of any practical size. The qualitative ranking is therefore robust to block size, while exact byte counts would shift. A follow up census varying block size from 32 to 1024 would price that trade precisely.\n\nComposition with a general purpose compressor is the other obvious extension. Delta varint output still contains redundancy, since one byte gaps follow a skewed distribution that entropy coding could exploit. Block packed output is denser and leaves less for a second stage. Applying a byte compressor after each scheme would narrow the gaps measured here, at the cost of decode complexity and loss of random access. The census deliberately stops before that stage. Elementary scheme choice determines what the second stage receives, and feeding it expanded spiky deltas instead of compact plain varints handicaps it from the start. Order of decisions matters: transform first, entropy code second, and never let the second excuse a bad first.\n\nMean absolute delta, reported in the table, turns out to be a compact predictor. Smooth families had mean absolute deltas near 10 against levels in the thousands or billions, and delta methods won. The spiky family had mean absolute delta above 12000 against a median value of zero, and delta methods lost. Small integers had mean absolute delta 5.32 against a range of 15, and raw block packing won because the range, not the step, was the tighter bound. An engineer can compute these three statistics on a sample in seconds. The census shows they are sufficient to choose among the elementary schemes without trial encoding the full column. That predictive simplicity is part of the contribution, alongside the byte counts themselves."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this study was to measure when delta encoding with zigzag varints compresses integer sequences, when frame-of-reference block packing does better, and when both fail. The method encoded five seeded families of 100000 integers, timestamps, sorted identifiers, a random walk, a spiky mixture and small integers, under six schemes with exact byte accounting. The results were sharply structural. Delta varint cut timestamps from 500000 to 100004 bytes and sorted identifiers from 298372 to 100000 bytes. Frame-of-reference on deltas reached about 77000 bytes on all three smooth families. On spiky data every delta and block scheme expanded relative to plain varint at 143012 bytes. On small integers frame-of-reference on raw values won at 51564 bytes. Delta-of-delta never helped on these families.\n\nThe conclusion is that encoding choice must follow sequence structure, not fashion. Delta methods bet on smoothness and win large when the bet holds. Block packing bets on narrow block ranges and wins when outliers are absent. Plain varint bets on nothing and is the safe default when spikes dominate. These findings contribute a measured decision rule with exact byte counts, replacing the common habit of applying delta encoding everywhere because it helped somewhere once. They also contribute a warning: a transform that expands data still charges decode cost, so the wrong choice is worse than doing nothing clever at all.\n\nLimits are clear. One seed, one length and one block size were tested. Patched frame-of-reference, run length encoding, dictionary methods and general purpose compressors were excluded by design. Real sequences mix regimes, with smooth stretches interrupted by spikes, which argues for per block scheme selection with a small header per block. That adaptive design is the natural next step, and the census supplies the per regime numbers needed to set its thresholds. Until then, the practical rule stands. Sample the sequence, check smoothness, range and outliers, and only then choose the encoding. The bytes saved or wasted will follow from that inspection, as reliably as they did here.\n\nFor format designers, the census supports per column or per block scheme selection driven by sampled statistics: mean absolute delta relative to mean value, block range distribution and outlier frequency. Those three numbers, computed on a sample, predict the winning scheme in every family tested here. Selection headers cost a byte or two per block, trivial against savings measured in tens of percent. The alternative, one scheme for every column, is what the spiky and small integer families punish. Modern columnar formats already move in this direction, and lightweight compression research confirms the value of matching scheme to data [9]. The contribution here is a compact, reproducible price list for that matching decision.\n\nFor practitioners choosing today, the rule fits in one paragraph. Smooth or sorted: delta encode, and block pack the deltas if the extra saving matters. Bounded and independent: frame-of-reference on raw values. Spiky and independent: plain varint, or patched packing with exceptions. Regular gaps with drifting period: consider delta-of-delta, otherwise skip it. Every clause of that rule is backed by an exact byte count in the table, on sequences an engineer will recognise. That is the standard encoding choices should meet: not tradition, not fashion, but measured fit between scheme and structure.\n\nThe objective, method and results of this study can be carried into practice as a sampling habit. Before fixing an encoding, draw a sample of the column, compute mean absolute delta, block ranges and outlier frequency, and compare the predicted sizes of the elementary schemes. That five minute inspection would have chosen correctly on every family in this census. It would have delta encoded the timestamps, block packed the small integers and left the spiky counters as plain varints. Storage formats earn their keep by such fits, repeated column by column. The bytes are exact, the rule is simple, and the cost of skipping the inspection is now measured rather than imagined.\n\nFuture work follows naturally. Vary block size, add patched frame-of-reference, test mixed regime sequences with per block selection, and measure decode throughput alongside size so that space and speed can be traded explicitly. Each extension reuses the same families and accounting rules, keeping results comparable with the table reported here. The elementary census is the foundation those extensions need. Without it, fancier schemes have no honest baseline. With it, every improvement can be priced against the best simple choice for the structure at hand, which is the comparison that actually decides what ships."
+    }
+  ],
+  "slug": "delta-zigzag-varint-frame-of-reference-integer-sequence-encoding-census",
+  "tables": [
+    {
+      "caption": "Table 1. Encoded size in bytes for 100000 integers by sequence family and scheme; FOR denotes frame-of-reference block packing with blocks of 128 values including headers.",
+      "rows": [
+        [
+          "family",
+          "min",
+          "max",
+          "mean absolute delta",
+          "raw 64-bit",
+          "plain varint",
+          "delta zigzag varint",
+          "delta-of-delta varint",
+          "FOR 128",
+          "FOR on deltas 128"
+        ],
+        [
+          "timestamps",
+          "1700000002",
+          "1701044203",
+          "10.44",
+          "800000",
+          "500000",
+          "100004",
+          "100004",
+          "141040",
+          "76964"
+        ],
+        [
+          "sorted identifiers",
+          "3",
+          "1069961",
+          "10.70",
+          "800000",
+          "298372",
+          "100000",
+          "100000",
+          "140177",
+          "76564"
+        ],
+        [
+          "random walk",
+          "3283",
+          "10843",
+          "10.22",
+          "800000",
+          "200000",
+          "100002",
+          "100002",
+          "103887",
+          "76692"
+        ],
+        [
+          "spiky mixture",
+          "0",
+          "50000",
+          "12459.03",
+          "800000",
+          "143012",
+          "169855",
+          "200241",
+          "201564",
+          "215628"
+        ],
+        [
+          "small integers",
+          "0",
+          "15",
+          "5.32",
+          "800000",
+          "100000",
+          "100000",
+          "100000",
+          "51564",
+          "64064"
+        ]
+      ],
+      "source": "Seeded simulation computed for this study (generator seed 99); sizes are exact byte counts from the encoding definitions, with no timing measured."
+    }
+  ],
+  "title": "Delta zigzag varint versus frame-of-reference encoding of integer sequences"
+}
