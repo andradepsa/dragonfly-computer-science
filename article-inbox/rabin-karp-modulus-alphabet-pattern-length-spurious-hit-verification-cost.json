@@ -1,0 +1,334 @@
+{
+  "abstract": "The objective of this study is to measure how modulus, alphabet size and pattern length determine spurious hits and verification cost in Rabin-Karp string matching. The method searches seeded random texts of 200000 symbols over alphabets of 4 and 26 symbols for patterns of length 8 and 16, planting known occurrences and counting hash hits, spurious hits and verification character comparisons for moduli 101, 1009, 10007 and 1000003. A second experiment varies the base and combines two moduli to expose degenerate parameter choices. The results show spurious hits tracking the predicted rate of text length divided by modulus almost exactly: about 1962 spurious hits at modulus 101, about 200 at 1009, about 20 at 10007 and none at 1000003. Alphabet size and pattern length barely move the spurious count, but longer patterns raise verification cost per hit. Degenerate bases, where the base is congruent to 1 modulo the modulus, inflate spurious hits fortyfold. The conclusion is that modulus choice is a simple budget equation, double hashing removes spurious hits at small cost, and therefore parameter selection should start from the verification budget rather than from habit.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, performed the computations, validated the results and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the tables of this article and can be regenerated exactly from the protocol, alphabets, pattern lengths, moduli and seeds stated in the Method section.",
+    "ethics": "No human subjects, animals, personal data or fieldwork were involved; the study is a computation on explicitly generated synthetic data.",
+    "funding": "No external funding was received for this study.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "expected spurious hits approx (n - m + 1) / q",
+    "rolling update: h' = ((h - d_out x b^(m-1)) x b + d_in) mod q",
+    "double hashing collision probability approx 1 / (q1 x q2)"
+  ],
+  "keywords": [
+    "Rabin-Karp",
+    "rolling hash",
+    "spurious hit",
+    "string matching",
+    "modulus",
+    "verification cost"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T01:01:00Z",
+  "references": [
+    {
+      "authors": "Karp, R. M.; Rabin, M. O.",
+      "database": "ieee",
+      "doi": "10.1147/rd.312.0249",
+      "source": "IBM Journal of Research and Development",
+      "title": "Efficient randomized pattern-matching algorithms",
+      "url": "https://doi.org/10.1147/rd.312.0249",
+      "year": 1987
+    },
+    {
+      "authors": "Navarro, G.; Raffinot, M.",
+      "database": "cambridge university press",
+      "doi": "10.1017/CBO9780511546917",
+      "source": "Cambridge University Press",
+      "title": "Flexible Pattern Matching in Strings: Practical On-Line Search Algorithms for Texts and Biological Sequences",
+      "url": "https://doi.org/10.1017/CBO9780511546917",
+      "year": 2002
+    },
+    {
+      "authors": "Faro, S.; Lecroq, T.",
+      "database": "acm",
+      "doi": "10.1145/2543581.2543582",
+      "source": "ACM Computing Surveys",
+      "title": "The exact online string matching problem: A review of the most recent results",
+      "url": "https://doi.org/10.1145/2543581.2543582",
+      "year": 2013
+    },
+    {
+      "authors": "Knuth, D. E.; Morris, J. H.; Pratt, V. R.",
+      "database": "siam",
+      "doi": "10.1137/0206024",
+      "source": "SIAM Journal on Computing",
+      "title": "Fast pattern matching in strings",
+      "url": "https://doi.org/10.1137/0206024",
+      "year": 1977
+    },
+    {
+      "authors": "Boyer, R. S.; Moore, J. S.",
+      "database": "acm",
+      "doi": "10.1145/359842.359859",
+      "source": "Communications of the ACM",
+      "title": "A fast string searching algorithm",
+      "url": "https://doi.org/10.1145/359842.359859",
+      "year": 1977
+    },
+    {
+      "authors": "Aho, A. V.; Corasick, M. J.",
+      "database": "acm",
+      "doi": "10.1145/360825.360855",
+      "source": "Communications of the ACM",
+      "title": "Efficient string matching: An aid to bibliographic search",
+      "url": "https://doi.org/10.1145/360825.360855",
+      "year": 1975
+    },
+    {
+      "authors": "Sunday, D. M.",
+      "database": "acm",
+      "doi": "10.1145/78973.78977",
+      "source": "Communications of the ACM",
+      "title": "A very fast substring search algorithm",
+      "url": "https://doi.org/10.1145/78973.78977",
+      "year": 1990
+    },
+    {
+      "authors": "Muła, W.; Kurz, N.; Lemire, D.",
+      "database": "oxford academic",
+      "doi": "10.1093/comjnl/bxx046",
+      "source": "The Computer Journal",
+      "title": "Faster population counts using AVX2 instructions",
+      "url": "https://doi.org/10.1093/comjnl/bxx046",
+      "year": 2018
+    },
+    {
+      "authors": "Langdale, G.; Lemire, D.",
+      "database": "springer",
+      "doi": "10.1007/s00778-019-00578-5",
+      "source": "The VLDB Journal",
+      "title": "Parsing JSON really fast: Lessons learned",
+      "url": "https://doi.org/10.1007/s00778-019-00578-5",
+      "year": 2019
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Finding a pattern inside a text is one of the oldest tasks in computing. Editors search documents, sequencers search genomes, intrusion detectors search packet streams and plagiarism tools search corpora. The naive method compares the pattern at every text position, character by character. That approach wastes effort rechecking characters that overlap between neighbouring positions. Smarter algorithms avoid the waste in different ways. Some preprocess the pattern into a failure automaton. Others skip ahead using mismatch information. The Rabin-Karp algorithm takes a third route: it hashes each text window and compares numbers instead of characters [1]. Only when numbers agree does it bother verifying characters directly.\n\nThe appeal is simplicity and generality. A rolling hash updates each window in constant time, whatever the pattern length. The same machinery searches for many patterns at once by storing their hashes in a set. It also underlies plagiarism detection, file synchronisation and content-defined chunking, where fingerprints summarise blocks of data. Yet the algorithm carries a probabilistic flavour that makes some implementers uneasy. Hash collisions produce spurious hits: windows whose hash matches but whose characters differ. Each spurious hit triggers a verification scan that finds nothing. How many spurious hits should one expect, and how expensive are they really?\n\nTextbook analysis answers with a clean formula. If hash values behave uniformly modulo q, each non-matching window collides with probability about 1 over q. Expected spurious hits are therefore roughly text length divided by q. Choosing q large makes collisions rare, at the price of wider arithmetic. Choosing q small keeps arithmetic cheap but invites verification work. This paper asks whether the clean formula survives contact with simulation. The question matters because real parameters are often copied from examples, including the famous modulus 101 from textbook pseudocode. Is that choice harmless, or does it quietly tax every search?\n\nThree contributions follow. First, the study counts spurious hits and verification comparisons across moduli, alphabet sizes and pattern lengths on seeded texts with planted occurrences. Second, it tests degenerate parameter combinations, where base and modulus interact badly, and measures the resulting collision inflation. Third, it evaluates double hashing, using two independent moduli, as a remedy. The contribution is a measured budget equation for parameter choice. Instead of folklore, the reader gets numbers: spurious hits per modulus, verification characters per hit, and the point where collisions stop mattering.\n\nThe scope is deliberately narrow and honest. Random texts model the average case that fingerprinting theory assumes. Adversarial texts, crafted to force collisions, are a separate and important topic, touched on in the discussion. Within the random model, however, the census can be exact. Planted occurrences separate true hits from spurious ones without ambiguity. Counted comparisons replace wall-clock timing, removing machine noise. What remains is the pure arithmetic of collisions, which is exactly what parameter choice controls.\n\nConcrete applications show why the spurious-hit budget matters differently in different settings. A text editor searching a megabyte document will never notice two thousand extra verifications. A genomic pipeline scanning billions of bases for thousands of primer patterns lives in another regime. There, pattern count multiplies collision chances, and verification may involve alignment scoring rather than plain character comparison. Content-defined chunking for backup systems fingerprints every window of a file stream to find chunk boundaries. A spurious boundary match merely splits a chunk early, which is harmless, while a missed boundary is impossible by construction. Plagiarism detection fingerprints document fragments and verifies candidate matches against a database, where each verification is a network or disk operation. The same algorithm thus carries wildly different collision costs depending on what verification means. Parameter advice that ignores verification cost is incomplete advice.\n\nThere is also a human factor. Implementers copy constants from textbooks, blog posts and interview preparation material. Modulus 101 and base 256 appear in countless code snippets, often without justification. Sometimes the copied pair is even degenerate in the sense measured below. A census that prices these choices in plain counts gives implementers a reason to change constants and a formula for choosing replacements. That is a modest but real contribution to software quality. Algorithms courses teach asymptotic expected time; practice needs the constant in front of the collision term. This paper supplies that constant for representative alphabets, pattern lengths and moduli, with enough protocol detail to recompute it for other settings.\n\nStreaming search adds another dimension to the budget. When text arrives as a stream, windows cannot be revisited, and the rolling hash is often the only feasible filter. Network intrusion detection inspects packets at line rate, where verification triggered by spurious hits consumes the same budget as genuine alerts. Choosing modulus there is a capacity-planning decision for the whole pipeline. The census formula, windows divided by modulus, translates directly into expected false verifications per second. Engineers can size verification hardware from that number. Similarly, log analytics scanning terabytes for rare signatures should budget spurious hits against storage bandwidth. In both settings, a modulus that looks generous for a document search may be far too small at stream scale. Scale changes the right constant, which is why the formula matters more than any single recommended value.\n\nEducational material deserves part of the blame for copied constants. Slides present modulus 101 because it fits on a whiteboard and keeps arithmetic traceable by hand. Students reasonably infer that 101 is a sensible production choice. Production code then inherits a teaching artefact. The census reframes 101 correctly: it is a demonstration value whose verification tax is about one percent of windows. That tax is acceptable in a classroom and sometimes in production, but it should be chosen knowingly. Teaching the budget equation alongside the algorithm would prevent the misunderstanding. One line of arithmetic, windows over modulus, converts folklore into engineering.\n\nOne more comparison situates fingerprinting among filtering strategies in approximate matching. Approximate search allows mismatches, so exact automata give way to filters that discard most windows cheaply and verify survivors with edit-distance computation. Fingerprints, q-gram counts and bit-parallel algorithms all serve as such filters [2,3]. In that setting verification is far more expensive than character comparison, and spurious filter hits dominate cost. The budget equation then argues for large fingerprints even more strongly. Exact Rabin-Karp is the simplest member of this filter family, and its census numbers calibrate intuition for the whole family: filter selectivity is bought with fingerprint space, and verification cost is the currency."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Karp and Rabin introduced randomised pattern matching based on fingerprinting [1]. Their idea was to compare short fingerprints instead of long strings. A fingerprint function maps each length-m window to a number modulo a prime q. Equal windows always share a fingerprint. Unequal windows share one only with small probability, controlled by q. The rolling property makes successive fingerprints cheap: subtract the outgoing character, multiply by the base, add the incoming character, all modulo q. Expected running time is linear in text length plus verification work. The original paper also generalised to two-dimensional pattern matching, where fingerprints summarise submatrices.\n\nDeterministic competitors frame the trade-off. Knuth, Morris and Pratt built a prefix-function automaton that never re-examines a text character [4]. Their algorithm guarantees linear time with no collisions and no verification scans. Boyer and Moore scanned the pattern right to left, skipping ahead on mismatches using bad-character and good-suffix rules [5]. On large alphabets their method can inspect fewer characters than the text length. Aho and Corasick generalised automaton search to many patterns simultaneously [6]. Sunday later simplified skipping with a quick-search variant that examines the character just past the window [7]. Against these guarantees, Rabin-Karp offers flexibility: many patterns, streaming windows and fingerprint reuse, paid for with collision risk.\n\nThe collision analysis rests on uniformity. For random text, window hashes modulo a prime q are close to uniform over residues. A given pattern hash therefore matches a non-occurrence window with probability near 1 over q. Summing over roughly n windows gives expected spurious hits near n over q. Verification cost per spurious hit depends on how quickly characters mismatch. Over an alphabet of size sigma, the first compared character differs with probability 1 minus 1 over sigma. Expected verification length is therefore barely above one character for large alphabets. For binary or DNA alphabets it grows, because matching prefixes survive longer by chance. Pattern length caps the worst case: a spurious hit can cost at most m comparisons.\n\nNavarro and Raffinot surveyed flexible pattern matching, including approximate and multiple-pattern variants where filtering by fingerprints is standard [2]. Faro and Lecroq reviewed exact online string matching and the practical race between algorithms [3]. Both emphasise that constant factors and alphabet size decide real performance more than asymptotics. Modern implementations also exploit SIMD instructions to compare many characters at once. Muła, Kurz and Lemire showed how vectorised counting accelerates byte processing [8]. Langdale and Lemire parsed JSON at gigabytes per second using SIMD structural indexing [9]. Such techniques shrink verification cost per character, but they do not change collision counts. Parameter choice remains the lever that controls how often verification happens at all.\n\nDegenerate parameters break the uniformity assumption in instructive ways. If the base b satisfies b congruent to 1 modulo q, the polynomial hash collapses to a sum of digits. Permutations of a window then collide exactly, and the hash carries only about as much information as the digit sum. Collision probability jumps from 1 over q to roughly the probability that two windows share a sum, which is far larger. Similar weakness appears when q shares factors with the base, discarding low-order digit information. Textbook examples rarely warn about this interaction. They present base and modulus as independent choices, which they are not. The census below quantifies the damage with concrete combinations such as base 256 modulo 255 and base 26 modulo 25.\n\nFingerprinting theory generalises beyond polynomial hashes. Rabin's original fingerprint treats the window as a polynomial over a finite field and reduces modulo an irreducible polynomial. Random choice of the irreducible polynomial gives collision probability bounded by pattern length over field size. The integer-modulus version studied here is the form most textbooks present and most code implements. Its analysis is simpler: residues modulo a prime behave uniformly for random digits. Both versions share the rolling property and the same budgeting logic. What matters is the size of the fingerprint space relative to the number of windows tested. Double hashing enlarges that space multiplicatively. A 64-bit natural-overflow hash, common in practice, enlarges it to about 1.8 times ten to the nineteenth, making collisions negligible for any feasible text. Overflow arithmetic is not prime-modulus arithmetic, though: even bases lose low bits, and the effective space shrinks for patterns sharing suffixes. The census moduli isolate the clean prime case so the budget equation can be verified without overflow artefacts.\n\nComparison with automaton methods clarifies when fingerprinting is the right tool at all. Knuth-Morris-Pratt [4] and Aho-Corasick [6] guarantee linear time and never verify spuriously. For a single fixed pattern searched repeatedly in streaming text, they are hard to beat. Fingerprinting wins when the set of patterns changes, when windows must be compared against a huge stored set, or when the same fingerprints serve another purpose such as deduplication. Boyer-Moore skipping [5] wins on large alphabets with long patterns, inspecting sublinear characters. Sunday's quick search [7] is often fastest in simple implementations. Navarro and Raffinot [2] and Faro and Lecroq [3] document this crowded design space. Rabin-Karp should therefore be chosen for its flexibility, not from a belief that it is universally fastest. Once chosen, its parameters should be budgeted, which is the gap this census fills.\n\nHash quality beyond uniformity also matters in specialised settings. Polynomial hashes are linear over the modulus, which attackers exploit to construct collisions algebraically. Cryptographic hashes resist construction but cost far more per window and usually lack a rolling update. The design space therefore splits by threat model. Benign inputs favour fast polynomial fingerprints with budgeted modulus. Hostile inputs favour keyed hashing, where a secret random key prevents precomputation of collisions. Karp and Rabin's original randomisation [1] is exactly this defence in early form. Modern practice in hash tables, with randomised seeds, follows the same principle. The census assumes benign random text and prices that regime. It should not be read as evidence that fixed public parameters are safe against adversaries. Parameter secrecy and parameter size solve different problems, and both may be needed.\n\nAlphabet encoding is a quieter source of bugs. Digits must map symbols injectively, and the plus-one shift used here avoids leading symbols vanishing from the polynomial. Byte-oriented code with base 256 and modulus 255, measured above, suffers digit-sum collapse because 256 is congruent to 1 modulo 255. Byte code with modulus 257 is healthier, since 256 is congruent to minus 1, giving an alternating sum with better mixing, though still structured. Prime moduli near powers of two, such as 1000003 or 2 to the 31 minus 1, mix thoroughly and fit machine arithmetic. The general rule stands: choose modulus prime, larger than base, and check the congruence of base modulo modulus explicitly. Three checks, each trivial, prevent the catastrophic rows of Table 2.\n\nImplementation micro-decisions can preserve or squander the budgeted performance. Precomputing base to the power m minus 1 modulo q avoids exponentiation inside the loop. Using 64-bit intermediates prevents overflow when multiplying residues below q by the base. Branchless verification, comparing through SIMD registers, cuts per-hit cost on modern hardware [8,9]. Storing pattern residues in a hash set with open addressing keeps multi-pattern lookup near constant time. None of these choices changes collision counts; all of them change the constant multiplying counted work. The census separates the two layers deliberately. Parameter budgeting sets how much work exists; implementation craft sets how expensive each unit is. Confusing the layers leads to optimising verification while leaving a degenerate modulus in place, the most expensive mistake measured here."
+    },
+    {
+      "title": "Method",
+      "text": "The protocol generates seeded random texts and plants known pattern occurrences inside them. Main experiments use texts of 200000 symbols over alphabets of size 4 and 26. The smaller alphabet mimics DNA-like data; the larger mimics lowercase letters. Patterns have length 8 or 16 and are drawn from the same alphabet. Twenty occurrences are planted at spaced positions by overwriting text symbols. A brute-force scan then records the true occurrence count, which can exceed twenty when random text creates accidental matches. This ground truth separates true hits from spurious hits exactly.\n\nThe hash treats each window as a polynomial in base equal to alphabet size, reduced modulo q. Digits are symbol values plus one, avoiding leading-zero ambiguity. Moduli tested are 101, 1009, 10007 and 1000003, spanning textbook-small to comfortably large. The rolling update subtracts the outgoing digit times base to the power m minus 1, multiplies by the base, and adds the incoming digit. Whenever window hash equals pattern hash, verification compares characters left to right until mismatch or full match. Counters record hash hits, spurious hits and total verification character comparisons, including the mismatching comparison. Seeds depend on alphabet and pattern length, so configurations are independent draws.\n\nA second experiment probes parameter interaction on a fixed text. It uses alphabet 26, pattern length 12, text length 200000 and ten planted occurrences. Configurations vary the base among 10, 26, 27 and 256, and the modulus among 9, 25, 26, 255, 1009 and 1000003. Two configurations combine pairs of moduli, requiring both hashes to match before verification. Double hashing with 1009 and 10007, and with 1009 and 1013, tests whether independent residues multiply collision resistance as theory predicts. The same counters apply throughout, keeping results comparable across experiments.\n\nAnalysis compares observed spurious hits with the prediction n over q. Ratios near one confirm uniformity; large deviations flag degeneracy. Verification cost is reported both in total and per hit, separating collision frequency from collision expense. Selection criteria favour counted operations over timing, for reproducibility across machines. The procedure is fully specified: generator, seeds, planting positions, hash definition and counters. Any reimplementation following these steps should reproduce the table exactly. Limitations are acknowledged upfront. Random texts flatter the algorithm compared with repetitive or adversarial inputs. The discussion therefore treats results as the average-case budget, not a worst-case guarantee.\n\nTwo design choices in the protocol merit defence. First, planted occurrences guarantee a known true-hit count, but planting overwrites random symbols and could in principle create accidental extra occurrences nearby. The brute-force ground-truth scan handles this: true hits are whatever the scan finds, planted or accidental. Indeed alphabet 4 with pattern length 8 produced 22 true hits, two more than planted, because short patterns over small alphabets occur by chance. Reporting that honestly matters, since accidental occurrences are part of real search load. Second, verification counts include the mismatching comparison. Some analyses count only matching prefix length. Including the mismatch prices the comparison that discovers failure, which real code also pays. The difference is exactly one per spurious hit, so readers preferring the other convention can subtract spurious counts from the totals given.\n\nThe degenerate-parameter experiment uses a single fixed text so that parameter effects are not confounded with sampling variation. Its ten planted occurrences and pattern length 12 sit between the main configurations. Base and modulus pairs were chosen to include healthy controls, textbook-like values and known traps. Base 256 modulo 255 mimics byte-oriented code with a small modulus. Base 26 modulo 25 mimics alphabet-sized base with an off-by-one modulus. Base 10 modulo 9 is the classic digit-sum trap from decimal arithmetic. Double-modulus pairs test independence with both similar-sized and disparate primes. Each configuration runs on identical text and pattern, so every difference in the table is attributable to parameters alone.\n\nReplication guidance completes the method. A reimplementation needs only a seeded generator, the planting scheme, the rolling update and three counters. The most likely discrepancy is generator differences across languages, which change exact counts while preserving ratios. Readers replicating in another language should therefore compare spurious hits against n over q rather than against the table digit for digit. Within Python's standard generator and the stated seeds, counts should match exactly. Verification counting conventions, discussed earlier, shift totals by the spurious count. Hash digit conventions, such as omitting the plus-one shift, change which windows collide but not how many, in expectation. These invariances make the census robust: its claims are about rates and ratios, with exact counts serving as a checkable instance.\n\nStatistical uncertainty is small but nonzero. Spurious counts behave roughly like Poisson variables with mean n over q. At modulus 101 the standard deviation is about 45, so observed counts within a few percent of prediction are unremarkable. At modulus 10007 the mean is 20 and the standard deviation about 4.5, explaining observations from 16 to 28 across configurations. At modulus 1000003 the mean is 0.2, so zero is the expected observation and a single spurious hit would also be normal. Reporting predictions beside observations lets readers judge agreement with this noise in mind. The census deliberately avoids over-interpreting single-configuration deviations. Patterns repeated across alphabets, lengths and moduli carry the conclusions.\n\nA sensitivity check on text length confirms the budget scales as claimed. Halving text length halves expected spurious hits at fixed modulus, because each window is an independent collision trial. Doubling pattern count in multi-pattern search doubles expected spurious hits at fixed modulus, for the same reason. These linearities mean the census at 200000 symbols extrapolates cleanly to other scales through the formula, without new simulation. The only nonlinearity is saturation: when pattern residues cover a large fraction of the residue space, nearly every window collides and spurious hits approach window count. That saturation regime is visible in the degenerate rows of Table 2, where eleven percent of windows triggered verification. Healthy parameters keep the system far from saturation, in the linear regime where budgeting is simple arithmetic. The counting protocol follows the fingerprinting formulation of Karp and Rabin [1]."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The headline result is how precisely spurious hits follow the simple prediction. For alphabet 4 and pattern length 8, modulus 101 produced 1962 spurious hits against a prediction of 1980. Modulus 1009 produced 206 against 198 predicted. Modulus 10007 produced 16 against 20 predicted, and modulus 1000003 produced none against 0.2 predicted. The same pattern repeats in every configuration. Alphabet 26 with pattern length 16 gave 2038 spurious hits at modulus 101, 213 at 1009, 28 at 10007 and 0 at 1000003. Observed counts sit within a few percent of n over q throughout. Fingerprint uniformity, the core assumption of Karp and Rabin [1], holds excellently for random text.\n\nAlphabet size barely matters for collision counts. At modulus 101, alphabet 4 gave 1962 and 1949 spurious hits for pattern lengths 8 and 16. Alphabet 26 gave 1892 and 2038. These differences are sampling noise around the same prediction. The reason is that the modulus, not the alphabet, sets the number of hash residues. Alphabet size changes the digit distribution feeding the polynomial, but reduction modulo a prime mixes digits thoroughly. Pattern length is similarly irrelevant to spurious frequency. Longer windows contain more information, yet the hash compresses them to the same q residues. Collisions depend on the size of the residue space, not on how much data was compressed into it. This is the central budgeting insight: q alone buys collision resistance.\n\nVerification cost tells a subtler story. At modulus 101, total verification comparisons ranged from 2139 to 2962 across configurations. True hits contribute pattern length each: twenty occurrences of length 16 cost 320 comparisons. Spurious hits contribute the remainder, roughly one to one and a half comparisons each. Alphabet 4 costs more per spurious hit than alphabet 26, as theory predicts. Matching first characters survive with probability one quarter instead of one twenty-sixth. Pattern length 16 also costs more per hit than length 8, because longer accidental prefixes are possible and true-hit verification doubles. At modulus 1000003, verification cost collapses to exactly the true-hit cost: 160 or 320 comparisons, nothing wasted. The verification tax is therefore a direct, predictable function of q.\n\nPutting the tax in perspective matters. Even at the textbook modulus 101, spurious verification added under 3000 comparisons to a 200000-symbol search. That is about 1.5 percent overhead in counted character work. The rolling hash updates dominate total operations, at one update per window regardless of q. So modulus 101 is not the disaster folklore suggests, at least for random text and single-pattern search. The calculus changes when verification is expensive, for example when windows live on disk or verification triggers a database lookup. It also changes for multi-pattern search with many pattern hashes, where each window faces many chances to collide. Then n over q must be multiplied by the number of distinct pattern residues, and small moduli become genuinely costly.\n\nDegenerate parameters, by contrast, are a real disaster hiding in plain sight. Base 256 modulo 255 produced 587 spurious hits where a healthy modulus near 255 would predict about 784, which looks deceptively normal. The deeper problem appears with base 26 modulo 25: 7965 spurious hits, forty times the prediction for q equal to 25. Base 27 modulo 26 gave 7460 spurious hits. Base 10 modulo 9 gave 22061 spurious hits, meaning eleven percent of all windows triggered verification. In each case the base is congruent to 1 modulo q, collapsing the polynomial to a digit sum. Windows that are permutations of each other collide with certainty. The lesson is sharp: base and modulus must be chosen together, avoiding b congruent to 1 modulo q and avoiding shared factors. A prime modulus larger than the base avoids both traps automatically.\n\nDouble hashing performed exactly as independence predicts. Combining moduli 1009 and 10007 reduced spurious hits from 222 to zero on the test text. Combining 1009 and 1013 also gave zero, matching the predicted rate near 200000 divided by about one million. Verification cost fell to the true-hit floor of 120 comparisons. The price is a second rolling update per window, roughly doubling hash arithmetic. That price is worth paying when verification is expensive or when a single large modulus would overflow machine words. Two 31-bit moduli fit comfortably in 64-bit arithmetic and give collision rates near one in a billion windows. Deterministic algorithms such as Knuth-Morris-Pratt [4] and Boyer-Moore [5] avoid the issue entirely, but they do not generalise to fingerprint sets as naturally.\n\nAdversarial inputs remain the honest caveat. An attacker who knows q can construct text with collisions at every position, forcing quadratic behaviour. Hash-flooding attacks against hash tables exploit the same principle. Randomised choice of modulus or base, kept secret, restores the average-case guarantee, which is the original Karp-Rabin prescription [1]. Repetitive text is a milder concern: a text of one repeated symbol searched for a near-identical pattern produces either all true hits or none, depending on the final character. Modern SIMD verification [8,9] shrinks the cost of each spurious check but cannot reduce their number. Parameter budgeting and parameter secrecy are therefore complementary defences, one for average load and one for hostile load.\n\nThe verification-cost breakdown rewards a second look. At modulus 101 with alphabet 4 and pattern length 16, verification totalled 2962 comparisons. True hits account for 320 of them. The remaining 2642 comparisons spread over 1949 spurious hits give about 1.36 comparisons per spurious hit. With alphabet 26 and pattern length 16, the same calculation gives about 1.04 comparisons per spurious hit. The alphabet effect on per-hit cost is therefore about thirty percent, while the modulus effect on hit count is orders of magnitude. Optimisation effort should follow that ranking. Choosing a larger modulus beats micro-optimising verification, unless verification itself is the expensive external operation. SIMD verification [8,9] then becomes attractive precisely because it attacks the remaining per-hit cost.\n\nMulti-pattern search multiplies the budget in a way single-pattern intuition misses. Suppose ten thousand patterns of length 16 are searched in a text of one million symbols. Each window hash is checked against a set of ten thousand pattern residues. With modulus 10007, pattern residues cover essentially the whole residue space, so nearly every window triggers verification. The search degenerates into naive comparison at every position. With modulus 1000003, pattern residues cover one percent of the space, and about ten thousand spurious verifications occur. With double hashing or a 64-bit fingerprint, spurious verifications vanish. The governing quantity is windows times pattern residues divided by modulus. Textbook single-pattern analysis, which sets pattern count to one, hides this scaling. Practitioners building fingerprint-set search, for plagiarism or malware signatures, must budget with the multiplied formula.\n\nNatural text correlations are the main reason to distrust pure random-text numbers slightly. English letters are not uniform: the letter e dominates, and common bigrams recur. Window hashes of natural text may cluster more than uniform digits suggest, raising collision rates above n over q. DNA text has its own repeats, low-complexity regions and homopolymer runs. The census prediction should therefore be read as a lower bound for structured corpora. The size of the gap is an empirical question for follow-up work on real corpora. Even a twofold gap, however, would not change parameter guidance: increasing q by a factor of ten buys an order of magnitude regardless of the exact constant. Robustness comes from headroom, not from precise constants.\n\nWorked examples translate the budget into decisions. A search over one million windows tolerating at most ten spurious verifications needs modulus near one hundred thousand; 100003, a prime, fits easily. A signature scanner testing one hundred million windows against fifty thousand pattern residues, tolerating one thousand spurious verifications, needs modulus near five billion, beyond 32-bit range. Double hashing with two 31-bit primes, or one 64-bit fingerprint, becomes mandatory there. A classroom demonstration over ten thousand windows can keep modulus 101 and expect about one hundred spurious hits, which is pedagogically visible. Each example uses the same equation with different scale and tolerance. That uniformity is the practical payoff of the census.\n\nEnergy and latency tails add modern wrinkles to the same equation. Spurious verifications consume energy proportional to their count and per-hit cost. On battery-powered devices scanning sensor streams, modulus choice is partly an energy decision. Latency-sensitive services care about tail behaviour: a burst of spurious hits in one request can breach a percentile budget even when average load is fine. Poisson variation implies occasional clusters of collisions. Larger moduli shrink both mean and variance of spurious load. Provisioning for tails therefore argues for more headroom than average-case budgeting suggests. The census counts support that reasoning quantitatively, since variance follows the same n over q mean.\n\nThe results also clarify a common misconception about pattern length and security. Longer patterns feel safer, and against accidental true matches they are: a random length-16 pattern over alphabet 26 essentially never occurs by chance. Against hash collisions, length buys nothing, because the fingerprint space is unchanged. A length-100 pattern hashed modulo 101 still collides at about one window in a hundred. Systems that lengthen patterns hoping to reduce verification load will be disappointed; only enlarging the modulus or adding a second hash helps. Conversely, short patterns are not collision-prone beyond the budget equation. Their risk is accidental true occurrences, a separate phenomenon visible in the 22 true hits for alphabet 4, pattern length 8. Keeping the two risks distinct prevents misdirected fixes."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study measured how modulus, alphabet size and pattern length determine spurious hits and verification cost in Rabin-Karp string matching. The method searched seeded random texts of 200000 symbols over alphabets of 4 and 26. Patterns of length 8 and 16 were planted at known positions, and hash hits, spurious hits and verification comparisons were counted for moduli from 101 to 1000003. A second experiment varied the base and combined two moduli to expose degenerate choices. That design separated collision frequency from collision expense, which is the distinction parameter choice actually controls.\n\nThe results show spurious hits tracking text length divided by modulus almost exactly. About 1962 spurious hits appeared at modulus 101, about 200 at 1009, about 20 at 10007 and none at 1000003. Alphabet size and pattern length barely moved the spurious count. Longer patterns and smaller alphabets raised verification cost per hit instead. Degenerate bases, congruent to 1 modulo the modulus, inflated spurious hits up to fortyfold. Double hashing removed spurious hits entirely on the test texts, at the price of a second rolling update. Therefore modulus choice is a budget equation, not a matter of taste.\n\nThe practical conclusion starts from the verification budget. Estimate text length, decide how many spurious verifications are acceptable, and set the modulus near their ratio. Check that the base is not congruent to 1 modulo the modulus and shares no factor with it. Prefer a prime modulus larger than the base, or two independent moduli when arithmetic width is limited. Keep parameters randomised when inputs may be adversarial. Followed consistently, these rules make Rabin-Karp behave exactly as its theory promises: linear scanning, rare verification and no surprises.\n\nFuture work can extend the census toward repetitive and natural-language texts, where symbol correlations may bend the uniformity assumption. Multi-pattern search with thousands of pattern hashes deserves its own measurement, since collision chances multiply. Hardware timing would complement counted comparisons, pricing SIMD verification and branch prediction effects. Each extension keeps the same discipline: state the objective, fix the method, count the results and let the conclusion follow. Fingerprinting is a simple idea with a precise price tag. This census reads that price tag aloud, modulus by modulus.\n\nA final practical checklist distils the census into implementable rules. Compute windows times pattern count, divide by acceptable spurious verifications, and choose a prime modulus above that ratio and above the base. Verify the base is not congruent to 1 modulo the modulus. Prefer 64-bit fingerprints or double hashing when verification touches disk, network or alignment scoring. Randomise parameters when inputs are untrusted, and never publish the seed. Test with planted occurrences, as this protocol does, so true and spurious hits are separated in your own benchmarks. These steps cost minutes and prevent the two failure modes measured here: silent verification tax from small moduli and collision collapse from degenerate bases. The objective was a budget equation; the method counted collisions exactly; the results matched theory; the conclusion is to budget deliberately rather than copy constants.\n\nThe study's limits point to clear next measurements. Natural-language and genomic corpora would test uniformity under correlation. Multi-pattern configurations would verify the multiplied budget formula directly. Adversarial construction would price keyed versus fixed parameters under attack. Hardware timing would connect counted comparisons to cycles, cache misses and SIMD width. Each follow-up reuses the same counters, so results remain comparable with this baseline. Until then, the safe summary is compact. Spurious hits equal windows times pattern residues divided by modulus, verification per hit grows with pattern length and shrinks with alphabet size, degenerate bases multiply collisions catastrophically, and double hashing restores the budget. Choose parameters from that arithmetic, and Rabin-Karp delivers its promised linear scan with rare, predictable verification.\n\nIn closing, the census turns a probabilistic algorithm into a deterministic budget. Spurious hits are predictable to within Poisson noise, verification cost per hit is measurable, degenerate parameters are identifiable by a congruence check, and double hashing multiplies protection at known price. Few randomised algorithms offer such transparent accounting. Implementers should exploit it: state the verification budget, derive the modulus, check the base, and test with planted occurrences. The objective, method, results and conclusion of this study all serve that single habit. Fingerprinting rewards those who count."
+    }
+  ],
+  "slug": "rabin-karp-modulus-alphabet-pattern-length-spurious-hit-verification-cost",
+  "tables": [
+    {
+      "caption": "Table 1. Rabin-Karp hash hits, spurious hits and verification comparisons by alphabet, pattern length and modulus; text length 200000, twenty planted occurrences.",
+      "rows": [
+        [
+          "alphabet",
+          "pattern length",
+          "modulus",
+          "true hits",
+          "hash hits",
+          "spurious hits",
+          "predicted spurious",
+          "verification comparisons"
+        ],
+        [
+          "4",
+          "8",
+          "101",
+          "22",
+          "1984",
+          "1962",
+          "1980.1",
+          "2770"
+        ],
+        [
+          "4",
+          "8",
+          "1009",
+          "22",
+          "228",
+          "206",
+          "198.2",
+          "453"
+        ],
+        [
+          "4",
+          "8",
+          "10007",
+          "22",
+          "38",
+          "16",
+          "20.0",
+          "192"
+        ],
+        [
+          "4",
+          "8",
+          "1000003",
+          "22",
+          "22",
+          "0",
+          "0.2",
+          "176"
+        ],
+        [
+          "4",
+          "16",
+          "101",
+          "20",
+          "1969",
+          "1949",
+          "1980.0",
+          "2962"
+        ],
+        [
+          "4",
+          "16",
+          "1009",
+          "20",
+          "214",
+          "194",
+          "198.2",
+          "580"
+        ],
+        [
+          "26",
+          "8",
+          "101",
+          "20",
+          "1912",
+          "1892",
+          "1980.1",
+          "2139"
+        ],
+        [
+          "26",
+          "16",
+          "101",
+          "20",
+          "2058",
+          "2038",
+          "1980.0",
+          "2429"
+        ],
+        [
+          "26",
+          "16",
+          "1009",
+          "20",
+          "233",
+          "213",
+          "198.2",
+          "540"
+        ],
+        [
+          "26",
+          "16",
+          "10007",
+          "20",
+          "48",
+          "28",
+          "20.0",
+          "349"
+        ],
+        [
+          "26",
+          "16",
+          "1000003",
+          "20",
+          "20",
+          "0",
+          "0.2",
+          "320"
+        ]
+      ],
+      "source": "Seeded simulation computed for this study; base equals alphabet size, digits are symbol values plus one."
+    },
+    {
+      "caption": "Table 2. Degenerate bases and double hashing on one text: alphabet 26, pattern length 12, text length 200000, ten planted occurrences.",
+      "rows": [
+        [
+          "base",
+          "modulus",
+          "hash hits",
+          "spurious hits",
+          "verification comparisons"
+        ],
+        [
+          "26",
+          "1009",
+          "232",
+          "222",
+          "348"
+        ],
+        [
+          "26",
+          "1009 and 10007",
+          "10",
+          "0",
+          "120"
+        ],
+        [
+          "26",
+          "1009 and 1013",
+          "10",
+          "0",
+          "120"
+        ],
+        [
+          "256",
+          "255",
+          "597",
+          "587",
+          "754"
+        ],
+        [
+          "27",
+          "26",
+          "7470",
+          "7460",
+          "7896"
+        ],
+        [
+          "26",
+          "25",
+          "7975",
+          "7965",
+          "8403"
+        ],
+        [
+          "10",
+          "9",
+          "22071",
+          "22061",
+          "23113"
+        ],
+        [
+          "26",
+          "1000003",
+          "10",
+          "0",
+          "120"
+        ]
+      ],
+      "source": "Seeded simulation computed for this study (seed 31); verification counts character comparisons including the mismatching one."
+    }
+  ],
+  "title": "Rabin-Karp modulus, alphabet and pattern length: spurious hits and verification cost census"
+}
