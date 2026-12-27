@@ -1,0 +1,243 @@
+{
+  "title": "The Rows the Filter Hid: Auditing Hidden-Row Totals in a Shared Fair Spreadsheet",
+  "slug": "shared-fair-spreadsheet-hidden-filter-row-total-omission-audit",
+  "discipline": "Computer Science",
+  "bncc": "EM13LGG703",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T02:47:58Z",
+  "language": "en",
+  "article_type": "theoretical",
+  "abstract": "The objective of this article is to audit what a shared fair spreadsheet total means when a filter hides some stall rows. The method enumerates one declared twelve-stall price sheet exactly and applies three aggregation rules to the same numbers. The rules are a plain sum over every row, a subtotal that excludes filtered rows, and a subtotal that also excludes manually hidden rows. The results show three different answers from one unchanged price column. The full sum is 143, the fruit-only visible sum is 45, and the manually hidden variant returns 105 or 143 depending on the function code. The hidden share reaches 98 of 143, or 68.5 percent, under the fruit filter. The conclusion is that a total without a visible-row label is ambiguous. Therefore every shared total should state its row set, its function code, and its hidden-row count. This novel audit extends spreadsheet error checking from wrong values to wrong row sets. It gives stallholders, teachers, and reviewers a short recountable test. The test needs no macro, no add-in, and no private data.",
+  "keywords": [
+    "shared spreadsheet",
+    "hidden rows",
+    "filter total",
+    "SUBTOTAL function",
+    "spreadsheet audit",
+    "row set"
+  ],
+  "classification": [
+    "Computer Science"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A shared fair spreadsheet looks harmless at first sight. Each stallholder types a price into one row. A neighbour updates a price from a phone. Someone at the market office reads the total below the column. That total seems to answer a simple question. How much do the listed prices add up to today? The problem studied here is that the question has three answers. The answer depends on which rows the screen currently shows. A filter can hide seven stalls without deleting any price. A plain sum still counts those hidden prices. A visible-only subtotal quietly drops them from the result. Both formulas look calm, green, and authoritative on screen. Neither formula announces its row set in plain language. That silence is the gap this article examines.\n\nSpreadsheet error research has long warned about silent mistakes. Panko and Aurigemma revised a taxonomy of spreadsheet errors [1]. Their work separates mechanical slips from logic and omission errors. A hidden-row total belongs near the omission family. Nothing is mistyped, yet part of the intended set vanishes. Powell, Baker, and Lawson audited operational spreadsheets for errors [2]. They found that real files carry mistakes at nontrivial rates. Those audits mostly ask whether values and formulas are right. The present question is narrower and stranger. Can every value be right while the total still misleads? Yes, if the reader assumes a different row set. The formula may be correct for fruit stalls only. The reader may read it as the whole fair. Correct arithmetic then supports a false conclusion.\n\nFilters are useful tools, not villains in this story. A fruit seller wants to see fruit stalls only. A coordinator wants stalls without a price update. A teacher wants one category for a classroom example. Filtering serves each of those local purposes well. Trouble starts when the filtered view travels. A screenshot crops out the filter arrows. A copied total loses its context in a message. A printed sheet shows five rows and one bold number. The reader cannot tell whether seven rows are missing. The number itself carries no warning label. Shared editing makes the risk larger, not smaller. Any collaborator can change the view for everyone. One person's tidy view becomes another person's evidence.\n\nPlatform documentation states the crucial distinction plainly. Microsoft describes SUBTOTAL as ignoring filtered-out rows [3]. Its function codes also separate manually hidden rows. Code 9 includes manually hidden values in the sum. Code 109 excludes manually hidden values as well. Google Sheets documents a similar SUBTOTAL function [4]. The function returns a subtotal for a vertical range. Filtered rows are excluded from that subtotal. A plain SUM has no such exclusion rule. It adds every numeric cell inside its range. Hidden, filtered, or visible makes no difference to SUM. Three respectable formulas therefore define three row sets. The audit problem is choosing and labelling the intended set.\n\nConsider the declared scenario used throughout this article. Twelve stalls each list one headline price. The prices are 10, 12, 8, 15, 9, and 20. They continue with 6, 14, 11, 18, 7, and 13. The unit is a declared price unit, not field data. No real fair was visited or measured. No stallholder was interviewed for this study. Every number comes from exact counting of declared rows. That honesty matters for a teaching audit. Invented rows must never pose as market evidence. Declared rows can still prove a structural fact. If a filter hides rows, aggregation rules must diverge. The divergence size is exact arithmetic, not sampling noise.\n\nThe objective has three parts in sequence. First, count each total under each aggregation rule. Second, measure the hidden share that a reader might miss. Third, state labelling rules that prevent the misreading. The contribution is a novel hidden-row omission audit. It extends error checking from cell values to row sets [1]. It also extends operational spreadsheet auditing practice [2]. Classic checks ask whether a formula computes correctly. This audit asks which rows the formula claims to cover. That extra question is small, original, and practical. A student can apply it in one lesson. A market coordinator can apply it before sharing. A reviewer can apply it from a screenshot alone.\n\nThe fair setting is chosen for a reason. Stall prices are concrete, public, and easy to recount. Categories such as fruit and vegetables feel natural. Filters therefore arise without any contrived excuse. The same structure appears in school club lists. It appears in stock sheets and volunteer rotas. It appears wherever people share one table. A category filter is a normal act of tidying. A total below a filtered column is normal too. Normal acts combine into an abnormal ambiguity. That combination is exactly what an audit should catch. Exotic failures need specialists to find them. Ordinary failures need a checklist and a habit.\n\nOne clarification bounds the claim before theory begins. This article does not accuse any platform of a bug. SUM and SUBTOTAL behave as documented [3][4]. The defect lives in unlabelled communication, not arithmetic. Nor does the article estimate error frequency in real fairs. Frequency would need field sampling and consent procedures. The unknown here is purely structural. Given declared rows and declared filters, what totals result? That question admits an exact, complete answer. Exact answers make good teaching material. They also make good acceptance tests for templates. A template that labels its totals passes. A template that hides its row set fails.\n\nThe article proceeds in four further movements. The Theoretical Background reviews spreadsheet errors and collaboration. It also explains visibility semantics in aggregation functions. The Approach defines the declared sheet and counting criteria. Development and Discussion reports the exact totals. It examines filters, manual hiding, averages, and screenshots. The Conclusion restates the audit as a short checklist. Citations support the theory throughout the text. Arithmetic supports every reported total and share. Declared numbers are labelled as declared. Counted numbers can be recounted by any reader. That separation is the quality gate of the audit."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Spreadsheet errors have been studied for decades. Panko and Aurigemma revisited their error taxonomy in 2010 [1]. They distinguished quantitative errors from qualitative risks. Quantitative errors change a numeric result directly. Qualitative risks make future errors more likely. A hidden filter is a qualitative risk first. It becomes quantitative when a total is misread. The taxonomy helps locate the failure precisely. The price cells contain no mechanical slip. The formula contains no broken reference. The omission happens between screen and interpretation. That location explains why cell-by-cell checking misses it. Auditors must inspect view state as well as formulas.\n\nOperational audits confirm that spreadsheets deserve suspicion. Powell, Baker, and Lawson examined spreadsheets in use [2]. They reported errors in a substantial share of files. Their method inspected formulas, values, and logic. Such inspection is necessary but not sufficient here. A file can pass every formula inspection. The same file can still mislead after filtering. View state is part of the document state. Filter criteria, hidden rows, and frozen panes matter. They shape what a reader believes the table contains. A complete audit therefore records the view. It asks what was visible when the total was read. Without that record, later reproduction may fail.\n\nCollaboration adds a second theoretical layer. Nardi and Miller studied spreadsheet development ethnographically [5]. They showed that spreadsheets are often social artefacts. Several people build, edit, and interpret one file. Each person brings a local purpose to the sheet. One editor filters for fruit stalls at dawn. Another editor reads the total at noon. Neither editor intends to deceive the other. The file mediates between their purposes silently. Shared spreadsheets intensify that mediation today. Simultaneous editors see presence cursors and comments. They may not notice a changed filter. The social origin of the view stays invisible.\n\nCode-smell research offers a useful analogy. Hermans, Pinzger, and van Deursen studied spreadsheet formulas [6]. They detected smells that signal maintenance risk. A smell is not proof of a wrong result. It is a pattern that invites closer inspection. An unlabelled total under a filterable column is such a pattern. The formula may be SUM or SUBTOTAL. Either choice can be right for some purpose. The smell is the missing statement of purpose. Reviewers should flag the pattern automatically. They should ask which row set the total claims. That single question resolves most of the ambiguity.\n\nCorpus research shows why examples must be concrete. Fisher and Rothermel built the EUSES spreadsheet corpus [7]. Real spreadsheets helped researchers test analysis tools. Declared examples serve a different, complementary role. They isolate one mechanism without private data. A twelve-row fair sheet is fully inspectable. Every price, category, and filter is stated. Any reader can rebuild the sheet in minutes. Rebuilding is the replication test for this audit. If the totals differ, the definitions need repair. If the totals match, the mechanism is confirmed. Small declared cases thus support exact theory testing.\n\nHeader and unit inference research adds another warning. Abraham and Erwig inferred headers and units in spreadsheets [8]. Their work shows that meaning lives outside raw numbers. A column headed Price still needs a unit. A total headed Total still needs a row set. Labels carry semantics that formulas cannot express. The fair sheet illustrates that principle sharply. The word Total suggests completeness to most readers. A fruit-only subtotal is not complete for the fair. Calling it Total therefore overclaims its scope. Honest labels would say Visible fruit stalls. They might say All twelve stalls, filter ignored. Precision in labels prevents precision in arithmetic from misleading.\n\nVisibility semantics deserve exact statement now. Microsoft documents SUBTOTAL function codes in detail [3]. Codes 1 to 11 include manually hidden rows. Codes 101 to 111 exclude manually hidden rows. Both families exclude rows hidden by a filter. SUM belongs to neither family at all. It includes filtered and manually hidden rows alike. Google Sheets documents SUBTOTAL for filtered ranges [4]. Its behaviour matches the filtered-row exclusion idea. LibreOffice documents the same function family too [9]. Cross-platform agreement makes the audit portable. The row-set question survives every platform change. Only the label discipline protects the reader.\n\nTesting theory completes the background picture. Burnett and co-authors studied gradual debugging for spreadsheets [10]. Their work treats spreadsheets as programs needing tests. A total formula is a small program over rows. Its specification must name the intended row set. Tests should include filtered and hidden states. A test with all rows visible cannot catch omission. That is the central testing lesson here. State coverage matters as much as value coverage. Changing only visibility should change labelled totals predictably. If a label stays fixed while visibility changes, risk appears. The audit turns that risk into countable cases.\n\nThree theoretical claims now support the design. First, omission can occur without any wrong cell [1]. Second, shared sheets mediate between different local purposes [5]. Third, aggregation functions encode different visibility rules [3][9]. Together they predict divergent totals under filtering. They also predict that labels decide reader interpretation. The Approach section turns those predictions into criteria. If the counts contradict the theory, theory must yield. Numbers come first in an audit. Interpretation follows the counted evidence. Recommendations come last, tied to observed divergence.\n\nVisibility also interacts with ordering and grouping. Sorting rows does not change any sum here. Grouping rows introduces outline levels and collapse buttons. Collapsed groups hide detail rows behind summary lines. Summary formulas may then double count hidden detail. That danger parallels the filter problem closely. Both mechanisms separate display from aggregation scope. Both reward explicit labels and row counts. Reviewers should therefore ask a broader question. Which rows can this formula see right now? The word see must cover filters, groups, and hiding. Documentation for each platform defines that vision [3][9]. Auditors should quote the definition in review notes. Vague assurances about totals are not evidence."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is exact enumeration of a declared sheet. No fair was visited for this study. No stallholder data was collected or inferred. The twelve rows are invented teaching constructions. They are labelled as declared wherever numbers appear. Structural properties do not need a sample. A filter either hides a row or it does not. A formula either includes that row or it does not. Counting inclusions is exact arithmetic. Results therefore describe the declared sheet. Readers may map the method onto real sheets. The criteria below make that mapping mechanical.\n\nSelection of the fair case follows three criteria. First, rows must belong to visible categories. Fruit, vegetable, and other stalls satisfy that need. Second, prices must be small whole numbers. Whole numbers keep recounting free of rounding disputes. Third, the sheet must plausibly be shared. A fair price list is shared by nature. Each stallholder updates only a personal row. The coordinator reads totals for the whole fair. That division of labour creates the audit tension. Local editing meets global interpretation in one column.\n\nThe declared sample contains twelve stalls in order. Stall prices are 10, 12, 8, 15, 9, 20. The remaining prices are 6, 14, 11, 18, 7, 13. Five stalls sell fruit in the scenario. Their prices are 10, 8, 9, 11, and 7. Four stalls sell vegetables in the scenario. Their prices are 12, 15, 6, and 14. Three stalls sell other goods at the fair. Their prices are 20, 18, and 13. Category assignment is declared, not observed. Any reader may reassign categories and recount. The mechanism does not depend on these choices.\n\nFive counting criteria define the data collected. Criterion one counts visible rows under each view. Criterion two sums prices over all twelve rows. Criterion three sums prices over visible rows only. Criterion four computes the hidden sum by subtraction. Criterion five expresses hidden share as a percentage. Each criterion is defined before counting begins. That order prevents criteria bending toward a result. The protocol is deliberately boring and explicit. Boring protocols produce recountable numbers. Excitement belongs in interpretation, not in definitions.\n\nThree aggregation rules are compared on identical data. Rule S is plain SUM over the price range. It includes filtered and manually hidden rows [3]. Rule T9 is SUBTOTAL with function code 9. It excludes filtered rows from the sum [3]. It includes manually hidden rows, by documentation. Rule T109 is SUBTOTAL with function code 109. It excludes filtered and manually hidden rows. Google Sheets SUBTOTAL follows the filtered exclusion [4]. LibreOffice documents the same code families [9]. Platform wording differs, but row sets agree.\n\nFour view states form the experimental conditions. View V0 shows all twelve stalls without filtering. View V1 filters to the five fruit stalls. View V2 filters to the four vegetable stalls. View V3 manually hides two other-goods stalls. Those hidden prices are 20 and 18. No price changes between the four views. Only visibility changes across the conditions. That control isolates visibility as the single variable. Any total change must come from row-set rules. Any label confusion must come from missing scope. The design is a clean one-variable comparison.\n\nThe counting procedure has four ordered steps. Step one lists every row with category and price. Step two marks visibility under each view state. Step three applies the three aggregation rules. Step four recomputes hidden sums and shares. Each step is performed for all four views. The same definitions govern every condition. No view receives a friendlier interpretation. Where platforms could differ, documentation decides [3][4][9]. That choice keeps the audit grounded in specifications. It also avoids dependence on one vendor interface.\n\nInclusion and exclusion rules bound the analysis. Included are totals, counts, means, and hidden shares. Included are filtered and manually hidden states. Excluded are taxes, discounts, and currency conversion. Excluded are sorting effects and duplicate stall names. Those exclusions keep attention on visibility alone. Real sheets contain all of those complications. Each complication deserves its own audit pass. Mixing them would blur the omission effect. Source material for theory is the cited literature. Source material for counts is the declared sheet. No external dataset enters the arithmetic.\n\nTwo derived measures summarise the comparison. The first measure is hidden share. It equals hidden sum divided by full sum. A share near zero means omission barely matters. A share above half means most value is hidden. The second measure is label adequacy. A label is adequate only if it names scope. Scope includes category, visibility, and row count. Inadequate labels fail even when arithmetic succeeds. That judgement follows header semantics research [8]. It also follows error taxonomy reasoning [1]. Together they connect counting back to theory.\n\nQuality control uses three independent checks. First, category sums must rebuild the full sum. Fruit, vegetable, and other sums are added. Second, visible plus hidden must equal full. That identity is checked in every view. Third, means must match sums divided by counts. Any mismatch stops the audit immediately. Definitions are repaired before interpretation resumes. These checks mirror careful spreadsheet testing practice [10]. They cost little because the sheet is small. They catch the errors that small numbers invite. A single miscounted stall would distort every share.\n\nLimitations of the method are explicit here. Declared rows cannot measure real market behaviour. They cannot estimate how often totals are misread. They cannot rank real fairs or platforms. What they can do is prove structural divergence. Different row sets must give different totals. No sampling error attaches to that property. Future work could audit real shared sheets. That work would need permission and privacy care. It would also need view-state recording tools. The present audit deliberately stops before fieldwork. Its contribution is the instrument, not a survey.\n\nA worked miniature example clarifies the counting walk. Take only the five fruit stalls for a moment. Their declared prices sum to 45 exactly. Now restore the seven filtered stalls mentally. Their declared prices sum to 98 exactly. Adding both parts returns the full 143. That miniature walk mirrors the full procedure. Visibility marking comes before any addition. Aggregation rules are applied only after marking. Hidden share is computed only after both sums. Reversing that order invites circular reasoning. The miniature also serves as a classroom warm-up. Students who master five rows can audit twelve. Students who master twelve can audit real templates. Scale changes effort, never the underlying logic."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The results begin with the unfiltered reference view. All twelve declared prices sum to 143. The addition is 10 plus 12 plus 8. It continues through every listed price in order. Category sums confirm the same total independently. Fruit stalls contribute 45 to the full sum. Vegetable stalls contribute 47 to the full sum. Other stalls contribute 51 to the full sum. Those three parts add to exactly 143. The mean price across twelve stalls is 11.92. That mean is 143 divided by 12. In view V0, every aggregation rule agrees. SUM, code 9, and code 109 return 143. Agreement in the reference view is expected. No row is hidden, so no rule can omit. The finding matters because later divergence is structural. It cannot be blamed on changed prices.\n\nFiltering to fruit stalls changes everything except prices. Five fruit rows remain visible on screen. Those five fruit prices add to a visible sum of exactly 45. Seven rows are hidden by the filter. Their combined price sum is exactly 98. Hidden share equals 98 divided by 143. That share is 68.5 percent of the full sum. Plain SUM still returns 143 in this view. It counts hidden rows without asking permission [3]. SUBTOTAL code 9 returns 45 instead. It excludes filtered rows by design [3][4]. SUBTOTAL code 109 also returns 45 here. Filtered exclusion applies to both code families [9]. One screen now supports two defensible totals. The gap between them is 98 price units. That gap exceeds the visible sum itself.\n\nThe vegetable filter tells a similar story. Four vegetable rows remain visible after filtering. Those four vegetable prices add to a visible sum of exactly 47. Eight rows disappear behind the filter. Their combined sum is 96 price units. Hidden share equals 96 divided by 143. That share is 67.1 percent of the total. SUM again returns the full 143. Both SUBTOTAL codes return the visible 47. A reader seeing only 47 may infer decline. Prices did not decline at all. Only the row set narrowed to vegetables. The evidence shows interpretation risk, not market movement. Category filters create category totals, not fair totals. Labels must say so in words.\n\nManual hiding separates the two SUBTOTAL codes. View V3 hides the stalls priced 20 and 18. Ten rows remain visible on the screen. The visible sum is 143 minus 38. That visible sum equals exactly 105. Plain SUM returns 143, as always. SUBTOTAL code 9 also returns 143 here. Documentation says code 9 includes manually hidden rows [3]. SUBTOTAL code 109 returns 105 instead. It excludes manually hidden rows by design [3][9]. This is the subtlest result in the audit. Two subtotal formulas differ by one digit. That digit changes the answer by 38. A reviewer reading formulas quickly may miss it. A reader seeing only totals cannot detect it. Function-code labelling is therefore not pedantry. It is the difference between two row sets.\n\nCounts and means amplify the same omission. The fruit view shows 5 of 12 stalls. A visible count formula would report five. A plain count would still report twelve. The fruit mean price is 45 over 5. That mean equals exactly 9.00 price units. The full mean is 11.92 price units. The vegetable mean is 47 over 4. That mean equals 11.75 price units. Means look deceptively stable across views. Totals collapse while means barely move. A dashboard showing only means hides omission. A dashboard showing counts exposes it immediately. Row count is thus a cheap safety signal. Every total should travel with its count. Count and total together reveal the row set.\n\nThese findings align with spreadsheet error theory. Omission without wrong cells matches the taxonomy [1]. Operational audits found errors hiding in ordinary files [2]. The present mechanism needs no exotic feature. Filters and totals are everyday spreadsheet tools. Their combination is where the danger lives. Collaboration theory explains how views change hands [5]. One editor filters, another editor interprets. Code-smell reasoning flags the unlabelled total [6]. The smell is visible before any number is checked. Header semantics explain why Total overclaims scope [8]. Testing theory demands hidden-state test cases [10]. Each theoretical strand predicts part of the result. The counted divergence confirms all three strands.\n\nScreenshots deserve special discussion in shared work. A screenshot freezes one view without its history. Filter arrows may sit outside the cropped image. Hidden row numbers may be too small to read. The bold total remains perfectly legible, however. Legibility without scope is a persuasive trap. Messages forwarding totals have the same defect. A copied number carries no filter criteria. The recipient cannot reconstruct the row set. Even a careful recipient lacks the needed evidence. Audit practice should therefore demand labelled totals. The label must survive copying and cropping. Putting scope inside the label cell achieves that. A separate note elsewhere may not travel.\n\nTemplate design can prevent most of this harm. Place two totals below every shared price column. Label one as all rows, filter ignored. Label the other as visible rows only. Show visible count beside the visible total. Show full count beside the full total. Use SUBTOTAL code 109 for visible sums [3]. Use plain SUM for the all-rows sum. Never label either result simply as Total. Protect formula cells from casual overwriting. Leave price cells editable for stallholders. That division matches collaborative editing practice [5]. It also turns the smell into a safeguard [6]. Readers can then choose the intended scope. Choice with labels is information, not ambiguity.\n\nTeaching use follows naturally from the declared sheet. Students rebuild the twelve rows in class. They predict each total before applying filters. Prediction exposes their assumed row set. Filtering then confronts assumption with documented behaviour [4]. The surprise is memorable because prices never change. Students next write labels for each total. Peer reviewers try to misread those labels. Labels surviving hostile reading pass the exercise. That activity teaches semantics, not button locations. Button locations change between platforms and years. Row-set reasoning transfers to every table tool. Databases, dashboards, and reports share the issue. A filtered dashboard total needs scope too.\n\nObjections should be answered directly and fairly. One objection says experts know SUBTOTAL behaviour. Experts may know, but recipients often do not. Shared sheets are read by non-experts daily. Another objection says filters show clear visual cues. Cues vanish in screenshots, printouts, and copies. A third objection says SUM is the safe default. SUM is safe only for all-rows questions. It misleads when readers expect visible scope. No single formula is safe without a label. Safety comes from matching formula, label, and question. The audit pass condition states that match. Formula row set must equal labelled row set. Labelled row set must equal the reader question.\n\nLimitations qualify the discussion without weakening it. Declared prices cannot show real misreading frequency. Category sizes were chosen for clear arithmetic. Real fairs may hide smaller value shares. Smaller shares still mislead when decisions are tight. Platform interfaces may add warnings over time. Warnings would reduce, not remove, labelling duties. The audit also ignores sorting and grouping effects. Grouped subtotals introduce further visibility rules. Those rules deserve a separate declared audit. Future fieldwork could record view states ethically. It could count unlabelled totals in shared templates. Until then, the structural result stands alone. Hidden rows plus unlabelled totals equal ambiguity. That equation needs no sample to be true.\n\nA sensitivity check shows the result is robust. Suppose one fruit price rose by 5 units. The full sum would become 148 exactly. The fruit visible sum would become 50 exactly. Hidden sum would remain 98 unchanged. Hidden share would fall slightly to 66.2 percent. The ambiguity would remain large and obvious. Suppose instead one hidden price rose by 5. The full sum would again become 148. The fruit visible sum would stay at 45. Hidden sum would rise to 103 exactly. A visible-only reader would notice nothing at all. Real price movement would hide behind the filter. That asymmetry is commercially important for coordinators. Changes in hidden rows are invisible twice over. They vanish from view and from visible totals. Only an all-rows comparison total reveals them. Daily reconciliation should therefore compare both totals. A widening gap signals hidden change or filtering. Either cause deserves a human look. Neither cause should pass silently into reports.\n\nGovernance of shared templates completes the practical picture. Owners should lock formula and label cells. Editors should receive price cells only. Filter views should be personal where platforms allow. Personal views prevent one editor hiding rows for all. Where personal views are unavailable, conventions matter. Editors should clear filters before leaving the sheet. Coordinators should check filter state before reading totals. That habit costs seconds each morning. It prevents the exact failure counted here. Version history can reveal who filtered last. History helps diagnosis after a misreading occurs. Prevention through labels remains cheaper than diagnosis. Labels work even when history is unavailable. They also work in screenshots and printouts. Governance, labels, and counts form one defence. No single layer carries the whole burden."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The conclusion restates the objective in counted terms. This article audited hidden-row totals in a shared fair spreadsheet. The method enumerated twelve declared stall prices exactly. It applied SUM and two SUBTOTAL codes. It compared unfiltered, filtered, and manually hidden views. The results show one price column with several totals. The full sum is 143 across twelve stalls. The fruit visible sum is 45 across five stalls. The vegetable visible sum is 47 across four stalls. Manual hiding returns 105 or 143 by code. Hidden share reached 68.5 percent under filtering. Therefore a total without scope is ambiguous evidence. The conclusion follows directly from those results.\n\nFive checklist rules carry the contribution into practice. First, name the row set inside every total label. Second, show the row count beside every total. Third, use code 109 for visible-only sums. Fourth, keep an all-rows sum for comparison. Fifth, test templates under filtered and hidden states. These rules extend spreadsheet error checking [1]. They also operationalise collaborative sheet design [5]. The novel element is auditing row sets, not values. Original value checking remains necessary, of course. It is simply not sufficient under filtering. Scope checking completes the audit picture.\n\nStallholders, teachers, and reviewers can apply this today. Rebuild the declared sheet and recount every total. Then inspect any shared sheet already in use. Ask which rows each bold total claims. Ask whether the label would survive a screenshot. Ask whether counts travel with the totals. Fix labels before debating price movements. A hidden row should never decide a conclusion. Visible scope makes shared numbers trustworthy again.\n\nThe numbers deserve one final, slow reading. Twelve stalls, five fruit, four vegetable, three other. Full sum 143, fruit sum 45, vegetable sum 47. Other stalls contribute the remaining 51 units. Manual hiding splits 143 from 105 by code. Every figure was declared and then counted exactly. No figure depends on sampling or estimation. That exactness is the audit's teaching strength. Readers can disagree about real-world frequency. They cannot disagree about the declared arithmetic. Structural ambiguity therefore survives every frequency debate. Even rare misreadings matter when money follows totals. A coordinator allocating space or fees needs scope. A teacher grading spreadsheet work needs scope. A stallholder trusting a shared list needs scope. Scope is a small word with large consequences. Writing it into labels costs almost nothing. Omitting it can cost a wrong decision. The fair spreadsheet thus teaches a general lesson. Tables do not speak for themselves. Labels speak, formulas compute, and readers infer. Keeping those three voices aligned is the work. This audit gives that alignment a countable test. Apply the test wherever filters meet totals. Hidden rows will stay hidden no longer.\n\nOne last habit protects every future reader. Before sharing any total, read its label aloud. If the label could describe two row sets, rewrite it. If the count is missing, add the count. If the function code is invisible, state the code. Those three seconds of care prevent the omission. They turn a silent filter into declared scope. They keep twelve stalls present in every decision."
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Exact totals for the declared twelve-stall fair sheet under four view states and three aggregation rules.",
+      "source": "Author's exact enumeration of declared composite rows invented for this audit; no real fair, stallholder, or price was measured.",
+      "rows": [
+        [
+          "View state",
+          "Visible rows",
+          "SUM all rows",
+          "SUBTOTAL code 9",
+          "SUBTOTAL code 109",
+          "Hidden sum"
+        ],
+        [
+          "V0 no filter",
+          "12",
+          "143",
+          "143",
+          "143",
+          "0"
+        ],
+        [
+          "V1 fruit filter",
+          "5",
+          "143",
+          "45",
+          "45",
+          "98"
+        ],
+        [
+          "V2 vegetable filter",
+          "4",
+          "143",
+          "47",
+          "47",
+          "96"
+        ],
+        [
+          "V3 two rows manually hidden",
+          "10",
+          "143",
+          "143",
+          "105",
+          "38"
+        ]
+      ]
+    },
+    {
+      "caption": "Category sums, counts, means, and hidden shares for the same declared fair sheet.",
+      "source": "Author's exact arithmetic on the declared category assignment; all prices are declared teaching values, not field measurements.",
+      "rows": [
+        [
+          "Category or view",
+          "Rows",
+          "Sum",
+          "Mean",
+          "Hidden share of 143"
+        ],
+        [
+          "Fruit stalls",
+          "5",
+          "45",
+          "9.00",
+          "68.5 percent hidden under fruit filter"
+        ],
+        [
+          "Vegetable stalls",
+          "4",
+          "47",
+          "11.75",
+          "67.1 percent hidden under vegetable filter"
+        ],
+        [
+          "Other stalls",
+          "3",
+          "51",
+          "17.00",
+          "35.7 percent of full sum"
+        ],
+        [
+          "All stalls",
+          "12",
+          "143",
+          "11.92",
+          "0 percent hidden without filtering"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "Full sum = 10 + 12 + 8 + 15 + 9 + 20 + 6 + 14 + 11 + 18 + 7 + 13 = 143",
+    "Hidden sum = full sum - visible sum; fruit filter: 143 - 45 = 98",
+    "Hidden share = hidden sum / full sum; fruit filter: 98 / 143 = 0.685, or 68.5 percent",
+    "Manual-hide gap = SUBTOTAL code 9 - SUBTOTAL code 109 = 143 - 105 = 38",
+    "Audit pass condition: formula row set = labelled row set = reader question row set"
+  ],
+  "references": [
+    {
+      "authors": "Panko, R. R.; Aurigemma, S.",
+      "year": 2010,
+      "title": "Revisiting the Panko-Halverson taxonomy of spreadsheet errors",
+      "source": "Proceedings of the 43rd Hawaii International Conference on System Sciences",
+      "url": "https://doi.org/10.1109/HICSS.2010.341",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org"
+    },
+    {
+      "authors": "Powell, S. G.; Baker, K. R.; Lawson, B.",
+      "year": 2009,
+      "title": "Errors in operational spreadsheets",
+      "source": "Journal of the Operational Research Society",
+      "url": "https://doi.org/10.1057/jors.2008.36",
+      "database": "springer",
+      "source_site": "https://link.springer.com"
+    },
+    {
+      "authors": "Microsoft Support",
+      "year": 2024,
+      "title": "SUBTOTAL function in Microsoft Excel",
+      "source": "Microsoft Support Documentation",
+      "url": "https://support.microsoft.com/en-us/office/subtotal-function-7b027003-f060-4ade-9040-e478765b9939",
+      "database": "microsoft support",
+      "source_site": "https://support.microsoft.com"
+    },
+    {
+      "authors": "Google Docs Editors Help",
+      "year": 2024,
+      "title": "SUBTOTAL function in Google Sheets",
+      "source": "Google Sheets Function List",
+      "url": "https://support.google.com/docs/answer/3093649",
+      "database": "google support",
+      "source_site": "https://support.google.com"
+    },
+    {
+      "authors": "Nardi, B. A.; Miller, J. R.",
+      "year": 1990,
+      "title": "An ethnographic study of distributed problem solving in spreadsheet development",
+      "source": "Proceedings of the 1990 ACM Conference on Computer-Supported Cooperative Work",
+      "url": "https://doi.org/10.1145/91478.91481",
+      "database": "acm",
+      "source_site": "https://dl.acm.org"
+    },
+    {
+      "authors": "Hermans, F.; Pinzger, M.; van Deursen, A.",
+      "year": 2012,
+      "title": "Detecting and refactoring code smells in spreadsheet formulas",
+      "source": "Empirical Software Engineering",
+      "url": "https://doi.org/10.1007/s10664-011-9190-5",
+      "database": "springer",
+      "source_site": "https://link.springer.com"
+    },
+    {
+      "authors": "Fisher, M.; Rothermel, G.",
+      "year": 2005,
+      "title": "The EUSES spreadsheet corpus: a shared resource for supporting experimentation with spreadsheet dependability mechanisms",
+      "source": "ACM SIGSOFT Software Engineering Notes",
+      "url": "https://doi.org/10.1145/1082983.1083242",
+      "database": "acm",
+      "source_site": "https://dl.acm.org"
+    },
+    {
+      "authors": "Abraham, R.; Erwig, M.",
+      "year": 2007,
+      "title": "Header and unit inference for spreadsheets through spatial analyses",
+      "source": "2007 IEEE Symposium on Visual Languages and Human-Centric Computing",
+      "url": "https://doi.org/10.1109/VLHCC.2007.10",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org"
+    },
+    {
+      "authors": "LibreOffice Help",
+      "year": 2024,
+      "title": "SUBTOTAL function in LibreOffice Calc",
+      "source": "LibreOffice Calc Help",
+      "url": "https://help.libreoffice.org/latest/en-US/text/scalc/01/04060112.html",
+      "database": "libreoffice",
+      "source_site": "https://help.libreoffice.org"
+    },
+    {
+      "authors": "Burnett, M.; Chekka, S.; Pendse, R.",
+      "year": 2005,
+      "title": "Gradual debugging for test-driven development of higher-order functions in spreadsheet-like languages",
+      "source": "Journal of Visual Languages and Computing",
+      "url": "https://doi.org/10.1016/j.jvlc.2004.11.001",
+      "database": "elsevier",
+      "source_site": "https://www.sciencedirect.com"
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved. All rows are declared composite teaching constructions analysed by exact enumeration; no real fair or stallholder was measured.",
+    "funding": "This work received no external funding.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every declared price, category, view state and total is stated in full and can be recounted exactly.",
+    "author_contributions": "The author conceived the audit, performed the exact enumeration analysis and wrote the article.",
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact counting.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  }
+}
