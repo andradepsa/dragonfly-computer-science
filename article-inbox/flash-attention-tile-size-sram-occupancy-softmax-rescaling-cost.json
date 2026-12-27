@@ -1,0 +1,238 @@
+{
+  "abstract": "FlashAttention accelerates transformer attention by tiling the computation so that intermediate matrices never leave fast on chip memory. The objective of this study is to determine how row tile and column tile sizes separately affect memory traffic, SRAM consumption, and occupancy across sequence lengths. The method applies an analytical input output model of tiled attention, counting high bandwidth memory accesses in elements, SRAM footprint in kilobytes, and wave quantization efficiency on a 108 multiprocessor accelerator. Results show a strong asymmetry: doubling the row tile halves key and value reload traffic, while the column tile size leaves traffic unchanged and instead controls softmax rescaling frequency and SRAM pressure. At sequence length 16384, traffic falls from 2151.7 million elements with 32 row tiles to 272.6 million with 256 row tiles, a reduction factor near eight against standard attention, but large row tiles waste occupancy at short sequences, dropping wave efficiency to 59.3 percent. The conclusion is that tile selection should maximize row tiles subject to SRAM and occupancy constraints, treating column tiles as a rescaling and capacity knob rather than a traffic knob.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, designed the tiling cost model and analysis protocol, performed the analysis, and wrote and revised the complete manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest. No vendor, employer, or sponsor influenced the design, analysis, or reporting of this study.",
+    "data_availability": "All numerical results derive from the model equations and parameter values stated in the Method section. Any reader can regenerate every table from those specifications without additional data.",
+    "ethics": "This study uses only an analytical hardware cost model and published literature. No human subjects, personal data, or confidential records were involved, so no ethics approval was required.",
+    "funding": "No external funding supported this research. The work was carried out with ordinary computing resources and publicly available literature.",
+    "license": "This article is distributed under the Creative Commons Attribution 4.0 International license (CC BY 4.0), which permits reuse with appropriate credit."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "T_{\\mathrm{tiled}} = 2Nd + \\frac{2N^{2}d}{B_r}, \\qquad T_{\\mathrm{standard}} = 4Nd + 4N^{2}",
+    "S_{\\mathrm{SRAM}} = 2\\left(B_r d + B_c d + B_r B_c\\right)\\ \\mathrm{bytes}, \\qquad \\eta = \\frac{\\mathrm{blocks}}{108\\,\\lceil \\mathrm{blocks}/108 \\rceil}"
+  ],
+  "keywords": [
+    "FlashAttention",
+    "transformer",
+    "GPU memory hierarchy",
+    "tiling",
+    "softmax",
+    "occupancy"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T21:47:03Z",
+  "references": [
+    {
+      "authors": "Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, L., and Polosukhin, I.",
+      "database": "arxiv",
+      "source": "Advances in Neural Information Processing Systems",
+      "title": "Attention Is All You Need",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "year": 2017
+    },
+    {
+      "authors": "Williams, S., Waterman, A., and Patterson, D.",
+      "database": "acm digital library",
+      "source": "Communications of the ACM",
+      "title": "Roofline: An Insightful Visual Performance Model for Multicore Architectures",
+      "url": "https://doi.org/10.1145/1498765.1498785",
+      "year": 2009
+    },
+    {
+      "authors": "Dao, T., Fu, D. Y., Ermon, S., Rudra, A., and Re, C.",
+      "database": "arxiv",
+      "source": "Advances in Neural Information Processing Systems",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+      "url": "https://arxiv.org/abs/2205.14135",
+      "year": 2022
+    },
+    {
+      "authors": "Milakov, M., and Gimelshein, N.",
+      "database": "arxiv",
+      "source": "arXiv preprint",
+      "title": "Online Normalizer Calculation for Softmax",
+      "url": "https://arxiv.org/abs/1805.02867",
+      "year": 2018
+    },
+    {
+      "authors": "Rabe, M. N., and Staats, C.",
+      "database": "arxiv",
+      "source": "arXiv preprint",
+      "title": "Self-attention Does Not Need O(n^2) Memory",
+      "url": "https://arxiv.org/abs/2112.05682",
+      "year": 2021
+    },
+    {
+      "authors": "Child, R., Gray, S., Radford, A., and Sutskever, I.",
+      "database": "arxiv",
+      "source": "arXiv preprint",
+      "title": "Generating Long Sequences with Sparse Transformers",
+      "url": "https://arxiv.org/abs/1904.10509",
+      "year": 2019
+    },
+    {
+      "authors": "Kitaev, N., Kaiser, L., and Levskaya, A.",
+      "database": "arxiv",
+      "source": "International Conference on Learning Representations",
+      "title": "Reformer: The Efficient Transformer",
+      "url": "https://arxiv.org/abs/2001.04451",
+      "year": 2020
+    },
+    {
+      "authors": "Wang, S., Li, B. Z., Khabsa, M., Fang, H., and Ma, H.",
+      "database": "arxiv",
+      "source": "arXiv preprint",
+      "title": "Linformer: Self-Attention with Linear Complexity",
+      "url": "https://arxiv.org/abs/2006.04768",
+      "year": 2020
+    },
+    {
+      "authors": "Dao, T.",
+      "database": "arxiv",
+      "source": "arXiv preprint",
+      "title": "FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning",
+      "url": "https://arxiv.org/abs/2307.08691",
+      "year": 2023
+    },
+    {
+      "authors": "Shah, J., Bikshandi, G., Zhang, Y., Thakkar, V., Ramani, P., and Dao, T.",
+      "database": "arxiv",
+      "source": "Advances in Neural Information Processing Systems",
+      "title": "FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision",
+      "url": "https://arxiv.org/abs/2407.08608",
+      "year": 2024
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Attention is the computational heart of the transformer architecture, and its cost structure is dominated by memory rather than arithmetic. For a sequence of length N and head dimension d, the score matrix has N squared entries, while the query, key, and value matrices have only N times d entries each. Standard implementations materialize the score matrix in high bandwidth memory, writing it, reading it back for softmax, writing the probabilities, and reading them again for the value multiplication. Each of those passes moves N squared elements through the slowest level of the memory hierarchy. The transformer paper introduced the mechanism without dwelling on this traffic [1], but as sequence lengths grew from hundreds to tens of thousands, the quadratic traffic became the binding constraint on training and inference speed.\n\nThe roofline model explains why. An accelerator can perform arithmetic far faster than it can fetch operands from high bandwidth memory, so kernels whose arithmetic intensity, operations per byte moved, falls below the machine balance spend their time waiting on memory [2]. Materialized attention has low arithmetic intensity precisely because the score matrix round trips through memory while contributing few operations per element. Raising intensity requires keeping intermediates on chip, in the SRAM that each streaming multiprocessor provides, but SRAM capacity is measured in hundreds of kilobytes while score matrices are measured in gigabytes. The only resolution is tiling: process the attention computation in blocks small enough to reside in SRAM, streaming the large matrices past them.\n\nFlashAttention is the canonical realization of that resolution. It tiles the query matrix into row blocks and the key and value matrices into column blocks, computing attention for one row block against successive column blocks while maintaining a running softmax normalization [3]. The score block for the current pair of tiles lives in SRAM and is discarded after use, so the quadratic matrix never reaches high bandwidth memory. The algorithm is exact, producing results identical to standard attention up to floating point reassociation, and its input output complexity is provably lower. Reported speedups of two to four times on long sequences made it a standard component of transformer implementations within a year of publication.\n\nTile size selection, however, is usually treated as an implementation detail tuned per accelerator generation. This paper argues that tile sizes deserve analytical treatment because row and column tiles play asymmetric roles that intuition often conflates. Both dimensions consume SRAM, and both appear in the block shape, so it is tempting to treat them symmetrically and tune a single square tile. The analysis below shows that symmetry is false. The row tile size governs how many times the key and value matrices are reloaded from memory, while the column tile size governs how often the running softmax must be rescaled and how much SRAM the score block occupies. Confusing the two leads to configurations that waste either bandwidth or capacity.\n\nThree questions organize the study. First, how does high bandwidth memory traffic scale with row and column tile sizes at fixed sequence length and head dimension? Second, what SRAM footprint does each configuration require, and which configurations fit realistic per multiprocessor budgets? Third, how does tile size interact with occupancy, the quantization of thread blocks into waves across multiprocessors, especially at short sequence lengths where there are few row blocks to distribute? Answering jointly matters because the traffic optimal tile can be occupancy pessimal, and the best configuration depends on sequence length in a way a single tuned constant cannot capture.\n\nThe contribution is a compact analytical account with explicit numbers. The paper derives traffic as a function of row tile size, shows column tile independence, tabulates SRAM footprints, and computes wave efficiency across head counts and sequence lengths. The novel element is the asymmetry framing: row tiles are a traffic knob, column tiles are a rescaling and capacity knob, and occupancy imposes a floor on useful row tile growth at short sequences. Practitioners choosing tile sizes for new accelerators or new head dimensions can apply the formulas directly instead of searching blindly.\n\nThe remainder of the paper proceeds as follows. The theoretical background reviews online softmax, the input output complexity of tiled attention, and alternative sparse and low rank attention mechanisms. The method section defines the traffic, SRAM, and occupancy models with their parameters. Results and discussion present the scaling tables and the design rules they imply. The conclusion restates the asymmetry finding and its implications for kernel configuration across sequence lengths.\n\nThe inference setting adds a second act to the same story. During autoregressive decoding, each new token attends to a growing key value cache, and the operation becomes a matrix vector product whose arithmetic intensity is even lower than in training. Traffic then consists of streaming the cache past a single query row, and tile structure determines how much of that stream can be reused across heads, batch elements, and speculative draft tokens. Although this paper models the training style square attention problem, the asymmetry it identifies reappears in decoding kernels, where the row dimension is the batch of queries sharing a cache stream. Understanding which tile dimension controls reloads is thus a transferable skill across both regimes.\n\nHardware trends widen the gap that tiling must bridge. Each accelerator generation raises arithmetic throughput faster than memory bandwidth, because transistor budgets spent on matrix units return more peak operations than the same budget spent on memory interfaces. The machine balance point in the roofline model therefore drifts upward, and kernels that were compute bound become memory bound without any code change. Attention, already traffic heavy, feels this drift first. Tile sizes tuned for one generation silently become suboptimal for the next, not because the algorithm changed but because the relative price of a reloaded element rose. An analytical account that separates traffic, capacity, and occupancy lets engineers retune from formulas when hardware shifts, instead of rediscovering optima through exhaustive benchmarking.\n\nA skeptical reader might ask whether library autotuning makes this analysis unnecessary. Autotuners do search tile configurations empirically, and on a fixed accelerator with a fixed workload they find good settings. Their weakness is transfer: a configuration tuned at sequence length 4096 with 32 heads carries no explanation that would predict the right setting at length 1024 with 8 heads, and the search must rerun whenever hardware, head dimension, or serving batch size changes. Analytical structure complements search by shrinking the space worth searching and by flagging regimes, such as the occupancy bound short sequence case, where the optimum moves for reasons a benchmark at one shape cannot reveal. The formulas here are meant to be used before benchmarking, not instead of it."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Online softmax is the mathematical enabler of tiling. The softmax denominator sums exponentials over an entire row of scores, which naively requires seeing the whole row before normalizing any part of it. The online algorithm maintains a running maximum and a running sum, rescaling both whenever a new block raises the maximum [4]. Each column block therefore updates the output accumulator with a correction factor, and the final result equals the exact softmax. The rescaling operations are cheap per element but not free: every column block triggers a rescale of the row block accumulator, so the number of rescalings per row equals the number of column blocks, N divided by the column tile size. This is the first appearance of the column tile's true role, as a control on rescaling frequency rather than on memory traffic.\n\nThe input output analysis of FlashAttention formalizes the traffic saving. Standard attention moves a number of elements quadratic in N through high bandwidth memory because of the materialized score and probability matrices. Tiled attention moves the key and value matrices once per row block, so traffic scales as N squared times d divided by the row tile size, plus linear terms for reading queries and writing outputs [3]. Larger SRAM permits larger tiles and therefore less traffic, giving the characteristic bound in terms of on chip memory capacity. The analysis also proves a lower bound showing that no exact attention algorithm can do asymptotically better for all sequence lengths, which certifies tiling as the right structure rather than a heuristic.\n\nMemory efficient attention variants explored the same insight from different directions. One line of work showed that self attention does not need quadratic memory, recomputing score blocks during the backward pass and chunking the forward computation [5]. Those implementations reduced memory footprint dramatically but did not always reduce traffic, because chunking choices were driven by capacity rather than by reload counts. The distinction matters for the present study: fitting in memory and minimizing traffic are different objectives, and tile shape mediates between them. A configuration can be memory feasible yet traffic wasteful if its row tiles are small.\n\nApproximate attention mechanisms attack the quadratic term itself. Sparse transformers restrict each position to a subset of others, reducing both computation and traffic at the cost of exactness [6]. Locality sensitive hashing in the Reformer groups similar queries and keys so that attention concentrates within buckets [7]. Low rank projections in the Linformer compress the key and value sequence dimension, replacing N with a smaller projected length [8]. These methods change the mathematics and can degrade quality on tasks needing dense attention. FlashAttention's exactness is its distinguishing virtue, and the tile size question studied here arises only because exact tiling preserves the full computation while restructuring its data movement.\n\nSubsequent generations refined the tiling strategy. FlashAttention-2 improved parallelism by splitting work across sequence length more effectively and reducing non matrix multiplication operations, which had become the bottleneck once traffic fell [9]. FlashAttention-3 targeted newer accelerator features, overlapping data movement with computation through asynchrony and exploiting low precision arithmetic [10]. Each generation changed which resource binds: first memory traffic, then the ratio of matrix to non matrix operations, then pipeline utilization. Tile size interacts with all three, since larger tiles amortize movement better but concentrate work into fewer, larger blocks.\n\nOccupancy and wave quantization supply the final theoretical ingredient. A GPU launches thread blocks onto a fixed number of streaming multiprocessors; when the block count is not a multiple of the multiprocessor count, the final wave runs partially empty and the kernel's effective throughput drops by the idle fraction. Attention kernels launch one block per row tile per head, so block count equals head count times N divided by row tile size. Large row tiles reduce traffic but also reduce block count, worsening quantization when sequences are short or head counts small. The roofline perspective [2] must therefore be supplemented with a quantization correction before tile recommendations become reliable.\n\nThe theoretical expectation is thus a three way tension. Traffic favors the largest row tiles SRAM allows. SRAM capacity couples row and column tiles through the score block footprint. Occupancy favors enough row blocks to fill several waves. Column tiles, meanwhile, trade rescaling frequency against SRAM without affecting traffic. The method section turns these expectations into computable quantities.\n\nThe backward pass deserves mention because training spends most of its attention time there. Differentiating through softmax requires the probability matrix, which tiled forward computation deliberately discarded. FlashAttention recomputes score blocks from saved queries, keys, and row statistics during the backward pass, trading extra arithmetic for avoided traffic. The recomputation follows the same tiling structure, so row tile size again governs key and value reloads, now joined by gradient accumulations that must be summed across column blocks. Atomic additions or split accumulation buffers handle the contention, adding a synchronization cost that grows as row tiles shrink and block counts rise. The forward analysis in this paper therefore understates the full training benefit of large row tiles, since backward traffic obeys a similar law with an additional contention term.\n\nNumerical precision interacts with tiling in ways the traffic model abstracts away. Scores and probabilities are computed in half precision or bfloat16, accumulated in single precision, and rescaled by factors that can underflow when a new block maximum far exceeds the running maximum. Larger column tiles reduce rescaling count and thus accumulate less rounding error from repeated correction, a secondary argument for generous column tiles beyond the arithmetic saving. Conversely, very large row tiles concentrate more independent softmax rows per block without affecting per row numerics. Precision therefore reinforces the asymmetry: column tile size touches numerics and rescaling, row tile size touches traffic and occupancy, and neither substitutes for the other.\n\nGrouped query attention and multi query attention modify the traffic balance in instructive ways. When several query heads share one key value head, the key and value matrices shrink relative to the query count, and a row block spanning multiple query heads can reuse each loaded key tile across all of them. Effective reload traffic per query row falls, shifting the break even row tile downward and making occupancy, rather than traffic, the binding constraint sooner. The asymmetry survives but its constants move, which is precisely why a formula based account is preferable to memorized tile sizes. Architects adopting grouped query variants for cache economy should retune tiles with the sharing factor included, rather than inheriting configurations designed for full multi head attention."
+    },
+    {
+      "title": "Method",
+      "text": "The method is analytical modeling with stated parameters, chosen so that every table entry can be recomputed by hand. The head dimension is fixed at 128, the most common value in large transformer models, and elements are two byte half precision values. Sequence lengths span 1024, 4096, 16384, and 65536, covering short context inference through long context training. Row tile sizes of 32, 64, 128, and 256 are combined with column tile sizes of 32, 64, and 128 in representative configurations. The accelerator model has 108 streaming multiprocessors, matching a widely deployed data center GPU, and SRAM budgets are evaluated against the few hundred kilobytes available per multiprocessor. This framing follows the input output awareness principle that tile geometry should be derived from memory hierarchy capacities rather than chosen by habit [3].\n\nTraffic accounting counts elements moved between high bandwidth memory and the multiprocessors. Tiled attention reads the query matrix and writes the output matrix once, contributing two times N times d elements. For each row block, it streams the full key and value matrices, contributing two times N times d elements per row block, with N divided by row tile size row blocks. Total traffic is therefore two N d plus two N squared d divided by the row tile size. Standard attention traffic is modeled as four N d for the input and output matrices plus four N squared for writing and rereading the score and probability matrices. The ratio of standard to tiled traffic summarizes the saving. Causal masking, which halves the effective score matrix in decoder models, is excluded from both sides so the comparison isolates tiling.\n\nSRAM footprint per block sums three tiles: the query tile of row tile by d elements, the key or value tile of column tile by d elements, and the score tile of row tile by column tile elements, converted to kilobytes at two bytes per element. This is a lower bound on true consumption, since implementations also stage softmax statistics and pipeline buffers, but it preserves the ordering of configurations and exposes the coupling between tile dimensions. Configurations whose lower bound already exceeds plausible SRAM are infeasible regardless of implementation skill.\n\nOccupancy analysis computes thread blocks as head count times the ceiling of N divided by row tile size, waves as the ceiling of blocks divided by 108, and wave efficiency as blocks divided by waves times 108. Head counts of 8 and 32 represent smaller and larger models. Efficiency below roughly eighty percent indicates that quantization waste rivals the traffic gains from larger tiles, a criterion stated in advance for flagging configurations. The analysis steps are: enumerate configurations, compute traffic and SRAM for each, compute wave efficiency across sequence lengths and head counts, and compare against standard attention traffic. No simulation or benchmarking is involved; the claims are arithmetic consequences of the model.\n\nSelection criteria for the parameter grid favored coverage of regimes over density. Sequence lengths multiply by four to expose scaling exponents. Tile sizes double to expose the halving structure of traffic. Head dimension is held fixed because its effect enters traffic linearly and SRAM through the query and key tiles, both easily rescaled by the reader. Data consist entirely of model outputs, and the analysis compares configurations within the model rather than against measured kernel timings, which would entangle the tile question with compiler and library specifics.\n\nTwo simplifications require disclosure. First, the traffic model assumes key and value matrices are reloaded for every row block with no benefit from L2 cache reuse across blocks scheduled concurrently. Real schedulers order blocks so that some reuse occurs, softening the reload term, particularly at moderate sequence lengths where key and value matrices fit in L2. Second, the model counts elements rather than bytes and ignores the different precision of accumulators, which is consistent for ratios but not for absolute bandwidth predictions. Both simplifications preserve the asymmetry between row and column tiles, which is the phenomenon under study.\n\nA worked example anchors the formulas. At sequence length 16384, head dimension 128, and row tile 128, there are 128 row blocks. Each streams keys and values totaling two times 16384 times 128, about 4.2 million elements, so reload traffic is about 536.9 million elements. Adding query reads and output writes of about 4.2 million gives the tabulated 541.1 million. Standard attention at the same length writes and rereads two quadratic matrices of 268.4 million elements each, totaling over a billion elements before counting inputs. The example shows why the ratio is governed by row tile over head dimension: reload traffic per row block is proportional to d, while the materialized alternative is proportional to N, and the crossover sits where the two meet.\n\nReproducibility is exact because the study is arithmetic. Every table entry follows from the stated formulas and parameters, with rounding to one decimal place in millions of elements and efficiency percentages. A reader preferring a different multiprocessor count, head dimension, or element size can substitute those values and regenerate the tables in minutes. The analysis protocol compares configurations within the model and states its flagging criterion for occupancy waste in advance, avoiding post hoc selection of flattering configurations. Sensitivity to the L2 reuse assumption is discussed qualitatively, since cache behavior depends on scheduling details that a closed form model should not pretend to capture.\n\nParameter uncertainty was examined by varying head dimension and multiprocessor count. Halving head dimension to 64 halves reload traffic per row block and moves the break even row tile to about 32, while doubling it to 256 pushes break even toward 128 and inflates SRAM footprints through the query and key tiles. Changing the multiprocessor count rescales wave efficiency without touching traffic, shifting which short sequence configurations fall below the eighty percent flagging criterion. These sensitivities confirm that the asymmetry and the screening rule are structural, while exact optima are device and model dependent. Reporting formulas alongside tables lets readers apply the corrections for their own configurations instead of treating the tabulated numbers as universal.\n\nThe traffic accounting convention also deserves explicit statement, because alternative conventions shift constants while preserving comparisons. Counting elements rather than bytes treats half precision inputs and single precision accumulators uniformly, which is appropriate when the question is relative configuration ranking. Counting reads and writes symmetrically treats output writeback as equal in cost to input streaming, reasonable for high bandwidth memory where both directions share the same interface. Excluding causal masking from both the tiled and standard models avoids crediting tiling with savings that belong to the mask structure. Each convention was chosen to isolate tile geometry, and a reader modeling a specific deployment should adjust the constants for precision mix, mask pattern, and cache behavior while retaining the formulas' structure."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "Traffic results confirm the asymmetry cleanly. At sequence length 16384 with head dimension 128, standard attention moves 1082.1 million elements. Tiled attention with 32 row tiles moves 2151.7 million elements, worse than standard, because reloading keys and values for 512 row blocks costs more than materializing scores once. With 64 row tiles traffic is 1077.9 million, roughly break even. With 128 row tiles it falls to 541.1 million, half the standard traffic, and with 256 row tiles to 272.6 million, a quarter. The column tile size does not appear in these numbers at all: configurations with 128 row tiles and column tiles of 64 or 128 move identical traffic. The evidence shows row tile size is the sole traffic lever, exactly as the formula predicts, and that small row tiles can make tiling counterproductive.\n\nThe pattern scales predictably with sequence length. At N equal to 1024, standard traffic is 4.7 million elements and 256 row tiles reduce tiled traffic to 1.3 million, a factor of 3.6. At N equal to 65536, standard traffic is 17213.4 million elements and the same configuration moves 4311.7 million, a factor of 4.0. The ratio approaches the row tile size divided by twice the head dimension as sequences lengthen, since the quadratic terms dominate. For head dimension 128 and 256 row tiles that asymptote is exactly four, matching the long sequence result. Larger head dimensions raise the break even row tile size, because key and value reloads carry more elements per position; head dimension 64 would break even at 32 row tiles, while head dimension 256 would require 128.\n\nSRAM footprints constrain how far row tiles can grow. A 32 by 32 configuration needs 18 kilobytes, and 64 by 64 needs 40 kilobytes, both comfortable. The 128 by 64 configuration needs 64 kilobytes, 128 by 128 needs 96 kilobytes, and 256 by 64 needs 112 kilobytes. Against per multiprocessor SRAM budgets in the low hundreds of kilobytes, all listed configurations are feasible as lower bounds, but the largest leave limited room for pipeline staging and softmax state. The coupling is visible in the score tile term: doubling both dimensions quadruples score storage, while doubling only the row dimension doubles it. Asymmetric tiles, tall rather than square, buy traffic reduction at lower SRAM cost, which is the capacity side of the asymmetry argument.\n\nColumn tile size instead governs rescaling frequency. At sequence length 16384, column tiles of 32 force 512 softmax rescalings per row block, column tiles of 64 force 256, and column tiles of 128 force 128. Each rescaling multiplies the output accumulator, of size row tile by d, by a correction factor, so rescaling work per row block scales as N over column tile times row tile times d. FlashAttention-2's observation that non matrix operations become the bottleneck once traffic falls [9] makes this term significant: a configuration that minimizes traffic with tiny column tiles can lose its gains to rescaling arithmetic. The design rule is to make column tiles as large as SRAM allows after fixing the row tile, since larger column tiles cost capacity but save rescaling, while traffic remains untouched.\n\nOccupancy results bound row tile growth at short sequences. With 8 heads and sequence length 2048, row tiles of 64 launch 256 blocks for a wave efficiency of 79.0 percent, while row tiles of 128 launch 128 blocks at 59.3 percent efficiency and row tiles of 256 launch 64 blocks, also 59.3 percent, leaving nearly half the accelerator idle in the single wave. At sequence length 8192 with 8 heads, efficiency recovers to 94.8 percent for row tiles up to 128. At 32768, all configurations exceed 94 percent. With 32 heads, even sequence length 2048 achieves 94.8 percent at 64 row tiles and 79.0 percent at 128. The finding is that occupancy waste is a short sequence, few head phenomenon, precisely the regime of latency sensitive inference with small batches.\n\nCombining the three analyses yields a configuration policy rather than a single tile size. For long sequences, maximize row tiles within SRAM, using tall asymmetric tiles such as 256 by 64, and accept the occupancy cost because block counts remain large. For short sequences, cap row tiles so that block count fills at least two to three waves, accepting higher traffic per element in exchange for keeping multiprocessors busy; split sequence parallelism, as in FlashAttention-2 [9], is the structural fix when even small tiles cannot fill the machine. Column tiles should absorb remaining SRAM after the row tile is chosen, minimizing rescalings. This policy follows from the asymmetry: each knob is assigned to the resource it actually controls.\n\nLimitations bound the claims. L2 cache reuse can soften key and value reloads, shifting break even points toward smaller row tiles on real hardware. Causal masking halves score traffic for standard attention and allows tiled kernels to skip fully masked blocks, changing ratios in decoder workloads. Backward pass traffic, which recomputes scores and accumulates gradients, follows related but distinct formulas. Low precision formats and asynchronous copy pipelines in newer accelerators [10] change constants and overlap structure. None of these refinements overturns the asymmetry, which follows from the loop structure of tiled attention: keys and values stream past row blocks, while column blocks partition the softmax reduction. That structure is the algorithm, and tile policy should respect it.\n\nThe break even analysis yields a simple screening rule. Tiling beats standard attention on traffic when the row tile exceeds roughly half the head dimension, adjusted upward at short sequences by the linear terms. For head dimension 128 the threshold sits near 64 row tiles, matching the table where 64 row tiles approximately tie standard traffic at every sequence length. Configurations below the threshold are never justified on traffic grounds, whatever their SRAM or occupancy virtues, because they pay reload costs exceeding the materialization they avoid. This rule immediately prunes the configuration space that autotuners must search, and it explains why production kernels cluster at row tiles of 64 and above for standard head dimensions.\n\nBatch size and head count together determine whether occupancy or traffic binds in practice. Training with large batches launches attention for many sequences and heads simultaneously, multiplying block counts far beyond wave quantization concerns, so traffic optimal tiles win. Inference with small batches and few heads is the opposite regime, where a single sequence may not fill the accelerator and smaller tiles or split sequence parallelism matter more than reload traffic. The same model therefore prescribes different tiles for training and serving, a conclusion that library defaults, tuned for training throughput, can obscure. Serving stacks that inherit training tile sizes may leave half their accelerator idle on every attention call, a waste invisible in per element traffic accounting.\n\nAn alternative interpretation should be addressed. One might argue that column tile size does affect traffic indirectly, because larger column tiles keep more of the score block in SRAM and thereby enable larger row tiles within a fixed budget. The coupling is real but runs opposite to the naive intuition: within a fixed SRAM budget, enlarging the column tile forces the row tile down through the score block term, raising traffic. The traffic optimal shape under a capacity constraint is therefore the tallest tile the budget allows, with column size set to the minimum that keeps rescaling costs acceptable, unless rescaling arithmetic dominates. This constrained optimization reading strengthens the main recommendation and explains why production kernels favor asymmetric tiles even when square tiles look more natural.\n\nA final cross check compares the model against published kernel behavior qualitatively. Reported FlashAttention speedups of two to four times over standard attention on long sequences [3] sit comfortably inside the traffic ratios computed here once occupancy and non matrix operations dilute the pure bandwidth gain. The model also predicts that gains shrink at short sequences, where linear terms and wave quantization dominate, matching the common observation that tiling helps least on small inputs. Agreement at this qualitative level, without any fitted parameters, supports using the formulas for configuration screening before empirical tuning begins."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study set out to determine how row tile and column tile sizes separately affect memory traffic, SRAM consumption, and occupancy in FlashAttention across sequence lengths. The objective was pursued with an analytical input output model counting high bandwidth memory accesses, SRAM footprint, softmax rescaling frequency, and wave quantization efficiency on a 108 multiprocessor accelerator. The method deliberately separated the three resources so that each tile dimension could be assigned to the quantity it actually controls.\n\nThe results establish a strong asymmetry. Doubling the row tile halves key and value reload traffic, cutting movement at sequence length 16384 by nearly a factor of eight between the smallest and largest row tiles studied, while column tile size leaves traffic unchanged and instead controls rescaling frequency and SRAM pressure. Tall asymmetric tiles buy traffic reduction at lower SRAM cost than square tiles. Occupancy imposes the countervailing constraint: at short sequences with few heads, large row tiles drop wave efficiency to 59.3 percent, wasting nearly half the accelerator. Tile selection should therefore maximize row tiles subject to SRAM and occupancy constraints, treating column tiles as a rescaling and capacity knob rather than a traffic knob.\n\nFor kernel configuration, the implication is a policy indexed by sequence length and head count rather than a single tuned tile. Long sequences reward the largest row tiles SRAM permits; short sequences reward enough row blocks to fill multiple waves, with split sequence parallelism as the structural remedy. Therefore the conclusion stands: row tiles govern traffic, column tiles govern rescaling, and respecting that asymmetry yields configurations that are simultaneously bandwidth efficient, capacity feasible, and occupancy aware.\n\nThe design guidance can be stated as three rules. First, never choose a row tile below half the head dimension, since tiling then loses to materialization on traffic alone. Second, grow the row tile until SRAM or wave quantization binds, preferring tall asymmetric shapes that spend capacity on rows rather than on score block area. Third, assign remaining SRAM to the column tile to minimize softmax rescalings and their rounding accumulation. Each rule assigns one knob to the resource it controls, which is the practical content of the asymmetry finding.\n\nFuture work should extend the model in three directions. Incorporating L2 cache reuse under realistic block scheduling would locate break even points more precisely on specific accelerators. Modeling the backward pass with its gradient contention term would complete the training picture. Extending the analysis to decoding, where query rows are few and cache streaming dominates, would test whether the asymmetry survives the regime change. None of these extensions is expected to restore symmetry between tile dimensions, because the asymmetry is structural in the loop nest of exact tiled attention. They would, however, sharpen the constants that turn the qualitative rules into per device configuration tables.\n\nThe broader lesson concerns how algorithm analysis should treat implementation parameters. Tile sizes are often presented as engineering trivia beneath theoretical notice, yet here they decide whether an exact algorithm beats its naive counterpart at all, and by how much. The difference between 32 and 256 row tiles is the difference between tiling as a pessimization and tiling as a fourfold traffic reduction. Parameters with that leverage deserve the same analytical care as asymptotic complexity, and the asymmetry between row and column dimensions is the kind of structure that only analysis, not benchmarking alone, reliably exposes. Kernel designers who internalize which knob controls which resource will reach good configurations faster on every new accelerator generation.\n\nReproducibility closes the argument in the same way as the analysis opened it: with arithmetic that any reader can check. The traffic formula, SRAM footprint, rescaling count, and wave efficiency follow from sequence length, head dimension, tile sizes, and multiprocessor count with no fitted constants. Substituting a different accelerator or model shape regenerates the tables immediately. The asymmetry finding will survive those substitutions because it is a property of the loop structure, while the specific optima will move as they should. That separation between durable structure and local constants is the study's intended contribution to kernel configuration practice."
+    }
+  ],
+  "slug": "flash-attention-tile-size-sram-occupancy-softmax-rescaling-cost",
+  "tables": [
+    {
+      "caption": "Table 1. High bandwidth memory traffic in millions of elements and SRAM lower bound by tile configuration, head dimension 128. Standard attention traffic is shown for comparison.",
+      "rows": [
+        [
+          "Sequence length",
+          "Standard traffic",
+          "32x32 traffic",
+          "64x64 traffic",
+          "128x64 traffic",
+          "256x64 traffic"
+        ],
+        [
+          "1024",
+          "4.7",
+          "8.7",
+          "4.5",
+          "2.4",
+          "1.3"
+        ],
+        [
+          "4096",
+          "69.2",
+          "135.3",
+          "68.2",
+          "34.6",
+          "17.8"
+        ],
+        [
+          "16384",
+          "1082.1",
+          "2151.7",
+          "1077.9",
+          "541.1",
+          "272.6"
+        ],
+        [
+          "65536",
+          "17213.4",
+          "34376.5",
+          "17196.6",
+          "8606.7",
+          "4311.7"
+        ]
+      ],
+      "source": "Analytical traffic and SRAM models specified in the Method section."
+    },
+    {
+      "caption": "Table 2. Wave efficiency percent on 108 multiprocessors by head count, sequence length, and row tile size. SRAM lower bounds: 64x64 needs 40 KB, 128x64 needs 64 KB, 128x128 needs 96 KB, 256x64 needs 112 KB.",
+      "rows": [
+        [
+          "Heads",
+          "Sequence length",
+          "Row tile 64",
+          "Row tile 128",
+          "Row tile 256"
+        ],
+        [
+          "8",
+          "2048",
+          "79.0",
+          "59.3",
+          "59.3"
+        ],
+        [
+          "8",
+          "8192",
+          "94.8",
+          "94.8",
+          "79.0"
+        ],
+        [
+          "8",
+          "32768",
+          "99.8",
+          "99.8",
+          "94.8"
+        ],
+        [
+          "32",
+          "2048",
+          "94.8",
+          "79.0",
+          "79.0"
+        ],
+        [
+          "32",
+          "8192",
+          "99.8",
+          "99.8",
+          "94.8"
+        ],
+        [
+          "32",
+          "32768",
+          "99.8",
+          "99.8",
+          "99.8"
+        ]
+      ],
+      "source": "Occupancy model specified in the Method section."
+    }
+  ],
+  "title": "Tile Size in FlashAttention: SRAM Capacity, Occupancy Waves, and the Asymmetry Between Row and Column Blocks"
+}
