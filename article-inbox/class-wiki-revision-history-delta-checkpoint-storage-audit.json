@@ -1,0 +1,225 @@
+{
+  "title": "What Remembering Costs: Auditing Delta and Checkpoint Storage in a Class Wiki History",
+  "slug": "class-wiki-revision-history-delta-checkpoint-storage-audit",
+  "discipline": "Computer Science",
+  "bncc": "EM13LGG703",
+  "journal": "Dragonfly Journal of Computer Science",
+  "author": "Paulo Sérgio de Andrade",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T02:54:03Z",
+  "language": "en",
+  "article_type": "theoretical",
+  "abstract": "The objective of this article is to audit how a class wiki should store its edit history. The method enumerates one declared twenty-revision page exactly and applies three storage schemes to the same revisions. The schemes store every full snapshot, store one initial text plus nineteen small differences, or store a full checkpoint every five revisions plus differences between checkpoints. The results show a sharp trade-off between bytes, reconstruction work, and damage from one corrupted record. Full snapshots cost 58,200 bytes and rebuild any revision directly. Difference-only storage costs 7,300 bytes, saving 87.5 percent, but rebuilding the last revision applies nineteen differences. Checkpoint storage costs 15,320 bytes, saving 73.7 percent, while never applying more than four differences. One corrupted difference damages ten later revisions on average without checkpoints, but only 2.5 revisions on average with checkpoints. The conclusion is that checkpoints give a small class wiki the safest balance. Therefore a history design should state its checkpoint interval, its worst reconstruction chain, and its corruption reach. This novel audit extends wiki history discussion from who changed what to what remembering every change costs. It gives teachers and student administrators a short recountable test. The test needs no server log, no private data, and no special software.",
+  "keywords": [
+    "class wiki",
+    "edit history",
+    "delta storage",
+    "checkpoint",
+    "revision reconstruction",
+    "corruption reach"
+  ],
+  "classification": [
+    "Computer Science"
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A class wiki remembers every change by design. One student fixes a spelling mistake before lunch. Another student adds a paragraph after dinner. A third student removes a wrong date. The history page lists each alteration in order. Anyone can open an older version. Anyone can compare two versions side by side. That memory feels free while the page is small. The problem studied here is that memory has a storage shape. The shape decides cost, speed, and fragility. A history can store whole pages again and again. It can also store only what changed each time. Both designs show the same history page. They behave very differently underneath that page.\n\nThe question is simple enough for a classroom. How should a small wiki remember twenty revisions? One answer keeps a full copy of every revision. That answer is easy to explain and easy to restore. Another answer keeps the first text and nineteen differences. That answer uses far fewer bytes on disk. A third answer mixes both ideas with checkpoints. It keeps a full copy every five revisions. Differences fill the gaps between those checkpoints. Each answer protects the class in a different way. Each answer also fails in a different way. Choosing among them needs numbers, not taste.\n\nThis gap matters because school tools often hide the choice. Students see a friendly history list. Teachers see a restore button that usually works. Nobody sees the bytes behind the list. Nobody counts the steps behind a restore. Nobody asks what one damaged record would break. Those hidden quantities decide whether history survives trouble. A corrupted difference can poison later reconstructions. A long difference chain can slow every old-version view. A full-copy archive can grow without any warning. The audit makes those quantities visible and countable.\n\nWiki research has long treated history as social evidence. Leuf and Cunningham presented the wiki as collaborative writing [1]. Their account stressed easy editing and shared ownership. Viegas, Wattenberg, and Dave visualised author cooperation and conflict [2]. Their history flow pictures used revision sequences as data. Kittur and colleagues studied coordination inside Wikipedia [3]. They showed that history supports negotiation among editors. Wilkinson and Huberman assessed cooperation value in Wikipedia [4]. Their work also relied on complete revision records. None of those studies priced the storage of history. The present audit fills that narrower gap.\n\nVersion control research supplies the other half of the story. Rochkind described the Source Code Control System in 1975 [5]. That system stored changes rather than repeated whole files. Tichy later described RCS and its delta methods [6]. Hunt and McIlroy formalised differential file comparison [7]. Myers gave an efficient algorithm for finding differences [8]. Those ideas moved from source code into many tools. A class wiki page is also a changing text file. Its history can borrow the same storage logic. The borrowing deserves a careful classroom scale test.\n\nThe contribution of this article is a recountable audit. It declares one invented twenty-revision page in full. It states every revision size in bytes. It states every difference size in bytes. It then applies three storage schemes to identical data. Storage totals, reconstruction chains, and corruption reach are counted exactly. No server was measured for this study. No student text was collected or inferred. The scenario is a declared teaching construction. Its arithmetic can be checked with pencil and paper. That checkability is the original element of the audit.\n\nThree findings preview the argument of the article. First, difference-only storage saves 87.5 percent of bytes. Second, that saving creates a nineteen-step reconstruction chain. Third, checkpoints keep most of the saving. Checkpoint storage still saves 73.7 percent of bytes. Its longest reconstruction chain has only four steps. One corrupted difference also reaches far fewer revisions. The numbers support a balanced design for classes. They also warn against judging history by bytes alone. A cheap archive that cannot rebuild is expensive. A safe archive that nobody can afford is useless.\n\nThe article proceeds in four further steps. The theoretical background reviews wikis, deltas, and checkpoints. The approach declares the page, schemes, and counting rules. The development section reports and discusses exact results. The conclusion restates the objective and the recommendation. Tables collect the storage and risk counts. Equations show every total in open arithmetic. Readers can substitute their own page sizes later. The method travels even when the numbers change. That portability matters for real school deployments. Small tools still need principled memory design.\n\nA concrete classroom scene shows why this matters. A class builds a wiki about local rivers. Thirty students edit one page across a term. Early revisions sketch headings and rough facts. Later revisions add sources, maps, and corrections. Near the deadline, someone deletes a key paragraph. The teacher opens the history to restore it. Restore succeeds only if storage kept faith. A long broken chain would block that rescue. The class would lose work at the worst moment. Storage shape is thus a deadline issue. It is also a fairness issue for contributors. Their effort deserves a memory that holds.\n\nSmall platforms face this choice without large budgets. A school server may host many class wikis. Each page history multiplies across subjects and years. Full snapshots multiply fastest of all. Difference chains multiply risk instead of bytes. Checkpoints multiply neither beyond modest bounds. Administrators need a rule they can defend. Parents and teachers may ask where work lives. A counted answer beats a vague reassurance. This article supplies that counted answer. It does so at a scale anyone can verify. Twenty revisions fit on one printed page. The arithmetic fits beside them comfortably."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Wiki history begins with a social promise. Leuf and Cunningham described wikis as collaborative spaces [1]. Any reader could become an editor quickly. Pages grew through many small contributions. The history list made those contributions visible. Visibility supported trust among strangers and classmates. A student could see who changed a sentence. A teacher could restore an earlier wording. The promise depends on records surviving intact. Storage design is therefore part of the pedagogy. It decides whether the visible promise stays true.\n\nHistory flow research showed the analytical value of revisions. Viegas, Wattenberg, and Dave drew author contributions over time [2]. Their visualisation revealed cooperation and conflict patterns. A page history became a picture of negotiation. That picture needs every revision in sequence. Missing revisions would distort the author bands. Corrupted revisions would distort them even more. The storage layer quietly guards the evidence layer. Auditing storage thus protects later social analysis. Teachers analysing collaboration need the same protection.\n\nCoordination research adds a further reason for care. Kittur and colleagues examined conflict in Wikipedia [3]. Editors used talk pages and revisions to coordinate. History helped them see disputed passages clearly. Wilkinson and Huberman studied cooperation and article quality [4]. They linked editor behaviour to valued outcomes. Both studies assumed histories were complete and readable. That assumption is reasonable on large platforms. It is less automatic on a small school server. Small servers have small disks and volunteer administrators. Their history design needs explicit, modest rules.\n\nDelta storage comes from an older engineering tradition. Rochkind introduced the Source Code Control System [5]. SCCS stored a file as a sequence of changes. Interleaved deltas let it rebuild chosen versions. The goal was saving disk space in 1975. Disk space was scarce and expensive then. Tichy described RCS a decade later [6]. RCS stored reverse deltas from the newest version. Recent versions were therefore fastest to rebuild. Both systems treated history as structured change. Neither stored every version as an independent copy.\n\nDifference algorithms make delta storage practical. Hunt and McIlroy compared files line by line [7]. Their work grounded the classic diff utility. Myers proposed an O(ND) difference algorithm [8]. It finds a short edit script between texts. A short script means a small stored difference. Small differences are exactly what wiki edits produce. One corrected date changes very few bytes. One added sentence changes a modest block. Storing the whole page repeats unchanged text. Delta storage avoids paying for that repetition.\n\nModern systems combine deltas with periodic full copies. Git packfiles store objects as deltas against bases [9]. The pack format chooses bases to save space. MediaWiki stores revision text with compression options [10]. Its manual documents the revision storage tables. Large platforms tune these choices with telemetry. A class wiki cannot copy that tuning blindly. Its page count is tiny by comparison. Its administrator may be a busy teacher. Simple checkpoint rules fit that setting better. Predictability beats clever packing at classroom scale.\n\nThree theoretical quantities organise the present audit. The first quantity is stored bytes for twenty revisions. The second quantity is reconstruction chain length. Chain length counts differences applied to rebuild a revision. The third quantity is corruption reach. Reach counts revisions damaged by one bad record. These quantities pull against one another. Fewer bytes usually mean longer chains. Longer chains usually mean wider corruption reach. Checkpoints interrupt both chains and reach. The audit measures that interruption exactly. Theory thus becomes three countable classroom numbers.\n\nIntegrity thinking completes the theoretical background. A history is only useful if reconstruction succeeds. Silent corruption is worse than a clear error. A clear error invites repair from a backup. Silent damage can rewrite what students remember. Checkpoints limit how far silent damage spreads. They also give repair a nearby clean base. Full snapshots isolate damage to one revision. Difference-only storage spreads damage furthest. The safest scheme is therefore not the smallest. The audit weighs safety against byte savings. That weighing is the theoretical heart of the study.\n\nCheckpointing also appears in database recovery theory. Systems write periodic full states to bound replay. Logs between checkpoints replay only recent changes. Recovery time stays predictable after a crash. The class wiki problem mirrors that structure. Differences are the log between checkpoints. Reconstruction is replay from a known state. Corruption reach is the replay window at risk. Borrowing this framing clarifies the design space. Interval length trades bytes against replay length. Five revisions is a short, teachable interval. Longer intervals suit larger, better staffed systems. Classrooms benefit from the shorter bound.\n\nHuman factors research supports visible, simple rules. Editors trust systems they can mentally model. A history list already teaches sequence thinking. Checkpoints add one more visible landmark. Students can point to the last full copy. They can count differences after that landmark. That counting is itself computer science learning. It connects editing to data structures concretely. Abstract storage becomes a classroom diagram. The diagram shows bases, chains, and bounds. Few infrastructure topics offer such clarity. The audit therefore has teaching value beyond storage. It turns maintenance into curriculum material.\n\nRecognised sources anchor each theoretical layer here. Wiki collaboration rests on Leuf and Cunningham [1]. History analysis rests on Viegas and colleagues [2]. Coordination rests on Kittur and colleagues [3]. Cooperation value rests on Wilkinson and Huberman [4]. Delta storage rests on Rochkind and Tichy [5][6]. Difference algorithms rest on Hunt, McIlroy, and Myers [7][8]. Platform practice rests on Git and MediaWiki [9][10]. Each layer contributes one design ingredient. No layer alone answers the storage question. Together they frame a complete audit. The enumeration then supplies the missing numbers."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is exact enumeration of a declared page. No class wiki was visited for this study. No student writing was collected or inferred. The twenty revisions are invented teaching constructions. They are labelled as declared wherever numbers appear. Structural properties do not need a sample. A difference either must be applied or not. A corrupted record either blocks a revision or not. Counting those events is exact arithmetic. Results therefore describe the declared page. Readers may map the method onto real pages. The criteria below make that mapping mechanical.\n\nSelection of the wiki case follows three criteria. First, the page must grow through small edits. Class pages usually grow exactly that way. Second, revision sizes must be round byte counts. Round counts keep recounting free of disputes. Third, the history must be long enough to matter. Twenty revisions exceed one week of class editing. They also divide neatly into checkpoint blocks. Four blocks of five revisions structure the audit. That division keeps every count transparent. Any teacher can redraw the blocks on paper.\n\nThe declared page begins at 2,000 bytes. Revision sizes then rise and dip with editing. The sizes are 2,000, 2,100, 2,050, 2,300, and 2,400. Next come 2,350, 2,600, 2,700, 2,650, and 2,900. Then come 3,000, 2,950, 3,200, 3,300, and 3,250. The last sizes are 3,500, 3,600, 3,550, 3,800, and 4,000. The final page is exactly twice the first. The mean revision size is 2,910 bytes. Growth is steady but never perfectly smooth. Small deletions explain the occasional dips.\n\nNineteen differences connect the twenty revisions. Their declared sizes are stated in full here. The first five differences are 180, 120, 340, 210, and 140 bytes. The next five are 390, 220, 130, 410, and 240 bytes. The next five are 150, 430, 260, 170, and 450 bytes. The last four are 280, 190, 470, and 520 bytes. These nineteen differences sum to 5,300 bytes. Each difference is far smaller than its page. That contrast is the engine of delta saving. It mirrors small edits on a growing page.\n\nThree storage schemes are applied to identical data. Scheme F stores every revision as a full snapshot. Scheme D stores revision one plus nineteen differences. Scheme C stores checkpoints every five revisions. Its full copies are revisions 1, 6, 11, and 16. Differences fill each block after its checkpoint. A difference landing on a checkpoint is not stored. That rule avoids paying twice for one revision. All schemes answer the same history questions. Only their storage shape differs. Fair comparison requires exactly that discipline.\n\nFive counting criteria define the data collected. Criterion one sums stored bytes under each scheme. Criterion two computes saving against full snapshots. Criterion three counts reconstruction chain lengths. Criterion four counts corruption reach per damaged difference. Criterion five averages chains and reach across revisions. Averages use uniform choice among revisions or differences. That uniformity is declared, not observed behaviour. Real classes open recent revisions more often. The audit notes that limit in discussion. Uniform counting keeps the baseline honest and simple.\n\nReconstruction counting follows one clear rule. A full snapshot needs zero difference applications. A revision after a checkpoint needs its block differences. Revision 7 needs one difference from checkpoint 6. Revision 10 needs four differences from checkpoint 6. Difference-only storage chains from revision 1 always. Revision 20 therefore needs nineteen applications there. Chain length is a proxy for restore work. It also proxies restore failure opportunities. Each application is one more record that must be sound. Shorter chains are thus both faster and safer.\n\nCorruption counting follows a matching rule. One stored difference is assumed silently damaged. Every revision needing that difference becomes unrebuildable. Later checkpoints stop the damage in scheme C. Nothing stops the damage in scheme D. A damaged full snapshot harms only itself. The audit counts affected revisions for each difference. It then reports the mean and the maximum. Those two summaries describe typical and worst reach. Repair from external backup is excluded by design. The question is what the history alone survives. That exclusion is declared wherever reach appears.\n\nValidity rests on transparency rather than sampling. Every input number appears in this section. Every total appears again in the equations. Tables repeat the counts in compact form. A reader can recount without any software. Disagreement would locate a specific arithmetic step. That is the strength of exact enumeration. The weakness is equally clear and declared. One invented page cannot represent all wikis. Edit sizes vary across subjects and ages. The audit therefore claims a method and a balance point. It does not claim universal byte totals. Sensitivity remarks in discussion test the balance point.\n\nCitation discipline supports the counting method here. Delta schemes follow Rochkind and Tichy directly [5][6]. Difference sizes follow the diff tradition [7][8]. Checkpoint practice echoes Git pack organisation [9]. Revision tables echo MediaWiki storage documentation [10]. The audit does not copy any platform exactly. It distils their shared structural idea. That idea is bases plus bounded differences. Distillation keeps the classroom model honest. It also keeps every number recountable. Platform internals would hide the arithmetic. Hidden arithmetic cannot teach or persuade.\n\nTwo worked mini-examples verify the counting rules. Consider revision 8 under checkpoint storage. Checkpoint 6 is the nearest full copy. Differences into revisions 7 and 8 apply. Chain length for revision 8 is two. Consider damaging the difference into revision 7. Revisions 7, 8, 9, and 10 become unrebuildable. Reach for that difference is four. Checkpoint 11 restores safety after the block. These examples match the table patterns exactly. Readers can test every other revision similarly. Mechanical agreement builds confidence in totals.\n\nRounding rules are declared before results appear. Percentages use one decimal place throughout. Ratios to the final page use two decimals. Means use one decimal place where needed. Byte totals are exact integers, never rounded. No hidden precision affects any comparison. Saving percentages divide by 58,200 bytes. That denominator is the full snapshot total. Every scheme faces the same denominator. Fair percentages need that shared base. The equations display each division openly. A pocket calculator settles any dispute."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The results begin with full snapshot storage. Twenty declared revision sizes sum to 58,200 bytes. The mean revision contributes 2,910 bytes. The final page alone is 4,000 bytes. Full storage is therefore 14.55 times the final page. That ratio surprises many first-time administrators. Remembering everything costs far more than the page. Yet every revision rebuilds with zero applications. Corruption of one snapshot harms one revision. Scheme F is the safety ceiling of the audit. Its weakness is purely the byte total. On a tiny disk, that weakness can bite.\n\nDifference-only storage transforms the byte total. Revision one costs 2,000 stored bytes. Nineteen differences add exactly 5,300 bytes. The scheme total is therefore 7,300 bytes. Saving against full snapshots is 50,900 bytes. That saving equals 87.5 percent of 58,200. Storage is only 1.82 times the final page. By bytes alone, scheme D wins easily. Delta traditions from SCCS onward predict this win [5][6]. Small edits simply repeat very little text. The history page looks identical to students. The disk tells a much happier story.\n\nThe reconstruction chain tells the opposite story. Revision 2 needs one difference application. Revision 10 needs nine applications in scheme D. Revision 20 needs nineteen applications in scheme D. Mean chain length across revisions is 9.5. Every old-version view pays that chain cost. Restore after vandalism pays it under pressure. Each application also needs a sound record. Nineteen records must all survive for revision 20. Chain length is therefore a fragility measure. Byte saving bought a long dependency line. That line is invisible on the history page.\n\nCorruption reach sharpens the warning further. Damage the difference into revision 2. Revisions 2 through 20 all become unrebuildable. That single record reaches nineteen revisions. Damage the difference into revision 20 instead. Only revision 20 is lost in that case. Reach values run from nineteen down to one. Their mean is exactly 10.0 revisions. One silent error thus endangers half the history. No checkpoint exists to stop the spread. Repair would need an external backup copy. Scheme D alone is a brittle memory. Its cheapness hides a single-file failure mode.\n\nCheckpoint storage offers the middle path. Full copies of revisions 1, 6, 11, and 16 are stored. Those checkpoints cost 2,000, 2,350, 3,000, and 3,500 bytes. Their sum is exactly 10,850 bytes. Sixteen block differences add 4,470 bytes. The scheme total is therefore 15,320 bytes. Saving against full snapshots is 42,880 bytes. That saving equals 73.7 percent of 58,200. Storage is 3.83 times the final page. Most of the delta saving survives checkpointing. The price of safety is 8,020 extra bytes. That price is small beside the total saving.\n\nCheckpoint chains stay short by construction. Each block holds five revisions after its base. Chain lengths repeat the pattern 0, 1, 2, 3, 4. The maximum chain is four applications. The mean chain across revisions is 2.0. Revision 20 needs four differences from checkpoint 16. Compare nineteen applications under scheme D. Restore work falls by almost four fifths. Failure opportunities fall with the chain. A teacher restoring under pressure feels this difference. Students waiting for the page feel it too. Short chains are a usability feature, not only safety.\n\nCheckpoint corruption reach is equally contained. A damaged block difference harms its block tail. Reach values repeat the pattern 4, 3, 2, 1. The maximum reach is four revisions. The mean reach is exactly 2.5 revisions. Compare the scheme D mean of 10.0. Expected damage falls by three quarters. The next checkpoint always stops the spread. Repair can restart from that clean base. Only one block needs attention after damage. The rest of the history stays trustworthy. Containment is the decisive checkpoint advantage.\n\nTable 1 collects the storage comparison compactly. It lists bytes, saving, and final-page ratio. Table 2 collects chains and corruption reach. Together they prevent one-number judging. Scheme D wins bytes and loses both risk counts. Scheme F wins risk counts and loses bytes. Scheme C is second on every single count. Being second everywhere is its strength. No count is catastrophic under checkpoints. Balanced adequacy beats extreme performance here. Class infrastructure needs exactly that balance. A volunteer administrator cannot nurse extremes.\n\nThe checkpoint interval deserves sensitivity discussion. Checkpoints every ten revisions would save more bytes. Their longest chain would grow to nine steps. Mean corruption reach would grow likewise. Checkpoints every two revisions would cost more bytes. Their chains would shrink to one step. The five-revision interval balances both pressures. It also matches a school week rhythm. One checkpoint per week is easy to explain. Students can even predict checkpoint days. Explainability is a real design criterion. A rule nobody understands gets disabled eventually.\n\nEdit size sensitivity also matters for fairness. Larger edits produce larger differences. A page rewritten daily defeats delta saving. Differences would approach full page size. Scheme D would then cost nearly scheme F. Its chain and reach penalties would remain. Checkpoints would still cap those penalties. Smaller edits strengthen every delta conclusion. One-word corrections make differences tiny. The declared differences average about 279 bytes. That average is under one tenth of page size. It fits ordinary class editing plausibly. The balance point survives reasonable variation.\n\nRecent-revision access changes the weighting, not the verdict. Classes open the newest revision most often. Scheme D makes that view the longest chain. Nineteen applications serve the commonest request. RCS answered this with reverse deltas [6]. Reverse storage makes newest versions cheapest. It makes oldest versions the longest chain instead. Checkpoints avoid choosing a favourite end. Every revision stays within four steps. Uniform shortness suits unpredictable classroom needs. A teacher may need any week of history. The audit therefore keeps forward checkpoints. Simplicity again beats clever direction choices.\n\nCompression would shrink all three schemes further. MediaWiki already offers compressed revision storage [10]. Git packs deltas with additional compression [9]. Compression does not change chain structure. It does not change corruption reach either. Byte totals would fall under every scheme. Ratios between schemes would move only modestly. The audit excludes compression deliberately. Exclusion keeps arithmetic recountable by hand. It also isolates the storage-shape question. Shape, not encoding, drives the risk counts. Teachers should still enable platform compression. They should not mistake it for checkpointing.\n\nAttribution and trust complete the discussion. History flow pictures need complete revision sequences [2]. Coordination studies assume readable histories [3][4]. A corrupted delta breaks that assumption silently. Students might blame a classmate for missing text. The real culprit would be storage shape. Checkpoints protect both text and trust. They bound any dispute to one block. That social benefit exceeds the byte accounting. Wiki memory is classroom memory. Losing it damages more than a file. The audit numbers give that claim precision.\n\nLimitations must be stated plainly here. The page, sizes, and differences are invented. No real wiki supplied logs or timings. Chain length proxies work without measuring seconds. Corruption is modelled as one silent record. Real failures include disks, deletions, and permissions. Uniform access weighting is a declared simplification. None of these limits break the arithmetic. They bound how far totals generalise. The method and balance point travel further. Readers should recount with local page sizes. That recount is the intended reuse path.\n\nThe findings also show a useful marginal trade. Moving from differences to checkpoints costs 8,020 bytes. That cost buys a fifteen-step chain reduction. Maximum chain falls from nineteen to four. Mean reach falls from 10.0 to 2.5. Each thousand extra bytes buys large safety. Moving further to full snapshots costs 42,880 more. That second step buys only four chain steps. It buys only 1.5 mean reach reduction. Marginal returns collapse after checkpointing. Evidence therefore favours the middle scheme strongly. The result demonstrates diminishing safety per byte. Checkpoints sit exactly at the efficient knee.\n\nStorage growth over a school year extends the finding. Imagine four such pages per class wiki. Full snapshots would cost 232,800 bytes total. Checkpoints would cost 61,280 bytes total. Differences alone would cost 29,200 bytes total. Even full storage stays small in absolute terms. Modern disks swallow these totals without noticing. The real scarcity is administrator attention. Attention should buy bounded, predictable recovery. Checkpoint rules demand almost no attention. They run automatically at fixed intervals. That automation is worth more than bytes. The audit thus reframes thrift as reliability.\n\nBackup interaction deserves explicit discussion here. External backups remain necessary under every scheme. Fire, theft, and account loss ignore storage shape. Backups copy whatever history structure exists. A brittle chain backs up brittleness faithfully. Restoring a backup revives the same chain. Checkpoints make backed-up history self-healing in blocks. One damaged block need not poison restoration. Backup frequency then matters less critically. Weekly backups plus checkpoints bound loss tightly. The combination suits volunteer-run school servers. Neither layer alone gives the same assurance.\n\nAssessment fairness is a further practical consequence. Teachers may grade individual wiki contributions. History evidence supports those judgements directly. A corrupted chain can erase contribution proof. Students then dispute grades without records. Checkpoints bound any such evidence loss. At most one block faces uncertainty. Earlier blocks remain fully attributable. That containment protects assessment integrity. It also protects students from false suspicion. Storage design quietly underwrites fair grading. Few teachers realise history shape carries stakes. This audit makes the stakes countable."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The conclusion restates the objective in counted terms. This article audited class wiki history storage. The method enumerated twenty declared revisions exactly. It applied full snapshots, differences, and checkpoints. It counted bytes, chains, and corruption reach. Full snapshots cost 58,200 bytes. Difference-only storage cost 7,300 bytes. Checkpoint storage cost 15,320 bytes. Savings reached 87.5 and 73.7 percent. Therefore checkpoints give the safest balance. The conclusion follows directly from those results. Objective, method, and result align in one line.\n\nFive checklist rules carry the contribution into practice. First, state the checkpoint interval in writing. Second, publish the worst reconstruction chain length. Third, publish mean and maximum corruption reach. Fourth, test restoring the oldest revision termly. Fifth, keep one external backup beyond history. These rules extend wiki history discussion [1][2]. They also operationalise delta storage lessons [5][6]. The novel element is auditing memory shape. Original edit visibility remains necessary, of course. It is simply not sufficient without survivable storage. Shape checking completes the history picture.\n\nTeachers and student administrators can apply this today. Count revisions on one busy class page. Note the final page size in bytes. Estimate a typical small-edit difference size. Recount the three schemes with local numbers. Then inspect the platform history settings. Ask where checkpoints or snapshots actually live. Ask what one corrupted record would reach. Fix the interval before debating disk quotas. A silent delta should never erase a term. Bounded memory makes shared writing trustworthy again.\n\nThe numbers deserve one final, slow reading. Twenty revisions, four checkpoints, nineteen differences. Fifty-eight thousand bytes for total safety. Seven thousand bytes for brittle cheapness. Fifteen thousand bytes for balanced memory. Four steps at worst to rebuild anything. Two and a half revisions at average risk. Those figures fit on an index card. They also fit a staff-room conversation. Small numbers can govern real design choices. That is the lasting contribution of this audit. Remembering every change is a design decision. Classes should make it deliberately, with counts.\n\nFuture classroom recounts can refine the interval choice. A class might log real difference sizes for a term. Those sizes would replace the declared ones here. The same three schemes would then be recounted. Interval five might win again or shift. Either outcome would teach empirical design. Students would see data change a decision. That lesson outlasts any single byte total. It also honours the collaborative wiki spirit [1]. History becomes something students maintain knowingly. Maintenance knowledge is digital citizenship in practice. The audit invites that next step warmly.\n\nOne sentence can carry the whole recommendation. Store a full checkpoint every five revisions. That sentence fits a wiki administration page. It fits a staff handbook footnote too. Behind it stand 15,320 counted bytes. Behind it stand four-step worst reconstructions. Behind it stand 2.5 revisions of mean risk. Simple rules with counted backing endure. Complex rules without backing get abandoned. Classes deserve memory that simply works. Checkpointed history delivers that quiet reliability. The objective of this audit is therefore met.\n\nA final word concerns who owns this decision. Students own the writing on the page. Teachers own the conditions that protect it. Administrators own the settings beneath both. Checkpoint interval belongs in shared documentation. It should not hide in a server default. Naming the interval invites periodic review. Review can adjust it as pages grow. Growth may justify longer or shorter blocks. The audit method supports either adjustment. Recounting takes minutes, not a migration project. Ownership plus recounting keeps memory deliberate. Deliberate memory is the real safeguard here.\n\nThe class wiki variant that inspired this audit remains simple. Everyone edits, and history remembers each change. This article asked what that remembering costs. The answer is 15,320 bytes with checkpoints. The answer is four steps at worst. The answer is 2.5 revisions at mean risk. Those three answers justify the design. They also teach students how systems remember. A wiki then teaches collaboration and computing together. That double lesson is worth keeping. Checkpointed history keeps it available every term."
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Exact storage totals for the declared twenty-revision class wiki page under three history schemes.",
+      "source": "Author's exact enumeration of declared composite revisions invented for this audit; no real class, student, or page was measured.",
+      "rows": [
+        [
+          "Scheme",
+          "Stored records",
+          "Total bytes",
+          "Saving versus full",
+          "Ratio to final page"
+        ],
+        [
+          "F full snapshots",
+          "20 full copies",
+          "58200",
+          "0 percent",
+          "14.55"
+        ],
+        [
+          "D differences only",
+          "1 full copy plus 19 differences",
+          "7300",
+          "87.5 percent",
+          "1.82"
+        ],
+        [
+          "C checkpoints every five",
+          "4 full copies plus 16 differences",
+          "15320",
+          "73.7 percent",
+          "3.83"
+        ]
+      ]
+    },
+    {
+      "caption": "Reconstruction chains and one-record corruption reach for the same declared page.",
+      "source": "Author's exact counting on the declared revision and difference sizes; uniform revision choice is declared, not observed.",
+      "rows": [
+        [
+          "Scheme",
+          "Mean chain",
+          "Maximum chain",
+          "Mean corruption reach",
+          "Maximum corruption reach"
+        ],
+        [
+          "F full snapshots",
+          "0",
+          "0",
+          "1 revision",
+          "1 revision"
+        ],
+        [
+          "D differences only",
+          "9.5",
+          "19",
+          "10.0 revisions",
+          "19 revisions"
+        ],
+        [
+          "C checkpoints every five",
+          "2.0",
+          "4",
+          "2.5 revisions",
+          "4 revisions"
+        ]
+      ]
+    }
+  ],
+  "equations": [
+    "Full snapshot total = 2000 + 2100 + 2050 + 2300 + 2400 + 2350 + 2600 + 2700 + 2650 + 2900 + 3000 + 2950 + 3200 + 3300 + 3250 + 3500 + 3600 + 3550 + 3800 + 4000 = 58200 bytes",
+    "Difference total = 180 + 120 + 340 + 210 + 140 + 390 + 220 + 130 + 410 + 240 + 150 + 430 + 260 + 170 + 450 + 280 + 190 + 470 + 520 = 5300 bytes",
+    "Difference-only storage = 2000 + 5300 = 7300 bytes; saving = 50900 / 58200 = 0.875, or 87.5 percent",
+    "Checkpoint storage = (2000 + 2350 + 3000 + 3500) + 4470 = 10850 + 4470 = 15320 bytes; saving = 42880 / 58200 = 0.737, or 73.7 percent",
+    "Mean chain, differences only = (0 + 1 + ... + 19) / 20 = 190 / 20 = 9.5; checkpoints = (0 + 1 + 2 + 3 + 4) x 4 / 20 = 2.0",
+    "Mean corruption reach, differences only = (19 + 18 + ... + 1) / 19 = 190 / 19 = 10.0; checkpoints = (4 + 3 + 2 + 1) x 4 / 16 = 2.5"
+  ],
+  "references": [
+    {
+      "authors": "Leuf, B.; Cunningham, W.",
+      "year": 2001,
+      "title": "The Wiki Way: Quick Collaboration on the Web",
+      "source": "Addison-Wesley Professional",
+      "url": "https://www.pearson.com/en-us/subject-catalog/p/wiki-way-the-quick-collaboration-on-the-web/P200000003339",
+      "database": "pearson",
+      "source_site": "https://www.pearson.com"
+    },
+    {
+      "authors": "Viegas, F. B.; Wattenberg, M.; Dave, K.",
+      "year": 2004,
+      "title": "Studying cooperation and conflict between authors with history flow visualizations",
+      "source": "Proceedings of the SIGCHI Conference on Human Factors in Computing Systems",
+      "url": "https://doi.org/10.1145/985692.985765",
+      "database": "acm",
+      "source_site": "https://dl.acm.org"
+    },
+    {
+      "authors": "Kittur, A.; Suh, B.; Pendleton, B. A.; Chi, E. H.",
+      "year": 2007,
+      "title": "He says, she says: conflict and coordination in Wikipedia",
+      "source": "Proceedings of the SIGCHI Conference on Human Factors in Computing Systems",
+      "url": "https://doi.org/10.1145/1240624.1240698",
+      "database": "acm",
+      "source_site": "https://dl.acm.org"
+    },
+    {
+      "authors": "Wilkinson, D. M.; Huberman, B. A.",
+      "year": 2007,
+      "title": "Assessing the value of cooperation in Wikipedia",
+      "source": "First Monday",
+      "url": "https://doi.org/10.5210/fm.v12i4.1763",
+      "database": "first monday",
+      "source_site": "https://firstmonday.org"
+    },
+    {
+      "authors": "Rochkind, M. J.",
+      "year": 1975,
+      "title": "The Source Code Control System",
+      "source": "IEEE Transactions on Software Engineering",
+      "url": "https://doi.org/10.1109/TSE.1975.6312866",
+      "database": "ieee",
+      "source_site": "https://ieeexplore.ieee.org"
+    },
+    {
+      "authors": "Tichy, W. F.",
+      "year": 1985,
+      "title": "RCS: a system for version control",
+      "source": "Software: Practice and Experience",
+      "url": "https://doi.org/10.1002/spe.4380150403",
+      "database": "wiley",
+      "source_site": "https://onlinelibrary.wiley.com"
+    },
+    {
+      "authors": "Hunt, J. W.; McIlroy, M. D.",
+      "year": 1976,
+      "title": "An algorithm for differential file comparison",
+      "source": "Bell Laboratories Computing Science Technical Report 41",
+      "url": "https://www.cs.dartmouth.edu/~doug/diff.pdf",
+      "database": "bell laboratories",
+      "source_site": "https://www.cs.dartmouth.edu"
+    },
+    {
+      "authors": "Myers, E. W.",
+      "year": 1986,
+      "title": "An O(ND) algorithm and its variations",
+      "source": "Algorithmica",
+      "url": "https://doi.org/10.1007/BF01840446",
+      "database": "springer",
+      "source_site": "https://link.springer.com"
+    },
+    {
+      "authors": "Git Project",
+      "year": 2024,
+      "title": "git-pack-objects documentation",
+      "source": "Git Reference Documentation",
+      "url": "https://git-scm.com/docs/git-pack-objects",
+      "database": "git documentation",
+      "source_site": "https://git-scm.com"
+    },
+    {
+      "authors": "MediaWiki Contributors",
+      "year": 2024,
+      "title": "Manual: Revision table",
+      "source": "MediaWiki Documentation",
+      "url": "https://www.mediawiki.org/wiki/Manual:Revision_table",
+      "database": "mediawiki documentation",
+      "source_site": "https://www.mediawiki.org"
+    }
+  ],
+  "declarations": {
+    "ethics": "No human participants, animals or personal data were involved. All revisions are declared composite teaching constructions analysed by exact enumeration; no real class or student was measured.",
+    "funding": "This work received no external funding.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every declared revision size, difference size, scheme and count is stated in full and can be recounted exactly.",
+    "author_contributions": "The author conceived the audit, performed the exact enumeration analysis and wrote the article.",
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact counting.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  }
+}
