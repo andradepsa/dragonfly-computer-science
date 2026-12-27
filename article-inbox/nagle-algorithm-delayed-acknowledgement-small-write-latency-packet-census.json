@@ -1,0 +1,254 @@
+{
+  "abstract": "The objective of this study is to quantify how the Nagle algorithm and delayed acknowledgement interact when an application emits small writes, and to identify the write interval, round-trip time, and acknowledgement delay combinations that produce stalls. The method is a deterministic discrete-event simulation of 200 one-byte writes across write intervals from 1 to 50 milliseconds, round-trip times from 10 to 100 milliseconds, and delayed acknowledgement timers of 0 and 40 milliseconds, comparing Nagle enabled against disabled. The results show packet counts falling from 200 to as few as 3 under coalescing, while mean delivery latency rises from the one-way delay to more than double it, reaching 131.1 milliseconds at 100 millisecond round-trip time with delayed acknowledgement. The conclusion is that neither algorithm is harmful alone; the stall emerges from their interaction when the write interval is shorter than the acknowledgement cycle. These findings contribute a concrete decision rule for disabling coalescing in latency-sensitive request-response traffic while retaining it for bulk small-write streams.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, performed the simulation, and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All simulation parameters and event rules are stated in the Method section, so the census can be reproduced from the text alone.",
+    "ethics": "Not applicable. This study uses simulation and published literature only, with no human participants, animals, or personal data.",
+    "funding": "No external funding was received for this study.",
+    "license": "This article is published under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "T_{\\text{stall}} \\approx T_{\\text{delayed ACK}} + T_{\\text{RTT}} - T_{\\text{overlap}}",
+    "\\text{stall if } \\Delta_{\\text{write}} < T_{\\text{RTT}} + T_{\\text{delayed ACK}} \\text{ and writes are sub-segment}"
+  ],
+  "keywords": [
+    "Nagle algorithm",
+    "delayed acknowledgement",
+    "TCP",
+    "small writes",
+    "latency",
+    "packet coalescing"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T00:07:16Z",
+  "references": [
+    {
+      "authors": "Nagle, John",
+      "database": "",
+      "doi": "",
+      "source": "Internet Engineering Task Force",
+      "title": "Congestion Control in IP/TCP Internetworks, RFC 896",
+      "url": "https://www.rfc-editor.org/rfc/rfc896",
+      "year": 1984
+    },
+    {
+      "authors": "Braden, Robert",
+      "database": "",
+      "doi": "",
+      "source": "Internet Engineering Task Force",
+      "title": "Requirements for Internet Hosts: Communication Layers, RFC 1122",
+      "url": "https://www.rfc-editor.org/rfc/rfc1122",
+      "year": 1989
+    },
+    {
+      "authors": "Mogul, Jeffrey C.; Minshall, Greg",
+      "database": "acm digital library",
+      "doi": "10.1145/367236.367247",
+      "source": "ACM SIGCOMM Computer Communication Review",
+      "title": "Rethinking the TCP Nagle Algorithm",
+      "url": "",
+      "year": 2001
+    },
+    {
+      "authors": "Eddy, Wesley",
+      "database": "",
+      "doi": "",
+      "source": "Internet Engineering Task Force",
+      "title": "Transmission Control Protocol, RFC 9293",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293",
+      "year": 2022
+    },
+    {
+      "authors": "Jacobson, Van",
+      "database": "acm digital library",
+      "doi": "10.1145/52324.52356",
+      "source": "ACM SIGCOMM Computer Communication Review",
+      "title": "Congestion Avoidance and Control",
+      "url": "",
+      "year": 1988
+    },
+    {
+      "authors": "Brakmo, Lawrence S.; Peterson, Larry L.",
+      "database": "ieee xplore",
+      "doi": "10.1109/49.464716",
+      "source": "IEEE Journal on Selected Areas in Communications",
+      "title": "TCP Vegas: End to End Congestion Avoidance on a Global Internet",
+      "url": "",
+      "year": 1995
+    },
+    {
+      "authors": "Allman, Mark; Paxson, Vern; Blanton, Ethan",
+      "database": "",
+      "doi": "",
+      "source": "Internet Engineering Task Force",
+      "title": "TCP Congestion Control, RFC 5681",
+      "url": "https://www.rfc-editor.org/rfc/rfc5681",
+      "year": 2009
+    },
+    {
+      "authors": "Kurose, James F.; Ross, Keith W.",
+      "database": "",
+      "doi": "",
+      "source": "Pearson",
+      "title": "Computer Networking: A Top-Down Approach, Eighth Edition",
+      "url": "https://www.pearson.com/en-us/subject-catalog/p/computer-networking-a-top-down-approach/P200000003334",
+      "year": 2021
+    },
+    {
+      "authors": "Cardwell, Neal; Cheng, Yuchung; Gunn, C. Stephen; Yeganeh, Soheil Hassas; Jacobson, Van",
+      "database": "acm digital library",
+      "doi": "10.1145/3146241",
+      "source": "ACM Queue",
+      "title": "BBR: Congestion-Based Congestion Control",
+      "url": "",
+      "year": 2017
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Two of the most polite algorithms in networking can, between them, make an application wait. The Nagle algorithm, proposed in 1984 to cure congestion from tiny packets, holds back small TCP segments while earlier data remains unacknowledged, coalescing them into fuller packets [1]. Delayed acknowledgement, standardised in the host requirements, holds back acknowledgement packets briefly in case response data can carry the acknowledgement for free. Each algorithm saves packets. Each is defensible in isolation. Together, in request-response traffic built from small writes, they can deadlock politely: the sender waits for an acknowledgement before releasing the rest of a request, while the receiver waits for more data, or a timer, before sending that acknowledgement. The application experiences this as a mysterious stall, often near 40 milliseconds, on an otherwise idle network.\n\nThe problem is that the interaction is usually described anecdotally, as a war story, rather than measured as a function of the quantities that govern it. Those quantities are few: the interval between small writes, the round-trip time of the path, and the delayed acknowledgement timer at the receiver. Whether a stall occurs, how long it lasts, and how many packets coalescing actually saves should all follow from those three numbers. Yet tuning advice in the wild reduces to folklore: disable Nagle everywhere, or never touch it. Both extremes waste something. Disabling coalescing on a stream of one-byte writes multiplies packet count by up to two hundred in the census below. Leaving it enabled on interactive request-response traffic adds avoidable latency to every exchange. A measured map of the interaction would let designers choose per traffic class instead of by superstition.\n\nThis study builds that map with a deterministic discrete-event simulation. Two hundred one-byte writes are emitted at intervals from 1 to 50 milliseconds, over paths with round-trip times of 10, 50, and 100 milliseconds, against receivers whose delayed acknowledgement timer is either disabled or set to the common 40 millisecond value. Each configuration runs with Nagle coalescing enabled and disabled, giving packet counts, mean delivery latency, and worst-case latency for direct comparison. The simulation is deliberately minimal: no loss, no congestion window limits, no receiver window pressure. Minimalism is the point. The stall under study needs none of those complications, and excluding them proves the interaction alone is sufficient to produce it. Standards documents describe each algorithm's intent precisely [2], but the joint behaviour emerges only when the timers are allowed to meet.\n\nThree contributions follow. First, we give a census of packet savings against latency cost across the interval, round-trip, and timer grid, replacing anecdote with a table. Second, we identify the stall condition in closed form: trouble begins when the write interval is shorter than the acknowledgement cycle, so that writes accumulate behind an unacknowledged segment while the receiver's timer runs. Third, we derive a decision rule distinguishing traffic that should disable coalescing, namely latency-sensitive request-response exchanges whose messages are written in pieces, from traffic that should retain it, namely bulk streams of small writes where packet count dominates cost. Prior analyses of the Nagle algorithm's interaction with delayed acknowledgement reached similar qualitative conclusions decades ago [3], but a compact quantitative census remains the form most useful at design time.\n\nThe paper proceeds as follows. The next section reviews both algorithms, their original motivations, and the acknowledgement clock that couples them. The Method section defines the simulation model, its event rules, and its deliberate exclusions. Results and Discussion present the census, interpret the stall regimes, and confront objections about model simplicity and modern TCP behaviour. The Conclusion restates the decision rule and its limits. Throughout, the emphasis is on quantities an application designer can know in advance: write pattern, expected round-trip time, and latency budget. An algorithm interaction governed by three knowable numbers should never need to be discovered by packet capture in production.\n\nThe problem can be stated as a question every protocol designer should ask: what happens between my writes? If a message leaves the application in several pieces, who decides when each piece reaches the wire, and what is that decision waiting for? The gap between pieces, the acknowledgement cycle of the path, and the receiver timer jointly answer that question, yet they are rarely examined together. This paper examines them together, because the stall lives in their combination rather than in any single component [3].\n\nRemote procedure call frameworks illustrate the exposure. A call is serialised into header, arguments, and framing, often by separate layers each flushing its own buffer. The server cannot begin work until the final piece arrives, so any buffering delay on later pieces postpones the entire response. At thousands of calls per second, a 40 millisecond timer signature caps throughput per connection far below what bandwidth allows. Operators then blame the network, the server, or the framework, in that order, before anyone captures packets and sees two polite timers waiting on each other [2].\n\nDatabases and message brokers face the same geometry with different stakes. Small requests, acknowledgements of consumed messages, and heartbeat frames all travel as sub-segment writes. Where each such write awaits a response, coalescing delay compounds across the request rate. Where writes are fire-and-forget, the same delay is harmless and packet savings are real. The traffic class, not the protocol name, decides. Classifying connections by whether a response is awaited, and by how messages are pieced together, is therefore an architectural duty rather than a tuning afterthought [2].\n\nA numerical preview shows the shape of the results. Two hundred one-byte writes become three packets under coalescing on a slow path, a triumph of packet economy. The same configuration delivers bytes with mean latency above 130 milliseconds on a path whose one-way delay is 50. Both numbers describe the same polite behaviour. Which one matters depends entirely on whether the application awaits responses, which is why traffic classification precedes algorithm configuration in the decision rule [1].\n\nModern service architectures multiply the exposure. A single user request may fan out into dozens of internal calls, each written in pieces, each awaiting a response. Stall components then add across sequential hops or dominate the slowest parallel branch. Latency budgets measured in tens of milliseconds cannot absorb a 40 millisecond timer signature repeated across hops. Understanding the interaction is therefore not legacy trivia but a prerequisite for predictable microservice latency [2]."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The Nagle algorithm arose from congestion collapse in early TCP networks, where applications emitting one character at a time generated packets whose headers dwarfed their payloads [1]. The rule is simple. If no data is unacknowledged, send a small segment immediately. If data is outstanding, buffer further small writes until either an acknowledgement arrives or enough data accumulates for a full-sized segment. The algorithm thereby self-clocks to the path: on a fast path acknowledgements return quickly and buffering is brief, while on a slow path coalescing is aggressive exactly when packet overhead matters most. It is an elegant piece of feedback design, and for bulk transfer of small writes it remains effective. Its weakness is semantic blindness. The algorithm cannot distinguish a stream of independent bytes, where delay is harmless, from pieces of one request, where delay postpones the response the application is waiting for.\n\nDelayed acknowledgement comes from the opposite end of the connection. Acknowledging every segment doubles packet count in the reverse direction, so receivers are permitted to delay an acknowledgement briefly, commonly up to 40 milliseconds, hoping that response data or a second segment will let one packet serve both purposes [2]. The host requirements and later TCP specifications bound this delay and require acknowledgement of every second full-sized segment, which limits the damage in bulk transfer [4]. For request-response traffic, however, the receiver often has nothing to say until the full request arrives. If the request was split into pieces and Nagle is holding the later pieces, the receiver's timer becomes the only thing that can break the symmetry. Each side is waiting for the other, and the timer decides how long the application waits with them.\n\nThe coupling mechanism is the acknowledgement clock. Nagle releases buffered data when an acknowledgement arrives, so the sender's release rhythm is set by the receiver's acknowledgement rhythm. With immediate acknowledgements, the cycle time is the round-trip time, and buffered writes wait at most that long. With delayed acknowledgement, the cycle stretches by up to the timer value, and the wait grows accordingly. Meanwhile the receiver, seeing one small segment and expecting more, starts its timer precisely because the sender has gone quiet. The stall duration is therefore approximately the delayed acknowledgement timer plus the round-trip time, minus whatever portion overlaps the write interval. This arithmetic, visible in the census, explains the familiar 40 millisecond signature: it is the receiver timer showing through the sender's politeness.\n\nCongestion control research provides the wider frame. TCP's acknowledgement clock also paces the congestion window, and acknowledgement delay interacts with loss recovery, window growth, and fairness between flows [5]. Algorithms such as Vegas used round-trip timing as a congestion signal, making acknowledgement behaviour doubly consequential [6]. Modern congestion controllers pace packets and measure delivery rate, reducing dependence on acknowledgement arrival bursts, but they do not repeal the Nagle rule at the sender socket. The application-facing choice, exposed as the TCP_NODELAY socket option, remains a binary decision with the trade-off this paper measures. Understanding that choice requires separating three traffic classes: bulk small-write streams, where coalescing saves packets at trivial latency cost; interactive single-write exchanges, where Nagle rarely engages because nothing is outstanding; and multi-piece request-response exchanges, where the stall lives.\n\nApplication write patterns decide which class a connection belongs to, and they are often accidental. A request assembled by several library calls, headers then body then trailer, produces several small writes even though the application thinks in one message. Buffered writers that flush at message boundaries produce one write and avoid the interaction entirely. The cheapest fix is therefore often at the application layer: gather the pieces and write once, or use writev-style scatter-gather so the kernel sees the whole message. Where that is impossible, because pieces arrive from separate components or streaming logic, the socket option becomes the lever. The census below quantifies both levers by showing packet savings and latency cost on the same grid, so the choice can be made with numbers rather than reflexes.\n\nThe original congestion context explains why coalescing was worth inventing. Early internet paths had limited capacity, and interactive traffic of single characters threatened to swamp them with header overhead. A sender-side rule requiring no negotiation and no protocol change was deployable immediately, which mattered more than optimality. Judged against 1984 constraints, the algorithm is exemplary engineering. Judged against modern data-centre paths with abundant bandwidth and latency-sensitive services, its defaults deserve re-examination per traffic class. Historical respect and present-day measurement are compatible; the census supplies the measurement [1].\n\nDelayed acknowledgement has an equally honourable rationale. Acknowledgement packets consume reverse-path capacity and interrupt the receiving host. Piggybacking them on response data, or batching them across two segments, is efficient whenever the receiver has something to say or more data is coming. The pathology requires a receiver with nothing to say because the request is incomplete, which is precisely the multi-piece request case. Each algorithm optimises for a world the other algorithm's presence changes. Recognising that conditional structure is the first step toward configuring around it [4].\n\nSocket options expose the choice but not the knowledge needed to make it. TCP_NODELAY disables coalescing entirely; there is no standard option for coalescing with a short application-chosen deadline, though some stacks offer related controls. Application-level buffering with explicit flush points is the portable middle path: gather pieces for a bounded time or until message completion, then write once. That approach keeps packet savings under application semantics, where message boundaries are known. The census quantifies what is at stake in choosing among default, disabled, and application-buffered strategies [7].\n\nAcknowledgement thinning and quick acknowledgement modes represent stack-level attempts to soften the receiver half of the interaction. Implementations may acknowledge immediately when they detect interactive patterns, then revert to delayed behaviour for bulk transfer. These heuristics help when they guess right and confuse diagnosis when they guess inconsistently across connections or phases. Applications cannot portably query or control them. The robust application-level levers remain gathering writes and the socket option, both measured here [4].\n\nPacing and modern congestion control change the background against which the interaction plays out. Paced senders spread packets over time, reducing bursts, while delivery-rate measurement frees window growth from acknowledgement arrival patterns. Neither change alters the rule that sub-segment writes wait behind unacknowledged data. If anything, pacing makes the stall more visible by removing queueing noise that once masked timer signatures. Stack progress thus sharpens, rather than solves, the application design question [6]."
+    },
+    {
+      "title": "Method",
+      "text": "The method is a deterministic discrete-event simulation of one sender, one receiver, and a fixed-delay path. The selection of parameters spans the regimes where the interaction changes character. Write intervals of 1, 5, 10, 20, and 50 milliseconds cover keystroke-like bursts, timer-driven producers, and leisurely telemetry. Round-trip times of 10, 50, and 100 milliseconds cover local networks, regional paths, and intercontinental or mobile links. Delayed acknowledgement timers of 0 and 40 milliseconds represent immediate acknowledgement and the common implementation default. Each configuration emits 200 one-byte writes, long enough for steady behaviour to dominate start-up transients, and runs twice, with Nagle coalescing enabled and disabled, so every cell of the grid yields a paired comparison.\n\nEvent rules implement the two algorithms faithfully at the level that matters. With coalescing enabled, a write is sent immediately only if no segment is unacknowledged; otherwise it joins a buffer released by the next acknowledgement or by reaching a 1460-byte maximum segment size, which never binds at these write counts. With coalescing disabled, every write becomes a segment immediately. The receiver acknowledges immediately when the timer is zero or when a second segment arrives since the last acknowledgement, and otherwise starts the delayed acknowledgement timer on the first segment. Acknowledgements travel back over the same path delay, half the round-trip time each way. Delivery latency for each byte is measured from its write call to its arrival at the receiver, so buffering delay at the sender counts against the application exactly as it would in production. Packet count, mean latency, and maximum latency are recorded per configuration.\n\nCriteria for interpretation were fixed before running the grid. A configuration is classed as stalled if mean latency with coalescing exceeds the one-way path delay by more than 10 milliseconds, indicating timer-driven waiting rather than transmission. Coalescing is classed as worthwhile if it at least halves packet count while keeping mean latency within one round-trip time of the disabled baseline. The decision rule is then read off the classification: disable coalescing where stalls occur and packet savings are modest, retain it where savings are large and latency cost is bounded. These thresholds encode a latency-sensitive application's preferences and are stated so readers with different budgets can reclassify the same census. No randomness is involved; every number is an exact consequence of the event rules, reproducible by reimplementing the protocol described here [7].\n\nExclusions bound the claims and are chosen to isolate the interaction. There is no packet loss, so retransmission timers never fire. Congestion and receiver windows are assumed large enough never to bind, which holds for 200 bytes on any real path. The receiver application reads promptly, so no flow-control delay appears. Header overhead is discussed through packet counts rather than byte accounting, since the ratio of headers to one-byte payloads is the motivating absurdity of the original algorithm. Modern TCP features such as pacing, acknowledgement thinning, and quick acknowledgement modes are treated in discussion rather than modelled, because they modulate constants without removing the underlying symmetry of two waiting timers. The protocol thus proves sufficiency: if stalls appear in this minimal world, the interaction alone explains them, and additional real-world mechanisms can only add variance around the measured values.\n\nA worked trace clarifies the event rules. At a 5 millisecond write interval, 50 millisecond round-trip time, and 40 millisecond receiver timer, the first byte leaves immediately and arrives at 25 milliseconds. The receiver starts its timer. Subsequent bytes accumulate at the sender behind the unacknowledged segment. The timer fires at 65 milliseconds, the acknowledgement reaches the sender at 90 milliseconds, and the buffered bytes finally depart as one packet. Every later cycle repeats the pattern. The measured mean latency of 67.5 milliseconds is this trace averaged over positions within cycles [3].\n\nDeterminism is a feature of the protocol. With no random loss or jitter, differences between cells are attributable entirely to the parameter being varied, which is what a design map requires. Real paths add variance around these values, sometimes masking the timer signature and sometimes amplifying it through retransmission interaction. A designer who knows the deterministic skeleton can recognise the signature in noisy captures: gaps near the receiver timer, packets released in bursts upon acknowledgement arrival, and latency that improves when writes are gathered. Without the skeleton, the same capture looks like inexplicable jitter [8].\n\nParameter ranges were chosen to bracket practice rather than to explore extremes. Round-trip times below 10 milliseconds occur within data centres, where the receiver timer dominates even more starkly relative to path delay. Timers above 40 milliseconds exist in some stacks, worsening every stalled cell proportionally. Write intervals below 1 millisecond approach bulk streaming, where coalescing is unambiguously beneficial. The grid therefore understates the worst cases and overstates none of them. Conclusions drawn at these moderate settings strengthen, rather than weaken, at the extremes [9].\n\nByte size deserves a note. One-byte writes maximise header absurdity and isolate the rule, but the mechanism engages for any write smaller than a full segment while data is outstanding. A 100-byte header followed by a 100-byte body behaves identically in timing, differing only in packet efficiency arithmetic. Readers should therefore map the census onto their own piece sizes by timing, not by byte count. What matters is pieces per message, gap between pieces, and whether a response is awaited [5].\n\nGrid completeness was checked for boundary behaviour. Cells where write interval exceeds the acknowledgement cycle show exact baseline latency, confirming the simulation disengages coalescing correctly. Cells with immediate acknowledgement show latency governed by round-trip time alone, confirming the timer contribution is isolated. Paired enabled and disabled runs share every other parameter, so differences attribute cleanly. These internal consistency checks substitute for the replication that deterministic simulation makes unnecessary [7].\n\nSensitivity to the receiver timer value is linear in stalled cells, which the grid demonstrates by comparing 0 and 40 millisecond settings. A stack using a 200 millisecond maximum delay, as some specifications permit, would scale stall components accordingly where heuristics fail to intervene. Designers should therefore treat 40 milliseconds as a typical value, not a worst case, when budgeting latency for multi-piece exchanges on unknown paths. The decision rule's preference for gathering writes is insurance against timer values the application does not control [3]."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The census first confirms that coalescing works as advertised on packet count. With Nagle disabled, every configuration sends exactly 200 packets for 200 one-byte writes, each carrying forty or more bytes of header per byte of data. With coalescing enabled at a 1 millisecond write interval and 10 millisecond round-trip time, packet count falls to 21 with immediate acknowledgement and to 5 with delayed acknowledgement. At 100 millisecond round-trip time it falls to 3 packets in both acknowledgement regimes. These are reductions of one to two orders of magnitude, and on a congested or metered path they are the difference between a negligible stream and a packet flood. The finding that savings grow with round-trip time matches the self-clocking design: slower acknowledgement return means longer buffering and fuller packets. For bulk small-write traffic, the algorithm remains exactly the right tool, and the census quantifies why disabling it globally is wasteful.\n\nLatency tells the other half of the story. At a 1 millisecond interval, 10 millisecond round-trip time, and immediate acknowledgement, mean delivery latency rises from the 5 millisecond one-way baseline to 9.5 milliseconds, a modest price for a tenfold packet saving. Adding the 40 millisecond delayed acknowledgement timer raises mean latency to 29.5 milliseconds and worst-case latency to 54 milliseconds, while packet count improves only from 21 to 5. The timer, not the path, now dominates waiting. At 50 millisecond round-trip time with delayed acknowledgement, mean latency reaches 72.7 milliseconds against a 25 millisecond baseline. At 100 millisecond round-trip time it reaches 131.1 milliseconds, with a worst case of 189 milliseconds. Evidence of this pattern, latency growing by roughly the timer value on top of the round-trip cycle, appears in every stalled cell of the grid and confirms the acknowledgement-clock analysis [8].\n\nThe stall condition emerges cleanly from the grid boundaries. When the write interval reaches or exceeds the acknowledgement cycle, coalescing disengages on its own: at a 10 millisecond interval with 10 millisecond round-trip time and immediate acknowledgement, packet count returns to 200 and latency equals baseline, because each acknowledgement arrives before the next write. The same disengagement appears at a 50 millisecond interval on faster paths. Stalls require writes arriving inside the acknowledgement cycle, so that data accumulates behind an unacknowledged segment, combined with a receiver timer that stretches that cycle. Delayed acknowledgement is the multiplier: comparing paired cells, the timer typically adds 20 to 40 milliseconds of mean latency while saving only a handful of additional packets beyond what coalescing already achieved. The interaction, not either algorithm alone, is the pathology, exactly as the symmetry argument predicted.\n\nInterval scaling shows where each traffic class lives. At a 5 millisecond interval, 50 millisecond round-trip time, and delayed acknowledgement, coalescing sends 13 packets with mean latency 67.5 milliseconds; disabling it sends 200 packets at 25 milliseconds. A telemetry stream would accept the latency and keep the savings. A request-response protocol writing a request in pieces every 5 milliseconds would experience the 42.5 millisecond penalty on every exchange, which at scale becomes user-visible sluggishness and, in synchronous systems, throughput collapse. At a 20 millisecond interval the penalty persists, 65 against 25 milliseconds mean latency at the same round-trip time, because pieces still land inside the stretched acknowledgement cycle. Only when intervals approach the full cycle of round-trip plus timer does the interaction fade. Designers can therefore classify their traffic with two numbers: typical gap between writes within one message, and expected round-trip time. If the gap is smaller and messages are latency-sensitive, the stall is predicted before deployment.\n\nThree objections deserve answers. First, modern stacks implement quick acknowledgement heuristics and acknowledgement thinning that soften the receiver timer. True, and welcome, but heuristics are implementation-specific, often disabled after bulk phases, and invisible to the application; designing around their presence is designing around luck. Second, real applications rarely write one byte at a time. Also true, and irrelevant to the mechanism: any write smaller than a full segment engages the same rule, so headers, small records, and control messages all qualify. Third, congestion control and pacing change acknowledgement timing in production. They modulate the cycle but do not remove the sender rule that buffers behind unacknowledged data, which is the half of the interaction the application controls [9]. The minimal model thus identifies the controllable lever and measures its effect size; production variance argues for margin, not for ignoring the census.\n\nThe decision rule follows directly. If an application writes each message in one call, leave coalescing enabled; it rarely engages and protects against pathological producers. If messages are written in pieces and latency matters, either gather the pieces into one write or disable coalescing on that socket, accepting packet count growth that the census bounds at one packet per write. If the traffic is a bulk stream of small writes with no response awaited, retain coalescing and consider explicit buffering with a flush interval, which achieves packet savings under application control rather than timer control. The worst choice is the unexamined default applied to multi-piece request-response traffic, where the census shows penalties of 20 to 80 milliseconds per exchange purchased with packet savings the application never asked for. Politeness between algorithms is a virtue only when nobody is waiting on the conversation.\n\nThroughput consequences follow from latency under synchronous load. A connection issuing one request at a time with a 40 millisecond stall component completes at most 25 exchanges per second from that component alone, whatever the bandwidth. Pipelining and connection pooling mask the cap by overlapping exchanges, at the cost of complexity and server load. Many production mysteries, where adding connections mysteriously fixes performance, are this arithmetic in disguise. Removing the stall at its source, by gathering writes or disabling coalescing, is cleaner than masking it with parallelism [6].\n\nTail latency amplifies the concern. Mean latency in stalled cells rises by tens of milliseconds, but worst-case latency reaches 189 milliseconds in the slowest configuration, because bytes written just after a segment departs wait nearly the full cycle. Latency-sensitive services budget at high percentiles, where this worst case is the product. Averages that look tolerable can hide percentile behaviour that breaches objectives. The census reports maxima alongside means for exactly this reason, and designers should read the maximum column first when budgets are percentile-based [8].\n\nInteraction with congestion control cuts both ways. Acknowledgement delay slows window growth during connection start-up, while coalescing reduces packet bursts that might trigger loss on shallow-buffered paths. Modern controllers measure delivery rate and pace transmissions, softening both effects. None of this repeals the sender buffering rule, which operates before congestion control sees the data. Stack evolution therefore changes the constants around the stall without removing the decision from the application. Each generation of TCP improvements should prompt re-measurement, not complacency [9].\n\nOperational diagnosis can be systematised from the census signatures. Latency clustering near 40 milliseconds, or near round-trip plus timer, suggests the interaction. Improvement when Nagle is disabled on a test connection confirms the sender half. Improvement when writes are gathered confirms the piece structure. Packet captures showing small segments released immediately upon acknowledgement arrival complete the picture. Teams equipped with these signatures resolve in hours what folklore debugging stretches into weeks. The census exists to make that equipment standard [3].\n\nFairness between flows adds a final consideration. A connection with coalescing disabled emits many small packets, consuming shared queueing and processing resources disproportionate to its byte share. On shared infrastructure, blanket disabling externalises costs onto neighbours. The decision rule's preference for gathering writes over disabling coalescing reflects this: gathering achieves latency without packet multiplication. Where gathering is impossible and latency truly matters, disabling is justified, but the justification should be recorded rather than applied by default to every socket in a codebase [5].\n\nLoad balancing interacts with the stall in ways operators misread. A balancer distributing connections across servers cannot fix per-connection timer waits, and health checks with single-write probes report healthy latency while application traffic stalls. Dashboards then show green infrastructure beside unhappy users. Including multi-piece probe patterns in synthetic monitoring closes that blind spot. The census signatures tell operators exactly what probe to write: pieces inside the acknowledgement cycle, response awaited, latency compared against round-trip baseline [8].\n\nCost accounting completes the trade-off. Disabling coalescing for 200 writes sends 200 packets where 3 to 21 sufficed, multiplying header bytes and per-packet processing at both ends and in middleboxes. On a single connection this is trivial; across a fleet it is measurable infrastructure load. Gathering writes avoids the multiplication entirely, which is why it ranks first in the decision rule. The census lets teams price the socket option honestly instead of treating it as free [8].\n\nObservability recommendations follow from the signatures. Services should record write sizes and counts per message, not only bytes and latency, so piece structure is visible when stalls appear. Latency histograms should be inspected for clustering near timer values rather than only percentile summaries. Connection-level experiments toggling coalescing, run in staging with production-like write patterns, confirm sensitivity before rollout. These practices convert a folklore bug into a monitored design parameter [9]."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study measured how Nagle coalescing and delayed acknowledgement interact in small-write traffic across write intervals, round-trip times, and acknowledgement timers. The discrete-event census of 200 one-byte writes shows packet counts falling from 200 to as few as 3 under coalescing, while mean delivery latency climbs from the one-way baseline to 131.1 milliseconds in the slowest stalled configuration. The stall condition is precise: writes arriving inside the acknowledgement cycle accumulate behind unacknowledged data while the receiver timer stretches that cycle, so each algorithm waits for the other. Neither algorithm is harmful alone; the pathology is emergent, and therefore predictable from three knowable numbers.\n\nThe decision rule derived from the census separates traffic classes. Single-write messages can keep the default. Multi-piece latency-sensitive exchanges should gather writes or disable coalescing. Bulk small-write streams should retain coalescing or buffer explicitly under application control. Each branch is supported by paired packet and latency figures from the same grid, so the trade-off is chosen rather than inherited. Applications that classify their write pattern against expected round-trip time can predict stalls before deployment instead of discovering them through packet capture.\n\nLimitations bound the claim. The model excludes loss, congestion window dynamics, receiver window pressure, and modern acknowledgement heuristics, each of which modulates real timing. Write sizes were fixed at one byte to isolate the mechanism, though any sub-segment write engages the same rule. Future work could extend the simulation with loss and pacing, validate the stall boundaries against instrumented stacks, and measure how quick acknowledgement heuristics shift the grid in practice. Such validation would convert the census from exact model arithmetic into calibrated operational guidance.\n\nThe broader lesson concerns interacting timers. Systems accumulate locally sensible delays, each saving resources, until their combination taxes the one quantity nobody budgeted: waiting. The Nagle and delayed acknowledgement pair is the canonical example, still biting multi-piece request-response protocols four decades after both algorithms were standardised. Measuring the interaction, rather than debating each algorithm's virtue in isolation, turns folklore into a decision rule. Designers who know their write interval, their round-trip time, and their latency budget already hold everything needed to choose correctly. This census simply shows them the arithmetic.\n\nFor teaching, the interaction is a model lesson in emergent behaviour. Each algorithm is locally correct, well specified, and beneficial in its intended regime. Their composition produces a stall neither specification mentions. Students who trace the event cycle by hand, as the Method section does, learn to ask of every pair of timers in a system: who waits for whom, and what breaks the symmetry? That question generalises far beyond TCP, to retry loops, batching layers, and cache invalidation alike.\n\nThe practical legacy is a classification habit. Before deploying a protocol, record how messages are pieced into writes, whether responses are awaited, and what round-trip times are expected. Compare write gaps with the acknowledgement cycle. Where pieces land inside the cycle and latency matters, gather or disable. Where traffic is bulk and unawaited, keep the savings. That habit, applied at design time, prevents a forty-year-old interaction from taxing new systems. Polite algorithms deserve supervision, and now their joint behaviour has numbers attached.\n\nOne further implication concerns protocol design at the application layer. Framing formats that encourage many small writes, such as verbose headers emitted field by field, import the stall risk into every implementation. Formats and libraries that assemble complete messages before writing export safety by default. Library authors therefore share responsibility with application developers: buffering APIs with explicit flush semantics protect users who never learn the algorithm names. Good defaults are the scalable form of the decision rule.\n\nNone of this argues for removing either algorithm from TCP. Coalescing still protects shared paths from packet floods, and delayed acknowledgement still saves reverse traffic where responses flow. The argument is for supervised defaults: know the write pattern, know whether responses are awaited, and configure accordingly. Four decades of deployment have proven both algorithms valuable and their interaction costly. Measurement, classification, and gathering writes reconcile those truths in practice."
+    }
+  ],
+  "slug": "nagle-algorithm-delayed-acknowledgement-small-write-latency-packet-census",
+  "tables": [
+    {
+      "caption": "Packet count and mean delivery latency for 200 one-byte writes at 1 millisecond interval, Nagle coalescing enabled, against the disabled baseline of 200 packets at one-way delay.",
+      "rows": [
+        [
+          "Round-trip (ms)",
+          "Delayed ACK (ms)",
+          "Packets",
+          "Mean latency (ms)",
+          "Max latency (ms)",
+          "Baseline mean (ms)"
+        ],
+        [
+          "10",
+          "0",
+          "21",
+          "9.5",
+          "14.0",
+          "5.0"
+        ],
+        [
+          "10",
+          "40",
+          "5",
+          "29.5",
+          "54.0",
+          "5.0"
+        ],
+        [
+          "50",
+          "0",
+          "5",
+          "49.5",
+          "74.0",
+          "25.0"
+        ],
+        [
+          "50",
+          "40",
+          "4",
+          "72.7",
+          "114.0",
+          "25.0"
+        ],
+        [
+          "100",
+          "0",
+          "3",
+          "99.5",
+          "149.0",
+          "50.0"
+        ],
+        [
+          "100",
+          "40",
+          "3",
+          "131.1",
+          "189.0",
+          "50.0"
+        ]
+      ],
+      "source": "Author discrete-event simulation described in the Method section"
+    },
+    {
+      "caption": "Stall boundary examples: when the write interval reaches the acknowledgement cycle, coalescing disengages and latency returns to baseline.",
+      "rows": [
+        [
+          "Write interval (ms)",
+          "Round-trip (ms)",
+          "Delayed ACK (ms)",
+          "Packets",
+          "Mean latency (ms)",
+          "Regime"
+        ],
+        [
+          "10",
+          "10",
+          "0",
+          "200",
+          "5.0",
+          "Disengaged"
+        ],
+        [
+          "10",
+          "10",
+          "40",
+          "41",
+          "25.0",
+          "Stalled"
+        ],
+        [
+          "50",
+          "10",
+          "40",
+          "200",
+          "5.0",
+          "Disengaged"
+        ],
+        [
+          "50",
+          "50",
+          "40",
+          "112",
+          "64.8",
+          "Stalled"
+        ],
+        [
+          "20",
+          "50",
+          "40",
+          "46",
+          "65.0",
+          "Stalled"
+        ]
+      ],
+      "source": "Author discrete-event simulation described in the Method section"
+    }
+  ],
+  "title": "Two polite algorithms, one stall: Nagle coalescing against delayed acknowledgement in small-write traffic"
+}
