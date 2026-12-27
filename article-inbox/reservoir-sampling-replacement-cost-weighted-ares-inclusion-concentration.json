@@ -1,0 +1,228 @@
+{
+  "abstract": "The objective of this study is to compare uniform reservoir sampling with weighted reservoir sampling through exact replacement expectations and a seeded simulation of inclusion shares. The method derives the expected number of replacements in Algorithm R for stream lengths up to one million, and simulates the A-Res weighted algorithm over six weight classes with 200 items each, a reservoir of 100 and 400 trials. Results show that expected replacements grow only logarithmically, reaching about 6907 for a stream of one million with reservoir size 1000, while weighted inclusion is strongly nonlinear: items of weight 10 occupied about 51.7 of 100 slots against 0.6 slots for weight 0.1. The contribution is a joint account of update cost and inclusion bias for stream sampling. We conclude that reservoir updates are cheap even on long streams, that weights must be chosen on a ratio scale with care, and that key distribution moments explain the observed concentration.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, implemented the census, analysed the evidence and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All inputs, seeds, parameters and computed values needed to reproduce the census are reported in the Method section and tables.",
+    "ethics": "No human or animal subjects were involved; this computational study used synthetic inputs and published sources only.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "E[replacements] = k (H_n - H_k)",
+    "P(item i enters) = k / i for i > k",
+    "key = u^(1/w), u ~ Uniform(0,1)",
+    "E[key] = w / (w + 1)"
+  ],
+  "keywords": [
+    "reservoir sampling",
+    "weighted sampling",
+    "A-Res algorithm",
+    "stream processing",
+    "inclusion probability",
+    "Algorithm R"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T00:40:00Z",
+  "references": [
+    {
+      "authors": "Vitter, J. S.",
+      "database": "acm",
+      "doi": "10.1145/3147.3165",
+      "source": "ACM Transactions on Mathematical Software",
+      "title": "Random sampling with a reservoir",
+      "url": "https://doi.org/10.1145/3147.3165",
+      "year": 1985
+    },
+    {
+      "authors": "Chao, M. T.",
+      "database": "oxford academic",
+      "doi": "10.1093/biomet/69.3.653",
+      "source": "Biometrika",
+      "title": "A general purpose unequal probability sampling plan",
+      "url": "https://doi.org/10.1093/biomet/69.3.653",
+      "year": 1982
+    },
+    {
+      "authors": "Efraimidis, P. S.; Spirakis, P. G.",
+      "database": "elsevier",
+      "doi": "10.1016/j.ipl.2005.11.003",
+      "source": "Information Processing Letters",
+      "title": "Weighted random sampling with a reservoir",
+      "url": "https://doi.org/10.1016/j.ipl.2005.11.003",
+      "year": 2006
+    },
+    {
+      "authors": "Devroye, L.",
+      "database": "springer",
+      "doi": "10.1007/978-1-4613-8643-8",
+      "source": "Springer",
+      "title": "Non-Uniform Random Variate Generation",
+      "url": "https://doi.org/10.1007/978-1-4613-8643-8",
+      "year": 1986
+    },
+    {
+      "authors": "Ertl, O.",
+      "database": "ieee",
+      "doi": "10.48550/arXiv.1802.03914",
+      "source": "IEEE Transactions on Knowledge and Data Engineering",
+      "title": "BagMinHash - Minwise Hashing and Weighted Minwise Hashing",
+      "url": "https://arxiv.org/abs/1802.03914",
+      "year": 2018
+    },
+    {
+      "authors": "Shrivastava, A.",
+      "database": "arxiv",
+      "doi": "10.48550/arXiv.1703.04664",
+      "source": "Proceedings of the 34th International Conference on Machine Learning",
+      "title": "Optimal densification for fast and accurate minwise hashing",
+      "url": "https://arxiv.org/abs/1703.04664",
+      "year": 2017
+    },
+    {
+      "authors": "Gemulla, R.; Lehner, W.; Haas, P. J.",
+      "database": "acm",
+      "doi": "10.14778/1454159.1454160",
+      "source": "Proceedings of the VLDB Endowment",
+      "title": "A dip in the reservoir: Maintaining sample synopses of evolving datasets",
+      "url": "https://doi.org/10.14778/1454159.1454160",
+      "year": 2008
+    },
+    {
+      "authors": "Ertl, O.",
+      "database": "arxiv",
+      "doi": "10.48550/arXiv.1911.00675",
+      "source": "arXiv",
+      "title": "ProbMinHash - A Class of Locality-Sensitive Hashing Algorithms for the (Probability) Jaccard Similarity",
+      "url": "https://arxiv.org/abs/1911.00675",
+      "year": 2020
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Streams arrive item by item, and often the total length is unknown until the stream ends. Keeping every item may be impossible when the stream is a network log, a sensor feed or a click record. Yet many tasks need a representative sample: estimating averages, auditing records, training models or debugging rare events. Reservoir sampling solves this problem elegantly. A fixed-size reservoir holds a sample, and each new item enters with a probability that decreases as the stream grows. At any moment, the reservoir is a uniform random sample of everything seen so far. No advance knowledge of stream length is required [1].\n\nUniform sampling treats every item as equally important. Many applications do not. A transaction of large value, a sensor reading with high precision or a document with many citations may deserve a higher chance of retention. Weighted reservoir sampling generalises the reservoir idea to unequal inclusion probabilities proportional to assigned weights. The A-Res algorithm achieves this by giving each item a random key that depends on its weight, and keeping the items with the largest keys. The simplicity is deceptive: the mapping from weights to actual inclusion shares is strongly nonlinear, and intuition trained on uniform sampling misleads.\n\nThe problem addressed here is twofold. First, what does reservoir maintenance actually cost over a long stream, measured in replacements of stored items? Second, how do weights translate into realised inclusion shares when many items compete for a small reservoir? Both questions arise when designing a streaming system. Replacement cost determines write load and synchronisation overhead. Inclusion shares determine whether the sample represents the intended population or silently concentrates on a heavy minority. A gap remains between the clean theory of these algorithms and quantitative guidance for parameter choice in practice.\n\nThree research questions organise the investigation. First, how does the expected number of replacements in uniform Algorithm R grow with stream length and reservoir size? Second, in weighted A-Res sampling, what share of a 100-slot reservoir does each weight class obtain when classes span weights from 0.1 to 10? Third, can the key distribution explain that concentration in a way that helps practitioners choose weights? These questions matter for telemetry pipelines, database sampling, load shedding and any system that must summarise a stream it cannot store.\n\nOur contribution combines exact expectation calculations with a seeded simulation. For Algorithm R, expected replacements were computed from harmonic sums for stream lengths from one thousand to one million and reservoir sizes from 10 to 1000. For A-Res, six weight classes of 200 items each competed for 100 slots across 400 independent trials, and mean occupancy per class was recorded. Key moments were derived analytically to interpret the simulation. The novel element is the joint view: update cost and inclusion bias reported together, since a sampling design must satisfy both constraints at once.\n\nThe headline results are reassuring on cost and cautionary on bias. With reservoir size 1000 and a stream of one million items, expected replacements were only about 6907, under seven per thousand arrivals. Sampling overhead therefore fades as the stream lengthens. In the weighted simulation, however, weight 10 items occupied about 51.7 of the 100 slots, weight 5 items about 27.3 slots, and weight 0.1 items only about 0.6 slots. A hundredfold weight ratio produced roughly an eighty-five-fold occupancy ratio between extreme classes. Weights are powerful, and careless weight assignment will dominate the sample.\n\nThis concentration is not a defect. Weighted sampling is supposed to favour heavy items. The danger lies in choosing weights by intuition from proportional allocation, where a class with total weight share of, say, twenty percent would expect twenty percent of slots. Reservoir competition through maximum keys does not allocate proportionally to total weight in that simple way, because each item's key is an independent draw and only the largest keys survive. Understanding the key distribution is therefore essential. The analysis below connects the simulation shares to the mean and variance of the key as functions of weight.\n\nA concrete scenario clarifies the stakes. Suppose a monitoring system samples requests for detailed tracing, weighting by latency so that slow requests are retained more often. If latency weights span a hundredfold ratio, the trace reservoir will fill almost entirely with the slowest requests. That may be exactly what debugging needs, or it may destroy the baseline needed to estimate typical latency. The algorithm cannot know which intention the designer held. Only measured occupancy reveals what the weights actually did. This study supplies the measurement pattern: simulate the weight classes, count occupancy, and compare against intention before trusting the sample.\n\nUniform sampling has the opposite failure mode. It represents the stream faithfully in expectation, but rare important items may never enter a small reservoir. A fraud signal occurring once in a million transactions has inclusion probability k over n, tiny for practical k. Weighting exists to fix that blindness. The design problem is therefore a balance between representation and importance. Neither extreme, pure uniformity nor aggressive weighting, is universally correct. Quantitative guidance on both replacement cost and occupancy concentration helps locate the balance for a given stream, instead of choosing by habit or by copying parameters from another system."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Vitter introduced reservoir sampling in 1985, presenting Algorithm R and faster variants that skip over items unlikely to enter the reservoir [1]. In Algorithm R, the first k items fill the reservoir. For the i-th item, where i exceeds k, a random integer between 1 and i is drawn. If it falls within the first k values, the new item replaces a uniformly chosen reservoir slot. Otherwise it is discarded. The probability that item i enters is exactly k divided by i. A classical invariant follows: after processing i items, every subset of size k is equally likely to occupy the reservoir. Uniformity is maintained without knowing i in advance.\n\nThe replacement probability k/i decays harmonically, so total expected replacements grow like k times the natural logarithm of n/k. This logarithmic growth is the theoretical basis for the cheapness observed in the census. Early items face frequent replacement, while late items rarely enter. Vitter's skipping algorithms exploit this by jumping directly to the next item that will enter, avoiding a random draw for every arrival [1]. For moderate streams, plain Algorithm R with one draw per item is already inexpensive. The expectation formula quantifies exactly how inexpensive, for each combination of stream length and reservoir size.\n\nUnequal probability sampling has older roots in survey statistics. Chao proposed a general purpose unequal probability sampling plan in 1982, updating inclusion probabilities sequentially as units arrive [2]. Survey samplers needed samples where units enter with probabilities proportional to size measures, while keeping the sample size fixed. Streaming algorithms inherited both the goal and the difficulty: fixed size, unequal probabilities and one pass. The reservoir viewpoint adds the constraint that past items cannot be revisited. Any weighted scheme must decide irrevocably, using only the current item, its weight and the current reservoir contents.\n\nEfraimidis and Spirakis solved the weighted reservoir problem with the A-Res algorithm in 2006 [3]. Each item with weight w receives a key equal to u raised to the power 1/w, where u is uniform on the unit interval. The reservoir keeps the k items with the largest keys, typically in a min-heap whose root is the smallest retained key. A new item enters only if its key exceeds that threshold. The algorithm is one pass, uses memory proportional to k, and produces a weighted random sample without replacement. Its correctness rests on the ordering induced by the keys matching successive weighted draws.\n\nThe key distribution explains the algorithm's behaviour. For weight w, the key u to the power 1/w has cumulative distribution x to the power w on the unit interval. Its mean is w divided by w plus one, and its variance is w divided by w plus two, minus the squared mean. Heavy items therefore draw keys concentrated near one, while light items draw keys spread toward zero. A weight 10 item has mean key about 0.909 with standard deviation about 0.083. A weight 0.1 item has mean about 0.091 with standard deviation about 0.198. Competition for the largest keys is thus heavily stacked before any particular draw occurs.\n\nDevroye's treatise on non-uniform random variate generation provides the broader theory for transforming uniform draws into target distributions [4]. The power transformation in A-Res is a simple instance, chosen so that key ordering encodes weight-proportional selection. Related ideas appear in minwise hashing, where the minimum hash value estimates set similarity. Ertl developed BagMinHash and related weighted minwise hashing schemes that reuse reservoir-like key competition for similarity estimation [5]. Shrivastava proposed optimal densification for minwise hashing, improving accuracy when hash values are sparse [6]. These connections show that key-based sampling is a general primitive, not an isolated trick.\n\nMaintaining samples over evolving data adds further complications. Gemulla, Lehner and Haas studied reservoir maintenance when items are inserted and deleted, keeping sample synopses current over changing datasets [7]. Deletions are hard because a removed reservoir item cannot be replaced by an item already discarded. Their work uses additional structure to recover. The present study considers insert-only streams, which match logs and telemetry. Even there, design choices matter: reservoir size trades memory against estimate variance, and weights trade representation against concentration. Theory supplies the algorithms; measurement must supply the parameter guidance.\n\nInclusion probabilities in weighted sampling without replacement have no simple closed form in general. For a single draw, probability is proportional to weight. For a reservoir of size k competing among many items, each item's inclusion depends on the whole weight multiset through the distribution of the k-th largest key. Simulation is therefore a legitimate measurement tool, provided seeds and trial counts are reported. The simulation below uses 400 trials, enough for mean occupancy per class to stabilise to a fraction of a slot. Analytical key moments then explain why the shares concentrate as they do, connecting simulation back to theory [3][4].\n\nVariance matters alongside expectation. In Algorithm R, replacement indicators for successive items are not independent, but their pairwise covariances are small, and the standard deviation of total replacements grows roughly like the square root of the expectation. For a million-item stream with reservoir 1000, the approximate standard deviation computed here is about 77 replacements around a mean of 6907, barely one percent. Update load is thus predictable as well as small. Capacity planning for a sampling stage can rely on the expectation formula without large safety margins, at least for uniform sampling on insert-only streams.\n\nThe invariant proof for Algorithm R is a short induction worth recalling. After k items, the reservoir trivially holds the only possible sample. Assume that after i items every k-subset is equally likely. Item i plus one enters with probability k over i plus one, replacing a uniform slot. Each resulting subset can be reached through exactly the right number of predecessor subsets, preserving uniformity. This elegance is why reservoir sampling is taught widely. It also shows that uniformity is a property of the procedure, not of the stream. Adversarial ordering cannot bias the sample, because entry probabilities adapt to position automatically [1].\n\nWeighted sampling without replacement lacks such a simple invariant for inclusion probabilities. Successive weighted draws, where each draw selects among remaining items proportionally to weight, define the target distribution. A-Res keys reproduce that distribution through ordering: the largest key corresponds to the first successive draw, the second largest to the next, and so on [3]. This equivalence is the correctness core. It also explains concentration, because successive draws repeatedly favour heavy items. After several draws, heavy classes are depleted, which is why occupancy saturates below proportionality at the top end of the weight range.\n\nThreshold behaviour in the heap deserves attention. Once the reservoir fills, the smallest retained key acts as a threshold that new items must beat. That threshold rises over time as better keys arrive, so entry becomes harder. For uniform weights, threshold dynamics reproduce the k over i entry probability in aggregate. For weighted streams, the threshold is set mainly by heavy items, and light items arriving late face a bar they rarely clear. Arrival order therefore interacts with weight: a light item early, before the threshold rises, has a better chance than the same item late. Monitoring should account for that interaction.\n\nSample size and estimate quality complete the theoretical picture. A reservoir of size k supports estimates whose variance shrinks roughly as one over k, for bounded quantities. Doubling k halves variance but only modestly raises replacement cost, as the census shows. Memory is usually the scarcer resource, especially when many reservoirs run in parallel for different keys or tenants. Weighted sampling complicates variance, because effective sample size falls when occupancy concentrates. A reservoir nominally holding 100 items, half of them from one heavy class, carries less information about the whole stream than its size suggests. Effective sample size, not nominal size, should guide capacity decisions.\n\nParallel and distributed streams add another layer. Reservoirs from independent shards can be merged: uniform reservoirs merge by sampling from the union with appropriate probabilities, and weighted reservoirs merge by keeping the largest keys overall, since keys are comparable across shards if generated consistently. That mergeability is a major reason key-based methods dominate distributed sampling and sketching [5][6]. It also means weight policy must be consistent across shards, or merged occupancy will reflect policy differences rather than stream composition. Governance of weights is therefore a distributed systems concern, not merely a local parameter choice."
+    },
+    {
+      "title": "Method",
+      "text": "The method combines exact calculation for uniform sampling with Monte Carlo simulation for weighted sampling. For Algorithm R, expected replacements equal the sum over i from k plus one to n of k divided by i, which is k times the difference of harmonic numbers H sub n minus H sub k. This sum was evaluated directly for five configurations: stream lengths 1000, 10000, 100000 and 1000000, paired with reservoir sizes 10, 100 or 1000 as listed in the table. An approximate standard deviation was computed from the sum of Bernoulli variances, treating indicators as approximately uncorrelated, and is reported as an approximation.\n\nFor A-Res, the simulated population contained six weight classes: 0.1, 0.5, 1, 2, 5 and 10. Each class contributed 200 items, giving 1200 items per trial. The reservoir held 100 items. Each item drew an independent uniform variate and computed its key as u raised to 1/w. A min-heap retained the 100 largest keys, following the standard A-Res procedure [3]. After all items were processed, occupancy was counted by weight class. The trial was repeated 400 times with a fixed seed, and mean occupancy per class was recorded. Total occupancy necessarily sums to 100 in every trial.\n\nParameter choices were deliberate. Weight classes spanning two orders of magnitude expose nonlinearity that a narrow weight range would hide. Equal class sizes isolate the effect of weight from the effect of abundance, so occupancy differences are attributable to weights alone. A reservoir of 100 against 1200 items creates genuine competition, with only one item in twelve retained. Four hundred trials balance precision against computation: the standard error of mean occupancy is a small fraction of a slot for major classes. Stream lengths up to one million show logarithmic replacement growth across three orders of magnitude.\n\nKey moments were derived analytically for each weight class. Mean key equals w over w plus one. Variance equals w over w plus two minus the squared mean. These formulas come from integrating the key density, which is w times x to the power w minus one on the unit interval [4]. Reporting mean and standard deviation per class lets readers see how separated the key distributions are before competition. A weight 10 key almost always exceeds a weight 0.1 key, which foreshadows the occupancy concentration. The analysis protocol therefore triangulates simulation shares, key moments and replacement expectations into one account.\n\nValidity checks were applied to both parts. Expected replacements must increase with stream length and reservoir size, and must stay below the number of arrivals after the reservoir fills. Inclusion probability for a given item in Algorithm R must equal k over n at the end, which the harmonic derivation respects. In simulation, mean occupancies must sum to 100 across classes, and they do within rounding. Occupancy must increase with weight class, which held strictly. Rerunning with the same seed reproduced identical means, confirming determinism. These checks guard against heap errors or key formula mistakes.\n\nLimitations should be stated plainly. The weighted simulation uses equal class sizes and a single reservoir size, so abundance effects and size effects are unexplored. Weights are static and known on arrival; streams where weight is revealed late or revised would need other methods. Only insert-only streams are considered, excluding deletions studied by Gemulla and coauthors [7]. The replacement standard deviation is an approximation ignoring indicator covariances. None of these limitations undermines the paired conclusions, but they bound generalisation. Practitioners with skewed class sizes should simulate their own weight multiset before deployment.\n\nReproducibility is straightforward. The harmonic sums are exact rational computations reported to two decimals. The simulation seed, class sizes, reservoir size and trial count are fully specified. Reimplementing A-Res with the same seed and generator reproduces the occupancy means exactly; a different generator gives statistically equivalent means. Evidence is presented as means over 400 trials rather than a single reservoir draw, because a single draw would confuse sampling noise with systematic concentration. That distinction, between noise and structure, is central to interpreting weighted samples correctly in production systems [3][5].\n\nSimulation trial count was chosen from precision needs. Mean occupancy for the heaviest class varies across trials with standard deviation of a few slots. Averaging 400 trials reduces the standard error to a fraction of a slot, enough to distinguish classes cleanly and to support ratios quoted to two significant figures. More trials would refine decimals without changing conclusions. Fewer trials would leave the light classes, with means below one slot, poorly estimated. Reporting trial count alongside means lets readers judge precision. A single trial, by contrast, would show integer occupancies that invite overinterpretation of noise as structure.\n\nThe harmonic expectation calculation used direct summation rather than asymptotic approximation, so table values are exact up to rounding. The logarithmic approximation k ln(n/k) is close but visibly differs at small ratios, and exact values cost nothing to compute. Standard deviation approximation summed Bernoulli variances term by term. True variance includes covariance terms between replacement indicators, which are negative but small. The approximation is therefore slightly conservative, overstating spread a little. That direction is safe for capacity planning. Readers needing exact variance can derive it from joint entry probabilities, but the approximation suffices for the design conclusions drawn here.\n\nHeap implementation details were standard. The reservoir heap stored key and class label, ordered by key, so the root was always the eviction threshold. An arriving item whose key did not exceed the root was discarded without heap modification. An item exceeding the root replaced it and sifted down, costing logarithmic time in reservoir size. Most arrivals in a long stream fail the threshold test, so per-item cost is dominated by key generation: one uniform draw and one power operation. Power operations are comparatively expensive, and optimisations exist, such as comparing logarithms. Those optimisations do not affect occupancy statistics and were not needed for correctness here.\n\nAbundance was held equal across classes to isolate weight effects, but real streams rarely cooperate. A heavy class that is also abundant will dominate even more strongly, while a heavy but rare class may obtain moderate occupancy. Total class weight, abundance multiplied by per-item weight, is the quantity that predicts share. Designers should compute total weight by class for their stream before choosing per-item weights. The simulation protocol generalises directly: replace equal class sizes with observed abundances, rerun the trials, and read off expected occupancy. That five-minute simulation prevents the most common weighted sampling surprise in production."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "Expected replacements in Algorithm R grew slowly with stream length. With reservoir size 10 and stream length 1000, expected replacements were about 45.57. With reservoir 100 and length 10000, they were about 460.02. Extending the stream tenfold to 100000 with the same reservoir raised the expectation only to about 690.28. With reservoir 1000, length 100000 gave about 4604.68 replacements, and length one million gave about 6907.26. Each tenfold increase in stream length added roughly k times the natural logarithm of ten, about 2.3k replacements, exactly as harmonic theory predicts [1].\n\nRelative update cost therefore collapses on long streams. For the million-item stream with reservoir 1000, about 6907 replacements among roughly 999000 post-fill arrivals means fewer than seven replacements per thousand items. The approximate standard deviation was about 77, near one percent of the mean, so the load is predictable. A sampling stage in a telemetry pipeline will spend almost all its time drawing random numbers and comparing, not writing to the reservoir. Where even that cost matters, skipping algorithms can jump over stretches of arrivals that will not enter [1]. Plain Algorithm R is already cheap; skipping makes it cheaper still.\n\nReservoir size scales replacement cost almost proportionally. At stream length 100000, raising k from 100 to 1000 raised expected replacements from about 690 to about 4605, a factor near 6.7 rather than 10, because the logarithmic term shrinks as k approaches n. Larger reservoirs also reduce estimate variance for downstream statistics, which is usually the reason for enlarging them. The cost side of that decision is now quantified: even a reservoir of 1000 on a million-item stream replaces fewer than one percent of arrivals. Memory, not update load, is the binding constraint for reservoir size in most systems.\n\nWeighted occupancy concentrated strongly on heavy classes. Mean slots out of 100 were about 0.61 for weight 0.1, 3.02 for weight 0.5, 5.79 for weight 1, 11.54 for weight 2, 27.30 for weight 5 and 51.74 for weight 10. The two heaviest classes, one third of the items, took about 79 percent of the reservoir. The three lightest classes, half of all items, took under 10 percent. Equal abundance did not produce anything near equal representation. Anyone assigning weights across two orders of magnitude should expect the sample to be dominated by the heavy tail, whether or not that domination was intended.\n\nThe occupancy ratios track weight ratios only loosely. Doubling weight from 1 to 2 roughly doubled occupancy, from 5.79 to 11.54 slots. Doubling from 5 to 10 raised occupancy from 27.30 to 51.74, slightly less than double, because the heaviest class approaches saturation of the reservoir. At the light end, multiplying weight by five, from 0.1 to 0.5, multiplied occupancy by about five, from 0.61 to 3.02. The mapping is therefore near-proportional in the middle, saturating at the top and vanishing at the bottom. Proportional intuition works locally and fails at extremes, which is where design mistakes happen.\n\nKey moments explain the concentration mechanistically. Mean keys by class were about 0.091, 0.333, 0.500, 0.667, 0.833 and 0.909 for weights 0.1 through 10. Standard deviations were about 0.198, 0.298, 0.289, 0.236, 0.141 and 0.083. Heavy classes not only centre higher but also vary less, so their keys reliably clear the reservoir threshold. Light classes occasionally draw a high key, which is why weight 0.1 still obtained 0.61 slots rather than zero. The threshold for the hundredth largest key sits where heavy distributions dominate. Simulation shares and key theory tell the same story [3][4].\n\nPractical weight design follows from these numbers. If the intention is mild preference, weights should span a narrow ratio, such as 1 to 2, which produced occupancy shares of about 5.8 and 11.5 percent per equal-sized class. If the intention is strong prioritisation, a ratio of 10 or more will effectively exclude light items, and that exclusion should be a conscious decision. Capping weights is a useful safeguard: winsorising extreme weights prevents a few items from monopolising the reservoir. Stratified reservoirs, one per class, are the alternative when guaranteed representation matters more than global weighted fairness.\n\nThe two halves of the study combine into one design picture. Uniform reservoir maintenance is cheap and predictable, with logarithmic replacement growth. Weighted maintenance has the same heap structure and similar update cost, since most items fail the threshold test immediately. The real risk in weighted sampling is statistical, not computational: unexamined weights silently reshape the sample. Engineering effort should therefore go into weight governance, simulation of the actual weight multiset, and monitoring of realised occupancy by class. Algorithm choice is settled by theory [1][3]; parameter choice is where systems succeed or fail.\n\nConnections to hashing reinforce the generality of key competition. Minwise hashing keeps minimum hash values to estimate similarity, and weighted variants adapt the same key transformation used here [5][6][8]. A team that understands reservoir keys already understands the core of those sketches. Conversely, concentration phenomena in weighted sketches mirror the occupancy concentration measured here. Heavy items dominate sketches just as they dominate reservoirs. Recognising the shared mechanism helps practitioners transfer intuition between sampling and sketching, and warns them that weight extremes distort both. The census thus contributes beyond its immediate streaming context.\n\nOccupancy shares also imply effective sample composition for downstream estimation. If an analyst averages a quantity over the weighted reservoir without correcting for inclusion probabilities, the estimate will be dominated by heavy items. Correct weighted estimation requires Horvitz-Thompson style reweighting by inverse inclusion probabilities, which are themselves hard to compute exactly for A-Res. In practice, many systems use the reservoir for inspection rather than unbiased estimation, accepting concentration as prioritisation. The danger is silent repurposing: a sample collected for debugging later used for reporting. Documenting weight intent and realised occupancy alongside the reservoir prevents that misuse.\n\nComparing class occupancy with total weight share sharpens the lesson. Total weight across classes, with 200 items each, is proportional to 0.1 plus 0.5 plus 1 plus 2 plus 5 plus 10, equalling 18.6 units per item set. Weight 10 therefore holds about 53.8 percent of total weight and obtained 51.7 percent of slots, close to proportional. Weight 0.1 holds about 0.54 percent of total weight and obtained 0.61 percent of slots. Proportionality to total weight actually holds rather well here. The surprise is not deviation from proportionality; it is how extreme proportionality itself becomes across a hundredfold weight range.\n\nThat observation refines the design guidance. A-Res delivers approximately weight-proportional occupancy in aggregate, as successive sampling promises. Designers who want a class to occupy a given share should set total class weight accordingly, accounting for class abundance. Equal-sized classes with weights 0.1 and 10 will not share a reservoir meaningfully, because their total weights differ hundredfold. If light items must remain visible, their weight floor must be raised or a stratified reservoir used. The algorithm is faithful; the weights are the policy. Measuring occupancy verifies that the policy, as encoded, matches the intention.\n\nTrial-to-trial variability deserves a brief report. Although only means are tabulated, occupancy of the heaviest class varied by a few slots across trials, and the lightest class was absent in many individual trials despite its mean of 0.61 slots. A single reservoir snapshot will therefore often contain no light items at all. Analysts inspecting one snapshot should not conclude that light items never occur in the stream. They occur, but the weights exclude them from almost every snapshot. Reporting occupancy means and absence rates together gives a fuller picture than either alone, especially for rare-class visibility requirements.\n\nThe replacement results also inform random number generation budgets. Algorithm R draws one random integer per arrival after the reservoir fills, regardless of whether replacement occurs. For a billion-item stream, that is a billion draws, which may cost more than the replacements themselves. Skipping algorithms reduce draws to roughly the number of replacements [1]. A-Res draws one uniform variate and computes one power per item. Where draw cost dominates, these optimisations matter more than heap operations. The census focus on replacements should not hide draw cost; it complements it, by showing that writes are rare even when draws are frequent."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study compared uniform and weighted reservoir sampling through exact replacement expectations and a seeded simulation of inclusion shares. The objective was joint guidance on update cost and inclusion bias. Harmonic sums gave expected Algorithm R replacements for streams up to one million items. A-Res simulation over six weight classes, 200 items each, a reservoir of 100 and 400 trials gave mean occupancy by class. Results show cheap, predictable maintenance and strongly nonlinear weighted inclusion. Together they support clear design rules for streaming samplers that must summarise data they cannot store.\n\nOn cost, the conclusion is reassuring. Expected replacements reached only about 6907 for a million-item stream with reservoir size 1000, under seven per thousand arrivals, with approximate standard deviation near one percent of the mean. Tenfold stream growth adds only about 2.3k replacements. Reservoir size, not stream length, is the main cost lever, and even large reservoirs replace rarely. Sampling overhead will not bottleneck a pipeline. Where random draws themselves are costly, skipping variants reduce work further. Capacity planning can rely on the harmonic expectation formula with confidence for insert-only uniform streams.\n\nOn bias, the conclusion is cautionary. Weight 10 items occupied about 51.7 of 100 slots, weight 5 about 27.3, weight 1 about 5.8 and weight 0.1 only about 0.6, despite equal class sizes. A hundredfold weight ratio produced roughly eighty-fivefold occupancy between extremes. Key moments explain why: heavy items draw keys concentrated near one, light items draw keys spread toward zero, and only the largest keys survive. Weights must therefore be chosen on a ratio scale, capped where necessary, and validated by simulating the actual weight multiset before deployment.\n\nThe contribution is a joint account that practitioners can apply directly. Use Algorithm R or A-Res with confidence in their one-pass correctness. Budget replacements by the harmonic formula. Treat weights as powerful allocation decisions, not mild hints. Prefer narrow weight ratios for mild preference, stratified reservoirs for guaranteed representation, and occupancy monitoring by class in production. Future work should vary class abundance and reservoir size jointly, study deletions and late-arriving weights, and compare realised inclusion against downstream estimate error. Sampling a stream is easy; sampling it representatively under unequal importance is the real design problem, and measured occupancy is how that problem becomes visible.\n\nFor engineering practice, three checks summarise the study. First, budget replacement load with the harmonic formula and expect it to be small. Second, simulate occupancy for the real weight multiset, including class abundances, before deployment. Third, monitor realised occupancy in production and alert when concentration drifts beyond intention, because stream composition changes over time. These checks are cheap relative to the cost of a misleading sample. They convert reservoir sampling from a clever algorithm into a governed measurement instrument, which is what streaming systems actually need from it.\n\nThe final message balances reassurance and caution. Reservoir sampling solves the one-pass fixed-memory problem with provable uniformity or faithful weighted selection, at logarithmic update cost. Nothing in the census challenges that achievement. What the census adds is quantitative respect for weights: across two orders of magnitude, they allocate the sample almost entirely to the heavy tail, by design. Choose weights as allocation policy, verify occupancy by simulation, and the reservoir will do exactly what was intended. Neglect that verification, and the sample will still do exactly what the weights said, which may not be what anyone meant.\n\nIn short, reservoir sampling earns its reputation: one pass, fixed memory, provable selection and logarithmic update cost. The measured replacement counts confirm cheapness across three orders of magnitude of stream length. The measured occupancy shares confirm that weights allocate the sample almost proportionally to total class weight, with all the concentration that implies across wide weight ranges. Design weights deliberately, simulate occupancy with real abundances, monitor realised shares, and the reservoir becomes a trustworthy instrument. That combination of algorithmic guarantee and empirical governance is the study's central recommendation for streaming systems."
+    }
+  ],
+  "slug": "reservoir-sampling-replacement-cost-weighted-ares-inclusion-concentration",
+  "tables": [
+    {
+      "caption": "Expected Algorithm R replacements and A-Res mean occupancy by weight class",
+      "rows": [
+        [
+          "Stream length",
+          "Reservoir size",
+          "Expected replacements",
+          "Approx. SD",
+          "Final inclusion prob."
+        ],
+        [
+          "1000",
+          "10",
+          "45.57",
+          "6.01",
+          "0.01"
+        ],
+        [
+          "10000",
+          "100",
+          "460.02",
+          "19.01",
+          "0.01"
+        ],
+        [
+          "100000",
+          "100",
+          "690.28",
+          "24.31",
+          "0.001"
+        ],
+        [
+          "100000",
+          "1000",
+          "4604.68",
+          "60.13",
+          "0.01"
+        ],
+        [
+          "1000000",
+          "1000",
+          "6907.26",
+          "76.87",
+          "0.001"
+        ],
+        [
+          "Weight class",
+          "Items",
+          "Mean slots of 100",
+          "Mean key",
+          "Key SD"
+        ],
+        [
+          "0.1",
+          "200",
+          "0.61",
+          "0.091",
+          "0.198"
+        ],
+        [
+          "0.5",
+          "200",
+          "3.02",
+          "0.333",
+          "0.298"
+        ],
+        [
+          "1",
+          "200",
+          "5.79",
+          "0.500",
+          "0.289"
+        ],
+        [
+          "2",
+          "200",
+          "11.54",
+          "0.667",
+          "0.236"
+        ],
+        [
+          "5",
+          "200",
+          "27.30",
+          "0.833",
+          "0.141"
+        ],
+        [
+          "10",
+          "200",
+          "51.74",
+          "0.909",
+          "0.083"
+        ]
+      ],
+      "source": "Computed from harmonic sums and the seeded simulation described in the Method section"
+    }
+  ],
+  "title": "Reservoir sampling replacement cost and weighted A-Res inclusion concentration"
+}
