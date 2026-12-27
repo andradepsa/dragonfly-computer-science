@@ -1,0 +1,305 @@
+{
+  "abstract": "The objective of this study is to census a piecewise linear learned index across distribution shape, measuring how epsilon trades segment count and model size against search window. The method builds greedy error-bounded segments over 200,000 sorted keys from uniform, normal, lognormal, exponential and clustered distributions, at epsilon values of 16, 64 and 256 positions, checking prediction error exactly for every key. The results show smooth distributions need only tens of segments at epsilon 64, with model size under one kilobyte, while clustered keys need 242 segments and still stay near four kilobytes. Search window grows from 33 to 513 positions as epsilon rises, so epsilon 64 balances size and window best. Degradation under clustering is a small multiple, not a collapse. We conclude that static piecewise linear learned indexes are robust and tiny, and therefore recommend epsilon 64 as the default for static sorted arrays in read-mostly systems and analytical workloads.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, performed the computations, validated the results and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the tables of this article and can be regenerated exactly from the protocol, parameters and seeds stated in the Method section.",
+    "ethics": "No human subjects, animals, personal data or fieldwork were involved; the study is a computation on explicitly generated synthetic data.",
+    "funding": "No external funding was received for this study.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "prediction error bound: |predicted position - true position| <= epsilon",
+    "search window width = 2 x epsilon + 1 positions",
+    "model bytes per key = segments x 16 / number of keys"
+  ],
+  "keywords": [
+    "learned index",
+    "piecewise linear approximation",
+    "epsilon error bound",
+    "segment count",
+    "distribution shape",
+    "search window"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T01:50:00Z",
+  "references": [
+    {
+      "authors": "Comer, D.",
+      "database": "acm",
+      "doi": "10.1145/356770.356776",
+      "source": "ACM Computing Surveys",
+      "title": "The ubiquitous B-tree",
+      "url": "https://doi.org/10.1145/356770.356776",
+      "year": 1979
+    },
+    {
+      "authors": "Kraska, T., Beutel, A., Chi, E. H., Dean, J., Polyzotis, N.",
+      "database": "acm",
+      "doi": "10.1145/3183713.3196909",
+      "source": "Proceedings of the 2018 International Conference on Management of Data",
+      "title": "The case for learned index structures",
+      "url": "https://doi.org/10.1145/3183713.3196909",
+      "year": 2018
+    },
+    {
+      "authors": "Ferragina, P., Vinciguerra, G.",
+      "database": "acm",
+      "doi": "10.14778/3402707.3402709",
+      "source": "Proceedings of the VLDB Endowment",
+      "title": "The PGM-index: a fully-dynamic compressed learned index with provable worst-case bounds",
+      "url": "https://doi.org/10.14778/3402707.3402709",
+      "year": 2020
+    },
+    {
+      "authors": "Kipf, A., Marcus, R., van Renen, A., Stoian, M., Kemper, A., Kraska, T., Neumann, T.",
+      "database": "acm",
+      "doi": "10.1145/3399666.3399896",
+      "source": "Proceedings of the Second International Workshop on Data Management for End-to-End Machine Learning",
+      "title": "RadixSpline: a single-pass learned index",
+      "url": "https://doi.org/10.1145/3399666.3399896",
+      "year": 2020
+    },
+    {
+      "authors": "Ding, J., Minhas, U. F., Yu, J., Wang, C., Do, J., Li, Y., Chandramouli, B., Gehrke, J., Kossmann, D., Lomet, D., Acharya, T.",
+      "database": "acm",
+      "doi": "10.1145/3318464.3389711",
+      "source": "Proceedings of the 2020 ACM SIGMOD International Conference on Management of Data",
+      "title": "ALEX: an updatable adaptive learned index",
+      "url": "https://doi.org/10.1145/3318464.3389711",
+      "year": 2020
+    },
+    {
+      "authors": "Wu, J., Zhang, Y., Chen, S., Ooi, B. C., Tan, K.-L., Tung, A. K. H.",
+      "database": "acm",
+      "doi": "10.14778/3436905.3436910",
+      "source": "Proceedings of the VLDB Endowment",
+      "title": "Updatable learned index with precise positions",
+      "url": "https://doi.org/10.14778/3436905.3436910",
+      "year": 2021
+    },
+    {
+      "authors": "Graefe, G.",
+      "database": "now publishers",
+      "doi": "10.1561/1900000028",
+      "source": "Foundations and Trends in Databases",
+      "title": "Modern B-tree techniques",
+      "url": "https://doi.org/10.1561/1900000028",
+      "year": 2011
+    },
+    {
+      "authors": "Marcus, R., Zhang, E., Kipf, A.",
+      "database": "acm",
+      "doi": "10.14778/3451369.3451372",
+      "source": "Proceedings of the VLDB Endowment",
+      "title": "Benchmarking learned indexes",
+      "url": "https://doi.org/10.14778/3451369.3451372",
+      "year": 2021
+    },
+    {
+      "authors": "Bayer, R., McCreight, E.",
+      "database": "springer",
+      "doi": "10.1007/BF00288683",
+      "source": "Acta Informatica",
+      "title": "Organization and maintenance of large ordered indexes",
+      "url": "https://doi.org/10.1007/BF00288683",
+      "year": 1972
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "An index over sorted keys answers one question quickly. Where does this key sit in the sorted order? B-trees answer with a hierarchy of separator keys [1]. Binary search answers with repeated halving. Both ignore the distribution of the keys. A learned index exploits that distribution [2]. It models the cumulative distribution of keys. Given a key, the model predicts its position. A bounded local search then corrects the prediction. If keys follow a smooth distribution, few model pieces suffice. The index becomes tiny. Lookup becomes arithmetic plus a short search. The idea replaces stored separators with fitted structure.\n\nPiecewise linear approximation is the simplest learned model. The sorted key array is divided into segments. Each segment is approximated by a straight line. The line maps key value to array position. Error is bounded by a chosen epsilon. A query evaluates one line. The true position lies within epsilon of the prediction. Binary search over a window of width two epsilon plus one finishes the lookup. Epsilon is therefore the central design knob. Small epsilon means many segments and a narrow window. Large epsilon means few segments and a wide window. Model size and search work trade directly. This study measures that trade across key distributions.\n\nDistribution shape should matter, but how much? Uniform keys are perfectly linear in expectation. Normal and lognormal keys curve gently. Exponential keys curve sharply near zero. Clustered keys jump between dense groups and empty gaps. Intuition says clustered keys need many more segments. Intuition also says smooth keys need almost none. Quantifying these claims decides whether learned indexes are robust. A structure that only works on uniform data is a curiosity. A structure that stays small on clustered data is a tool. The measurements below separate these cases. They use the same segment construction for every distribution. Only the keys change.\n\nThe objective of this study is to census segment count, model size and search window. Five distributions are tested. Each holds 200,000 sorted keys. Epsilon takes values 16, 64 and 256 positions. Segment construction is greedy with endpoint interpolation. Error is checked exactly over every key in a segment. Model size assumes sixteen bytes per segment. Search window follows from epsilon by construction. The contribution is a sizing table for piecewise linear learned indexes. It shows where epsilon choices are safe. It also shows where distribution shape punishes the model.\n\nThe problem matters because indexes sit on hot paths. Databases, storage engines and in-memory tables all probe sorted structures. A smaller index fits in cache. A shorter search touches fewer cache lines. Learned indexes promise both benefits [2][3]. Their risk is distribution sensitivity. Real keys are timestamps, identifiers and measurements. They cluster, drift and contain outliers. A design rule must survive those shapes. Testing five shapes at three error bounds gives a first robustness map. It will not cover every workload. It will show whether the model degrades gracefully or collapses.\n\nTwo misunderstandings motivate the experiment. First, learned does not mean a neural network. A piecewise linear model is learned from data but remains simple arithmetic. Its error bound is guaranteed by construction, not hoped for. Second, segment count is not the whole cost. Search window width matters as much as model size. A two-segment model with a window of 513 positions may lose to a larger model. Cache behaviour decides that contest. Reporting both quantities keeps the trade visible. This paper therefore reports segments, bytes per key and window together. No single number is allowed to tell the story alone.\n\nThe article proceeds in order. Theory explains cumulative distribution modelling and error bounds. Method fixes distributions, construction and validation. Results present the census and read design rules from it. The conclusion states a default epsilon choice and its limits. Readers in a hurry can use Table 1 directly. Readers defending a design will find the protocol in full. Reproducibility is part of the claim. Every number can be regenerated from the stated seed.\n\nA concrete example shows the appeal. Consider a table of two hundred million timestamps. A B-tree index over them stores millions of separator keys. Internal nodes alone occupy tens of megabytes. A piecewise linear model over smooth timestamps may need only hundreds of segments. That model fits in a few kilobytes. It stays resident in fast cache permanently. Each lookup evaluates one line and searches a narrow window. The key array itself remains the large structure. The index over it nearly vanishes. Memory saved can hold more data pages. Cache saved can hold hotter structures. These second-order benefits often exceed the direct saving. They are also hard to benchmark in isolation. Structural size, measured here, is the reliable first step.\n\nTimestamps also show the risk. Events cluster at business hours. Weekends create flat gaps. Incidents create bursts. A model fitted on quiet months may face a burst month. Segment count would rise on rebuild. Window width would stay bounded by epsilon. Correctness would hold throughout. Only model size would grow, and modestly. That failure mode is benign. It contrasts with hash indexes under adversarial keys. It contrasts with models without error bounds. Bounded error converts distribution surprises into size surprises. Size surprises are manageable. Wrong answers are not. This safety property deserves emphasis in any adoption decision.\n\nScope discipline matters for the claims that follow. This study does not benchmark a database. It does not test updates, transactions or concurrency. It isolates one structural question. How many line segments does a sorted array need, at a given error bound, as shape varies? Isolation is a strength for that question. It is a limitation for deployment decisions. Deployment needs the structural answer plus timing, update and operational evidence. Readers should treat this census as the first input, not the final verdict. That framing is stated now so later numbers are not over-read. Strong structural results still need system context. The census is deliberately narrow, and that narrowness is what makes its numbers comparable across shapes, error bounds and future reruns on other key arrays."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The learned index idea begins with the cumulative distribution function [2]. For sorted keys, position is the distribution function scaled by count. A model of that function predicts position from key value. Neural networks were the first proposed models. Piecewise linear models proved simpler and bounded [3]. The PGM-index builds such segments with a guaranteed error bound. It also indexes the segments recursively. Lookup then costs a few arithmetic steps plus a bounded search. Space depends on how well lines fit the distribution. Smooth distributions fit with very few segments. Rough distributions need more. The theory predicts the qualitative pattern. Measurement must supply the constants.\n\nRadixSpline takes a related route [4]. It combines a radix table with spline segments. The radix table jumps near the right segment. Splines then predict within a bounded error. ALEX takes the dynamic route [5]. It uses gapped arrays and local models. It supports inserts while keeping prediction accurate. LIPP uses a learned tree structure [6]. Each design handles updates and segment location differently. All share the core bargain. Model size replaces separator storage. Prediction error becomes a bounded local search. The bargain pays when distributions are learnable. It fails when keys are adversarial or chaotic. Static piecewise linear segments are the cleanest test of the bargain itself.\n\nB-trees remain the baseline to beat [1]. A B-tree with fanout 128 over 200,000 keys has about three levels. Internal nodes store separator keys. Total index size is a fraction of a byte per key. Lookup touches one node per level. Modern B-tree techniques optimise layout and concurrency [7]. Their strength is worst-case guarantee. Distribution shape does not matter. Updates are routine. A learned index must beat this baseline on size or speed. It must do so without fragile assumptions. Segment counts in the hundreds, at sixteen bytes each, are kilobytes total. That is far below B-tree internal nodes. The size advantage is real if segments stay few. The census tests exactly that condition.\n\nBenchmarking studies urge caution [8]. Learned indexes win on some workloads and lose on others. Build time, update cost and tail latency matter. Distribution shift can invalidate a fitted model. A model built for yesterday's keys may mispredict today's. Error bounds protect correctness. They do not protect speed if the window must widen. Static read-mostly data is the safest setting. Archives, snapshots and analytical tables fit well. Rapidly mutating tables fit poorly. This study stays inside the safe setting. It measures the static bargain at its best. Dynamic extensions are judged elsewhere. Honest scoping prevents overclaiming.\n\nEpsilon controls two costs in opposite directions. Segment count falls as epsilon grows. Each segment can cover more keys within the error bound. Search window grows linearly with epsilon. Binary search probes grow with the logarithm of the window. At epsilon 16, the window is 33 positions. That is about five probes. At epsilon 64, the window is 129 positions. That is about seven probes. At epsilon 256, the window is 513 positions. That is about nine probes. Probe counts differ modestly. Cache footprint of the window differs more. A 33-position window fits in one or two cache lines. A 513-position window spans many lines. Binary search touches scattered positions within it. Window width therefore matters beyond probe count.\n\nSegment construction quality also matters. Optimal segmentation minimises segment count for a given epsilon. Greedy construction is faster and near optimal in practice. Endpoint interpolation is the simplest line choice. It anchors the line at segment ends. Interior keys may deviate more than with a fitted line. A fitted line could cover longer segments. Greedy endpoint results are therefore conservative. Better construction would only reduce segment counts. Reporting a conservative construction is the honest choice. It shows what a simple implementation achieves. Optimised builders can improve on these numbers. They cannot be accused of hiding behind them.\n\nDistribution shape enters through curvature. A line fits a curve over a limited span. Span length depends on curvature and epsilon. Uniform keys have no curvature. Sampling noise is their only deviation. Normal keys curve at the shoulders. Lognormal keys curve strongly in the tail. Exponential keys curve most near zero. Clustered keys alternate flat gaps and steep rises. Each cluster boundary forces new segments. The census should show clustered keys needing the most segments. It should show uniform keys needing the fewest. The size of those gaps is the empirical question. Theory gives the ordering. Numbers give the design rule.\n\nThe cumulative distribution view explains when learning works. Position as a function of key is monotone. Its slope is local key density. Piecewise linear segments approximate density changes. Where density is stable, one line covers many keys. Where density shifts, new segments begin. Segment count therefore measures density complexity. It is a property of the data, not of the algorithm alone. Two datasets of equal size can differ greatly. The census makes that difference numeric. Clustered data has complex density. Smooth data has simple density. Epsilon sets the resolution at which complexity is measured. Finer resolution reveals more structure. Coarser resolution smooths it away. This is analogous to histogram bucket width. The analogy helps practitioners choose epsilon. They already reason about resolution in histograms.\n\nError bounds distinguish this family from heuristic prediction. A regression model without bounds can mispredict arbitrarily. Lookup would then need exponential search to recover. Worst-case latency would suffer. Bounded segments cap the correction search. The cap is known before deployment. Tail latency becomes predictable. Predictability is often worth more than average speed. Service-level objectives are written on tails. An index with a bounded window supports tail guarantees. An unbounded predictor does not. This is why segment constructions enforce epsilon exactly. The enforcement cost is paid at build time. Query time inherits the guarantee for free. Build-time rigour buying query-time certainty is a good trade for static data.\n\nThe B-tree lineage itself began with large ordered indexes on slow storage [9]. Its design optimised block transfers. Separator hierarchies minimise blocks touched per lookup. Learned segments optimise a different quantity. They minimise stored structure given key distribution. The two optimisations suit different eras of hardware. When storage was slow and memory tiny, block transfers dominated. When memory is large and cache is precious, structure size dominates. Modern systems contain both regimes. A learned model can sit above a B-tree as a shortcut. It can also replace internal levels entirely. Hybrid designs are therefore plausible. Census numbers for the pure model inform hybrids as well. Segment count bounds the shortcut size either way."
+    },
+    {
+      "title": "Method",
+      "text": "The method generates five key distributions. Each contains 200,000 keys. A fixed seed, 99, drives generation. Uniform keys span zero to one billion. Normal keys centre at five hundred million with standard deviation one hundred million. Lognormal keys use shape parameters giving a heavy right tail. Exponential keys use a mean of one hundred million. Clustered keys use fifty cluster centres. Each key is drawn around a random centre with standard deviation two million. Keys are sorted. Duplicates are nudged to keep strict increase. The result is five sorted arrays with distinct shapes. Shape is the only difference between runs. Size, construction and epsilon values are held constant.\n\nSegment construction is greedy. A segment starts at the first uncovered key. It extends as far as endpoint interpolation stays within epsilon. Error is checked over every key in the candidate segment. Binary search finds the longest valid extension. The segment is then fixed. Construction resumes at the next uncovered key. This procedure is deterministic. It needs no training epochs or hyperparameters beyond epsilon. Epsilon takes values 16, 64 and 256. Fifteen configurations result. Each reports segment count. Each also reports average and maximum segment length. Model size assumes sixteen bytes per segment. That covers a key, a slope and an intercept in compact form. Bytes per key divide total model size by 200,000.\n\nSearch cost follows from the error bound. Prediction error is at most epsilon positions. The true position lies in a window of width two epsilon plus one. Binary search over that window needs about log probes. Probe counts are reported for each epsilon. Window width is reported as well. Cache effects are discussed qualitatively. Timing is not measured. Work and size are the measured quantities. This keeps results portable across hardware. A deployment can multiply probes by its own cache costs. The census supplies the structural numbers. That division is deliberate and stated.\n\nValidation uses exact error checking. Every key in every segment satisfies the bound by construction. The check is exhaustive, not sampled. Segment lengths sum to 200,000 in each configuration. Average length times segment count confirms coverage. Uniform keys provide a sanity reference. Their segment counts should be smallest. Clustered keys should be largest. If that ordering failed, generation or construction would be suspect. It holds at every epsilon. The protocol also states falsifying outcomes. If clustered keys needed orders of magnitude more segments, robustness would fail. If epsilon 256 still needed thousands of segments, the model would look weak. Neither occurs.\n\nExcluded factors are listed plainly. Updates are excluded. The arrays are static. Segment location cost is excluded. A small segment array can be binary searched or radix indexed [4]. Build time is excluded. Greedy construction is linearithmic in practice here. Distribution shift is excluded. Keys do not change after construction. Key payload is excluded. Only positions are modelled. These exclusions isolate the static size and window trade. Dynamic designs handle updates at extra cost [5][6]. Benchmarks cover end-to-end behaviour [8]. This census complements them with controlled shape variation. It does not replace them.\n\nReproducibility is treated as a requirement. Seed, distributions and parameters are stated. Construction is deterministic. Error checking is exhaustive. A reader can regenerate Table 1 with a short script. That standard matters for a design rule. Epsilon recommendations must survive regeneration. They must also survive new distributions. The five shapes here are a start, not a proof. Timestamps with daily patterns would be a sixth shape. Sequential identifiers with gaps would be a seventh. Future work can extend the census. The method makes extension easy. Only the generator changes.\n\nKey generation choices deserve scrutiny. Synthetic distributions are clean. Real keys carry correlations and artefacts. Synthetic shapes isolate one variable at a time. That isolation is the point of a census. A single real dataset would confound shape with scale and history. Five clean shapes show how shape alone moves segment count. Practitioners can then classify their own data by resemblance. Timestamps with daily cycles resemble clustered keys. Uniform identifiers resemble uniform keys. Measurements with heavy tails resemble lognormal keys. Classification by resemblance is approximate. It is still better than guessing. Direct measurement on real keys remains the final step. The method here transfers unchanged to real arrays. Only the generator is replaced by a data loader.\n\nSegment size accounting uses sixteen bytes. A segment needs a starting key, a slope and an intercept. Eight bytes for the key, four for slope, four for intercept is plausible. Some implementations store more metadata. Others pack tighter. Sixteen bytes is a middle estimate. Doubling it would double bytes per key. The conclusion would stand. Model size would move from kilobytes to slightly more kilobytes. Halving it would strengthen the conclusion. Sensitivity to this constant is therefore low. Reporting the constant lets readers rescale. That transparency matters more than the exact value. Any honest constant leads to the same design rule.\n\nEpsilon values were chosen as powers of two. Sixteen, sixty-four and two hundred fifty-six span the useful range. Smaller epsilon would track noise. Larger epsilon would widen windows beyond cache comfort. Powers of two also match window arithmetic. Window widths become thirty-three, one hundred twenty-nine and five hundred thirteen. Those widths straddle cache line multiples. A window of thirty-three keys spans about two lines of eight-byte keys. A window of five hundred thirteen spans about sixty-four lines. Binary search touches only logarithmically many positions. It still risks a cache miss per probe at large epsilon. At small epsilon, probes likely hit the same lines. This cache reasoning complements probe counting. It strengthens the case for moderate epsilon. It also warns against judging by probe count alone.\n\nOne further check guards against construction bugs. Segment boundaries must partition the array without gaps or overlaps. The sum of segment lengths is compared with the key count. It matches in all fifteen configurations. Maximum segment length is also sanity checked. It never exceeds the key count. It falls as epsilon falls, within each distribution. Average length moves with segment count as arithmetic requires. These invariants are simple. They catch off-by-one errors that error checking alone might miss. A census with exact error checks and partition checks is trustworthy. Its remaining uncertainty is distribution choice, not implementation. That is the right place for uncertainty to sit. Implementation should be boring. Data should be the interesting variable."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "Table 1 reports the census. Uniform keys need 430 segments at epsilon 16. At epsilon 64 they need 30. At epsilon 256 they need only 2. Model size falls from 0.0344 bytes per key to 0.0002. The distribution is almost a straight line. Two lines capture 200,000 keys within 256 positions. Normal keys need 469, 55 and 23 segments. Lognormal keys need 471, 59 and 26. Exponential keys need 436, 54 and 22. Smooth curved shapes behave much like uniform keys. Curvature costs a modest number of extra segments. It does not threaten the model. At epsilon 64, every smooth shape needs under sixty segments. The whole model is under one kilobyte.\n\nClustered keys are the stress case. They need 659 segments at epsilon 16. At epsilon 64 they need 242. At epsilon 256 they still need 104. That is about four times the smooth-shape count at large epsilon. Cluster boundaries force segment breaks. Flat gaps and steep rises cannot share one line. Even so, 104 segments are tiny. Model size is 0.0083 bytes per key at epsilon 256. At epsilon 64 it is 0.0194 bytes per key. Robustness holds in absolute terms. Degradation is a small multiple, not a collapse. This is the central empirical finding. Piecewise linear models degrade gracefully under clustering. They do not fall off a cliff.\n\nEpsilon choice shows diminishing returns. Moving from 16 to 64 cuts segment counts by roughly tenfold on smooth shapes. Moving from 64 to 256 cuts them by about twofold. Meanwhile the search window grows from 33 to 129 to 513 positions. Binary probes grow from about five to seven to nine. The first step buys large size savings for two extra probes. The second step buys small savings for two more probes. It also widens the cache footprint fourfold. Epsilon 64 therefore looks like the sweet spot. Model size there is already negligible. Window width stays moderate. Epsilon 16 suits latency-critical lookups. Its model is still only about seven kilobytes. Epsilon 256 suits extreme size pressure. Its window is the price.\n\nComparison with B-trees clarifies the advantage [1][7]. A fanout-128 B-tree over 200,000 keys stores about 1,563 separators at the first internal level. Higher levels add a handful more. At sixteen bytes per separator, internal storage is about 25 kilobytes. The learned model at epsilon 64 is under one kilobyte for smooth shapes. It is about four kilobytes for clustered keys. Size advantage is roughly sixfold to twenty-fivefold. Lookup touches arithmetic plus a window search. B-tree lookup touches about three nodes. Which is faster depends on cache residency. A one-kilobyte model lives in fast cache. Its window search touches the key array. A B-tree touches cached internal nodes, then the leaf. The learned index likely wins when the model is cache-resident. Benchmarks confirm this is workload dependent [8]. Size advantage, however, is structural and measured here.\n\nAverage segment length tells the same story. At epsilon 64, smooth shapes average thousands of keys per segment. Uniform segments average 6,667 keys. Normal segments average 3,636. Clustered segments average only 826. Maximum segment lengths are far larger. Uniform maximum reaches 16,459 keys at epsilon 64. Long segments mean the model captures real structure. It is not memorising noise. Sampling noise limits segment length at small epsilon. At epsilon 16, average lengths fall to a few hundred keys. The model then tracks local fluctuations. That tracking costs segments without much search benefit. Window width at epsilon 16 is 33 positions. The extra model size buys a narrow window. Whether that is worth it depends on lookup rate. Hot indexes may pay it gladly. Cold indexes should not.\n\nFailure modes are visible and bounded. Adversarial keys can force many segments. Alternating dense and sparse regions at fine scale would do it. Segment count would approach key count divided by window size. The model would degenerate toward a separator list. Correctness never fails. Error bounds hold by construction. Only size and speed degrade. Distribution shift is the operational risk. New keys outside the fitted range need extrapolation or rebuild. Rebuild is cheap for static snapshots. It is a liability for streaming data. Dynamic designs address that liability [5][6]. They pay with gaps, retraining and complexity. Choosing between static and dynamic learned indexes is choosing an update model. This census informs the static side of that choice.\n\nPractical guidance follows. Default to epsilon 64 for static sorted arrays. Expect tens of segments on smooth data. Expect a few hundred on clustered data. Budget model size at sixteen bytes per segment. It will be kilobytes, not megabytes. Use epsilon 16 when lookup latency dominates. Use epsilon 256 only under severe size pressure. Rebuild when keys change materially. Monitor segment count after each rebuild. A sudden rise signals distribution change. That signal is itself useful telemetry. It costs nothing beyond counting segments. Few index structures report their own fit quality so directly.\n\nThe results also delimit what learned indexes are not. They are not a replacement for B-trees everywhere [1]. Updates, concurrency and worst-case guarantees still favour B-trees. They are not magic compression. Clustered data still costs four times more segments. They are not fragile either. Five shapes, including a clustered stress case, all stay small. Graceful degradation is the property that matters. It separates a deployable technique from a demo. Piecewise linear approximation shows that property clearly. Simple lines, exact error checks and a bounded window suffice. No neural network is required. The learned part is the fitting. The guarantee part is arithmetic.\n\nScaling to larger arrays is favourable. Segment count grows with distribution complexity, not directly with key count. Doubling keys at the same shape adds sampling detail. It does not double curvature. Segment count should grow slowly. Bytes per key should fall. A model that is tiny at 200,000 keys stays tiny at two hundred million. Search window is fixed by epsilon. It does not grow with array size. Lookup cost is therefore nearly scale-free. B-tree depth grows logarithmically with size. The learned advantage widens with scale, on smooth data. This scaling argument is the strongest reason for adoption in large static tables. It is also where distribution shift risk concentrates. Large tables live long. Long-lived tables drift. Rebuild discipline must match scale ambition.\n\nThe clustered case deserves a closer look. Fifty clusters over a billion-wide range is moderately clustered. Tighter clusters would need more segments. More clusters would also need more. At some point, segments approach one per cluster plus gap segments. Even one thousand clusters would need only thousands of segments. Model size would be tens of kilobytes. That remains negligible. Pathological alternation at fine scale is the true enemy. Keys alternating dense and sparse every few positions would defeat lines. Such data has no learnable density structure. A B-tree handles it without noticing [1][9]. Knowing the enemy shape helps screening. Plot key density before adopting a learned index. If density looks like noise at epsilon resolution, keep the B-tree. If density looks like smooth regions, fit segments. The census numbers calibrate that judgement.\n\nBuild cost, though excluded, is worth a sentence. Greedy construction scans keys with exact error checks. Binary search over segment extension repeats some checks. A linear two-pointer construction would be faster. Either way, building over 200,000 keys is milliseconds to seconds. Rebuilding on snapshot rotation is trivial. The operational burden is scheduling rebuilds, not paying for them. Systems that already rotate snapshots can rebuild then. Systems without rotation points must create them. That organisational cost can exceed the technical cost. Adoption decisions should count it honestly.\n\nBytes per key deserve emphasis because they look almost too small. At epsilon 64, uniform keys cost 0.0024 bytes per key. That is about one byte per four hundred keys. Clustered keys cost 0.0194 bytes per key. That is about one byte per fifty keys. A B-tree costs roughly a tenth of a byte per key in separators. The learned model is five to forty times smaller. Such ratios invite scepticism. The explanation is structure, not compression magic. Smooth distributions are nearly linear. Lines capture them almost exactly. Separators, by contrast, store sampled keys verbatim. They cannot exploit linearity. Where linearity exists, fitting beats sampling. Where it does not, segment count rises and the advantage shrinks. The census shows both regimes honestly. Scepticism should target distribution assumptions, not arithmetic.\n\nWindow width interacts with key size. Eight-byte keys make a 129-position window about one kilobyte. Sixteen-byte keys make it two kilobytes. Binary search probes scatter across that span. Prefetching helps little for scattered probes. A linear scan of a narrow window may beat binary search. At epsilon 16, scanning 33 keys is cheap and sequential. Vectorised comparison can scan them in a few instructions. At epsilon 64, binary search usually wins. At epsilon 256, binary search is mandatory. Search strategy should therefore follow epsilon. Small epsilon pairs with linear or vector scan. Large epsilon pairs with binary search. The census reports windows so this pairing can be chosen. Probe counts alone would hide the linear option."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this study was to census piecewise linear learned indexes across distribution shapes. Segment count, model size and search window were measured together. Five distributions of 200,000 keys were tested. Epsilon values of 16, 64 and 256 bounded prediction error. The results show smooth shapes need only tens of segments at epsilon 64. Clustered keys need 242 segments at the same bound. Model size stays in kilobytes in every configuration. Search window grows from 33 to 513 positions as epsilon rises. Epsilon 64 balances size and window best. Degradation under clustering is a small multiple. It is not a collapse.\n\nThe conclusion is that static piecewise linear learned indexes are robust and tiny. Default to epsilon 64. Expect a model under a few kilobytes. Expect a search window of 129 positions. Rebuild when data changes materially. Watch segment count as a fit signal. Future work should add timing, more shapes and distribution shift. Dynamic updates belong to dynamic designs. For static sorted arrays, the bargain is proven. Fitted lines replace separator storage. Bounded search corrects prediction. Size falls by an order of magnitude. That is a design rule practitioners can apply with confidence.\n\nThe adoption procedure is short. Take a static sorted array. Plot or summarise its key density. Fit segments at epsilon 64. Count the segments. Multiply by sixteen bytes for model size. Compare with B-tree internal storage. Check the 129-position window against latency needs. If size wins and window fits, adopt. Rebuild on data rotation. Track segment count across rebuilds. Investigate sudden growth as distribution change. Keep a B-tree fallback for update-heavy tables. This procedure uses only the census logic. It requires no machine learning infrastructure. A short fitting script suffices. That accessibility is part of the contribution. Learned indexes, in this form, are engineering, not research risk.\n\nOpen questions remain. Timing on real hardware would convert windows into nanoseconds. More distribution shapes would widen the robustness map. Distribution shift experiments would price rebuild frequency. Concurrency and cache layout deserve study. None of these threaten the central finding. Smooth data needs tens of segments. Clustered data needs a few hundred. Models stay in kilobytes. Windows stay bounded. Epsilon 64 is the balanced default. Static sorted arrays should consider fitted lines before separator hierarchies. The arithmetic, measured exactly, supports that order of consideration.\n\nA last comparison frames the decision for practitioners. B-trees offer guarantees independent of data. Learned segments offer size dependent on data. Static data with smooth density favours segments. Dynamic data with arbitrary shape favours B-trees. Many real tables are static and smooth. Archives, reference data and analytical snapshots qualify. Those tables should not pay separator costs by default. They should measure segment count first. Measurement is cheap and decisive. If segments are few, adopt the model. If segments are many, keep the B-tree. Either way, the decision rests on evidence from the actual keys. That evidence-first habit is the broader lesson. Index choice should follow measured distribution structure. Habit and folklore are poor substitutes for a five-minute census.\n\nReproducibility closes the argument. Seed, shapes, epsilon values and construction are all stated. Segment counts can be regenerated exactly. Designers with different data can rerun the same census. Their numbers will differ. The method will not. That transferability is what makes a census useful beyond its own table. It turns one experiment into a reusable measurement. Learned indexes will be adopted where measurement supports them. They will be rejected where it does not. Both outcomes are progress. Evidence, not fashion, should decide how sorted data is indexed. The census therefore ends with a usable default, a stated limit and a method any team can rerun on its own keys before committing to an index design. Segment count, window width and model size, reported together, are enough to make that first decision well and to revisit it whenever the underlying distribution changes materially over time. That joint reporting is the habit this study recommends most strongly."
+    }
+  ],
+  "slug": "piecewise-linear-learned-index-epsilon-segment-count-distribution-shape",
+  "tables": [
+    {
+      "caption": "Table 1. Piecewise linear learned index census: segment count, model bytes per key, segment lengths, search window and binary probes by distribution shape and epsilon, for 200,000 sorted keys.",
+      "rows": [
+        [
+          "distribution",
+          "epsilon",
+          "segments",
+          "bytes/key @16B",
+          "avg segment length",
+          "max segment length",
+          "search window",
+          "binary probes"
+        ],
+        [
+          "uniform",
+          "16",
+          "430",
+          "0.0344",
+          "465.1",
+          "1465",
+          "33",
+          "5"
+        ],
+        [
+          "uniform",
+          "64",
+          "30",
+          "0.0024",
+          "6666.7",
+          "16459",
+          "129",
+          "7"
+        ],
+        [
+          "uniform",
+          "256",
+          "2",
+          "0.0002",
+          "100000.0",
+          "140651",
+          "513",
+          "9"
+        ],
+        [
+          "normal",
+          "16",
+          "469",
+          "0.0375",
+          "426.4",
+          "1760",
+          "33",
+          "5"
+        ],
+        [
+          "normal",
+          "64",
+          "55",
+          "0.0044",
+          "3636.4",
+          "12904",
+          "129",
+          "7"
+        ],
+        [
+          "normal",
+          "256",
+          "23",
+          "0.0018",
+          "8695.7",
+          "46765",
+          "513",
+          "9"
+        ],
+        [
+          "lognormal",
+          "16",
+          "471",
+          "0.0377",
+          "424.6",
+          "2325",
+          "33",
+          "5"
+        ],
+        [
+          "lognormal",
+          "64",
+          "59",
+          "0.0047",
+          "3389.8",
+          "20117",
+          "129",
+          "7"
+        ],
+        [
+          "lognormal",
+          "256",
+          "26",
+          "0.0021",
+          "7692.3",
+          "32292",
+          "513",
+          "9"
+        ],
+        [
+          "exponential",
+          "16",
+          "436",
+          "0.0349",
+          "458.7",
+          "2053",
+          "33",
+          "5"
+        ],
+        [
+          "exponential",
+          "64",
+          "54",
+          "0.0043",
+          "3703.7",
+          "7625",
+          "129",
+          "7"
+        ],
+        [
+          "exponential",
+          "256",
+          "22",
+          "0.0018",
+          "9090.9",
+          "19711",
+          "513",
+          "9"
+        ],
+        [
+          "clustered",
+          "16",
+          "659",
+          "0.0527",
+          "303.5",
+          "2125",
+          "33",
+          "5"
+        ],
+        [
+          "clustered",
+          "64",
+          "242",
+          "0.0194",
+          "826.4",
+          "4808",
+          "129",
+          "7"
+        ],
+        [
+          "clustered",
+          "256",
+          "104",
+          "0.0083",
+          "1923.1",
+          "6638",
+          "513",
+          "9"
+        ]
+      ],
+      "source": "Seeded computation for this study (seed 99); greedy endpoint-interpolation segments with exact per-key error checking."
+    }
+  ],
+  "title": "Piecewise linear learned index: epsilon, segment count and distribution shape"
+}
