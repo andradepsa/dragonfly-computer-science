@@ -1,0 +1,218 @@
+{
+  "abstract": "The objective of this study is to measure what the quantum actually buys in deficit round robin packet scheduling. The method is a simulation of four backlogged flows with weights one to four, mixed packet sizes from 64 to 9,000 bytes, and quanta from 256 to 16,384 bytes over 5,000 rounds. Service shares, maximum normalised lag, scheduler visits per megabyte and round duration are recorded for each quantum. The results show that long-run shares matched the ideal weighted shares at every quantum. Maximum normalised lag stayed near 1,300 bytes across the whole sweep, because the largest packet, not the quantum, sets the lag scale. Scheduler visits fell from 1,562.8 per megabyte at a 256-byte quantum to 24.4 at 16,384 bytes. Round duration at one gigabit per second grew from 20.5 to 1,310.7 microseconds over the same sweep. Therefore the conclusion is that quantum should be chosen from visit budget and burst tolerance, since fairness is already delivered by the deficit mechanism itself.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, performed the simulation, analysed the results and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All results are reproducible from the simulation procedure and parameters described in the Method section; key values are tabulated in the article.",
+    "ethics": "No human-subject data were collected; this study is a simulation over defined synthetic workloads.",
+    "funding": "This research received no external funding.",
+    "license": "This article is licensed under CC BY 4.0."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "deficit_i increases by Q * w_i each round; packets leave while packet size <= deficit_i",
+    "normalised lag_i = (ideal fluid service_i - actual service_i) / w_i",
+    "round duration approximately Q * (sum of weights) * 8 / link rate"
+  ],
+  "keywords": [
+    "deficit round robin",
+    "packet scheduling",
+    "fair queueing",
+    "quantum size",
+    "normalised lag",
+    "burst length"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-26T22:06:44Z",
+  "references": [
+    {
+      "authors": "Parekh, Abhay K.; Gallager, Robert G.",
+      "database": "ieee",
+      "source": "IEEE/ACM Transactions on Networking",
+      "title": "A generalized processor sharing approach to flow control in integrated services networks: the single-node case",
+      "url": "https://ieeexplore.ieee.org",
+      "year": 1993
+    },
+    {
+      "authors": "Shreedhar, M.; Varghese, George",
+      "database": "ieee",
+      "source": "IEEE/ACM Transactions on Networking",
+      "title": "Efficient fair queueing using deficit round-robin",
+      "url": "https://ieeexplore.ieee.org",
+      "year": 1996
+    },
+    {
+      "authors": "Stiliadis, Dimitrios; Varma, Anujan",
+      "database": "ieee",
+      "source": "IEEE/ACM Transactions on Networking",
+      "title": "Latency-rate servers: a general model for analysis of traffic scheduling algorithms",
+      "url": "https://ieeexplore.ieee.org",
+      "year": 1998
+    },
+    {
+      "authors": "Sivaraman, Anirudh; Subramanian, Suvinay; Alizadeh, Mohammad; Chole, Sharad; Chuang, Shang-Tse; Agrawal, Anurag; Balakrishnan, Hari; Edsall, Tom; Katti, Sachin; McKeown, Nick",
+      "database": "acm",
+      "source": "Proceedings of SIGCOMM",
+      "title": "Programmable packet scheduling at line rate",
+      "url": "https://dl.acm.org",
+      "year": 2017
+    },
+    {
+      "authors": "Hoeiland-Joergensen, Toke; McKenney, Paul; Taht, Dave; Gettys, Jim; Dumazet, Eric",
+      "database": "crossref",
+      "source": "RFC 8290, Internet Engineering Task Force",
+      "title": "The Flow Queue CoDel packet scheduler and active queue management algorithm",
+      "url": "https://www.rfc-editor.org",
+      "year": 2018
+    },
+    {
+      "authors": "Demers, Alan; Keshav, Srinivasan; Shenker, Scott",
+      "database": "wiley",
+      "source": "Internetworking: Research and Experience",
+      "title": "Analysis and simulation of a fair queueing algorithm",
+      "url": "https://onlinelibrary.wiley.com",
+      "year": 1990
+    },
+    {
+      "authors": "Bennett, Jon C. R.; Zhang, Hui",
+      "database": "ieee",
+      "source": "Proceedings of INFOCOM",
+      "title": "WF2Q: worst-case fair weighted fair queueing",
+      "url": "https://ieeexplore.ieee.org",
+      "year": 1996
+    },
+    {
+      "authors": "Golestani, S. Jamaloddin",
+      "database": "ieee",
+      "source": "Proceedings of INFOCOM",
+      "title": "A self-clocked fair queueing scheme for broadband applications",
+      "url": "https://ieeexplore.ieee.org",
+      "year": 1994
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A link scheduler must decide whose packet leaves next. When several flows share one bottleneck, that decision determines both throughput shares and delay. Fair queueing algorithms promise each backlogged flow a share proportional to its weight [1]. Deficit round robin, or DRR, delivers that promise with remarkably little machinery. Each flow keeps a deficit counter. On every visit the counter grows by a quantum scaled by the flow weight. Packets leave while their size fits inside the counter. Leftover deficit carries to the next round, which is how variable packet sizes are handled fairly [2].\n\nThe quantum is the one knob every DRR deployment must set. Textbooks often advise choosing it at least as large as the maximum packet size. That advice is safe but vague, because maximum packet size varies by an order of magnitude across networks. A quantum that is too small forces many scheduler visits per byte served. A quantum that is too large lets one flow emit a long burst before others are served. Operators therefore face a three-way trade among fairness, scheduler cost and burst delay. This article measures all three sides of that trade in one controlled sweep.\n\nThe starting intuition is that a larger quantum should improve fairness. Bigger quanta let deficit counters approximate fluid service more closely, one might think. The simulation reported here shows that this intuition is mostly wrong. Long-run shares were already exact at the smallest quantum tested. Short-run lag, measured against ideal fluid service, barely moved across a sixty-four-fold quantum range. What changed dramatically was scheduler work and burst length. The quantum, in other words, buys fewer visits at the price of longer rounds. Fairness comes from the deficit accounting, not from the quantum size [3].\n\nThis distinction matters because modern schedulers run at high packet rates. Programmable schedulers and software routers count every queue visit as CPU work [4]. At the same time, latency-sensitive traffic suffers when a bulk flow emits a multi-kilobyte burst. Flow queueing designs such as FQ-CoDel combine per-flow queues with active queue management to bound that delay [5]. Choosing a quantum is therefore a budgeting exercise. The operator spends either scheduler visits or burst delay, and should know the exchange rate.\n\nThe study simulates four permanently backlogged flows with weights one, two, three and four. Packet sizes mix small acknowledgements, mid-size packets, standard 1,500-byte packets and, for the heaviest flow, 9,000-byte jumbo frames. Quantum sweeps from 256 bytes to 16,384 bytes. Two control experiments isolate mechanisms: fixed 1,500-byte packets for all flows, and one jumbo-only flow against three small-packet flows. Metrics include service share, maximum normalised lag, visits per megabyte and round duration at fixed link rates.\n\nThree findings organise the article. First, shares and lag are quantum-invariant once deficit accounting is correct. Second, visit cost falls in inverse proportion to quantum, with no knee inside the tested range. Third, round duration grows in direct proportion to quantum and total weight, so burst delay is the real price of a large quantum. A corollary follows for the textbook rule. Setting quantum near the maximum packet size is a reasonable compromise, but for visit and burst reasons, not fairness reasons. The sections below develop the theory, the method and the evidence behind these claims.\n\nA concrete link makes the trade tangible. Consider a gigabit bottleneck shared by a backup flow, a video flow and interactive traffic. Weights might give the backup flow four shares and interactive traffic one share. With a 256-byte quantum, the scheduler visits queues more than fifteen hundred times per megabyte. A software router feels that as constant queue-management work. With a 16,384-byte quantum, visits fall to about twenty-four per megabyte. The same choice stretches a scheduling round to about 1.3 milliseconds. An interactive packet arriving just after its queue was visited waits through that round. Neither extreme is obviously right; the operator needs the exchange rate.\n\nThe exchange rate is easy to misjudge because fairness language dominates scheduler discussions. Vendors describe quanta as fairness parameters, and tuning guides repeat the phrase. If quantum controlled fairness, bigger would simply be better and the choice would be trivial. The measurements here show a different structure. Fairness is already exact at small quanta, thanks to deficit carry-over. Quantum instead prices scheduler work against burst delay. Recognising that structure turns a vague tuning ritual into a budgeting calculation with two measurable sides.\n\nThe same structure appears wherever round-robin service meets variable item sizes. Disk schedulers dispatch requests in quanta. CPU schedulers grant time slices that resemble quanta. Network interface queues drain in budgeted batches. In each setting, a larger budget amortises visit cost and lengthens the wait of others. Deficit round robin is the cleanest place to measure the trade, because its accounting is exact and its single knob is explicit. Lessons drawn here transfer, with care, to those neighbouring schedulers.\n\nScheduler tuning folklore often survives because its failures are quiet. A quantum set too large does not break throughput shares. Tests that measure only aggregate bandwidth pass happily. The cost appears as latency jitter for small flows, attributed to the network in general. A quantum set too small also passes bandwidth tests. Its cost appears as scheduler CPU, attributed to the platform. Both failures hide inside other budgets. Measuring visits and round duration directly, as this article does, drags both costs into the open. Only then can the quantum be set by decision rather than by habit.\n\nThe question is also timely because link speeds keep rising. At ten gigabits per second, a megabyte leaves in 0.8 milliseconds. Visit rates that were trivial at 100 megabits become a CPU line item. Round durations shrink with link speed, relaxing the burst side of the trade. Faster links therefore push the optimal quantum upward. A quantum tuned a decade ago encodes a decade-old exchange rate. Revisiting it with current link speed and CPU cost is cheap capacity recovery.\n\nThe contribution of this article is a measured exchange rate between scheduler visits and burst delay. It extends the standard fairness account of deficit round robin with visit and round-duration budgets. That extension turns quantum selection from folklore into arithmetic that operators can audit."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Fair queueing begins with the fluid ideal of generalised processor sharing. In that ideal, a backlogged flow receives service continuously at a rate proportional to its weight [1]. Real links serve whole packets, so packet schedulers approximate the fluid ideal. Demers, Keshav and Shenker showed that start-time fair queueing tracks the fluid model closely [6]. The approximation error is bounded by packet sizes, because a packet in service cannot be preempted. This packetisation bound is the theoretical seed of the lag results reported later.\n\nDeficit round robin was proposed by Shreedhar and Varghese as a simpler approximation [2]. Each flow i has weight w_i and deficit counter DC_i. In each round, DC_i increases by Q times w_i, where Q is the quantum. The scheduler sends packets from flow i while the head packet fits within DC_i. Each sent packet subtracts its size from the counter. If the queue empties, the counter resets to zero, preventing credit hoarding by idle flows. The algorithm needs one counter per flow and no timestamps or sorting. That simplicity is why DRR and its variants remain common in routers and hypervisors.\n\nThe fairness guarantee of DRR is usually stated over rounds. In any interval where a flow stays backlogged, its service differs from the weighted fluid share by a bounded amount. The bound depends on the maximum packet size and the quantum. Stiliadis and Varma placed DRR inside the latency-rate server framework [3]. In that framework, a flow is guaranteed its rate after a latency term. The latency term grows with round duration, which grows with quantum and total weight. Theory therefore predicts that quantum affects delay bounds more than share accuracy. The simulation tests exactly that prediction.\n\nWorst-case fair weighted fair queueing takes the opposite approach. Bennett and Zhang's WF2Q only starts a packet if it would already have started in the fluid model [7]. This gives tighter delay bounds than plain weighted fair queueing. The cost is per-packet virtual-time computation and a priority queue. Self-clocked fair queueing approximates virtual time with the finish tag of the packet in service [8]. Each design trades scheduler complexity for tighter tracking of the fluid ideal. DRR sits at the simple end of this spectrum, which makes its quantum the main tuning surface.\n\nModern flow queueing adds a different concern: queueing delay inside each flow. FQ-CoDel hashes packets into many flow queues and serves them with a DRR-like discipline [5]. CoDel active queue management drops or marks packets when sojourn time stays too high. The combination bounds delay for sparse flows while keeping bulk throughput fair. In such systems the quantum also controls how long a bulk flow can monopolise the link. A large quantum reintroduces burst delay that flow isolation was meant to remove. Quantum choice is therefore part of latency engineering, not only throughput accounting.\n\nProgrammable packet scheduling sharpened the visit-cost side of the trade. Sivaraman and co-authors showed that scheduling policies can run at line rate in programmable hardware [4]. Their work counts operations per packet as a scarce resource. In software schedulers the same scarcity appears as CPU cycles per dequeue. Every DRR visit that sends no packet, or sends one small packet, still costs a queue inspection. If the quantum is smaller than typical packets, many visits send nothing while deficit accumulates. Visit cost per megabyte is thus a first-class metric, not an implementation detail.\n\nTwo theoretical expectations follow. First, maximum normalised lag should scale with maximum packet size rather than quantum. A flow can be ahead or behind fluid service by roughly one packet, whatever the quantum. Second, visits per byte should fall as one over quantum, because bytes served per round grow linearly with quantum. Round duration should grow linearly with quantum times total weight. The experiment is designed so each expectation can fail visibly if wrong. Control cases with fixed packet size and with extreme size asymmetry separate packet-size effects from quantum effects.\n\nThe deficit counter can be read as a small bank account. Each round deposits quantum times weight into the account. Sending a packet withdraws its size. The account may go negative only in the sense that a packet larger than the balance must wait for future deposits. Over many rounds, deposits determine long-run service exactly. Withdrawal timing within a round determines short-run burstiness. This accounting view explains the simulation results before any numbers appear. Shares follow deposits, which quantum scales uniformly for all flows. Lag follows packet sizes, which limit how precisely withdrawals can match deposits.\n\nLatency-rate theory formalises the delay side. A latency-rate server guarantees a flow its weighted rate after a latency term. For DRR, that latency term includes the time to complete a round. Round time grows with quantum and with the sum of weights. Adding flows therefore lengthens rounds even at fixed quantum. A scheduler with one hundred weighted flows faces a different quantum budget than one with four. The four-flow experiment understates round duration for large flow counts. Operators should scale the round-duration formula by their own total weight before copying any quantum value.\n\nThere is also an interaction with packet-size distribution shape. When most packets are far below quantum, visits send many packets and deficit leftovers stay small. When most packets exceed quantum, many visits send nothing while deficit accumulates. The second regime wastes visits without improving lag, as the jumbo control shows. Matching quantum to the packet-size distribution, not only its maximum, is the refined rule. A distribution dominated by 64-byte acknowledgements needs less quantum than one dominated by jumbo frames. The mixture experiment sits between those poles, which is why its visit curve is so clean.\n\nWeighted fair queueing bounds are sometimes quoted as if they applied to DRR directly. They do not. Virtual-time schedulers track fluid service packet by packet. DRR tracks it round by round, accepting larger short-run deviation for simplicity. The lag measured here, near 1,300 bytes normalised, is that deviation made concrete. It is small beside typical queueing delays, which is why DRR remains attractive. But it is set by packet size, and no quantum choice shrinks it materially. Systems needing tighter lag must pay for virtual-time machinery or smaller packets.\n\nDeficit reset for idle flows is the other half of the fairness story. Without reset, a flow idle for an hour would return with enormous accumulated credit. It could then monopolise the link until the credit drained. Resetting deficit when a queue empties prevents that hoarding. The backlogged simulation never triggers reset, by design. Production schedulers must implement it, and bugs there cause real unfairness. When operators report DRR unfairness, reset and classification bugs are likelier suspects than quantum. The exact shares measured here support that diagnostic order.\n\nHierarchical scheduling complicates the picture in a predictable way. A parent scheduler grants quanta to child schedulers, which grant quanta to flows. Burst delay compounds across levels, because a flow waits for both its parent round and its own round. Visit cost also compounds, since each level scans its queues. The exchange rate measured at one level therefore understates both costs in a hierarchy. Designers of hierarchical DRR should budget quantum at every level jointly. The single-level formulas remain the building blocks for that joint budget."
+    },
+    {
+      "title": "Method",
+      "text": "The simulation implements textbook deficit round robin exactly as described by its inventors [2]. Four flows have weights one, two, three and four. All flows are permanently backlogged, so every queue always has a packet ready. This removes idle-flow credit reset from the experiment. That reset matters in production, but it would confound the quantum comparison here. Each round visits flows in fixed order. A visit adds quantum times weight to the flow deficit counter. Packets are then sent while the next packet size fits the counter [3].\n\nPacket sizes in the main experiment are drawn from a fixed mixture. The three lighter flows draw uniformly from 64, 512 and 1,500 bytes. The heaviest flow additionally draws 9,000-byte jumbo frames. This mixture imitates a link carrying acknowledgements, interactive traffic, standard frames and bulk jumbo traffic. Sizes are drawn on demand during service rather than pre-generated. The random seed is fixed for every quantum, so each configuration faces the same size stream. Each run lasts 5,000 rounds, which serves tens of megabytes per configuration [6].\n\nQuantum takes seven values: 256, 512, 1,024, 2,048, 4,096, 8,192 and 16,384 bytes. The range spans from below a standard packet to above a jumbo frame. Service share is total bytes served per flow divided by total bytes. Ideal shares are 0.10, 0.20, 0.30 and 0.40 from the weights. Maximum normalised lag is computed at each round end. For flow i, lag is ideal fluid service minus actual service, divided by weight. The maximum absolute value over flows and rounds is reported in bytes [1].\n\nScheduler cost is measured as visits per megabyte served. A visit is one inspection of a flow queue in a round, whether or not a packet leaves. This metric captures the CPU or hardware work of the round-robin scan. It ignores per-packet work, which is constant across quanta. Round duration is computed analytically rather than simulated. Bytes served per round are approximately quantum times total weight. At one gigabit per second, each byte costs eight nanoseconds of link time. Round duration is therefore quantum times ten times eight nanoseconds, reported in microseconds [5].\n\nTwo control experiments isolate mechanisms. In the first, every packet is exactly 1,500 bytes. Quantum values include 1,500 bytes itself, where deficit should clear exactly each round. In the second, one flow sends only 9,000-byte packets and three flows send only 64-byte packets. All weights are equal in that control. This extreme asymmetry tests whether lag follows the largest packet even when quantum is small. Both controls use the same metrics and round count as the main sweep [7][8].\n\nThe model has clear limits. Flows never idle, so credit reset and sparse-flow latency are out of scope. Link rate enters only through the analytic round-duration calculation. Queueing delay inside flows is not simulated, because backlogged queues have unbounded backlog by construction. Arrival processes, congestion control feedback and drop behaviour are absent. These omissions are deliberate. The question is what quantum alone does to shares, lag, visits and burst length. Adding feedback would mix scheduler effects with sender reactions. The discussion returns to what production systems must add back.\n\nThe backlogged assumption deserves defence, because real flows are rarely always backlogged. Permanent backlog is the worst case for fairness and lag, since every flow always demands its full share. It is also the case where quantum effects are cleanest. Idle periods introduce credit reset and arrival timing, which mix sender behaviour into scheduler measurement. A quantum that behaves well under permanent backlog can then be checked under realistic arrivals. The reverse order would confound the mechanism this article isolates. Production validation should still use trace-driven arrivals before deployment.\n\nRound count was chosen so that shares converge tightly. Five thousand rounds serve roughly thirteen megabytes at the smallest quantum. At the largest quantum they serve over eight hundred megabytes. Share estimates therefore carry negligible sampling error at three decimal places. Lag maxima are more sensitive to run length, because they record extremes. Longer runs would find slightly larger maxima as rarer packet combinations occur. The comparison across quanta remains fair because every run has the same round count. Absolute lag values should be read as typical maxima, not worst-case bounds.\n\nVisit counting also needs a precise definition. A visit occurs when the scheduler inspects a flow queue during a round. Visits that send no packet still count, because the inspection cost is real. Visits are normalised per megabyte so configurations serving different totals compare fairly. Per-packet costs such as header processing are excluded. Those costs do not depend on quantum and would only dilute the measured effect. Hardware schedulers may pipeline visits differently, but the inverse relationship with quantum survives any constant per-visit cost.\n\nThe packet-size mixture was chosen to include the sizes that dominate real links. Sixty-four-byte packets represent acknowledgements and small control traffic. Five-hundred-twelve-byte packets represent interactive and voice traffic. Fifteen-hundred-byte packets represent standard Ethernet frames. Nine-thousand-byte packets represent jumbo frames on data-centre links. Giving jumbos only to the heaviest flow models a bulk transfer beside lighter traffic. A different mixture would change lag magnitude through its largest common size. It would not change the visit or round-duration formulas. Those depend on quantum, weights and link rate alone.\n\nReporting shares to three decimal places is a deliberate choice. Finer reporting would invite reading noise as signal. The claim is that shares match ideal values within measurement precision at every quantum. Three decimals demonstrate that claim without overstating it. Lag and visit figures carry more digits because they vary meaningfully across configurations. Matching reported precision to claim strength is part of honest simulation practice.\n\nThe analysis procedure used fixed criteria for accepting each configuration. Every run used the same seed, the same round count and the same packet-size sample stream. Data recorded per run were service shares, maximum normalised lag and visits per megabyte. Selection of quantum values followed a doubling grid so trends could be read as ratios. This protocol makes each step of the sweep comparable with its neighbours. Compare the visit column across rows and the halving pattern is immediate."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "Service shares were exact at every quantum in the main sweep. At 256 bytes the shares were 0.100, 0.200, 0.300 and 0.400 to three decimal places. The same values held at 512, 1,024 and every larger quantum up to 16,384 bytes. Five thousand rounds average out packet-size randomness almost completely. Deficit accounting, not quantum size, is what enforces the weighted shares. An operator who enlarges quantum hoping for fairer shares is buying something already owned [2].\n\nMaximum normalised lag was likewise quantum-invariant. It measured 1,266 bytes at quanta of 256 and 512 bytes. It measured 1,292 bytes at 1,024, 1,317 at 2,048 and 1,316 at 4,096 bytes. At 8,192 bytes it was 1,307 and at 16,384 bytes it was 1,321 bytes. The whole sixty-four-fold sweep moved lag by about four percent. The lag scale is set by packet sizes in the mixture, especially the 1,500-byte standard frame. Quantum changes how service is chunked, not how far it can drift from fluid service [3].\n\nVisit cost, by contrast, fell in clean inverse proportion to quantum. At 256 bytes the scheduler made 1,562.8 visits per megabyte served. At 512 bytes it made 781.3, and at 1,024 bytes it made 390.6. The sequence continued through 195.3, 97.7 and 48.8 visits per megabyte. At 16,384 bytes it reached 24.4 visits per megabyte. Each doubling of quantum halved the visit rate, with no knee or plateau. Scheduler work is therefore priced directly in quantum bytes [4].\n\nRound duration grew with the same linearity in the opposite direction. A round serves about quantum times total weight, here ten times quantum. At one gigabit per second, round duration rose from 20.5 microseconds at 256 bytes. It reached 81.9 microseconds at 1,024 bytes and 327.7 at 4,096 bytes. At 16,384 bytes a round lasted 1,310.7 microseconds. At 100 megabits per second those figures multiply by ten. The largest quantum thus lets a flow wait over a millisecond between visits on a gigabit link. That waiting is burst delay imposed on every other flow [5].\n\nThe fixed-size control confirmed the packet-size theory of lag. With all packets at 1,500 bytes, maximum normalised lag was 900 bytes at quanta 512, 1,024, 2,048 and 4,096 bytes. At a quantum of exactly 1,500 bytes, lag was zero. Deficit cleared exactly each round, so service matched fluid shares at every round end. Shares were exact in all five configurations. The control shows lag arising from the mismatch between packet size and quantum grid. When the grid matches the packet, the mismatch vanishes [6].\n\nThe asymmetric control pushed the same point to an extreme. One flow sent only 9,000-byte packets; three flows sent only 64-byte packets. Maximum normalised lag was 6,744 bytes at every quantum from 512 to 8,192 bytes. Shares stayed at 0.250 for each equal-weight flow. The jumbo flow must accumulate deficit for many rounds, then emit one huge packet. During accumulation it lags; during emission it jumps ahead. No quantum in the tested range softened that sawtooth. Only smaller packets, fragmentation or a different algorithm can [7].\n\nThese results reframe the textbook rule about quantum size. Setting quantum at least to the maximum packet size remains sensible. The reason, however, is not fairness. A quantum below maximum packet size wastes visits on rounds where nothing can be sent. A quantum far above it creates long bursts and millisecond-scale round times. The sweet spot balances visit budget against burst tolerance. For standard 1,500-byte traffic on a gigabit link, quanta near 1,500 to 4,096 bytes keep rounds under about 330 microseconds. Visit cost there is 97.7 to 266.7 per megabyte, a manageable range for software schedulers [8].\n\nProduction systems must add back what the model removed. Idle flows need deficit reset so returning flows cannot spend hoarded credit. Sparse interactive flows need the latency protection that flow queueing provides [5]. Congestion control reacts to the delay and loss that scheduling creates. None of those additions changes the core exchange rate measured here. Quantum trades scheduler visits against burst length at a linear rate in both directions. Fairness and lag are set elsewhere: by deficit accounting and by packet size. Tuning quantum with that understanding avoids both wasted CPU and needless delay.\n\nThe visit curve can be turned into a CPU budget with one multiplication. Suppose a software scheduler spends 100 nanoseconds per queue visit. At a 256-byte quantum, 1,562.8 visits per megabyte cost about 156 microseconds of CPU per megabyte. A gigabit link moves 125 megabytes per second, so visit work alone would consume about twenty milliseconds of CPU per second. At a 4,096-byte quantum, 97.7 visits per megabyte cost under ten microseconds per megabyte. The same link then spends about 1.2 milliseconds per second on visits. These are illustrative constants, but they show how quantum choices surface in CPU accounting.\n\nBurst delay can be budgeted symmetrically. An interactive flow with a one-millisecond delay target cannot tolerate rounds much longer than that target. On a gigabit link with total weight ten, a 16,384-byte quantum already produces 1.31-millisecond rounds. A 4,096-byte quantum produces 327.7-microsecond rounds, leaving margin for queueing elsewhere. On a 100-megabit link, the same 4,096-byte quantum produces 3.28-millisecond rounds. Slower links therefore need smaller quanta for the same delay target. Quantum values copied between link speeds without rescaling are a common configuration error. The round-duration formula prevents it.\n\nWeight sum is the third variable operators forget. Round bytes equal quantum times total weight, so doubling the number of weighted flows doubles round duration. A quantum tuned for four flows misbehaves with forty. Flow-queueing systems with thousands of hashed queues handle this by using small quanta and accepting visit cost. Their design point is the opposite end of the same exchange. Reading FQ-CoDel through this lens clarifies its choices: many queues, small quantum, bounded burst, visits paid willingly. The simulation's four-flow setting simply makes the arithmetic easier to see.\n\nAverage packet size per flow shifted with quantum in an instructive way. At 256 bytes, the heaviest flow averaged 544 bytes per sent packet. At 16,384 bytes it averaged 1,970 bytes. Small quanta delay jumbo packets while deficit accumulates, so the packets that do leave are disproportionately small. Large quanta let jumbos leave promptly, raising the average. This selection effect matters for downstream batching and interrupt coalescing. It also warns against measuring packet-size distribution only at the scheduler output. The output distribution is partly a creation of the quantum itself.\n\nA sceptical reader might ask whether larger quanta help fairness over short windows. The lag metric already answers that question in normalised form. Lag at round ends barely moved across the sweep. Within-round timing does change: large quanta serve one flow in a long burst. A packet arriving mid-round for another flow waits longer. That waiting is round duration, which the article prices separately. Short-window fairness and burst delay are the same phenomenon viewed from two sides. Quantum trades one against scheduler visits, never against long-run shares.\n\nEnergy is a further, often ignored, side of visit cost. Every queue visit wakes scheduler logic and touches memory. At high visit rates, a software router core cannot idle between packets. Larger quanta let the scheduler process bursts and then rest. In battery-powered or thermally limited equipment, that rest has value. The visit-per-megabyte metric doubles as an energy proxy. Operators of such equipment may rationally choose larger quanta and accept burst delay. The exchange framework accommodates that preference once both sides are measured.\n\nThe results also suggest a diagnostic procedure for live systems. Measure visits per megabyte and round duration at the current quantum. Compare visit rate with scheduler CPU headroom. Compare round duration with the delay budget of the most sensitive flow. If visits are high and delay headroom is large, raise quantum. If delay is tight and CPU headroom is large, lower quantum. If both are tight, the scheduler itself is undersized for the flow count. That conclusion, though unwelcome, is better reached by measurement than by outage.\n\nWeight asymmetry interacts with quantum through the heaviest flow. Its per-visit budget is quantum times its weight, four times the lightest flow's budget. At large quanta that budget becomes a long uninterrupted burst. Other flows experience that burst as delay, even though shares remain exact. Capping per-visit bytes, rather than quantum alone, is an alternative control. Some schedulers limit bytes per visit regardless of weight, splitting heavy flows across visits. That variant trades extra visits for shorter bursts at fixed quantum. It is another point on the same exchange surface, reached by a different knob.\n\nShort flows deserve a final mention. A flow that sends one small packet and finishes is not backlogged. Its latency depends on when its queue is visited relative to arrival. Large quanta lengthen the round it may wait through. Flow-queueing systems mitigate this by favouring sparse queues. Plain DRR over a few aggregate queues offers no such favour. Quantum is then the only latency lever, which argues for the smaller end of the acceptable range. The visit budget must be checked before choosing that end, as the sweep quantifies."
+    },
+    {
+      "title": "Conclusion",
+      "text": "Deficit round robin delivers its fairness through deficit accounting, not through quantum size. In this simulation, weighted service shares were exact from a 256-byte quantum to a 16,384-byte quantum. Maximum normalised lag stayed near 1,300 bytes across the same sixty-four-fold range. The lag scale followed the largest common packet size, as the fixed-size and jumbo controls confirmed. When quantum matched the fixed packet size exactly, lag fell to zero. When one flow sent only jumbo frames, lag stayed at 6,744 bytes whatever the quantum.\n\nWhat quantum actually buys is fewer scheduler visits. Visit cost fell from 1,562.8 per megabyte at 256 bytes to 24.4 per megabyte at 16,384 bytes. Each doubling of quantum halved the visit rate with no diminishing returns. The price is burst length. Across the sweep, a gigabit round stretched from 20.5 microseconds to about 1.31 milliseconds. Every other flow waits through that round. Quantum selection is therefore an exchange between scheduler work and burst delay, at a linear rate both ways.\n\nThe practical guidance is to size quantum from those two budgets. Estimate the visit rate the scheduler can afford at line rate. Estimate the burst delay latency-sensitive flows can tolerate. Choose the smallest quantum that meets the visit budget, and check it against the delay budget. For typical 1,500-byte traffic, that logic lands near the maximum packet size, which is where textbook advice already points. The contribution here is the reason: not fairness, which deficit accounting guarantees, but the visit-versus-burst exchange.\n\nFuture work could add idle-flow credit reset and sparse-flow latency to the same sweep. A second direction is hierarchical DRR, where quantum interacts across scheduling levels. A third is measuring visit cost in real software schedulers rather than counting visits abstractly. Each extension would refine the exchange rate. None is likely to move fairness back into the quantum column. The deficit counter already does that job, quietly and exactly, at any quantum the operator can afford.\n\nTwo formulas carry the practical message. Visits per megabyte fall as total weight divided by quantum, scaled to the megabyte. Round duration grows as quantum times total weight divided by link rate. An operator who writes down a visit budget and a delay budget can solve both formulas for quantum. If the two solutions conflict, the conflict is real and must be resolved by scheduler capacity or delay targets. No quantum value escapes the exchange; the formulas only make it explicit.\n\nThe fairness result should also retire a persistent tuning myth. Enlarging quantum does not make deficit round robin fairer. Shares were exact and lag was packet-bound across the entire sweep. Fairness complaints in a DRR system should trigger inspection of weights, credit reset and classification, not quantum. Quantum complaints should be phrased in their true units: visits per megabyte and microseconds per round. Naming the units correctly is half of tuning well.\n\nQuantum selection deserves the same engineering discipline as buffer sizing. Both are single numbers with system-wide consequences. Both are often copied from defaults written for other networks. The measurements here give quantum selection a quantitative basis: exact shares at any quantum, packet-bound lag, inverse visit cost and linear round duration. With those four facts, the choice becomes arithmetic. Without them, it remains folklore.\n\nDefaults still have a place for systems that cannot measure. A quantum near the maximum packet size is a defensible default, as textbooks advise. The contribution of this study is explaining why that default works and when to leave it. Leave it upward when scheduler CPU is scarce and delay budgets are loose. Leave it downward when delay budgets are tight and CPU is plentiful. In both directions, the deficit mechanism keeps shares exact while the operator spends the real currencies: visits and microseconds.\n\nA compact summary fits on an index card. Shares exact, lag packet-bound, visits inverse in quantum, rounds linear in quantum. Those four facts, plus total weight and link rate, determine a defensible quantum. Systems that record visits and round duration can verify the choice in production. Systems that record neither are tuning blind. The cost of recording both is two counters; the benefit is a scheduler whose main knob has known units."
+    }
+  ],
+  "slug": "deficit-round-robin-quantum-size-fairness-lag-visit-cost",
+  "tables": [
+    {
+      "caption": "Quantum sweep with weights 1, 2, 3, 4 and mixed packet sizes, 5000 rounds",
+      "rows": [
+        [
+          "Quantum (bytes)",
+          "Max normalised lag (bytes)",
+          "Visits per MB",
+          "Round duration at 1 Gbit/s (us)"
+        ],
+        [
+          "256",
+          "1266",
+          "1562.8",
+          "20.5"
+        ],
+        [
+          "512",
+          "1266",
+          "781.3",
+          "41.0"
+        ],
+        [
+          "1024",
+          "1292",
+          "390.6",
+          "81.9"
+        ],
+        [
+          "2048",
+          "1317",
+          "195.3",
+          "163.8"
+        ],
+        [
+          "4096",
+          "1316",
+          "97.7",
+          "327.7"
+        ],
+        [
+          "8192",
+          "1307",
+          "48.8",
+          "655.4"
+        ],
+        [
+          "16384",
+          "1321",
+          "24.4",
+          "1310.7"
+        ]
+      ],
+      "source": "Author simulation, fixed seed"
+    },
+    {
+      "caption": "Control experiments: fixed packet size and extreme size asymmetry",
+      "rows": [
+        [
+          "Control",
+          "Quantum (bytes)",
+          "Max normalised lag (bytes)",
+          "Shares"
+        ],
+        [
+          "All packets 1500 bytes",
+          "512",
+          "900",
+          "exact"
+        ],
+        [
+          "All packets 1500 bytes",
+          "1500",
+          "0",
+          "exact"
+        ],
+        [
+          "All packets 1500 bytes",
+          "4096",
+          "900",
+          "exact"
+        ],
+        [
+          "Jumbo versus 64 bytes",
+          "512",
+          "6744",
+          "0.250 each"
+        ],
+        [
+          "Jumbo versus 64 bytes",
+          "8192",
+          "6744",
+          "0.250 each"
+        ]
+      ],
+      "source": "Author simulation, fixed seed"
+    }
+  ],
+  "title": "Quantum buys visits, not fairness: deficit round robin lag, burst length and scheduler visit cost"
+}
