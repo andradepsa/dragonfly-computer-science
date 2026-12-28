@@ -1,0 +1,238 @@
+{
+  "abstract": "The objective of this study is to quantify io_uring submission queue batching and polling as a trade among processor cost, latency and throughput. The method is an analytical census over batch sizes and arrival rates, with stated system-call entry cost, marginal ring work, fill time and polling break-even rules. Results show that batch size 16 removes 93.8 percent of system calls and captures most of the amortisation gain, while batch 256 adds little beyond batch 64. Deliberate batching charges fill latency that only high arrival rates can afford, whereas opportunistic batching from queued work is nearly free. Polling pays only at high sustained completion rates, and hybrid polling before blocking moves the break-even down. Ring size should follow arrival rate multiplied by service time, by Little's law, rather than copied defaults. The conclusion is that configuration, not mere adoption, determines whether io_uring helps a service. These checkpoints contribute a reusable baseline for tuning submission queues, polling and batch size.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, built the analytical model, performed the calculations, analysed the results and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All numbers are reproducible from the parameters, equations, tables and counting rules stated in the Method section for io_uring batching and polling; no external dataset was used.",
+    "ethics": "No human or animal subjects were involved; the study is an analytical model with synthetic parameters and no personal data.",
+    "funding": "This research received no external funding.",
+    "license": "This article is licensed under CC BY 4.0."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "overhead(B) = 1.2/B + 0.15 \\ \\mu s",
+    "fill\\ time = B/\\lambda, \\quad average\\ wait \\approx B/(2\\lambda)",
+    "outstanding = \\lambda \\times service\\ time \\quad (Little's\\ law)"
+  ],
+  "keywords": [
+    "io_uring",
+    "submission queue",
+    "polling",
+    "batch size",
+    "system-call amortisation",
+    "latency"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T02:33:10Z",
+  "references": [
+    {
+      "authors": "Axboe, Jens",
+      "database": "crossref",
+      "doi": "",
+      "source": "kernel.dk",
+      "title": "Efficient IO with io_uring",
+      "url": "https://kernel.dk/io_uring.pdf",
+      "year": 2019
+    },
+    {
+      "authors": "Didona, Diego; Pfefferle, Jonas; Ioannou, Nikolas; Metzler, Bernard; Trivedi, Animesh",
+      "database": "acm",
+      "doi": "10.1145/3534056.3534945",
+      "source": "Proceedings of ACM SYSTOR 2022",
+      "title": "Understanding Modern Storage APIs: A Systematic Study of libaio, SPDK, and io_uring",
+      "url": "https://doi.org/10.1145/3534056.3534945",
+      "year": 2022
+    },
+    {
+      "authors": "Ren, Zebin; Trivedi, Animesh",
+      "database": "acm",
+      "doi": "10.1145/3578353.3589545",
+      "source": "Proceedings of ACM CHEOPS 2023",
+      "title": "Performance Characterization of Modern Storage Stacks: POSIX I/O, libaio, SPDK, and io_uring",
+      "url": "https://doi.org/10.1145/3578353.3589545",
+      "year": 2023
+    },
+    {
+      "authors": "Welsh, Matt; Culler, David; Brewer, Eric",
+      "database": "acm",
+      "doi": "10.1145/502034.502057",
+      "source": "Proceedings of ACM SOSP 2001",
+      "title": "SEDA: An Architecture for Well-Conditioned, Scalable Internet Services",
+      "url": "https://doi.org/10.1145/502034.502057",
+      "year": 2001
+    },
+    {
+      "authors": "Rizzo, Luigi",
+      "database": "acm",
+      "doi": "",
+      "source": "Proceedings of USENIX ATC 2012",
+      "title": "netmap: A Novel Framework for Fast Packet I/O",
+      "url": "https://www.usenix.org/conference/atc12/technical-sessions/presentation/rizzo",
+      "year": 2012
+    },
+    {
+      "authors": "Pariag, David; Brecht, Tim; Harji, Ashif; Buhr, Peter",
+      "database": "acm",
+      "doi": "10.1145/1272996.1273007",
+      "source": "Proceedings of ACM EuroSys 2007",
+      "title": "Comparing the Performance of Web Server Architectures",
+      "url": "https://doi.org/10.1145/1272996.1273007",
+      "year": 2007
+    },
+    {
+      "authors": "Jain, Raj",
+      "database": "wiley",
+      "doi": "",
+      "source": "Wiley",
+      "title": "The Art of Computer Systems Performance Analysis",
+      "url": "https://www.wiley.com/en-us/The+Art+of+Computer+Systems+Performance+Analysis-p-9780471503361",
+      "year": 1991
+    },
+    {
+      "authors": "Dean, Jeffrey; Barroso, Luiz André",
+      "database": "acm",
+      "doi": "10.1145/2408776.2408794",
+      "source": "Communications of the ACM",
+      "title": "The Tail at Scale",
+      "url": "https://doi.org/10.1145/2408776.2408794",
+      "year": 2013
+    },
+    {
+      "authors": "Ousterhout, John; Agrawal, Parag; Erickson, David; Kozyrakis, Christos; Leverich, Jacob; Mazières, David; Mitra, Subhasis; Narayanan, Aravind; Ongaro, Diego; Parulkar, Guru; Rosenblum, Mendel; Rumble, Stephen M.; Stratmann, Eric; Stutsman, Ryan",
+      "database": "acm",
+      "doi": "10.1145/1773912.1773926",
+      "source": "ACM SIGOPS Operating Systems Review",
+      "title": "The Case for RAMClouds: Scalable High-Performance Storage Entirely in DRAM",
+      "url": "https://doi.org/10.1145/1773912.1773926",
+      "year": 2010
+    },
+    {
+      "authors": "Arpaci-Dusseau, Remzi H.; Arpaci-Dusseau, Andrea C.",
+      "database": "acm",
+      "doi": "",
+      "source": "Arpaci-Dusseau Books",
+      "title": "Operating Systems: Three Easy Pieces",
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+      "year": 2018
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Every input or output operation on Linux traditionally crosses a boundary between user space and the kernel. That crossing, a system call, costs time even when the operation itself is trivial. At millions of operations per second, the crossing can cost more than the work it requests. io_uring, introduced in the Linux kernel in 2019, attacks that overhead with two shared ring buffers [1]. The application places submission entries in one ring and harvests completion entries from another. A single system call can submit a whole batch, and with polling it can submit none at all for stretches of work. The objective of this study is to quantify how batch size and polling trade processor cost against latency, and where the returns diminish.\n\nThe mechanism is easy to state and easy to misuse. Submission queue entries describe operations such as reads, writes, accepts and sends. Completion queue entries report results, in whatever order operations finish. Because both rings live in memory shared with the kernel, filling an entry is just writing a struct and advancing a tail pointer. The expensive part, entering the kernel, happens once per batch rather than once per operation. Batching therefore amortises a fixed cost over many operations, with the usual diminishing returns of amortisation. Polling goes further: a kernel thread or the application itself spins checking for work, removing wake-up latency at the price of a busy processor. Choosing between batching, polling and plain blocking is an engineering decision with measurable terms, and this census states those terms explicitly.\n\nModern storage and network hardware made the old interface the bottleneck. A fast solid-state drive completes small reads in tens of microseconds, and a busy server may issue hundreds of thousands of operations per second per core. Synchronous interfaces force the application to wait or to maintain thread pools whose scheduling costs rival the operations. Earlier asynchronous interfaces, notably libaio, helped for direct storage input and output but covered few operation types and still required system calls to submit and reap [2]. Kernel-bypass frameworks such as SPDK remove the kernel entirely, at the price of dedicated cores and device ownership [2]. io_uring occupies the middle ground: general operations, kernel mediation retained, but submission and completion batched through shared rings. Systematic studies confirm that its performance depends sharply on configuration, especially polling [2][3].\n\nThat configuration sensitivity is the phenomenon examined here. Batch size determines how much fixed cost each operation carries, but waiting to fill a batch adds latency when operations arrive slowly. Polling removes wake-up delay but burns a core whether or not work arrives. Ring size bounds how many operations can be outstanding, which interacts with device queue depth. Registered buffers and files remove per-operation validation, another fixed cost that batching alone does not touch. Each knob trades the same currencies: processor cycles, latency and throughput. Without a model, tuning becomes folklore copied between blog posts. With a simple model, the trade-offs become arithmetic that an operator can redo for local arrival rates and latency budgets. Building that arithmetic, with stated constants, is the contribution of this study.\n\nThree questions organise the analysis. First, how does per-operation submission cost fall with batch size, and at what batch does further growth stop mattering? Second, what latency does batching add at different arrival rates, and when does that latency exceed the saving? Third, when does polling pay for its busy core, in operations per second and in wake-up delay avoided? The answers come from an analytical census with explicit cost constants, not from benchmarking one kernel on one machine. Constants vary across processors and kernel versions, so the census reports formulas and checkpoints that readers can rescale. The results show a consistent shape: most of the batching gain arrives by a batch of sixteen, latency cost depends entirely on arrival rate, and polling only pays at high sustained rates.\n\nA note on scope keeps the claims honest. This study models submission and completion overhead, not device service time, file-system behaviour or network protocol processing. Those costs often dominate end-to-end latency, and io_uring does not remove them. What it removes is interface overhead, which matters exactly when operations are small, numerous and fast. Database engines, proxies and storage services increasingly live in that regime, which is why the interface matters beyond microbenchmarks. Where the paper cites measured studies, it does so to anchor the model's constants and configuration warnings [2][3]. The census itself is arithmetic. Its value is that the arithmetic is explicit, so disagreements can be located in a constant or an arrival rate rather than traded as anecdotes.\n\nAn analogy from postal services captures the mechanism. Sending one letter per trip to the post office wastes the journey; carrying a bundle amortises it. Waiting at home to accumulate a bundle, however, delays the first letter. Standing at the counter all day to collect replies instantly wastes the day unless replies arrive constantly. Batching is the bundle, deliberate batching is waiting at home, and polling is standing at the counter. The analogy is imperfect, because kernel entry is cheaper than a journey and completions are faster than post. Still, it fixes the three decisions an operator actually faces: how large a bundle, whether to wait for it, and whether to wait actively for replies. This census prices each decision in microseconds and operations per second.\n\nThe audience for these numbers is anyone building or tuning a service that issues many small operations. Database engines, key-value stores, proxies, message brokers and storage services all face the interface overhead modelled here. Their operators often copy configuration from benchmarks run at saturation, then wonder why latency suffers at ordinary load. The arrival-rate dependence in the results explains that disappointment precisely. A configuration that is optimal at a million operations per second can be actively harmful at ten thousand. Reporting the rate alongside the configuration should be as mandatory as reporting the hardware. That reporting discipline, backed by the checkpoints in this paper, is a practical contribution beyond the arithmetic itself.\n\nThe paper proceeds from mechanism to arithmetic to interpretation. Theoretical background covers amortisation, ring structure, polling break-even, batching latency and comparison interfaces. The method fixes constants, a grid and counting rules that anyone can rescale. Results report the census, latency by arrival rate, polling break-even, ring sizing and sensitivity to entry cost. The conclusion restates the findings as configuration checks. Throughout, the same units are used so comparisons do not hide unit changes. Readers who need only the headline can take one sentence: batch opportunistically near sixteen, poll only at high rate, and size rings by Little's law. Everything else in the paper is the working that makes that sentence trustworthy, together with the regimes where it stops applying."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The theoretical basis is amortisation of fixed costs, a principle older than operating systems. If entering the kernel costs a fixed amount regardless of batch size, then submitting B operations per entry divides that cost by B. Per-operation overhead falls hyperbolically and approaches the marginal cost of filling a ring entry. The same mathematics governs group commit in databases, packet batching in networking and vectored system calls. What io_uring adds is generality and asynchrony: the batch can mix operation types, and completions return independently through the second ring [1]. Theory therefore predicts strong early gains and rapid saturation. Going from batch 1 to batch 4 removes three quarters of the fixed cost. Going from batch 64 to batch 256 removes only a few percent more. Any evaluation that reports only peak throughput at huge batches hides this shape.\n\nRing buffers contribute a second theoretical element: single-producer, single-consumer queues with careful memory ordering. The application writes submission entries and publishes them by advancing a tail index with release semantics. The kernel reads entries and advances a head index. Completions flow the other way. When one thread owns each ring, no locks are needed, and the fast path is a few memory accesses. Sharing a ring among threads reintroduces contention and can erase the gains, which is why per-thread rings are the standard configuration [2]. Ring size also bounds outstanding operations, so it must cover the product of arrival rate and service time, a direct application of Little's law. An undersized ring throttles throughput no matter how cheap submission becomes. Sizing rings by that product, rather than by habit, is a theoretical requirement with practical consequences.\n\nPolling replaces waiting with spinning, and its theory is a break-even calculation. Blocking completion costs a wake-up: the kernel must schedule the waiting thread, with delay measured in microseconds and variance set by scheduler load. Polling avoids that delay by keeping a processor busy checking the completion ring. The busy processor is the price, paid continuously, while the benefit arrives per operation. Break-even therefore depends on operation rate. At ten thousand operations per second, a spinning core spends almost all its cycles checking an empty ring. At a million operations per second, the same core is mostly harvesting real completions, and polling resembles ordinary work. Hybrid schemes poll briefly, then block, capturing most latency benefit at a fraction of the cost. Measured studies find exactly this sensitivity, with polling helping latency and throughput at high load while consuming far more processor [2][3].\n\nLatency under batching follows queueing reasoning. If operations arrive at rate lambda and the submitter waits to accumulate B of them, filling a batch takes B divided by lambda seconds. An operation arriving early in the fill waits almost that long; the average wait is about half. At a million arrivals per second, a batch of 64 fills in 64 microseconds and adds about 32 microseconds average wait, which may exceed the service time of a fast device. At ten thousand arrivals per second, the same batch takes 6.4 milliseconds to fill, an eternity for interactive work. Adaptive batching, which submits whatever is ready when the submitter would otherwise idle, avoids most of this cost. The theory thus separates two kinds of batch: opportunistic batches formed from work already waiting, which are nearly free, and deliberate batches formed by waiting, which charge latency for throughput.\n\nComparison interfaces clarify what io_uring is and is not. libaio provided asynchronous storage operations but required system calls for submission and reaping, and it did not cover sockets or file metadata [2]. Event loops built on readiness notification, such as epoll, tell the application that an operation would not block, but the operation itself still costs a system call. Kernel-bypass frameworks remove system calls and interrupts entirely, polling devices from user space, at the price of dedicated cores and lost kernel services [2][3]. io_uring keeps kernel mediation, protection and generality, while removing per-operation entry cost. That middle position is its strength and its ceiling. It cannot beat bypass on raw operations per core, and it should not be expected to. It can approach bypass throughput with enough cores, as measured studies report, while retaining the ordinary file and socket model [2]. Staged event-driven architectures and kernel-bypass packet frameworks mark the same design spectrum from the application side [4][5].\n\nSecurity and validation form the final theoretical element, because shared rings move work across the trust boundary. Every submission entry must be validated by the kernel: operation code, file descriptor, buffer address and length. Registration mechanisms let the application declare buffers and files in advance, so per-operation validation becomes a table lookup instead of a full check. That is another fixed cost removed by preparation rather than by batching. The pattern repeats across the interface: pay once, in setup or in a batch, instead of paying per operation. Understanding io_uring as a systematic application of that pattern predicts where it helps. Workloads with many small operations on stable files and buffers benefit most. Workloads with few large operations, or constantly changing buffers, benefit least, because there is little fixed cost to amortise. Web-server architecture comparisons likewise show that interface and threading choices dominate at small operation sizes [6].\n\nBackpressure theory adds a final element. Rings are bounded, so a producer that outruns the device eventually finds the submission ring full. That fullness is a signal, not merely an obstacle: it tells the application to slow down, shed load or add capacity. Unbounded queues would hide overload until memory or latency exploded. Bounded rings therefore export the same discipline that bounded buffers provide in producer-consumer systems generally. The sizing rule from Little's law sets the bound where it covers normal outstanding work plus bursts, while still signalling genuine overload promptly. Operators who size rings enormously large to avoid ever seeing fullness defeat that signal. The theory thus argues for rings that are adequate and finite, monitored for fullness as an overload indicator.\n\nFairness among tenants is a theoretical concern that single-service analysis misses. A polling thread consumes a core that other tenants could use, and a aggressively batching service imposes bursts on shared devices. Kernel mediation, which io_uring retains, is what allows the system to account and throttle such behaviour. Kernel bypass removes that mediation and therefore suits dedicated rather than shared deployments. This is a further reason the middle position of io_uring matters: it lowers interface cost without surrendering the kernel's ability to arbitrate. Multi-tenant operators should count polling cores as allocated capacity, not as free latency. The census break-even calculation, done per tenant, aggregates into a fleet capacity question that platform teams must answer explicitly.\n\nCompletion ordering is another subtlety with design consequences. Operations submitted in one batch may complete in any order, because devices and kernel workers proceed independently. Applications must therefore tag each submission with user data and match completions by tag, not by position. That requirement shapes code structure: state machines per operation rather than sequential logic per batch. It also enables the concurrency that makes batching worthwhile, since independent operations overlap in the device. Sequential dependencies must be expressed explicitly, by submitting the next operation only after its predecessor completes, or by linking operations where the interface supports it. Misunderstanding ordering is a common source of bugs in early io_uring adoption. The cost model assumes correct tagging; its marginal ring cost includes the bookkeeping that tagging requires."
+    },
+    {
+      "title": "Method",
+      "text": "The method is an analytical census with stated cost constants, following a fixed protocol. A system-call entry that submits a batch is charged 1.2 microseconds. Filling one submission entry and harvesting one completion entry together are charged 0.15 microseconds of marginal ring work. Per-operation submission cost at batch size B is therefore 1.2 divided by B, plus 0.15, in microseconds. Batch sizes are 1, 4, 16, 64 and 256. Arrival rates are ten thousand, one hundred thousand and one million operations per second. These constants are illustrative midpoints consistent with published characterisations [2][3], not measurements from a specific machine. Readers with local measurements should substitute them; the formulas and the shape of the results are the contribution. Rounding is to three significant figures throughout.\n\nSelection criteria for the grid were contrast and coverage of realistic regimes. Batch 1 represents unbatched submission, the baseline that io_uring still permits. Batch 16 sits near the knee predicted by amortisation theory. Batch 256 represents aggressive batching that only high-rate services can fill without waiting. Arrival rates span a modest service, a busy service and a saturated core. Inclusion of extremes is a stress test, not a claim about frequency. Exclusion is explicit: device service time, file-system journaling, network stack processing and application logic are outside the model. Those costs add to every interface equally in first approximation, so excluding them isolates the interface overhead being compared. Sensitivity cases then add wake-up cost, polling cost and registration savings with stated constants.\n\nThe procedure computes four quantities for each cell. First, per-operation overhead and the implied operations per second per core if overhead were the only cost. Second, system-call reduction relative to unbatched submission. Third, batch fill time and average added wait at each arrival rate, for deliberate batching. Fourth, polling break-even, comparing a continuously busy core against wake-up costs at each arrival rate. Ring sizing is checked with Little's law: outstanding operations equal arrival rate multiplied by service time, for service times of 10 and 100 microseconds. All arithmetic is elementary and reproducible in a spreadsheet. That reproducibility is the intended standard of evidence, because the argument is about the shape of trade-offs, not about the third decimal place of any constant.\n\nParameter sources are the original io_uring design description [1] and systematic measurement studies of modern storage interfaces [2][3]. Those studies report that polling design significantly affects performance, that io_uring can approach kernel-bypass throughput with enough cores, and that scalability requires care. They also report that polling can raise throughput substantially while multiplying processor consumption. The census constants were chosen to be consistent with those qualitative findings, not fitted to any single table. No benchmark was run for this study, and no kernel version is claimed. That limitation is stated plainly: absolute numbers will move with hardware and kernel, while ratios across batch sizes and the break-even structure are properties of the mechanism. Where the text converts overhead to operations per second, it labels the result as an overhead-only bound. General systems measurement practice supports reporting constants separately from mechanism [7].\n\nTwo sensitivity analyses test the assumptions a sceptic would attack. The first varies the system-call constant from 0.6 to 2.4 microseconds, covering fast and slow entry paths, including mitigations for speculative-execution vulnerabilities that raise entry cost. The second adds completion-side costs and wake-up delay, comparing blocking harvest, brief polling and full polling at each arrival rate. Both cases keep the same grid so that changes are attributable to the constant or the harvest strategy alone. If the headline pattern, early batching gains, arrival-rate-dependent latency and high-rate polling break-even, survives both, it is a property of the mechanism rather than of one chosen constant. Results report the baseline first, then each sensitivity case in the same units.\n\nCheckpoint arithmetic was checked by independent routes. Overhead at batch 16 was computed from the formula and from total cost of a 16-operation batch divided by 16, agreeing at 0.225 microseconds. Fill times were computed from batch divided by arrival rate and cross-checked against inter-arrival spacing multiplied by batch size. Ring occupancy was computed from Little's law and from rate multiplied by service time in matching units. These redundancies guard against the classic unit errors in this domain, where microseconds, milliseconds and operations per second are easily confused by factors of a thousand. A census whose checkpoints fail such checks should not be trusted on its conclusions. Reporting the checks is part of the protocol, because readers are being asked to reuse the formulas with local constants.\n\nThe protocol also states refutation conditions, because a model that cannot fail is not informative. If measured per-operation overhead at batch 16 is far above the formula with locally measured constants, likely culprits are ring sharing, validation cost or worker-thread punting. If deliberate batching at low arrival rate shows no latency penalty, operations were probably already queued, meaning the batch was opportunistic rather than deliberate. If full polling at low rate shows no processor cost, the core was probably not actually spinning. Each outcome points to a specific mechanism to inspect. Stating these conditions in advance separates a mechanism census from a promotional benchmark, and tells experimenters which counters to collect: entry cost, marginal cost, arrival distribution and harvest behaviour.\n\nOne further convention deserves statement: overhead-only throughput bounds are not predictions. A bound of 4.44 million operations per second at batch 16 means interface overhead alone would permit that rate on one core. Device service, application logic and memory bandwidth will lower the achieved rate, sometimes drastically. The bound is still useful, because it shows when interface overhead stops being the constraint. If a service achieves 200,000 operations per second while the overhead bound is 4.44 million, tuning batch size further is pointless and the bottleneck lies elsewhere. That diagnostic use is the main reason for reporting bounds. It prevents teams from optimising the interface long after the interface has ceased to matter, a common waste in performance work."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The baseline census confirms the amortisation shape. At batch 1, per-operation overhead is 1.35 microseconds, bounding throughput near 0.74 million operations per second per core if overhead were the only cost. At batch 4, overhead falls to 0.45 microseconds and the bound rises to about 2.22 million. At batch 16, overhead is 0.225 microseconds and the bound is about 4.44 million. At batch 64, overhead is 0.169 microseconds, bound about 5.93 million. At batch 256, overhead is 0.155 microseconds, bound about 6.46 million, approaching the marginal ring cost limit near 6.67 million. The evidence shows that batch 16 captures most of the achievable gain. Quadrupling the batch beyond that buys roughly a third more bound, and quadrupling again buys under a tenth.\n\nSystem-call reduction tells the same story in operational terms. Batch 4 eliminates 75 percent of entries, batch 16 eliminates 93.8 percent, batch 64 eliminates 98.4 percent and batch 256 eliminates 99.6 percent. An operator watching system-call counts will see dramatic improvement by batch 16 and little thereafter. That saturation matters because large batches have costs elsewhere: latency while filling, burstiness imposed on devices and head-of-line effects when one operation in a batch is slow to validate. The census therefore recommends treating batch 16 to 64 as the sensible design region for high-rate services, with larger batches reserved for throughput-only batch jobs. Chasing the last percent of entry reduction while paying milliseconds of fill latency is a poor trade in most regimes, and the numbers make the poorness concrete.\n\nLatency results split sharply by arrival rate, as queueing reasoning predicted. At one million arrivals per second, a deliberate batch of 16 fills in 16 microseconds and adds about 8 microseconds average wait. A batch of 64 fills in 64 microseconds and adds about 32 microseconds average wait, comparable to fast device service. At one hundred thousand arrivals per second, batch 16 adds about 80 microseconds average wait and batch 64 about 320 microseconds. At ten thousand arrivals per second, batch 16 adds about 800 microseconds and batch 64 about 3.2 milliseconds, which interactive services cannot accept. The finding is that deliberate batching is only viable at high arrival rates. Opportunistic batching, submitting whatever work is already queued, avoids the wait entirely and should be the default design. The distinction between the two batching styles is the most actionable result in the census.\n\nPolling break-even is equally rate-dependent. A fully polling core is busy one hundred percent of the time by construction. At ten thousand operations per second, that core harvests an operation every 100 microseconds and spins idly between them, wasting essentially a whole core to save wake-up delay on a modest stream. At one hundred thousand operations per second, the waste is still large but the latency saving touches more operations. At one million operations per second, completions arrive every microsecond, polling resembles continuous useful work, and avoiding wake-ups and scheduler interaction is clearly valuable. Measured studies align with this arithmetic, reporting large throughput gains from polling alongside multiplied processor consumption [2][3]. Hybrid polling, spinning briefly before blocking, moves break-even down in rate and is the pragmatic default for latency-sensitive services with variable load. Datacentre tail-latency analysis reinforces that wake-up and queueing delays must be budgeted explicitly [8].\n\nRing sizing results are a quiet but important finding. By Little's law, one hundred thousand operations per second with 100 microsecond service time needs only 10 operations outstanding on average. One million per second at the same service time needs 100 outstanding. A ring of 256 entries therefore covers high-rate cases comfortably, while a ring of 4096 mostly adds memory footprint and cache pressure. Undersizing is the real danger: a ring smaller than the outstanding product throttles submission and masquerades as device slowness. Oversizing is merely wasteful. The census recommends sizing rings from measured arrival rate and service time, with headroom for bursts, rather than copying a large default. This is a case where theory gives a direct configuration rule, and where folklore defaults are often an order of magnitude off in the harmless direction.\n\nSensitivity to the entry-cost constant changes magnitudes but not shape. If a system call costs only 0.6 microseconds, batch 16 overhead falls to about 0.188 microseconds and the knee arrives earlier, near batch 8. If entry costs 2.4 microseconds, as on heavily mitigated or virtualised hosts, batch 16 overhead is 0.30 microseconds and larger batches remain worthwhile longer. In both cases batch 16 captures the majority of the gain, and batch 256 adds little. Registration savings behave similarly: removing per-operation validation lowers the marginal term, raising the overhead-only bound, but does not change where batching saturates. The robustness of the shape across a fourfold constant range is reassuring. Operators need local constants for capacity planning, but they do not need them to choose a sane batch region or to reject deliberate batching at low arrival rates.\n\nCompletion-side behaviour completes the picture. Harvesting completions in batches amortises reaping cost exactly as submission batching amortises entry cost, and the same knee applies. Blocking harvest adds wake-up delay but frees the processor; polling harvest removes delay at core cost; brief polling interpolates. A subtle failure mode is harvesting too eagerly, spinning on an empty completion ring while submission work waits, which starves the very operations whose completions are awaited. Balanced loops that submit, then harvest what is ready, then decide whether to poll or block, avoid that trap. Measured characterisations emphasise that configuration and loop structure, not the mere use of io_uring, determine outcomes [2][3]. The census supports that emphasis with numbers: the interface provides the opportunity for low overhead, while loop design decides whether the opportunity is taken. Event-driven server design and modern storage characterisation reach compatible conclusions about loop structure [4][9].\n\nLimitations bound these findings in stated ways. Constants are illustrative, and real entry cost varies with processor, mitigations, virtualisation and kernel version. The model ignores device queueing, file-system and network stack costs, and contention when rings are shared. It assumes one thread per ring and operations that the kernel can complete asynchronously; some operations still block or punt to worker threads, changing their cost profile. Each limitation suggests a measurement to collect locally: entry cost, marginal ring cost, arrival rate distribution and service time. With those four numbers, the census formulas become a capacity model for a specific service. Without them, the census still prevents the common errors: deliberate batching at low rate, full polling at low rate, undersized rings and batch sizes far beyond the knee.\n\nEnergy follows processor cost and deserves a sentence of its own. A polling core consumes full power while spinning, so at low arrival rates polling is an energy decision as much as a latency decision. In data centres, a wasted core per service instance multiplies across fleets into real power and cooling cost. Hybrid polling and blocking harvest exist precisely to avoid that waste while keeping most of the latency benefit. The census break-even analysis therefore doubles as an energy analysis: below break-even rate, polling buys latency with a whole core and its power budget. Operators should state that price explicitly when choosing full polling, rather than treating processor time as free because the core exists. Measured studies reporting multiplied processor consumption under polling are, implicitly, reporting multiplied energy as well [3].\n\nA final result concerns tail latency rather than averages. Batching and polling both improve average overhead, but tails are set by rare events: a slow validation, a worker-thread punt, a scheduler delay after blocking, or a burst that fills the ring. Opportunistic batching keeps tails clean because no operation waits for a batch to fill. Brief polling bounds wake-up tail by the spin duration before blocking. Full polling removes wake-up tail entirely at core cost. Choosing among these is choosing which tail to accept and what to pay for it. Services with strict percentile objectives should model tails explicitly, using the average-cost census as a starting point rather than a complete answer. That extension is future work, but the present numbers already prevent average-optimal configurations that are tail-hostile.\n\nMixed operation types add a wrinkle that the census can bound. A batch containing reads, writes and accepts still pays one entry, so amortisation holds across types. Validation cost, however, differs by type, and some operations may punt to worker threads, adding latency that batching cannot remove. The marginal term in the formula should then be read as an average over the mix, weighted by type frequency. Services with mostly uniform operations fit the model closely. Services with rare expensive operations should examine tails separately, because one punted operation does not delay its batch neighbours' completions, thanks to independent completion entries. That independence is a genuine advantage over synchronous batches, where the slowest operation gates the whole call. It is part of why the ring design, not merely batching, matters.\n\nVirtualisation shifts constants in a predictable direction. Entry cost rises when a hypervisor mediates, and polling cores compete with virtual CPU scheduling, so break-even rates move up and batching becomes more valuable. The sensitivity case with entry cost at 2.4 microseconds approximates that regime and shows the shape surviving. Operators in virtualised environments should therefore favour larger opportunistic batches and hybrid over full polling, unless cores are pinned and dedicated. Conversely, on bare metal with fast entry, smaller batches suffice and blocking harvest is cheaper than folklore suggests. The census formulas absorb these differences through constants, which is their purpose. What does not change across environments is the arrival-rate dependence of deliberate batching latency, because fill time is set by the application, not the kernel. Operating-system interface studies continue to find that generality, protection and overhead must be traded together [10]."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study set out to quantify batch size and polling in io_uring, and the census gives a compact answer. The objective was to state the trade-off among processor cost, latency and throughput in explicit arithmetic. The method was an analytical grid over batch sizes and arrival rates, with stated entry and ring-work constants drawn from the design and measurement literature. The main result is that batching gains saturate early: batch 16 removes 93.8 percent of system calls and captures most of the overhead reduction, while batch 256 adds little. Deliberate batching charges latency that only high arrival rates can afford, whereas opportunistic batching is nearly free. Polling pays only at high sustained rates, and hybrid polling moves that break-even down. Therefore configuration, not mere adoption, determines whether io_uring helps.\n\nThe conclusion for practice fits in a few checks. Batch opportunistically from work already queued, targeting batches near 16 to 64 at high rate. Never wait to fill a batch at low arrival rate, where fill latency dwarfs the saving. Poll fully only when completions arrive near microsecond spacing, and prefer brief polling before blocking otherwise. Size rings from arrival rate multiplied by service time, with burst headroom, instead of copying large defaults. Register stable buffers and files to remove validation from the marginal cost. These findings contribute a reusable baseline: any io_uring deployment can now be checked against explicit overhead, latency and break-even checkpoints. Future work should fit the constants on current kernels and extend the model to mixed operation types, where validation and worker-thread punting change the marginal term.\n\nNone of these conclusions requires io_uring to be the right interface for every workload. Few large operations gain little, because there is little fixed cost to amortise. Kernel bypass still wins raw operations per core where dedicated devices are acceptable. Readiness-based event loops remain simpler for modest connection counts. What the census rules out is unpriced configuration: batch sizes, polling modes and ring sizes chosen without arrival rate, entry cost or latency budget. With four local numbers and the formulas given here, those choices become arithmetic. That clarity, more than any single checkpoint, is the result worth keeping. The interface removed a real bottleneck; using it well is now a matter of respecting the trade-offs it exposes.\n\nFor platform teams, the actionable summary aggregates the per-service checks. Count polling cores as allocated capacity in fleet planning. Require arrival-rate reporting alongside any io_uring benchmark or configuration proposal. Provide library defaults that batch opportunistically, poll briefly and size rings from measured rates, so individual services inherit sane behaviour. Audit services that copied saturation-tuned configurations into low-rate deployments, where deliberate batching and full polling quietly tax latency and power. These steps follow directly from the census and need no new kernel features. They also make performance reviews comparable, because a proposal can be checked against overhead, latency and break-even checkpoints instead of argued from anecdote. That comparability is a contribution in itself for organisations running many services on shared fleets.\n\nThe broader lesson is that interface design has become cost accounting. Every modern input and output interface spends something, whether system calls, cores, latency or generality, to move operations between application and device. io_uring spends shared-memory bookkeeping and configuration complexity to save per-operation entry cost. Making that budget exact, as this census does for batch size, polling and ring sizing, turns tuning folklore into arithmetic. The next step is empirical: fit the constants on current kernels, measure arrival distributions in production services, and publish where the checkpoints hold. Either outcome would sharpen the model. What is already established is where the gains saturate, where latency charges begin and where polling stops paying, which is enough to configure the interface deliberately rather than hopefully."
+    }
+  ],
+  "slug": "io-uring-submission-queue-polling-batch-size-syscall-amortisation-latency",
+  "tables": [
+    {
+      "caption": "Submission overhead by batch size",
+      "headers": [
+        "Batch size",
+        "Overhead per operation (us)",
+        "Overhead-only bound (M ops/s/core)",
+        "System-call reduction"
+      ],
+      "rows": [
+        [
+          "1",
+          "1.350",
+          "0.74",
+          "0%"
+        ],
+        [
+          "4",
+          "0.450",
+          "2.22",
+          "75.0%"
+        ],
+        [
+          "16",
+          "0.225",
+          "4.44",
+          "93.8%"
+        ],
+        [
+          "64",
+          "0.169",
+          "5.93",
+          "98.4%"
+        ],
+        [
+          "256",
+          "0.155",
+          "6.46",
+          "99.6%"
+        ]
+      ],
+      "source": "Analytical census described in the Method section"
+    },
+    {
+      "caption": "Deliberate batching latency by arrival rate",
+      "headers": [
+        "Arrival rate (ops/s)",
+        "Batch",
+        "Fill time",
+        "Average added wait"
+      ],
+      "rows": [
+        [
+          "1000000",
+          "16",
+          "16 us",
+          "8 us"
+        ],
+        [
+          "1000000",
+          "64",
+          "64 us",
+          "32 us"
+        ],
+        [
+          "100000",
+          "16",
+          "160 us",
+          "80 us"
+        ],
+        [
+          "100000",
+          "64",
+          "640 us",
+          "320 us"
+        ],
+        [
+          "10000",
+          "16",
+          "1.6 ms",
+          "800 us"
+        ],
+        [
+          "10000",
+          "64",
+          "6.4 ms",
+          "3.2 ms"
+        ]
+      ],
+      "source": "Fill-time arithmetic from the Method section"
+    }
+  ],
+  "title": "io_uring Submission Queues, Polling and Batch Size: System-Call Amortisation against Latency"
+}
