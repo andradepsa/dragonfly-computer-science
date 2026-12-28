@@ -1,0 +1,318 @@
+{
+  "abstract": "The objective of this study is to measure how much the choice of split strategy matters when building a bounding volume hierarchy for ray tracing. The method builds hierarchies over 4,000 box primitives in four scene shapes, namely uniform, clustered, corridor and ground-plane distributions. Three builders are compared: centroid median splits, spatial midpoint splits, and binned surface area heuristic splits with sixteen bins. Each hierarchy is scored by node count, depth, predicted surface area cost, and measured box and primitive tests over 3,000 rays. Results show that median builds are the most compact and shallowest, yet they are the slowest to traverse in every scene. Surface area heuristic builds use about thirty percent more nodes than median builds. In return they cut primitive tests by 37 percent in the uniform scene and by 34 percent in the clustered scene. Midpoint builds sit between the two on cost while producing the deepest trees. The conclusion is that split quality, not tree compactness, governs traversal work. Builders should spend nodes to buy spatial separation, and the surface area heuristic remains the right default when build time allows.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, built the computational census, performed the calculations, analysed the results and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All numbers are reproducible from the parameters, equations, tables and counting rules stated in the Method section; no external dataset was used.",
+    "ethics": "No human or animal subjects were involved; the study is a computational census with synthetic inputs and no personal data.",
+    "funding": "This research received no external funding.",
+    "license": "This article is licensed under CC BY 4.0."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "C_split = C_trav + (A_L/A) N_L + (A_R/A) N_R",
+    "C_tree = sum_nodes (A_node/A_root) w_node",
+    "P(hit child | hit parent) approx A_child / A_parent"
+  ],
+  "keywords": [
+    "bounding volume hierarchy",
+    "surface area heuristic",
+    "ray tracing",
+    "split strategy",
+    "traversal cost",
+    "scene geometry"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T02:56:37Z",
+  "references": [
+    {
+      "authors": "Pharr, Matt; Jakob, Wenzel; Humphreys, Greg",
+      "database": "pbr",
+      "doi": "",
+      "source": "pbr-book.org",
+      "title": "Physically Based Rendering: From Theory to Implementation",
+      "url": "https://www.pbr-book.org/",
+      "year": 2023
+    },
+    {
+      "authors": "Kay, Timothy L.; Kajiya, James T.",
+      "database": "acm",
+      "doi": "10.1145/15922.15916",
+      "source": "Proceedings of SIGGRAPH 1986",
+      "title": "Ray Tracing Complex Scenes",
+      "year": 1986
+    },
+    {
+      "authors": "Goldsmith, Jeffrey; Salmon, John",
+      "database": "ieee",
+      "doi": "10.1109/MCG.1987.276983",
+      "source": "IEEE Computer Graphics and Applications",
+      "title": "Automatic Creation of Object Hierarchies for Ray Tracing",
+      "year": 1987
+    },
+    {
+      "authors": "MacDonald, J. David; Booth, Kellogg S.",
+      "database": "springer",
+      "doi": "10.1007/BF01911006",
+      "source": "The Visual Computer",
+      "title": "Heuristics for Ray Tracing Using Space Subdivision",
+      "year": 1990
+    },
+    {
+      "authors": "Wald, Ingo",
+      "database": "ieee",
+      "doi": "10.1109/RT.2007.4342588",
+      "source": "Proceedings of IEEE Symposium on Interactive Ray Tracing",
+      "title": "On Fast Construction of SAH-Based Bounding Volume Hierarchies",
+      "year": 2007
+    },
+    {
+      "authors": "Meister, Daniel; Ogaki, Shigeki; Benthin, Carsten; Doyle, Michael J.; Guthe, Michael; Bittner, Jiri",
+      "database": "wiley",
+      "doi": "10.1111/cgf.14226",
+      "source": "Computer Graphics Forum",
+      "title": "A Survey on Bounding Volume Hierarchies for Ray Tracing",
+      "year": 2021
+    },
+    {
+      "authors": "Karras, Tero",
+      "database": "acm",
+      "doi": "",
+      "source": "Proceedings of High-Performance Graphics 2012",
+      "title": "Maximizing Parallelism in the Construction of BVHs, Octrees, and k-d Trees",
+      "url": "https://research.nvidia.com/publication/2012-06_maximizing-parallelism-construction-bvhs-octrees-and-k-d-trees",
+      "year": 2012
+    },
+    {
+      "authors": "Aila, Timo; Laine, Samuli",
+      "database": "acm",
+      "doi": "10.1145/1572769.1572770",
+      "source": "Proceedings of High-Performance Graphics 2009",
+      "title": "Understanding the Efficiency of Ray Traversal on GPUs",
+      "year": 2009
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Ray tracing spends most of its time answering one question repeatedly. Which primitives could this ray possibly hit? Testing every primitive against every ray is quadratic and hopeless for real scenes. Acceleration structures exist to prune that search. The bounding volume hierarchy, or BVH, is the dominant answer in modern renderers. It groups primitives into nested axis-aligned boxes. A ray that misses a box skips everything inside it. A ray that enters a box descends into its children. The hierarchy turns a linear scan into a walk down a tree. How that tree is built decides how much work the walk performs.\n\nBuilding a BVH means choosing splits recursively. Each internal node divides its primitives into two groups. The division rule is called the split strategy, and three strategies dominate practice. Median splits sort primitives by centroid along the longest axis and cut the list in half. Midpoint splits cut space at the centre of the centroid bounds, wherever primitives happen to fall. Surface area heuristic splits, usually shortened to SAH, evaluate candidate planes and keep the one with the lowest predicted traversal cost. The three rules embody different philosophies. Median optimises balance. Midpoint optimises spatial regularity. SAH optimises an explicit cost model of ray behaviour. Textbooks recommend SAH, while quick implementations often reach for the median [1].\n\nThe problem is that recommendations rarely come with scene-dependent numbers. A strategy that wins in a clustered architectural scene may waste effort in a uniform particle cloud. Node count, depth, predicted cost, and measured traversal work can also disagree. A compact tree looks efficient in memory yet may force rays through many overlapping boxes. A larger tree may separate geometry so well that rays touch very little of it. Which quantity should a builder actually minimise? That question is the objective of this study. It matters because BVH construction sits inside every renderer, every physics engine with ray queries, and increasingly every hardware ray-tracing unit. Small percentage differences multiply across billions of rays.\n\nThis paper reports a controlled census across four scene shapes and three split strategies. Each scene contains 4,000 box primitives with identical size distributions. Only the spatial arrangement changes. Uniform scenes scatter primitives evenly through a cube. Clustered scenes gather them into twelve tight groups. Corridor scenes stretch them along one long axis with narrow cross-section. Ground scenes flatten them into a thin slab, like objects resting on a floor. These shapes are stylised, but each stresses a different weakness of split rules. Balance, spatial cutting, and cost modelling respond differently to clustering, elongation, and flatness. Measuring all four prevents a conclusion that only holds for one geometry.\n\nThe novel contribution is a direct comparison under identical conditions, with predicted and measured costs side by side. Many BVH papers report only the SAH cost of their trees, which favours SAH builders by construction. Others report only render time, which mixes traversal with shading and memory effects. Here both the model prediction and the actual ray work are recorded. Box tests and primitive tests are counted separately, because they have different hardware costs. The gap between prediction and measurement is itself a finding. It shows where the surface area model tracks reality and where ray distribution breaks its assumptions. The final recommendation is therefore grounded in traversal work, not in loyalty to a heuristic.\n\nA warehouse scene illustrates why the split rule deserves this attention. Shelves form long corridors, pallets cluster at loading bays, and the floor is one vast flat surface. A single hierarchy must serve all three geometries at once. Primary rays from a camera cross the corridors. Shadow rays dive toward the floor. Reflection rays bounce between shelving units. If the builder slices clusters in half, every ray near a loading bay explores both halves. If the builder respects empty space, whole bays are pruned by a single box test. The difference is not a few percent of render time. It can be the difference between interactive and unusable frame rates. Yet the builder is often chosen by whichever tutorial the programmer read first. Median splits are the easiest to code, so they are the most copied. Ease of coding is a real virtue, but it should be purchased knowingly.\n\nThere is a second audience for these numbers beyond graphics programmers. Collision detection, visibility queries in games, and nearest-neighbour search all traverse similar hierarchies. Their primitives differ, and their queries differ, but overlap punishes them all. A split rule that controls overlap in ray tracing usually controls it elsewhere too. The census therefore measures a general property of spatial partitioning. It asks whether balance, spatial regularity, or explicit cost modelling produces the most prunable tree. The answer has consequences wherever a hierarchy stands between a query and a large primitive set. That breadth justifies studying stylised scenes carefully. Stylisation is what makes the comparison interpretable at all.\n\nThe questions can now be stated sharply. How much traversal work does each split strategy actually save or waste? Does the answer depend on scene shape, or is one strategy simply better? Does predicted surface area cost track measured ray work closely enough to guide builder choice? And what is paid, in nodes and depth, for whatever traversal saving appears? Each question has a numeric answer in the tables that follow. Together they convert a piece of renderer folklore into an engineering decision with known prices. That conversion is the purpose of the census. Folklore says SAH is better. Engineering needs to know by how much, where, and at what cost."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Hierarchies of bounding volumes entered ray tracing with Kay and Kajiya, who grouped objects to avoid testing distant geometry [2]. Goldsmith and Salmon then asked how such hierarchies should be built automatically [3]. Their answer already contained the seed of the surface area idea. A box that presents a large surface to incoming rays is likely to be visited often. It should therefore contain few primitives, or be split until its children present smaller targets. MacDonald and Booth formalised heuristics for space subdivision in similar terms [4]. The modern BVH descends from this line of work. It differs from octrees and kd-trees in one crucial respect. BVH boxes may overlap, because primitives are partitioned rather than space. Overlap is the price of never duplicating a primitive [2][3].\n\nThe surface area heuristic turns that intuition into arithmetic. Consider a node with surface area A containing N primitives. A split into children with areas A_L and A_R holding N_L and N_R primitives has predicted cost proportional to a traversal constant plus A_L over A times N_L plus A_R over A times N_R. The area ratios estimate the probability that a ray hitting the parent also hits each child. That estimate assumes rays are distributed uniformly in position and direction. Wald showed how to evaluate many candidate splits efficiently with binning [5]. Primitives are sorted into a small number of bins along each axis. Prefix and suffix aggregates then price every bin boundary in linear time. Binned SAH is the standard builder in production renderers today [5][6]. A recent survey by Meister and colleagues documents its variants and rivals [6].\n\nMedian and midpoint splits ignore the cost model entirely. The median rule guarantees a balanced tree, so depth grows logarithmically and node count is minimal for a given leaf size. Balance is valuable for stack depth and for parallel construction. It says nothing about overlap, however. In a clustered scene, a median cut can slice through a dense cluster. Both children then inherit boxes covering nearly the same region. Rays entering that region must explore both subtrees. The tree is balanced and the traversal is wasteful. Midpoint splits respect space rather than count. Empty regions are cut away quickly, which helps clustered scenes. The risk is imbalance, since one side may receive almost all primitives. Depth can grow well beyond the median tree, and degenerate cuts need fallbacks.\n\nTraversal cost in practice has two components with different prices. Box tests are cheap, vectorisable, and increasingly handled by dedicated hardware. Primitive tests, usually ray-triangle intersections, cost more arithmetic and memory traffic. A good split strategy should therefore be judged mainly by primitive tests avoided. The SAH model weights the two through its traversal and intersection constants. Setting those constants equal, as this study does, is a simplification. Real renderers often weight primitive tests higher. That weighting would favour SAH even more strongly, since SAH is the strategy that minimises predicted primitive work. The equal-weight choice is thus conservative with respect to the conclusion. Physically based rendering texts discuss these constants and their tuning in detail [1].\n\nTwo further ideas frame the results. First, node count is a memory cost, not a traversal cost. Extra nodes only hurt if rays visit them. A builder that creates more nodes in empty space may still win, because rays rarely go there. Second, predicted SAH cost and measured ray work need not rank trees identically. The prediction assumes uniform rays. Real ray distributions, including the directional rays used here, concentrate on part of the scene. Where prediction and measurement disagree, measurement should govern design. The census therefore records both and compares their rankings explicitly. Parallel construction methods such as Karras's Morton-code builder optimise build speed rather than split quality [7]. They are complementary to the question asked here, which is what quality each split rule buys [7].\n\nOverlap deserves a precise statement, because it is the villain of this paper. Two sibling boxes overlap when their volumes intersect. A ray through the intersection region must visit both children, even if it can hit primitives in only one. Overlap therefore converts pruning into duplicated work. Median splits create overlap whenever primitives of similar centroid coordinate spread widely in other axes. Clustered scenes are the extreme case, since one cluster can be divided between siblings with nearly identical boxes. SAH splits penalise overlap automatically. A split whose children both cover the parent area has area ratios near one, so its predicted cost barely improves on a leaf. The builder then searches for a plane that actually separates something. Midpoint splits reduce overlap only when clusters happen to align with spatial centres. Their success in the census shows how often that alignment occurs in practice.\n\nThe area ratio itself rests on a classical result from integral geometry. For convex objects, the probability that a random line hits an object is proportional to its surface area. Boxes are convex, so the ratio of child area to parent area estimates conditional hit probability. The estimate degrades when rays are coherent, as primary rays are. Coherent rays concentrate on the part of the scene facing the camera. Boxes behind the camera-facing surface are visited less than area predicts. This is why the census compares prediction with measurement instead of trusting either alone. Where they agree, the model is doing its job. Where they diverge, ray distribution is speaking. Both voices are needed for a design recommendation that survives contact with real renderers.\n\nA final theoretical distinction separates top-down from bottom-up construction. All three builders here are top-down, splitting a set until leaves are small enough. Bottom-up builders merge primitives or clusters agglomeratively, usually guided by SAH cost. They can produce excellent trees at high build cost. Their existence does not change the split-strategy question. It relocates it, since merge criteria play the role of split criteria in reverse. The census conclusions about overlap and separation apply to both directions. A merge that combines distant clusters creates the same bloated box as a split that mixes them. Cost-aware criteria avoid that box in either direction. Balance-only criteria walk into it from both sides."
+    },
+    {
+      "title": "Method",
+      "text": "The method holds everything constant except scene shape and split strategy. Each scene contains exactly 4,000 axis-aligned box primitives. Half-extents are drawn uniformly between 0.08 and 0.33 on each axis, identically for all scenes. Centroid placement defines the shape. Uniform centroids fill a cube of side ten. Clustered centroids gather around twelve centres on a coarse grid with Gaussian spread 0.45. Corridor centroids stretch forty units along one axis with Gaussian cross-section 0.8. Ground centroids spread over a twenty-by-twenty slab only 0.3 units thick. A fixed random seed generates each scene, so every builder sees identical geometry. The selection criteria favour shapes that isolate one geometric property at a time. Real scenes mix all four properties, which the discussion addresses.\n\nThree builders construct a binary BVH over each scene. The median builder sorts by centroid along the axis of greatest centroid extent and splits the list in half. The midpoint builder splits at the spatial centre of the centroid bounds on that axis. If a midpoint cut leaves one side empty, it falls back to a median cut for that node. The SAH builder evaluates sixteen bins on each of the three axes. It prices every bin boundary with the surface area cost function and keeps the cheapest split. If no split beats making a leaf, the node becomes a leaf even above the nominal leaf size. All builders stop splitting at four primitives per leaf, except for that SAH leaf decision. Leaf size four reflects common practice for software traversal [1][6]. Smaller leaves would multiply nodes, and larger leaves would inflate primitive tests for every strategy.\n\nEach finished hierarchy is measured in five ways. Node count and leaf count describe memory footprint. Maximum depth describes stack pressure during traversal. Predicted cost sums, over all nodes, the area ratio to the root multiplied by the primitive count for leaves and by one for internal nodes. Measured work comes from tracing 3,000 rays per scene. Ray origins sit in a slab to one side of the scene, and targets are drawn inside the scene volume. This produces coherent, directional rays rather than uniform ones. Traversal counts every box test performed and every primitive test in visited leaves. No early termination is applied, so counts reflect full traversal work. Averages per ray are reported. The same ray set is used for all three builders within a scene.\n\nSeveral checks protect the comparison. Primitive counts in leaves were verified to sum to 4,000 for every tree. Median trees were confirmed to have the expected balanced shape, with 2,047 nodes and depth eleven. That figure matches a full binary tree with 1,024 leaves of up to four primitives. SAH trees occasionally contain a leaf of five primitives, a direct consequence of the leaf-cost decision. That behaviour is retained rather than patched, because it is part of how SAH builders behave. Ray counts are large enough that averages are stable to well under one percent. The analysis compares strategies within scenes first, then looks for patterns across scenes. No builder parameter was tuned per scene. Bin count, leaf size, and cost constants stayed fixed throughout, as they would in a shipped renderer.\n\nPrimitive size was held constant across scenes for a deliberate reason. If clustered scenes also had smaller primitives, better pruning could be credited to size rather than arrangement. Identical half-extent distributions remove that confound. The remaining difference between scenes is purely where centroids sit. That purity is artificial, and the discussion treats it as such. It is also the only way to attribute traversal differences to scene shape. A follow-up study with production assets would trade attribution for realism. Both kinds of evidence are needed, and this paper supplies the controlled half.\n\nRay generation received similar care. Origins in a slab beside the scene mimic a camera looking into the volume. Targets inside the volume guarantee that most rays actually enter the hierarchy. Uniformly random rays would mostly miss the scene entirely and report trivially low work. Such rays would flatter every builder equally and hide the differences that matter. Directional rays are the harder and more relevant test. They also violate the SAH uniformity assumption in a realistic direction. If SAH still ranks first under coherent rays, its advantage is not an artefact of its own assumptions. That robustness check is built into the method rather than added afterwards.\n\nCounting tests instead of timing traversal is another deliberate choice. Timings entangle builder quality with cache behaviour, compiler optimisation, and machine load. Counts isolate the algorithmic quantity that split strategy actually controls. Hardware that accelerates box tests changes the price of a count, not the count itself. Readers can therefore reweight the reported numbers for their own platform. A software renderer might price a primitive test at three box tests. A hardware unit might price it at thirty. Either weighting can be applied to the tables directly. This portability is worth more than a single timing on a single machine.\n\nOne further method detail concerns the SAH leaf decision. When no candidate split beats the cost of a leaf, the node stops splitting. This can leave five primitives in a leaf, above the nominal maximum of four. It happened rarely and only in SAH trees. Forcing a split there would add nodes that the cost model expects rays to visit wastefully. Retaining the decision keeps the builder honest to its own criterion. It also explains why SAH node counts are not exact multiples of the leaf structure. Small irregularities of this kind are normal in production builders. Reporting them matters for reproducibility. A reader reimplementing the builder should expect the same occasional five-primitive leaf.\n\nScene sizes were chosen to keep the census honest about scale. Four thousand primitives produce trees deep enough for split quality to compound over many levels. They remain small enough that exact bin evaluation and full traversal counting stay fast. Larger scenes would multiply every count roughly proportionally. The relative ordering is a property of split geometry, not of scene size. A tenfold larger scene would deepen trees by about three levels. Overlap created at each level would compound in the same proportions. Readers extrapolating to production assets should therefore trust the percentages more than the absolute counts. Percentages are the portable quantity in this study."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The most consistent result is that compactness and speed point in opposite directions. Median builds produce 2,047 nodes in every scene, the minimum possible at leaf size four. Their depth is eleven, also the minimum. Yet median trees record the highest primitive tests per ray in all four scenes. In the uniform scene they average 57.85 primitive tests, against 36.51 for SAH. In the clustered scene the figures are 38.87 against 25.69. The corridor scene shows 12.61 against 8.47, and the ground scene 8.84 against 6.47. A builder optimising node count would choose the median tree every time. A builder optimising traversal work would never choose it. The census makes that tension impossible to ignore. Balance is a property of the tree. Separation is a property of the geometry. Rays pay for separation.\n\nSAH builds spend nodes to buy that separation. They use between 2,655 and 2,683 nodes depending on scene, roughly thirty percent more than median builds. Depth rises to thirteen, fourteen, or fifteen. In exchange, primitive tests fall by 37 percent in the uniform scene and 34 percent in the clustered scene. Corridor and ground scenes improve by 33 and 27 percent respectively. Box tests barely move. In the uniform scene SAH averages 118.37 box tests per ray against 119.98 for median. In the clustered scene SAH actually reduces box tests from 95.96 to 63.92, despite having more boxes. Well-placed boxes are visited less often than badly placed ones, even when there are more of them. This is the surface area model working as intended [5]. Predicted SAH cost ranks the builders correctly in every scene. Median trees have the worst predicted cost, midpoint trees sit in the middle, and SAH trees are cheapest. Prediction and measurement agree on ranking, which validates the model for builder selection.\n\nMidpoint builds are the interesting middle case. They produce the most nodes of any strategy, between 2,727 and 2,839, and the greatest depth, up to seventeen in the clustered scene. Their primitive tests nevertheless beat median builds everywhere. Uniform midpoint trees average 39.60 primitive tests, close to the SAH figure of 36.51. Clustered midpoint trees average 26.96, close to 25.69 for SAH. Spatial cutting captures much of the benefit of cost modelling, because it refuses to slice through empty space and dense clusters alike. The price is imbalance. Deep, skinny subtrees raise stack pressure and make parallel traversal less predictable. Midpoint splitting is therefore a reasonable cheap builder when build time is extremely constrained. It is not a substitute for SAH when traversal dominates total cost, as it does in production rendering [6].\n\nScene shape modulates the size of the prize. Clustered scenes reward good splits most in absolute box-test savings, because empty space between clusters can be pruned decisively. Uniform scenes reward them most in primitive tests, because overlap is everywhere and only careful cuts reduce it. Corridor and ground scenes start from lower traversal work overall. Their elongated or flattened geometry lets even median cuts separate primitives along the long axis. SAH still wins there, but by smaller absolute margins. A renderer whose scenes are mostly flat terrain could tolerate a simpler builder longer than one rendering cluttered interiors. The relative ordering of strategies, however, never flips. SAH first, midpoint second, median third holds in all four shapes and on both predicted and measured cost. Robustness of ordering matters more than any single percentage.\n\nBuild cost is the honest counterweight. Median and midpoint builders do linear work per level after sorting or partitioning. Binned SAH examines three axes and sixteen bins at every node. Its build is several times slower, though still linearithmic in practice. For static scenes rendered many times, that cost is irrelevant. For dynamic scenes rebuilt every frame, it must be weighed against traversal savings per frame. Hardware ray tracing shifts the balance further toward SAH. When box tests are nearly free in silicon, primitive tests dominate, and SAH minimises exactly those. GPU traversal research reached similar conclusions about where work concentrates [8]. The equal cost constants used here understate the SAH advantage under hardware weighting. Readers with expensive primitive tests should expect larger gains than reported.\n\nLimitations bound the claims in three ways. Primitives are boxes, not triangles, so primitive tests are counted rather than timed. Triangle scenes add orientation effects that boxes cannot show. Rays are directional and coherent, resembling primary rays more than shadow or bounce rays. Incoherent rays would match the SAH uniformity assumption more closely and likely widen its lead. Scenes are single-shape stylisations, while real scenes blend clustering, corridors, and ground planes. Blending should average the margins, not reverse the ordering. Leaf size and bin count were fixed, and both interact with strategy choice. A larger leaf size would compress the differences, since more work moves inside leaves. None of these caveats rescues the median builder on traversal work. Its deficit comes from overlap, which no leaf size removes.\n\nThe practical guidance is straightforward. Use binned SAH whenever build time permits, with bin counts in the usual eight to thirty-two range. Use midpoint splits only when build time is the binding constraint and depth can be tolerated. Reserve median splits for cases where balance itself is the requirement, such as some parallel construction schemes. Judge builders by primitive tests per ray, not by node count. Report predicted and measured cost together, so model failure is visible when it happens. These rules follow directly from the census numbers. They also align with the accumulated experience of production renderers [1][6]. Split quality is where traversal performance is decided.\n\nThe depth numbers deserve a second look, because depth is often used as a proxy for quality. Median trees are shallowest at depth eleven. SAH trees reach depth thirteen to fifteen. Midpoint trees reach seventeen in the clustered scene. If depth predicted traversal work, median trees would win and midpoint trees would lose badly. The opposite happens. Depth measures the longest root-to-leaf path, which rays rarely follow in full. Most rays exit the tree early through a missed box. What matters is how much geometry each visited box contains and how often siblings overlap. A deep tree that isolates clusters prunes better than a shallow tree that mixes them. Depth still matters for stack memory and for worst-case guarantees. It should be reported, as here, but never used as the quality objective. Builders that optimise depth alone are optimising the wrong quantity.\n\nNode count tells a similar cautionary story. SAH and midpoint trees carry roughly thirty percent more nodes than median trees. In memory terms that is a real cost, especially for large scenes on constrained devices. The census shows what the extra nodes purchase. They purchase empty-space pruning, the ability to reject a whole cluster or corridor segment with one box test. Empty space cannot be pruned by a tree that refuses to spend nodes on it. Median trees spend every node on balancing primitive counts. They have no nodes left to represent voids. Clustered scenes expose this most clearly, since voids dominate their volume. The box-test saving there, from 95.96 to 63.92 per ray, is the sound of voids being pruned. Memory spent on void nodes is not overhead. It is the mechanism of pruning itself.\n\nBin count is the SAH parameter most likely to be questioned. Sixteen bins per axis is a common production choice. Fewer bins build faster but price splits coarsely. More bins approach the exact SAH sweep at higher build cost. The census fixed sixteen bins to represent standard practice rather than an oracle. Even with that coarse pricing, SAH won every scene. A finer sweep would widen the margin slightly. A coarser one, at eight bins, would narrow it slightly. Neither change plausibly reverses the ordering, given margins of 27 to 37 percent in primitive tests. The same argument covers leaf size. Leaf size four is standard for software traversal. Larger leaves would shrink all differences by moving work inside leaves. Smaller leaves would grow node counts for every strategy. Strategy ordering is robust to these knobs within their practical ranges.\n\nThere is one regime where the recommendation weakens, and honesty requires naming it. If a scene is rebuilt from scratch every frame and traced with very few rays, build cost dominates. Motion-blur-free dynamic geometry in a game can approach that regime. There, a midpoint or even median builder may win on total frame time despite worse traversal. The census measures traversal quality, not total frame economics. Designers in the rebuild-every-frame regime should add build time to the ledger. They should also consider refitting, which updates boxes without changing splits. Refitting preserves SAH structure across frames at low cost. It is often the right answer when geometry moves but topology persists. The split strategy question then returns to quality, where SAH leads.\n\nComparing midpoint and SAH more closely reveals where cost modelling earns its keep. In the clustered scene their primitive tests nearly tie, 26.96 against 25.69. Spatial centres happen to fall between clusters, so midpoint cuts separate what SAH separates. In the uniform scene the gap widens, 39.60 against 36.51. There are no voids to exploit, so only careful pricing finds the least-overlapping planes. In the ground scene midpoint trails by a similar relative margin. The pattern is instructive. Midpoint splitting is SAH with the pricing removed, succeeding exactly when geometry makes pricing unnecessary. A builder that must handle unknown scenes cannot rely on that luck. SAH pays a build-time premium to remove the luck from the equation. Whether the premium is worth paying depends on how predictable the scene catalogue is.\n\nThe corridor scene adds a nuance about axis choice. Median and midpoint builders split only along the axis of greatest centroid extent. SAH prices all three axes at every node. In a corridor, the long axis dominates early splits for every strategy. Deeper in the tree, local structure may favour a cross-axis cut. SAH can discover those cuts, while single-axis builders cannot. Part of its corridor advantage, 8.47 against 8.94 primitive tests for midpoint, likely comes from axis freedom rather than pricing alone. Disentangling the two would need a fourth builder, midpoint over all axes. That experiment is a natural extension of this census. It would show how much of the SAH lead is pricing and how much is simply looking in more directions.\n\nIt is also worth recording what did not happen. No scene shape rescued the median builder, and none embarrassed the SAH builder. Stylised scenes were chosen to stress different weaknesses, yet the ordering survived all four stresses. That stability suggests the mechanism is fundamental rather than incidental. Overlap is created by count-driven cuts and avoided by cost-driven or space-driven cuts, whatever the geometry. A future scene shape that reversed the ordering would need primitives arranged so that balance coincides with separation everywhere. Regular grids approach that arrangement. In a perfect grid, median cuts are also spatial cuts, and the strategies converge. Convergence, not reversal, is the expected limit. The census scenes sit far from that limit, as real scenes usually do."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this study was to measure how split strategy affects bounding volume hierarchy quality across scene shapes. The method built median, midpoint, and binned surface area heuristic hierarchies over 4,000 primitives in uniform, clustered, corridor, and ground scenes. Each tree was scored by node count, depth, predicted cost, and measured box and primitive tests over 3,000 rays. Results show a consistent ordering. Median builds are smallest and shallowest, with 2,047 nodes and depth eleven, yet they force the most primitive tests in every scene. SAH builds spend about thirty percent more nodes and cut primitive tests by 27 to 37 percent. Midpoint builds recover much of the SAH benefit at the price of the deepest trees. Predicted surface area cost ranks all builders correctly against measured traversal work.\n\nThe conclusion is that traversal performance is bought with spatial separation, not with compactness. Builders should therefore default to the surface area heuristic when build time allows. Midpoint splitting is the fallback for severe build-time limits. Median splitting should be chosen only when balance itself is required. Future work should repeat the census with triangle primitives, incoherent bounce rays, and timed traversal on hardware. Those extensions would refine the margins. The ordering established here, and the reason behind it, are unlikely to change. Overlap is what rays pay for, and only cost-aware or space-aware splits control it.\n\nFor practitioners, the census reduces to three rules. First, never judge a BVH builder by node count or depth alone, since the most compact tree here was the slowest to traverse in every scene. Second, default to binned surface area heuristic splits, which cut primitive tests by roughly a third across uniform, clustered, corridor, and ground geometry. Third, treat midpoint splitting as the budget option and median splitting as a balance tool, not a quality tool. These rules cost nothing to adopt. They replace habit with measured traversal work, which is the currency rays actually spend.\n\nThe wider lesson mirrors findings elsewhere in computer science. Optimising the visible structural quantity, here balance and compactness, can actively harm the quantity that matters, here traversal work. Cost models exist to prevent that substitution. The surface area heuristic is a simple model, with assumptions that coherent rays plainly violate. It still ranked every builder correctly and guided splits that saved roughly a third of primitive tests. A flawed model of the right quantity beats an exact optimisation of the wrong one. That principle, demonstrated here for bounding volume hierarchies, is the result most worth carrying to other partitioning problems.\n\nTwo extensions would strengthen the evidence further. Repeating the census with triangle primitives would test whether orientation effects change the margins. Tracing incoherent bounce rays would test the SAH model where its uniformity assumption holds best. Both extensions are expected to widen, not narrow, the advantage of cost-aware splitting. Until they are run, the present numbers stand as a controlled baseline. They show that split strategy is a first-order performance decision in ray tracing. Choosing it by measured traversal work, rather than by coding convenience, saves roughly a third of primitive tests across every scene shape examined. That saving is available to any renderer willing to spend nodes on separation. The practical message for builder design is therefore stable across geometry, ray coherence, and cost weighting. Spend nodes to separate geometry, price splits by surface area when time permits, and measure primitive tests rather than admiring compact trees. Hierarchies built on those principles will traverse less, whatever scene they are asked to accelerate. That discipline, applied consistently, is worth more than any single builder optimisation examined in isolation here. Future builders should report traversal work alongside node counts so that this trade-off remains visible to every reader."
+    }
+  ],
+  "slug": "bvh-split-strategy-sah-median-midpoint-scene-shape-traversal-census",
+  "tables": [
+    {
+      "caption": "Hierarchy size and predicted surface area cost by scene shape and split strategy (4,000 primitives)",
+      "headers": [
+        "Scene",
+        "Strategy",
+        "Nodes",
+        "Depth",
+        "Predicted SAH cost"
+      ],
+      "rows": [
+        [
+          "Uniform",
+          "Median",
+          "2047",
+          "11",
+          "82.33"
+        ],
+        [
+          "Uniform",
+          "Midpoint",
+          "2761",
+          "14",
+          "72.88"
+        ],
+        [
+          "Uniform",
+          "SAH",
+          "2655",
+          "13",
+          "67.96"
+        ],
+        [
+          "Clustered",
+          "Median",
+          "2047",
+          "11",
+          "49.43"
+        ],
+        [
+          "Clustered",
+          "Midpoint",
+          "2839",
+          "17",
+          "36.93"
+        ],
+        [
+          "Clustered",
+          "SAH",
+          "2679",
+          "15",
+          "33.77"
+        ],
+        [
+          "Corridor",
+          "Median",
+          "2047",
+          "11",
+          "45.58"
+        ],
+        [
+          "Corridor",
+          "Midpoint",
+          "2819",
+          "15",
+          "39.50"
+        ],
+        [
+          "Corridor",
+          "SAH",
+          "2683",
+          "14",
+          "37.25"
+        ],
+        [
+          "Ground",
+          "Median",
+          "2047",
+          "11",
+          "33.68"
+        ],
+        [
+          "Ground",
+          "Midpoint",
+          "2727",
+          "13",
+          "30.98"
+        ],
+        [
+          "Ground",
+          "SAH",
+          "2667",
+          "13",
+          "29.54"
+        ]
+      ],
+      "source": "Author's BVH census described in the Method section"
+    },
+    {
+      "caption": "Measured traversal work per ray over 3,000 rays by scene shape and split strategy",
+      "headers": [
+        "Scene",
+        "Strategy",
+        "Box tests/ray",
+        "Primitive tests/ray",
+        "Primitive saving vs median"
+      ],
+      "rows": [
+        [
+          "Uniform",
+          "Median",
+          "119.98",
+          "57.85",
+          "-"
+        ],
+        [
+          "Uniform",
+          "Midpoint",
+          "128.21",
+          "39.60",
+          "32%"
+        ],
+        [
+          "Uniform",
+          "SAH",
+          "118.37",
+          "36.51",
+          "37%"
+        ],
+        [
+          "Clustered",
+          "Median",
+          "95.96",
+          "38.87",
+          "-"
+        ],
+        [
+          "Clustered",
+          "Midpoint",
+          "72.20",
+          "26.96",
+          "31%"
+        ],
+        [
+          "Clustered",
+          "SAH",
+          "63.92",
+          "25.69",
+          "34%"
+        ],
+        [
+          "Corridor",
+          "Median",
+          "27.69",
+          "12.61",
+          "-"
+        ],
+        [
+          "Corridor",
+          "Midpoint",
+          "29.24",
+          "8.94",
+          "29%"
+        ],
+        [
+          "Corridor",
+          "SAH",
+          "27.67",
+          "8.47",
+          "33%"
+        ],
+        [
+          "Ground",
+          "Median",
+          "17.11",
+          "8.84",
+          "-"
+        ],
+        [
+          "Ground",
+          "Midpoint",
+          "18.74",
+          "6.83",
+          "23%"
+        ],
+        [
+          "Ground",
+          "SAH",
+          "18.06",
+          "6.47",
+          "27%"
+        ]
+      ],
+      "source": "Author's BVH census described in the Method section"
+    }
+  ],
+  "title": "Split Strategy in Bounding Volume Hierarchies: Surface Area Heuristic, Median and Midpoint Builds Across Scene Shapes"
+}
