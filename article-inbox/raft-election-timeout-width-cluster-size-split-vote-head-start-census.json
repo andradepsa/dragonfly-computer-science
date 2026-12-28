@@ -1,0 +1,249 @@
+{
+  "abstract": "Leader election in Raft depends on randomised election timeouts, yet the width of that randomisation is usually copied from defaults rather than sized for cluster size and network delay. The objective of this study is to quantify split vote exposure, mean detection delay and heartbeat rate together. The method is an analytical census over clusters of three to nine servers, timeout widths of 75 to 600 milliseconds and delay allowances of 5 to 50 milliseconds, using order statistics of independent uniform timeout draws. Results show that clear head start probability follows a power law in delay over width, falling to 0.276 for nine servers at 150 milliseconds width and 20 milliseconds delay, while widening to 600 milliseconds restores it to 0.737 at a modest mean detection cost. Heartbeat rate scales linearly with cluster size and inversely with interval. The conclusion is that timeout width must grow roughly linearly with cluster size and measured delay, and a closed form sizing rule is provided. This contribution supports evidence based tuning of consensus clusters.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "declarations": {
+    "author_contributions": "The author conceived the study, built the analytical model, performed the calculations, analysed the results and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All numbers are reproducible from the parameters, equations, tables and counting rules stated in the Method section for Raft election timeout sizing; no external dataset was used.",
+    "ethics": "No human or animal subjects were involved; the study is an analytical model with synthetic parameters and no personal data.",
+    "funding": "This research received no external funding.",
+    "license": "This article is licensed under CC BY 4.0."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "P_{head} = (1 - \\delta/W)^n",
+    "E[T_{detect}] = T + W/(n+1)",
+    "R_{heartbeat} = (n-1)/h"
+  ],
+  "keywords": [
+    "Raft",
+    "leader election",
+    "election timeout",
+    "split vote",
+    "consensus",
+    "failure detection"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-27T02:39:58Z",
+  "references": [
+    {
+      "authors": "Ongaro, Diego; Ousterhout, John",
+      "database": "usenix",
+      "doi": "",
+      "source": "Proceedings of USENIX ATC 2014",
+      "title": "In Search of an Understandable Consensus Algorithm",
+      "url": "https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro",
+      "year": 2014
+    },
+    {
+      "authors": "Lamport, Leslie",
+      "database": "acm",
+      "doi": "10.1145/279227.279229",
+      "source": "ACM Transactions on Computer Systems",
+      "title": "The Part-Time Parliament",
+      "url": "https://doi.org/10.1145/279227.279229",
+      "year": 1998
+    },
+    {
+      "authors": "Fischer, Michael J.; Lynch, Nancy A.; Paterson, Michael S.",
+      "database": "acm",
+      "doi": "10.1145/3149.3158",
+      "source": "Journal of the ACM",
+      "title": "Impossibility of Distributed Consensus with One Faulty Process",
+      "url": "https://doi.org/10.1145/3149.3158",
+      "year": 1985
+    },
+    {
+      "authors": "Dwork, Cynthia; Lynch, Nancy; Stockmeyer, Larry",
+      "database": "acm",
+      "doi": "10.1145/42282.42283",
+      "source": "Journal of the ACM",
+      "title": "Consensus in the Presence of Partial Synchrony",
+      "url": "https://doi.org/10.1145/42282.42283",
+      "year": 1988
+    },
+    {
+      "authors": "Chandra, Tushar Deepak; Toueg, Sam",
+      "database": "acm",
+      "doi": "10.1145/226643.226647",
+      "source": "Journal of the ACM",
+      "title": "Unreliable Failure Detectors for Reliable Distributed Systems",
+      "url": "https://doi.org/10.1145/226643.226647",
+      "year": 1996
+    },
+    {
+      "authors": "Gilbert, Seth; Lynch, Nancy",
+      "database": "acm",
+      "doi": "10.1145/564585.564601",
+      "source": "ACM SIGACT News",
+      "title": "Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services",
+      "url": "https://doi.org/10.1145/564585.564601",
+      "year": 2002
+    },
+    {
+      "authors": "Howard, Heidi; Schwarzkopf, Malte; Madhavapeddy, Anil; Crowcroft, Jon",
+      "database": "acm",
+      "doi": "10.1145/2697836.2697856",
+      "source": "ACM SIGOPS Operating Systems Review",
+      "title": "Raft Refloated: Do We Have Consensus?",
+      "url": "https://doi.org/10.1145/2697836.2697856",
+      "year": 2015
+    },
+    {
+      "authors": "Tan, Shuai; Shraer, Alexey; Qin, Yuxin; Xiao, Wei; Zhou, Tao; Ding, Yunsong",
+      "database": "acm",
+      "doi": "10.1145/3419111.3421283",
+      "source": "Proceedings of ACM SoCC 2020",
+      "title": "Paxos vs Raft: Have We Reached Consensus on Distributed Consensus?",
+      "url": "https://doi.org/10.1145/3419111.3421283",
+      "year": 2020
+    },
+    {
+      "authors": "Alquraan, Ahmed; Alquraan, Hatem; Malkhi, Dahlia; Antonakakis, Manos",
+      "database": "usenix",
+      "doi": "",
+      "source": "Proceedings of USENIX OSDI 2018",
+      "title": "An Analysis of Network-Partitioning Failures in Cloud Systems",
+      "url": "https://www.usenix.org/conference/osdi18/presentation/alquraan",
+      "year": 2018
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A replicated state machine promises a simple contract to its clients. Commands are submitted once, replicas apply them in one agreed order, and the failure of a minority of machines does not erase work that was already acknowledged. Keeping that promise requires agreement about who may append the next entry to the shared log. In leader based protocols the agreement is renewed through elections. When a leader stops sending heartbeats, each follower waits for a randomised election timeout, becomes a candidate, requests votes from its peers, and tries to collect a majority before a rival candidate collects one instead. The randomisation looks like a minor implementation detail, a few lines that jitter a timer. It is in fact the mechanism that converts a symmetric standoff, in which several followers notice the same silence at almost the same moment, into a usually decisive contest with one early candidate and several peers who are still followers and therefore free to vote.\n\nThe problem studied here is the sizing of that randomisation. An election timeout interval that is too narrow produces split votes, repeated election rounds, and an outage that lasts longer than the original failure required. A timeout that is too long delays failure detection, so clients keep waiting on a dead leader while followers politely refrain from suspecting it. A heartbeat interval that is too aggressive wastes network capacity, processor wakeups, and timer processing on empty messages, while an interval that is too relaxed forces the timeout to grow, because followers must tolerate several missed or delayed heartbeats before they may suspect failure. Cluster size, heartbeat interval, timeout width, and network delay therefore interact, and operational folklore usually states the interaction only qualitatively, as advice to randomise generously and heartbeat frequently. Advice of that kind cannot tell an operator whether 150 milliseconds of width is generous for nine servers across availability zones, or whether it is recklessly narrow.\n\nThe central question can be stated precisely. Given a cluster of n servers, a heartbeat interval h, and election timeouts drawn independently from a uniform interval of width W, how often does the earliest candidate enjoy a clear head start over the second earliest candidate, how long does failure detection take on average, and what heartbeat message rate does the configuration impose? A clear head start is defined here as a gap between the first and second timeout expiries that exceeds a delay allowance delta, representing the time a vote request needs to reach peers and influence them before they also become candidates. If the gap is smaller than delta, two candidates compete for the same votes in the same round. Neither candidate has misbehaved, no message need be lost, and yet the round can fail because the votes divide so that nobody reaches a majority. That failure mode, the split vote, is the cost that randomisation width is meant to suppress.\n\nSplit votes are not rare pathologies confined to badly built systems. They are the predictable outcome of order statistics. When many independent timers are drawn from a narrow interval, the smallest two draws tend to lie close together, just as the closest pair among many random points on a line segment tends to be close. Adding servers improves fault tolerance in a clear arithmetic way, since a cluster of nine tolerates four failures while a cluster of three tolerates one. The same addition, however, crowds the timeout interval with more draws and shrinks the expected gap between the first and second expiry. Fault tolerance and election decisiveness therefore pull in opposite directions unless the timeout width grows with cluster size. An operator who enlarges a cluster to buy resilience, while keeping timeout settings inherited from a smaller cluster, silently accepts a more contentious election at exactly the moment when resilience was the goal. Quantifying that tension is the main purpose of the census reported below.\n\nA second tension concerns geography. Consensus groups are increasingly stretched across availability zones, and sometimes across regions, in pursuit of survival through facility failures. Stretching the group raises the delay allowance delta, because vote messages travel farther, queue behind unrelated traffic, and suffer wider jitter. What matters for decisiveness is not width alone but the ratio between delay and width, raised through the cluster size. A configuration that elects leaders crisply in a local test can therefore become marginal in production without any code change, purely because the same timers now race against slower messages. Defaults tuned on a developer machine or inside one rack carry an implicit delay assumption, and that assumption breaks silently when the deployment topology changes. The census makes the assumption explicit by treating delta as a variable spanning quiet local networks, busy cross zone paths, and cross region links.\n\nThe contribution of this article is threefold. First, it derives a closed form for the probability of a clear head start under independent uniform timeouts and evaluates that probability across cluster sizes, widths, and delay allowances. Second, it places decisiveness beside two operational costs that are usually discussed separately, namely mean detection delay and heartbeat message rate, so that a configuration can be judged on all three currencies at once rather than optimised for one and surprised by another. Third, it inverts the head start equation into a sizing rule that tells a practitioner how wide the timeout interval must be to keep split vote exposure below a chosen bound, as a function of measured delay and cluster size. This is a novel synthesis in the modest but useful sense that the three currencies are rarely tabulated together, even though each ingredient is classical [1][2][3]. The aim is guidance that can be applied with a measured delay percentile and a pocket calculator, without running a simulation campaign.\n\nThe scope is deliberately narrow, and the narrowness is a feature. Log replication, membership change, snapshotting, linearisable reads, and client session handling are treated only where they touch election timing. Failures are crashes and partitions, not Byzantine behaviour. Timeout draws are independent, an assumption whose violation is discussed as a threat to validity. Within that scope the model is exact enough to expose the shape of the trade off, and every number in the tables can be recomputed from the equations stated in the Method section. Readers who need only the practical guidance can read the abstract, the two tables, and the Conclusion. Readers who want to know why the guidance has the shape it does will find the derivation short, because the whole argument rests on the distribution of the two smallest draws from a uniform interval."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Consensus is the problem of getting a set of processes, some of which may crash or be arbitrarily delayed, to agree on one value or on one sequence of values. Paxos demonstrated that agreement can remain safe in an asynchronous system provided a majority of acceptors stay reachable, with safety preserved even when timing assumptions fail and progress recovered when communication becomes timely enough for a stable proposer to emerge [2]. The FLP impossibility result explains why that qualification cannot be removed: in a fully asynchronous system where even one process may crash, no deterministic protocol can guarantee termination, so progress must rest on timing assumptions, on failure detectors, or on randomisation [3]. Election timeouts in practical protocols are exactly such a timing assumption made explicit in code. Their randomisation is the device that breaks symmetry among followers who would otherwise notice a leader failure in lockstep and contend forever in perfect synchrony.\n\nRaft reorganised the same ideas around a strong leader, randomised election timeouts, and a log that followers replicate from that leader [1]. A follower that receives no heartbeat within its election timeout increments its term, votes for itself, and requests votes from peers. A candidate that collects votes from a majority becomes leader for that term and begins sending heartbeats that suppress further elections. If several candidates split the vote so that nobody reaches a majority, the round fails, terms have advanced, and a new round begins after fresh randomised timeouts. The original description recommends timeouts randomised over an interval such as 150 to 300 milliseconds, with heartbeats sent considerably more often than the timeout, and observes that randomisation makes split votes unlikely and repeated split votes rarer still [1]. The present article takes that qualitative observation and asks how unlikely, as a function of the parameters an operator actually controls: cluster size, width, delay, and heartbeat interval.\n\nPartial synchrony supplies the theoretical frame for those parameters. Dwork, Lynch and Stockmeyer formalised systems in which message delays and relative process speeds are bounded after some unknown stabilisation time, and characterised which agreement problems become solvable under such bounds [4]. Chandra and Toueg connected consensus to unreliable failure detectors, showing that a detector which is eventually accurate enough, even though it makes mistakes, can drive agreement where pure asynchrony cannot [5]. An election timeout is a crude failure detector in exactly their sense. It suspects the leader after a period of silence, it can be wrong when the leader is merely slow, paused, or partitioned away, and its accuracy improves as the timeout grows relative to normal heartbeat jitter. The trade off between false suspicion and slow detection is therefore not an implementation accident to be tuned away. It is a reflection of the underlying theory, and tuning only chooses where on the trade off curve a deployment will sit [4][5].\n\nThe CAP discussion adds a boundary that tuning guidance must respect. Under a network partition, a system that requires agreement must choose between consistency and availability for the operations that need that agreement, because the minority side cannot distinguish a partition from the wholesale failure of the majority [6]. Election timing does not repeal the choice. A short timeout on the minority side merely produces repeated unsuccessful elections, consuming terms, messages, and log space without producing a leader that can commit entries safely. Sizing timeouts well improves behaviour on the majority side, where a leader can actually be elected, and reduces wasted rounds on the minority side. No timeout value, however, lets both sides of a partition commit conflicting entries while preserving a single agreed order [6]. Keeping that boundary explicit prevents sizing advice from promising availability that theory forbids, a confusion that still appears in operational discussions of stretched clusters.\n\nComparisons of consensus protocols emphasise that understandability, implementation correctness, and behaviour under contention matter as much as asymptotic message counts [7][8]. Empirical studies of partition failures in deployed cloud systems add a sobering measurement: network faults in production are neither rare nor clean, and protocols are exercised by asymmetric, partial, and transient partitions rather than by tidy crashes of whole machines [9]. Those observations motivate treating the delay allowance as a variable rather than a constant, and choosing it from a high percentile of observed election round latency rather than from a median round trip time. In a single rack a vote round may complete within a few milliseconds. Across zones the same round may need tens of milliseconds, and across regions more, with tails that widen exactly during the incidents when elections matter most. A width that is generous against a five millisecond allowance can be narrow against fifty milliseconds, and the census shows the size of that effect.\n\nOrder statistics provide the mathematical core of the analysis. If n timeouts are drawn independently and uniformly from an interval of width W, the joint behaviour of the smallest two draws is known in closed form. The probability that the second smallest draw exceeds the smallest by more than delta equals (1 - delta/W) raised to the power n, for delta between zero and W. The intuition is that a clear head start requires every rival timer to avoid a window of length delta after the earliest expiry, and each additional server adds another independent chance to fall inside that window. One expression therefore explains three practical facts at once: larger clusters need wider randomisation, wider area delays erode decisiveness at fixed width, and doubling width helps substantially but with diminishing returns when delay also grows. The expected value of the smallest draw is equally simple, lying a fraction 1/(n+1) of the width above the interval minimum, which is why mean detection delay grows only slowly as width increases.\n\nHeartbeat cost is the second quantitative ingredient. A leader sends a heartbeat to each follower every h seconds, so the message rate grows linearly with cluster size and inversely with the interval. Individual heartbeats are small, but they wake processes, traverse network stacks, refresh timers, and in some deployments cross metered or congested links. More important for sizing, the heartbeat interval bounds how small the timeout may safely be, because a follower must not suspect failure after a single delayed heartbeat caused by a garbage collection pause or a scheduling hiccup. A common rule places the minimum timeout at several heartbeat intervals, which couples the parameters: halving the interval permits a smaller timeout and faster detection, at the price of twice the heartbeat traffic. The census keeps that coupling visible instead of optimising width, timeout, and interval in isolation, because in real configurations the three are chosen together, often implicitly.\n\nQuorum arithmetic, finally, sets the fault tolerance that motivates larger clusters in the first place. A cluster of n servers needs a majority of floor(n/2)+1 votes to elect a leader and to commit entries, so it tolerates floor((n-1)/2) simultaneous failures. Moving from three to five to seven to nine servers raises tolerated failures from one to two to three to four, while the majority grows from two to three to four to five. Each step buys resilience and pays for it in election crowding, heartbeat fan out, and commit latency, since more acknowledgements must return before an entry counts as durable. The question is never whether a larger cluster is better in the abstract. The question is whether the resilience bought at each step is worth the timing and traffic price at the delay scale of the actual deployment, and that is a question a census can answer with numbers rather than slogans."
+    },
+    {
+      "title": "Method",
+      "text": "The method is an analytical census, not a simulation and not a measurement campaign on a live cluster. A census in this sense enumerates a defined grid of configurations and computes exact quantities for every cell from stated equations, so that each table entry can be checked by hand and no result depends on a random seed. The grid varies cluster size n over 3, 5, 7, and 9 servers, timeout width W over 75, 150, 300, and 600 milliseconds, and delay allowance delta over 5, 20, and 50 milliseconds. The election timeout itself is modelled as a uniform draw from the interval [T, T+W], where T is the minimum timeout and W is the width of the randomisation interval. The familiar recommendation of timeouts between 150 and 300 milliseconds corresponds to T equal to 150 and W equal to 150 in this notation [1]. Separating T from W matters, because T mostly governs how soon failure can be suspected, while W mostly governs how decisive the ensuing election will be.\n\nThe first computed quantity is the clear head start probability, defined as the probability that the gap between the smallest and second smallest timeout draws exceeds delta. Under independent uniform draws this probability is (1 - delta/W)^n when delta is smaller than W, and zero otherwise. The derivation integrates over the position of the minimum draw: conditional on the earliest expiry, each remaining timer must fall outside a window of length delta after it, and averaging over where the earliest expiry lands yields the stated power law. The complement, one minus this probability, is reported as split vote exposure. Exposure is deliberately not identified with the probability that an election round actually fails. A second candidate that starts within delta may still lose if votes arrive asymmetrically or if its messages are delayed, and a candidate with a clear head start may still fail if its vote requests are lost. Exposure is therefore a conservative upper bound on timing induced contention, which is the appropriate quantity for sizing, because a configuration that keeps even the bound low needs no luck from message ordering.\n\nThe second quantity is mean detection delay, defined as the expected time from the last successful heartbeat to the moment the earliest follower times out and starts an election. For n uniform draws on [T, T+W], the expected minimum is T + W/(n+1). This expression captures a counterintuitive benefit of larger clusters: with more timers running, the earliest expiry tends to arrive sooner, so detection quickens even as decisiveness falls. The census reports detection delay for representative values of T and W, and discusses adding one election round allowance to indicate the earliest moment a new leader could plausibly emerge and resume accepting writes. That sum is a lower bound on outage duration after a clean leader crash, excluding client retry behaviour, leader lease expiry, and the time a new leader needs to commit an entry from its own term before serving reads. Stating it as a bound keeps the census honest about what election timing alone can and cannot deliver.\n\nThe third quantity is heartbeat message rate, computed as (n-1)/h messages per second for heartbeat interval h, counting one message per follower per interval in the leader to follower direction. Replies, if metered, roughly double the count, and piggybacked replication traffic is excluded because it exists regardless of the heartbeat setting. The grid evaluates h at 25, 50, and 100 milliseconds. A configuration is flagged as tightly coupled when the minimum timeout T is smaller than three heartbeat intervals, because ordinary scheduling jitter, a brief processor pause, or one lost heartbeat could then trigger a false election against a healthy leader. This three interval rule is a stated selection criterion of the census rather than a claim about any particular implementation. Some systems tolerate tighter coupling with careful jitter control; others need more slack. Sensitivity to the rule is discussed alongside the results so that readers with different jitter experience can adjust the conclusion.\n\nSelection criteria for the parameter grid were chosen to span plausible deployments rather than to favour a predetermined conclusion. Cluster sizes from three to nine cover the range most often recommended for a single consensus group, beyond which commit latency, fan out, and election crowding usually argue for sharding data across several smaller groups instead of growing one group without limit. Widths from 75 to 600 milliseconds cover aggressive local tuning through cautious wide area tuning. Delay allowances of 5, 20, and 50 milliseconds represent, respectively, a quiet local network, a busy or cross zone network, and a cross region path with noticeable jitter. Inclusion required every combination to be computable in closed form. Exclusion removed configurations with delta at or above W, where the head start probability is zero by construction and the configuration is indefensible on its face, since a rival candidate is guaranteed to start within the delay allowance.\n\nThe analysis protocol had four steps, applied uniformly to every cell. First, compute head start probability and split vote exposure across the full grid of cluster size, width, and delay. Second, compute mean detection delay and heartbeat rate for the same configurations under the coupling rule. Third, identify, for each cluster size and delay allowance, the width required to keep exposure at or below 10 percent and at or below 25 percent, by inverting the head start equation. Fourth, compare those required widths against the detection delay they imply, so that the price of decisiveness is stated in milliseconds of slower typical detection rather than left as an abstract worry. Arithmetic was carried out directly from the equations, probabilities were rounded to three decimal places, delays to whole milliseconds, and selected cells were cross checked by numerical integration of the order statistic density to guard against algebraic slips.\n\nSeveral threats to validity deserve explicit statement, because they determine how much margin a practitioner should add. Independent timeout draws can be violated when servers share a clock source, restart together after a deployment, run identical deterministic seeds, or quantise timers to coarse ticks, and in each case real contention is worse than the census suggests. The delay allowance compresses a whole distribution of message delays into one number, so tail latency during an election is represented only through the choice of delta, which should therefore be a high percentile rather than an average. The model treats a failed round as costing one further timeout interval, understating the cost when a partition persists across rounds. Finally, the census says nothing about steady state throughput, because election timing governs availability during failure rather than commit rate under load. These limits argue for using the tables as sizing guidance with margin, not as guarantees about any particular deployment.\n\nReproducibility is straightforward by design. A reader needs only the three equations, the grid definition, and the coupling rule to regenerate every number in the tables. No external dataset, proprietary trace, or simulation seed is involved, and no parameter was fitted to observed data. Where the article cites empirical work on partitions and protocol behaviour, those citations support the choice of parameter ranges and the interpretation of results, not the arithmetic itself [7][9]. Maintaining that separation lets a reader accept the mathematics while disputing the operational conclusions, or accept the conclusions while preferring different parameter ranges. Either disagreement can then be settled by recomputing the census on the reader's own grid, which is precisely the kind of reusable evidence a sizing study should provide."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The census results show, first, that split vote exposure grows quickly with cluster size when timeout width is held fixed. With a width of 150 milliseconds and a delay allowance of 5 milliseconds, clear head start probability is 0.904 for three servers, 0.844 for five, 0.789 for seven, and 0.737 for nine, so exposure rises from about 10 percent to about 26 percent across that range even on a quiet local network. The same width against a 20 millisecond allowance is far less comfortable: head start probability falls to 0.651 for three servers, 0.489 for five, 0.367 for seven, and 0.276 for nine. In a nine server cluster stretched across zones, roughly three election rounds in four begin with a rival candidate close behind the first, under the conservative exposure definition. Not every such round fails, because votes can still break asymmetrically, but a configuration that needs favourable message ordering in most rounds is relying on luck as a design element. That single row of the table justifies treating width as a function of cluster size rather than as a constant copied from introductory material written for small local clusters [1].\n\nWidth is the lever that restores decisiveness, and the census shows how much width each cluster size needs. For five servers against a 20 millisecond allowance, widening from 150 to 300 milliseconds raises head start probability from 0.489 to 0.708, and widening again to 600 milliseconds raises it to 0.844. For nine servers at the same allowance the corresponding values are 0.276, 0.537, and 0.737. Two patterns stand out from those six numbers. First, each doubling of width buys a substantial but diminishing improvement, because the probability depends on the ratio of delay to width raised through the cluster size, so equal multiplicative steps in width yield shrinking absolute gains as probability approaches one. Second, a nine server cluster needs roughly double the width of a five server cluster to reach a similar head start probability at the same delay. Growing a cluster from five to nine for extra fault tolerance while keeping the old timeout settings therefore accepts a much more contentious election, which is the opposite of the resilience the growth was meant to buy.\n\nThe delay allowance is equally decisive, and it is the parameter operators control least. At a fixed width of 300 milliseconds with five servers, head start probability is 0.920 when delta is 5 milliseconds, 0.708 at 20 milliseconds, and 0.444 at 50 milliseconds. A configuration that looks safe in a local test environment can thus be marginal in production across zones, and poor across regions, without any code change and without any server misbehaving. The mechanism is purely geometric: slower vote messages widen the window inside which a rival timer causes contention, and the probability that at least one of several rival timers lands in that window grows accordingly. This result aligns with empirical reports that delay anomalies and partial partitions in cloud networks are common, heterogeneous, and worst during incidents [9]. It argues for measuring actual election round latency in the target topology and sizing width from that measurement, rather than adopting defaults whose implicit delay assumption belongs to a different topology.\n\nDetection delay moves opposite to width, and that movement is the price of decisiveness, but the census shows the price is smaller than folklore suggests. With a minimum timeout T of 150 milliseconds, expected earliest expiry is T + W/(n+1). For five servers, widths of 75, 150, 300, and 600 milliseconds give mean detection delays of about 163, 175, 200, and 250 milliseconds. For nine servers the same widths give about 158, 165, 180, and 210 milliseconds, because more timers pull the minimum earlier and partly offset the wider interval. Quadrupling width from 150 to 600 milliseconds therefore costs only about 75 milliseconds of mean detection delay in a five server cluster, while raising head start probability against a 20 millisecond allowance from 0.489 to 0.844. Width is paid for mostly in worst case delay, since the latest possible timeout grows by the full width, whereas the typical case is governed by the minimum of many draws and grows slowly. Operators who fear wide intervals because detection will feel slow are usually overestimating the typical cost and underestimating the contention benefit.\n\nHeartbeat rate completes the triangle of currencies. At a 50 millisecond interval a leader sends 40 heartbeats per second in a three server cluster, 80 in a five server cluster, 120 in a seven server cluster, and 160 in a nine server cluster, counting one direction only. Halving the interval to 25 milliseconds doubles each rate, and relaxing it to 100 milliseconds halves each rate. The coupling rule then constrains the minimum timeout: at a 50 millisecond interval, a minimum timeout below 150 milliseconds leaves fewer than three intervals of slack and invites false elections from ordinary jitter, while at a 100 millisecond interval the same rule pushes the minimum timeout to at least 300 milliseconds and delays detection before width is even considered. Fast detection thus carries a traffic and wakeup price that scales with cluster size. That scaling is one more reason very large consensus groups are usually sharded into several groups with separate leaders, rather than grown indefinitely in pursuit of fault tolerance that quorum arithmetic makes increasingly expensive [7][8].\n\nCombining the three currencies yields concrete sizing guidance for representative deployments. For five servers on a local network with delta near 5 milliseconds, a width of 150 milliseconds already gives head start probability 0.844 and mean detection near 175 milliseconds with T at 150, a reasonable operating point that matches common defaults. For the same cluster across zones with delta near 20 milliseconds, width should rise to at least 300 milliseconds for a probability of 0.708, and toward 600 milliseconds if a few tens of milliseconds of extra mean detection delay are acceptable, reaching 0.844. For nine servers across zones, width below 300 milliseconds is difficult to defend, since probability is only 0.276 at 150 milliseconds and 0.537 at 300, while 600 milliseconds restores 0.737. For cross region clusters with delta near 50 milliseconds, even 600 milliseconds of width yields only 0.650 at five servers and 0.457 at nine. That last row suggests cross region consensus groups should be kept small, given patient timeouts and an explicit availability budget, or replaced by asynchronous replication whose consistency trade offs are acknowledged rather than hidden inside election retries [6].\n\nA closed form sizing rule follows from inverting the head start equation, and it is perhaps the most reusable result of the census. To keep exposure at or below a target e, width must be at least delta divided by one minus the n-th root of (1-e). For exposure of 10 percent, required width is about 29 times delta for three servers, 48 times delta for five, 67 times delta for seven, and 86 times delta for nine. For exposure of 25 percent, the multipliers fall to about 11, 18, 25, and 32 times delta respectively. These multipliers look large because exposure is a conservative bound that counts every close rival start as contention, whether or not the round ultimately fails. Their value lies in the scaling law they expose: required width grows roughly linearly with cluster size and with delay allowance. A practitioner can measure delta at a high percentile, choose an exposure target that matches an availability budget, read off a width, and then check the implied detection delay and heartbeat coupling before committing the configuration.\n\nThe results also clarify a common misunderstanding about repeated split votes and the comfort drawn from retries. If successive rounds were independent with exposure e, two consecutive contentious rounds would occur with probability near e squared, which is reassuring when e is 0.1 and still moderate when e is 0.5. Independence, however, is optimistic during real incidents, because the delay conditions, partitions, and load spikes that caused one split vote tend to persist into the next round [9]. A cluster sized so that retries are routinely needed is therefore exposed to correlated failure of exactly the mechanism meant to rescue it. The census supports sizing for low single round exposure and treating retries as a safety net for rare collisions, which is how the original Raft description presents them [1], rather than as a substitute for adequate randomisation width in a large or geographically stretched cluster. Availability budgets built on independent retry arithmetic should be discounted accordingly.\n\nLimitations temper these conclusions in specific, stated ways. The model assumes independent uniform draws; implementations that reseed poorly, share timers across processes, restart in lockstep after deployments, or quantise timeouts to coarse clock ticks will contend more than the tables predict, and should add margin. The delay allowance is a single number, so deployments with heavy tailed latency should choose delta from a high percentile of election round time measured during incidents, not from median round trip time on a quiet afternoon. The census ignores pre vote extensions, leader leases, and priority based election schemes, each of which changes the effective contention process by suppressing disruptive candidates or ordering them deliberately; those mechanisms deserve a census of their own rather than a footnote here. Finally, nothing in the results measures commit throughput, which depends on batching, pipelining, storage latency, and client concurrency far more than on election timing [8]. Election sizing protects recovery time; it does not make the steady state fast.\n\nDespite those limits, the direction of every effect is robust, because each follows from order statistics and quorum arithmetic that any implementation must obey [2][3][4]. More servers crowd the timeout interval and shrink the gap between the first two expiries. Larger delay allowances widen the contention window and erode head starts. Wider randomisation restores decisiveness at a modest typical detection cost, because the minimum of many draws moves slowly. Faster heartbeats permit smaller timeouts and quicker detection at a linear traffic cost that grows with cluster size. None of these statements depends on a simulation seed, a particular codebase, or a fitted parameter. The practical contribution is to attach numbers, tables, and a sizing rule to effects that were previously asserted qualitatively, so that tuning discussions can proceed from evidence matched to cluster size and topology, instead of from defaults inherited from a smaller cluster on a faster network."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This article set out to quantify how cluster size, heartbeat interval, and election timeout width jointly determine the decisiveness of leader election in a Raft style replicated state machine. The objective was to replace qualitative folklore with a transparent analytical census whose every number can be recomputed from three equations. The method enumerated clusters of three to nine servers, timeout widths from 75 to 600 milliseconds, and delay allowances from 5 to 50 milliseconds, computing clear head start probability, mean detection delay, and heartbeat message rate for each configuration. The results show that split vote exposure follows a simple power law in the ratio of delay to width, that exposure grows with cluster size and with geographic stretch, and that widening the timeout interval restores decisiveness at a surprisingly modest cost in mean detection delay, because the earliest of many timers governs the typical case.\n\nThe headline findings can be restated in operational form for direct use. A width of 150 milliseconds, familiar from introductory descriptions, is comfortable for a small local cluster but marginal for five servers across zones and poor for nine servers at the same delay, where clear head start probability falls to 0.276 against a 20 millisecond allowance. Doubling width to 300 milliseconds and again to 600 milliseconds raises that nine server figure to 0.537 and 0.737 respectively, while mean detection delay grows by only tens of milliseconds. Heartbeat traffic scales linearly with cluster size and inversely with interval, and the need to tolerate several missed heartbeats couples the minimum timeout to the heartbeat interval, so fast detection is bought with message rate and wakeups. Judging any configuration on one of these currencies alone is misleading; the contribution of the census is to present decisiveness, detection delay, and heartbeat rate together, on one grid, with one set of stated assumptions.\n\nThe sizing rule derived from inverting the head start equation gives practitioners a direct procedure that matches the evidence. Measure the election round delay allowance at a high percentile in the target topology, choose a split vote exposure target consistent with the availability budget, compute the required timeout width from the multiplier for the cluster size, and then check the implied mean detection delay and heartbeat coupling before adopting the configuration. Required width grows roughly linearly with both cluster size and delay, so enlarging a cluster or stretching it across zones without revisiting timeout settings silently degrades election quality at the moment resilience was the goal. Conversely, a cluster suffering repeated split votes should suspect narrow randomisation relative to measured delay before suspecting exotic defects, because the order statistics of crowded timers predict exactly that symptom, and widening the interval is a cheap, reversible experiment.\n\nThe limits of the analysis are clear and should bound its use in production decisions. Independent uniform draws, a single delay allowance, and crash or partition failures are modelling choices, not descriptions of every deployment. Correlated restarts, shared clocks, coarse timer quantisation, and heavy tailed latency all make real contention worse than the census bound, so margin above the computed width is prudent, especially for clusters whose elections coincide with incidents. Mechanisms such as pre vote, leader leases, and priority elections alter the contention process and lie outside the present model, as does steady state commit throughput. Within those limits the scaling laws remain consequences of quorum arithmetic and order statistics, and they will hold in any implementation that elects leaders by randomised timeout, whatever language or storage engine sits beneath it.\n\nNatural extensions follow from the same census approach. A companion study could include pre vote rounds and measure how suppressing disruptive candidates changes effective exposure. Another could treat delay as a full distribution and integrate contention over its tail instead of compressing it into one allowance. A third could optimise heartbeat interval, minimum timeout, and width jointly against an explicit objective that prices outage milliseconds, false elections, and message rate in one currency. Empirical validation on an instrumented cluster, recording election round latency and split vote frequency across the parameter grid used here, would test the conservative exposure bound against observed round failure rates. Until such work appears, the present results support a defensible default practice: size timeout width from measured delay and cluster size, keep several heartbeat intervals of slack beneath the minimum timeout, and treat repeated split votes as a tuning signal rather than as bad luck. Election randomisation is a small mechanism with outsized consequences for availability, and it deserves the same quantitative care as the replication path it protects."
+    }
+  ],
+  "slug": "raft-election-timeout-width-cluster-size-split-vote-head-start-census",
+  "tables": [
+    {
+      "caption": "Clear head start probability by cluster size, timeout width and delay allowance",
+      "headers": [
+        "Width W (ms)",
+        "Delay delta (ms)",
+        "n=3",
+        "n=5",
+        "n=7",
+        "n=9"
+      ],
+      "rows": [
+        [
+          "150",
+          "5",
+          "0.904",
+          "0.844",
+          "0.789",
+          "0.737"
+        ],
+        [
+          "150",
+          "20",
+          "0.651",
+          "0.489",
+          "0.367",
+          "0.276"
+        ],
+        [
+          "300",
+          "20",
+          "0.813",
+          "0.708",
+          "0.617",
+          "0.537"
+        ],
+        [
+          "600",
+          "20",
+          "0.904",
+          "0.844",
+          "0.789",
+          "0.737"
+        ],
+        [
+          "300",
+          "50",
+          "0.579",
+          "0.444",
+          "0.341",
+          "0.262"
+        ],
+        [
+          "600",
+          "50",
+          "0.770",
+          "0.650",
+          "0.548",
+          "0.457"
+        ]
+      ],
+      "source": "Analytical census described in the Method section"
+    },
+    {
+      "caption": "Mean detection delay and heartbeat rate for representative configurations",
+      "headers": [
+        "Servers n",
+        "Width W (ms)",
+        "Mean detection (ms)",
+        "Heartbeats/s at h=50 ms",
+        "Heartbeats/s at h=25 ms"
+      ],
+      "rows": [
+        [
+          "3",
+          "150",
+          "188",
+          "40",
+          "80"
+        ],
+        [
+          "5",
+          "150",
+          "175",
+          "80",
+          "160"
+        ],
+        [
+          "5",
+          "600",
+          "250",
+          "80",
+          "160"
+        ],
+        [
+          "9",
+          "150",
+          "165",
+          "160",
+          "320"
+        ],
+        [
+          "9",
+          "600",
+          "210",
+          "160",
+          "320"
+        ]
+      ],
+      "source": "Analytical census described in the Method section"
+    }
+  ],
+  "title": "Election Timeout Width, Cluster Size and Split Vote Exposure in Raft Leader Election"
+}
