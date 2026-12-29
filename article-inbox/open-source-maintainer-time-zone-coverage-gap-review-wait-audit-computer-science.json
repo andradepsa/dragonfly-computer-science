@@ -1,0 +1,290 @@
+{
+  "abstract": "The objective of this article is to audit whether a globally distributed open-source project really offers round-the-clock pull-request review when merge authority rests with only two maintainers. The method uses a declared invented composite project with contributors in six time-zone clusters, two maintainers working eight-hour local windows at UTC-3 and UTC+8, and 240 composite pull requests arriving ten per UTC hour. Exact interval arithmetic measures covered hours, uncovered gaps, waiting time to the next maintainer window, clarification round trips, weekend delay, and the effect of adding a third maintainer in four candidate zones. The results show that contributor presence spans all twenty-four hours while maintainer coverage spans only sixteen, leaving gaps of three and five hours. Mean waiting time is 0.875 hours for hourly arrivals and 0.708 hours for continuous uniform arrivals, with a five-hour weekday maximum and a fifty-two-hour Friday-evening weekend case. A third maintainer at UTC-8 cuts mean hourly waiting to 0.250 hours, whereas one at UTC+3 or UTC+0 leaves 0.625 hours, because placement inside the longer gap matters more than headcount alone. The conclusion is that projects should audit merge-authority coverage by gap length, publish expected first-response windows by arrival hour, and recruit or delegate authority into the longest uncovered interval before claiming follow-the-sun review.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite roster.",
+    "author_contributions": "The author conceived the coverage-gap audit, performed the exact interval calculations and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite window, gap, arrival assumption, scenario value and waiting calculation is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals or personal data were involved. The project, contributors, maintainers and pull requests are a declared invented composite created for this audit; no real repository or person was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Coverage = 8 + 8 = 16 hours; uncovered = 24 - 16 = 8 hours, split as 3 + 5",
+    "Hourly waits in gaps: morning 3 + 2 + 1 = 6; evening 5 + 4 + 3 + 2 + 1 = 15; mean = 21 / 24 = 0.875 hours",
+    "Continuous mean wait = (3^2 + 5^2) / (2 x 24) = 34 / 48 = 0.708 hours",
+    "Long-gap share of waiting = 5^2 / (3^2 + 5^2) = 25 / 34 = 0.735, or 73.5 percent",
+    "Add UTC-8: remaining gap 3 hours; mean hourly wait = (3 + 2 + 1) / 24 = 0.250 hours; reduction = 1 - 0.250 / 0.875 = 71.4 percent",
+    "Add UTC+3 or UTC+0: remaining gap 5 hours; mean hourly wait = 15 / 24 = 0.625 hours; reduction = 1 - 0.625 / 0.875 = 28.6 percent",
+    "Weekend case: Friday 21:00 UTC to Monday 01:00 UTC = 52 hours; zero-overlap clarification cycle = 13 + 11 = 24 hours"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "open-source maintenance",
+    "pull-request latency",
+    "time-zone coverage",
+    "merge authority",
+    "follow-the-sun review",
+    "code review"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T06:23:59Z",
+  "references": [
+    {
+      "authors": "Gousios, G.; Pinzger, M.; van Deursen, A.",
+      "database": "acm",
+      "source": "Proceedings of the 36th International Conference on Software Engineering",
+      "source_site": "https://dl.acm.org",
+      "title": "An Exploratory Study of the Pull-Based Software Development Model",
+      "url": "https://doi.org/10.1145/2568225.2568260",
+      "year": 2014
+    },
+    {
+      "authors": "Yu, Y.; Wang, H.; Filkov, V.; Devanbu, P.; Vasilescu, B.",
+      "database": "ieee",
+      "source": "2015 IEEE/ACM 12th Working Conference on Mining Software Repositories",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "Wait for It: Determinants of Pull Request Evaluation Latency on GitHub",
+      "url": "https://doi.org/10.1109/MSR.2015.42",
+      "year": 2015
+    },
+    {
+      "authors": "Zhang, X.; Yu, Y.; Wang, T.; Rastogi, A.; Wang, H.",
+      "database": "springer",
+      "source": "Empirical Software Engineering",
+      "source_site": "https://link.springer.com",
+      "title": "Pull Request Latency Explained: An Empirical Overview",
+      "url": "https://doi.org/10.1007/s10664-022-10143-4",
+      "year": 2022
+    },
+    {
+      "authors": "Espinosa, J. A.; Carmel, E.",
+      "database": "wiley",
+      "source": "Software Process Improvement and Practice",
+      "source_site": "https://onlinelibrary.wiley.com",
+      "title": "The Impact of Time Separation on Coordination in Global Software Teams: A Conceptual Foundation",
+      "url": "https://doi.org/10.1002/spip.185",
+      "year": 2003
+    },
+    {
+      "authors": "Herbsleb, J. D.; Mockus, A.",
+      "database": "ieee",
+      "source": "IEEE Transactions on Software Engineering",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "An Empirical Study of Speed and Communication in Globally Distributed Software Development",
+      "url": "https://doi.org/10.1109/TSE.2003.1205177",
+      "year": 2003
+    },
+    {
+      "authors": "Olson, G. M.; Olson, J. S.",
+      "database": "taylor francis",
+      "source": "Human-Computer Interaction",
+      "source_site": "https://www.tandfonline.com",
+      "title": "Distance Matters",
+      "url": "https://doi.org/10.1207/S15327051HCI1523_4",
+      "year": 2000
+    },
+    {
+      "authors": "Bacchelli, A.; Bird, C.",
+      "database": "ieee",
+      "source": "2013 35th International Conference on Software Engineering",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "Expectations, Outcomes, and Challenges of Modern Code Review",
+      "url": "https://doi.org/10.1109/ICSE.2013.6606617",
+      "year": 2013
+    },
+    {
+      "authors": "Rigby, P. C.; Bird, C.",
+      "database": "acm",
+      "source": "Proceedings of the 2013 9th Joint Meeting on Foundations of Software Engineering",
+      "source_site": "https://dl.acm.org",
+      "title": "Convergent Contemporary Software Peer Review Practices",
+      "url": "https://doi.org/10.1145/2491411.2491444",
+      "year": 2013
+    },
+    {
+      "authors": "McIntosh, S.; Kamei, Y.; Adams, B.; Hassan, A. E.",
+      "database": "springer",
+      "source": "Empirical Software Engineering",
+      "source_site": "https://link.springer.com",
+      "title": "An Empirical Study of the Impact of Modern Code Review Practices on Software Quality",
+      "url": "https://doi.org/10.1007/s10664-015-9381-9",
+      "year": 2016
+    },
+    {
+      "authors": "Dabbish, L.; Stuart, C.; Tsay, J.; Herbsleb, J.",
+      "database": "acm",
+      "source": "Proceedings of the ACM 2012 Conference on Computer Supported Cooperative Work",
+      "source_site": "https://dl.acm.org",
+      "title": "Social Coding in GitHub: Transparency and Collaboration in an Open Software Repository",
+      "url": "https://doi.org/10.1145/2145204.2145396",
+      "year": 2012
+    },
+    {
+      "authors": "Tsay, J.; Dabbish, L.; Herbsleb, J.",
+      "database": "acm",
+      "source": "Proceedings of the 36th International Conference on Software Engineering",
+      "source_site": "https://dl.acm.org",
+      "title": "Influence of Social and Technical Factors for Evaluating Contribution in GitHub",
+      "url": "https://doi.org/10.1145/2568225.2568315",
+      "year": 2014
+    },
+    {
+      "authors": "Sadowski, C.; Soderberg, E.; Church, L.; Sipko, M.; Bacchelli, A.",
+      "database": "acm",
+      "source": "Proceedings of the 40th International Conference on Software Engineering: Software Engineering in Society",
+      "source_site": "https://dl.acm.org",
+      "title": "Modern Code Review: A Case Study at Google",
+      "url": "https://doi.org/10.1145/3183519.3183525",
+      "year": 2018
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "An open-source project improved by programmers in many countries looks awake at every hour. Commits arrive during one contributor's morning, comments appear during another contributor's evening, and automated checks run while most of the community sleeps. That visible activity can create a comforting claim: review follows the sun. The claim sounds plausible because the contributor map is wide. It becomes doubtful once a narrower question is asked. Who is allowed to approve and merge a change, and during which hours is at least one such person actually working?\n\nPull-based development separates proposing a change from integrating it. A contributor opens a pull request, discussion and automated tests follow, and an integrator decides whether the change enters the main line [1]. The separation lowers the barrier to participation, since anyone may propose code without direct write access. It also concentrates delay at the integration gate. A patch can be technically ready, fully tested, and politely discussed, yet still wait because no authorized maintainer is present to give the final approval.\n\nLatency research confirms that waiting is not a minor cosmetic detail. Evaluation time depends on patch size, discussion, continuous integration, contributor history, and reviewer availability, among other factors [2]. Later large-scale evidence likewise shows that the first reviewer response is especially important when comments exist [3]. Those findings motivate a precise audit of availability itself. Before asking why reviewers are slow, a project should ask whether an authorized reviewer is scheduled to be awake at all.\n\nThis article performs that availability audit on a declared invented composite project. No real repository, maintainer, contributor, or pull request was measured. The composite is deliberately simple so that every number can be checked by hand. Contributors sit in six time-zone clusters spread around the planet. Only two people hold merge authority for the audited subsystem. Each maintainer works a regular eight-hour local window, from 09:00 to 17:00, on weekdays. The audit asks how much of the UTC day those two windows cover, how long arriving pull requests wait for the next window, and where a third maintainer would help most.\n\nThe central distinction is between presence and authority. Presence means somebody can read, comment, test, or encourage. Authority means somebody can approve, request blocking changes with recognised standing, and merge. Presence helps a contribution mature. Authority ends the wait. A project may enjoy twenty-four hours of presence and only sixteen hours of authority, and the eight missing hours are exactly where the follow-the-sun claim fails. Counting contributors therefore answers the wrong question. Counting authorized windows, and measuring the gaps between them, answers the right one.\n\nThree results organise the argument. First, two eight-hour maintainer windows need not cover sixteen distinct hours in a useful pattern, and here they leave two unequal gaps. Second, the longer gap dominates waiting time, because arrivals inside a long gap wait longer on average and produce the maximum delay. Third, adding a third maintainer is not a uniform improvement. The same eight-hour window can cut mean waiting by almost three quarters or by less than one third, depending only on where it is placed. Recruitment advice that ignores placement wastes the scarcest resource in the project, namely trusted maintainer time.\n\nThe educational value of the exercise is direct. Time-zone conversion, interval union, weighted averages, and counterfactual comparison are elementary tools, yet together they expose a governance fact that dashboards often hide. A map full of contributor dots looks global. A timeline of merge authority may look parochial. Learning to draw the second picture, and to distrust the first, is a practical lesson in digital collaboration. It also protects volunteers from an unfair accusation. A maintainer who answers after five hours may not be slow. The roster may simply have left nobody on duty.\n\nThe contribution of this article is a new approach to roster evaluation that extends latency analysis from reviewer behaviour to authority geometry. Rather than asking only how quickly maintainers respond, the audit asks when a response can begin at all. That shift fills the gap between contributor maps, which show where participants live, and queue experience, which depends on where decision rights sleep. The framework is deliberately small enough for a school project, a volunteer library, or a large foundation to apply with a spreadsheet and one honest timeline. Its novelty lies not in advanced mathematics, but in applying elementary interval arithmetic to a governance claim that is usually repeated without measurement. Once the timeline is drawn, disagreement becomes productive, because critics can point to a specific window, gap, or assumption instead of trading impressions about responsiveness."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Time separation differs from distance separation in a way that matters for review queues. Distance is symmetric, since the kilometres between two cities are the same in both directions. Time separation is asymmetric, since overlap falls at the start of one person's day and at the end of another person's day [4]. A question sent late in the western evening may be answered during the eastern morning, while a question sent late in the eastern evening waits for the western morning. Direction therefore matters. Any audit that records only the absolute difference between zones discards the information that decides who waits.\n\nCoordination costs under time separation include communication, clarification, delay, and rework [4]. The present audit isolates delay, the component that interval arithmetic can measure exactly. That isolation is a strength and a limit. It proves a lower bound on waiting, because no clarification, reading, testing, or decision time has been added yet. If the lower bound already breaks a promised response time, the promise is false regardless of reviewer diligence. If the lower bound looks comfortable, the other cost components still need separate examination before anyone celebrates.\n\nEmpirical work on globally distributed software development found that distributed work items took about two and one-half times as long as comparable colocated items [5]. Communication patterns differed across sites, and informal unplanned contact was largely absent between locations. A pull-request queue reproduces that structure in miniature. The author and the maintainer rarely share a corridor, a lunch table, or even a working hour. Every clarification must travel through text, and every text exchange may cost a sleep cycle when windows do not overlap.\n\nDistance research in human-computer interaction adds a caution against purely technical fixes [6]. Tools can transmit a message instantly without creating shared context, common ground, or trust. A notification that arrives at 03:00 local time has been delivered, but it has not been received in any human sense. Dashboards that timestamp delivery therefore flatter the process. The meaningful timestamp is the start of the next authorized working window, because only then can a responsible decision begin.\n\nModern code review is lightweight compared with formal inspection, yet it still serves defect finding, knowledge transfer, and shared ownership [7]. Reviewers value finding defects, but they also value learning the codebase and knowing what colleagues are changing. Those benefits require attention, not merely a merge click. An audit of waiting time must therefore avoid recommending instant approval as the goal. The goal is timely first response and a predictable path to a careful decision. Coverage makes care possible sooner; it does not replace care.\n\nContemporary peer review in open-source and industrial settings converged toward asynchronous, tool-supported, change-based review [8]. Asynchrony is often praised because participants need not be present simultaneously. The praise is justified for reading and commenting, which tolerate delay gracefully. It is weaker for blocking decisions, where one absent approver freezes every dependent task. Asynchronous process design still contains synchronous bottlenecks, and merge authority is the most common one. Naming the bottleneck precisely is better than praising asynchrony in general.\n\nReview coverage and participation are linked to software quality in large projects [9]. Components with low review coverage or low participation showed more post-release defects in the studied systems. That evidence warns against solving latency by skipping review. Delegating merge authority to fill a time gap must preserve competence and participation standards. A tired, unqualified, or unsupported approver placed in the longest gap may shorten the queue while weakening the gate. The audit therefore treats placement and qualification as joint requirements, never as substitutes.\n\nSocial coding platforms make activity visible through feeds, notifications, and public contribution histories [10]. Visibility helps contributors judge what others are doing and where help is needed. It can also mislead, because visible activity is not the same as decision capacity. A busy feed at midnight UTC may contain comments from three continents and still contain no person able to merge the audited subsystem. Visibility metrics should consequently be paired with an authority timeline. Otherwise the project mistakes motion for progress and applause for approval.\n\nEvaluation of contributions also carries social and technical signals, including prior interaction and reputation [11]. A newcomer whose first pull request waits through a long uncovered gap receives a discouraging signal, even when nobody intended rejection. Silence is ambiguous, and ambiguity is costly for people deciding whether to contribute again. Publishing expected response windows converts silence into information. The contributor learns that the queue opens at a stated hour, rather than wondering whether the work was ignored. Predictability is a retention tool, not merely a scheduling convenience.\n\nIndustrial modern code review shows that fast first feedback is achievable when review is treated as a core engineering activity [12]. Speed there rests on staffing, norms, and tooling together. A volunteer project cannot copy the staffing, but it can copy the honesty about norms. If first response within one working day is the norm, the roster should be tested against that norm hour by hour. Where the roster cannot meet the norm, either the norm changes or authority is delegated. Pretending that goodwill fills an eight-hour gap merely transfers the cost to whoever wakes up to the oldest queue.\n\nFollow-the-sun development promises that work advances while one site sleeps because another site is awake [4]. The promise holds only when the awake site holds the needed skills, context, and authority for the next step. Handing a patch across zones without handing over decision rights produces a relay race in which the baton moves but the finish line stays closed. Genuine follow-the-sun review therefore requires overlapping or contiguous authority windows, written handoff notes, and agreed escalation rules. Geography alone supplies none of those three ingredients.\n\nThe theoretical picture can now be stated compactly. Pull-based integration concentrates delay at a gate [1]. Latency depends partly on reviewer availability and first response [2][3]. Time separation is asymmetric and creates delay plus clarification costs [4][5]. Review quality must not be sacrificed to speed [7][9]. Visibility without authority misleads [10]. The audit that follows turns those propositions into arithmetic on a declared composite roster, so that each claim about coverage can be verified rather than asserted.\n\nA final theoretical distinction separates latency that signals neglect from latency that signals structure. Neglect latency occurs inside covered hours, when an authorized maintainer is present but the queue is ignored, overloaded, or poorly triaged. Structural latency occurs inside gaps, when no authorized maintainer is scheduled and even perfect diligence cannot produce a decision. The remedies differ completely. Neglect latency calls for workload limits, triage rules, and review norms [7][12]. Structural latency calls for delegation, recruitment, or revised promises [4]. Confusing the two leads to exhortation where redesign is needed, and to redesign where simple attention would suffice. The audit keeps them separate by construction, since every modelled wait occurs before authority becomes available."
+    },
+    {
+      "title": "Approach",
+      "text": "The composite project is invented and declared as such. Contributors are grouped in six clusters at UTC-8, UTC-3, UTC+0, UTC+3, UTC+8, and UTC+12. Each cluster contains active contributors who comment, test, and propose changes during a local window from 09:00 to 17:00. Converted to UTC, those six windows cover the full day without a gap. That full contributor coverage is intentional. It represents the optimistic picture suggested by a world map of participants, against which maintainer coverage will be compared.\n\nMerge authority for the audited subsystem belongs to two maintainers. Maintainer A works at UTC-3, so the local window from 09:00 to 17:00 becomes 12:00 to 20:00 UTC. Maintainer B works at UTC+8, so the same local window becomes 01:00 to 09:00 UTC. Both maintainers work weekdays only, take no holidays in the base case, and answer instantly at the moment a window opens. Instant answer is unrealistic, and that is the point. The model measures unavoidable waiting caused by the roster alone, before reading time, discussion, testing, or human hesitation add anything.\n\nArrivals are modelled in two complementary ways. In the hourly-cohort model, 240 composite pull requests arrive during one weekday, ten at each UTC hour exactly on the hour. A pull request arriving inside a maintainer window waits zero hours for authority to become available. A pull request arriving inside a gap waits until the next window opens. In the continuous model, arrivals are spread uniformly across the day, so an arrival inside a gap of length g waits g divided by two on average. Reporting both models prevents a modelling convention from masquerading as a fact about the project.\n\nCoverage is the size of the union of maintainer windows on the twenty-four-hour circle. Overlap between windows would waste potential coverage, while gaps create waiting. The base roster has no overlap, since the windows from 01:00 to 09:00 and from 12:00 to 20:00 UTC are disjoint. Coverage is therefore sixteen hours, and the uncovered total is eight hours. The uncovered hours form two gaps rather than one. The morning gap runs from 09:00 to 12:00 UTC, and the evening gap runs from 20:00 to 01:00 UTC. Their lengths, three hours and five hours, drive every later result.\n\nMean waiting time in the hourly model is the average of the twenty-four hourly waits, weighted equally because each hour contributes ten pull requests. Maximum waiting time is the largest hourly wait. The zero-wait share is the fraction of arrivals that land inside a maintainer window. In the continuous model, mean waiting time weights each gap by the square of its length, because longer gaps both contain more arrivals and impose longer waits on each arrival. That squaring is the mathematical heart of the audit. It explains why one five-hour gap hurts more than two shorter gaps with the same total length would hurt.\n\nFour counterfactual rosters add one third maintainer, each working the same eight-hour local window. Candidate zones are UTC+3, UTC+0, UTC-8, and UTC+12. Each candidate is qualified to the same standard, so the comparison isolates placement rather than competence. For every candidate, the audit recomputes coverage, gap structure, mean hourly waiting, maximum waiting, zero-wait share, and continuous mean waiting. A candidate who overlaps existing windows heavily may add little coverage. A candidate who sits inside the longest gap may transform the queue. The comparison shows which effect dominates.\n\nTwo further scenarios test the edges of the base case. The clarification scenario follows an author at UTC-3 who needs an answer from maintainer B at UTC+8, whose window never overlaps the author's window. Each exchange then waits for the next working window on the other side, and a single question-and-answer cycle can consume a full day. The weekend scenario follows a pull request arriving on Friday at 21:00 UTC, after maintainer A has finished and before maintainer B returns on Monday. That arrival tests whether weekday averages hide a much longer tail.\n\nSeveral simplifications are declared so that readers can judge the conclusions fairly. Real maintainers check messages outside formal windows, and real contributors arrive unevenly across hours. Holidays, illness, daylight-saving transitions, and subsystem specialisation would all worsen coverage. Review duration itself is excluded, so every waiting figure is a lower bound on first authorized response. The simplifications mostly flatter the roster. If the flattering model already contradicts a round-the-clock claim, a realistic model will contradict it more strongly, not less.\n\nThe audit criteria are fixed before the results are read. A follow-the-sun claim requires authority coverage close to twenty-four hours on weekdays, not merely contributor activity. A healthy roster should keep maximum weekday waiting well below one working day and should state its weekend expectation explicitly. A third maintainer should be judged by reduction in mean and maximum waiting, not by the number of new hours added on paper. Those criteria prevent the common error of celebrating added headcount while the longest gap remains untouched.\n\nThe procedure follows five explicit steps so that another analyst can repeat the analysis exactly. Step one selects the composite roster and records each maintainer window in local time and UTC. Step two applies the inclusion rule that only merge authority counts as coverage, while commenting and testing count as presence. Step three computes the union of authority windows and lists every uncovered gap with its length. Step four compares waiting outcomes across the base roster and four candidate placements using identical arrival data. Step five checks edge cases, namely zero-overlap clarification and the Friday-evening weekend arrival. The data source is the declared composite itself, stated in full in this section, and the selection criteria for candidates are fixed before results are read. This protocol mirrors the availability factor identified in pull-request latency research [2] and the first-response emphasis of later empirical work [3], while isolating the roster component that those studies treat as one variable among many."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The base roster covers sixteen of twenty-four hours, which is 66.7 percent of the weekday. The uncovered eight hours are split into a three-hour morning gap and a five-hour evening gap. In the hourly-cohort model, arrivals at 09:00, 10:00, and 11:00 UTC wait three, two, and one hours respectively. Arrivals at 20:00, 21:00, 22:00, 23:00, and 00:00 UTC wait five, four, three, two, and one hours respectively. The twenty-four hourly waits sum to twenty-one hours, so mean waiting time is 0.875 hours. Maximum waiting time is five hours, and two thirds of arrivals wait zero hours for authority to appear.\n\nThose figures sound mild until their distribution is examined. One third of weekday arrivals land in a gap, even though contributors are active around the clock. The unluckiest cohort waits five hours before an authorized maintainer even begins work, and reading the patch adds further time after that. A project promising first response within four hours would break its promise for the 20:00 cohort every single weekday, through roster design rather than individual failure. Promises should therefore be written against the gap structure. A promise that ignores the longest gap is a promise designed to be broken on schedule.\n\nThe continuous model softens the mean but sharpens the lesson. With arrivals spread uniformly, mean waiting time is the sum of squared gap lengths divided by forty-eight, which gives thirty-four divided by forty-eight, or 0.708 hours. The five-hour gap contributes twenty-five of the thirty-four units in the numerator. In other words, the longer gap produces about 73.5 percent of all unavoidable waiting while occupying only five of the twenty-four hours. Attention should follow that concentration. Fixing the longest gap is worth far more than polishing hours that are already covered.\n\nAdding a third maintainer at UTC+3 illustrates a placement that looks sensible and helps modestly. The new window runs from 06:00 to 14:00 UTC. It fills the three-hour morning gap completely, but five of its eight hours overlap existing coverage. Coverage rises from sixteen to nineteen hours, and the zero-wait share rises to 79.2 percent. Mean hourly waiting falls from 0.875 to 0.625 hours, a reduction of 28.6 percent. Maximum waiting stays at five hours, because the evening gap is untouched. The roster gains a person, gains three covered hours, and keeps its worst case exactly as bad as before.\n\nA third maintainer at UTC+0 produces the same headline numbers through a slightly different window. The window from 09:00 to 17:00 UTC also fills the morning gap and overlaps the afternoon window. Coverage again reaches nineteen hours, mean hourly waiting again equals 0.625 hours, and maximum waiting again remains five hours. The equality is instructive. Two different recruitment targets, separated by three time zones, deliver identical waiting outcomes because both attack the shorter gap. A project choosing between them on waiting grounds alone has no reason to prefer either. Other grounds, such as language, subsystem knowledge, or mentoring capacity, should decide.\n\nPlacing the third maintainer at UTC-8 transforms the queue instead of merely improving it. The window from 17:00 to 01:00 UTC fills the entire five-hour evening gap, overlapping existing coverage for three hours. Coverage rises to twenty-one hours, and the zero-wait share reaches 87.5 percent. Only the three-hour morning gap remains, so hourly waits are three, two, and one hours for the affected cohorts. Mean hourly waiting falls to 0.250 hours, a reduction of 71.4 percent from the base roster. Maximum waiting falls from five hours to three. The same eight hours of trusted labour, moved westward, deliver roughly two and one-half times the mean-waiting reduction of the eastern placements.\n\nA third maintainer at UTC+12 is nearly as effective, which confirms that the mechanism is gap placement rather than any virtue of a particular region. The window from 21:00 to 05:00 UTC fills most of the evening gap, leaving a one-hour uncovered slice from 20:00 to 21:00 alongside the three-hour morning gap. Coverage reaches twenty hours, mean hourly waiting falls to 0.292 hours, and maximum waiting falls to three hours. Continuous mean waiting equals 0.188 hours, the same as the UTC-8 placement, because the remaining gaps are three hours and one hour in both rosters. Hourly and continuous models disagree slightly on ranking, and both agree that attacking the long gap wins.\n\nThe comparison exposes a recruiting fallacy. Projects often recruit the next maintainer from the most active contributor pool, wherever that pool happens to sit. Activity is a reasonable proxy for commitment and competence. It is a poor proxy for coverage value. A superb candidate inside an already covered window adds resilience, mentoring, and review depth, all genuinely valuable. That candidate does not shorten the longest wait. A slightly less experienced candidate inside the longest gap, properly mentored and scoped, may improve contributor experience far more. The audit does not devalue depth. It insists that depth and coverage are different goods, budgeted separately.\n\nClarification round trips reveal a second cost that first-response statistics hide. Consider an author at UTC-3, working from 12:00 to 20:00 UTC, who needs a decision from maintainer B at UTC+8, working from 01:00 to 09:00 UTC. Their windows never overlap. A question sent at 12:00 UTC on Monday is first visible to maintainer B at 01:00 UTC on Tuesday, thirteen hours later. An answer sent then reaches the author at 12:00 UTC on Tuesday. One clarification cycle has consumed twenty-four hours, although both people replied at the first moment of their working windows. Two cycles consume forty-eight hours. Nobody was slow, and the conversation still took two days.\n\nOverlap changes that arithmetic completely. If the deciding maintainer worked at UTC+0, from 09:00 to 17:00 UTC, the author and maintainer would share five hours, from 12:00 to 17:00 UTC. A question sent at noon could be answered the same afternoon, and a follow-up could still fit inside the shared window. The difference between zero overlap and five hours of overlap is not five hours of convenience. It is the difference between same-day dialogue and a daily relay. Review assignments should therefore consider author-maintainer overlap for changes likely to need discussion, while reserving non-overlapping assignments for mechanical or well-specified patches.\n\nWeekend delay dwarfs every weekday figure. A pull request arriving on Friday at 21:00 UTC finds maintainer A finished for the week and maintainer B not returning until Monday at 01:00 UTC. The wait for authority to reappear is fifty-two hours. Even a Friday arrival at 20:30 UTC waits fifty-two and one-half hours, because the evening gap and the weekend concatenate. Weekday mean waiting of 0.875 hours describes none of this. A project that reports only weekday averages will systematically surprise contributors who submit on Friday evening, which is precisely when many volunteers finally have free time.\n\nThe weekend result also reframes the third-maintainer decision. A maintainer at UTC-8 working Friday until 01:00 UTC on Saturday would catch the Friday 21:00 arrival during the same shift. Weekend coverage, however, depends on local working days, and Saturday in one zone is still Friday in another. Rosters should be drawn on a weekly timeline in UTC, not on a daily circle, before weekend promises are made. The daily circle hides the longest wait in the system. The weekly timeline exposes it, and exposure is the first step toward an honest expectation or a weekend delegation rule.\n\nSeveral remedies follow, ordered by cost. The cheapest remedy is publication: state the authority windows and expected first-response delay by arrival hour, including the weekend case. Publication costs nothing and converts ambiguous silence into a known schedule [10][11]. The next remedy is delegation with scope: grant merge rights for low-risk categories, such as documentation or dependency updates, to trusted contributors inside the longest gap. Scoped delegation fills coverage without handing over the whole subsystem. The strongest remedy is recruiting or training a full maintainer inside the longest gap, with mentoring from existing maintainers during overlapping hours.\n\nEach remedy carries a quality guardrail. Review coverage and participation protect against defects, so new authority must come with review standards, not merely merge permission [9]. Lightweight review still requires attention to defects, design, and knowledge transfer [7]. A gap-filling maintainer who rubber-stamps patches to keep the queue short trades latency for risk. The correct target is timely careful review, measured by first-response time, discussion quality, and post-merge defect rates together. Optimising any one of those measures alone invites gaming of the other two.\n\nMeasurement should match the audit structure. Projects should record arrival hour in UTC, first authorized response time, and whether the arrival fell inside a covered window. Reporting mean latency without the coverage split mixes roster effects with reviewer behaviour. A maintainer team can then see whether delay concentrates in gaps, which is a roster problem, or inside covered hours, which is a workload or process problem. Latency research shows many factors matter [2][3], and the coverage split prevents one factor, availability, from being confused with all the others.\n\nLimitations remain clear. The composite roster is invented, arrivals are uniform, windows are rigid, and review duration is excluded. Real projects have uneven arrivals, flexible volunteers, holidays, and maintainers with different subsystem rights. Those realities change the numbers, sometimes substantially. They do not change the method. Any project can draw its own authority timeline, measure its gaps, square the gap lengths, and test candidate placements before recruiting. The arithmetic is elementary. The discipline of performing it before claiming follow-the-sun review is the contribution.\n\nSensitivity checks show that the ranking survives plausible changes in assumptions. If arrivals concentrate during contributor working hours instead of spreading uniformly, gap arrivals still wait until the next authority window, and the longer gap still collects the larger penalty. If maintainers answer one hour into their windows rather than instantly, every wait grows by roughly that hour and the placement ranking is unchanged. If one maintainer works a four-day week, a new weekly gap appears and the case for gap-targeted delegation strengthens. Daylight-saving shifts move windows by one hour for part of the year, which can lengthen one gap while shortening another. A roster that is balanced only in one season should therefore be audited twice, once for each offset regime. Robustness of this kind matters because volunteer rosters change constantly, while the squared-gap penalty applies to every version of the roster."
+    },
+    {
+      "title": "Conclusion",
+      "text": "A globally distributed contributor base does not guarantee globally distributed authority. In the declared composite project, contributors cover all twenty-four hours while two maintainers cover sixteen, leaving gaps of three and five hours. Mean unavoidable waiting is 0.875 hours for hourly arrivals, maximum weekday waiting is five hours, and a Friday-evening arrival waits fifty-two hours for the weekend to end. Those waits arise from roster geometry alone, before any reviewer reads a line of code [1][2].\n\nPlacement dominates headcount. A third maintainer at UTC+3 or UTC+0 fills the short gap and leaves mean hourly waiting at 0.625 hours with the five-hour maximum intact. A third maintainer at UTC-8 fills the long gap and cuts mean hourly waiting to 0.250 hours with a three-hour maximum. A maintainer at UTC+12 achieves nearly the same improvement. The squared-gap law explains the difference: long gaps contain more arrivals and impose longer waits on each one [4].\n\nClarification dialogue adds a further warning. An author and a maintainer with zero window overlap need twenty-four hours for one question-and-answer cycle, even when both reply instantly at the start of their windows. Five hours of overlap converts the same exchange into same-day conversation. Assignment policy should therefore match discussion-heavy changes to overlapping pairs and reserve relay assignments for well-specified work [5][6].\n\nThe practical programme is short. Draw the authority timeline in UTC across the full week. Publish expected first-response windows by arrival hour, including weekends. Delegate scoped merge rights into the longest gap where full maintainership is not yet feasible. Recruit and mentor the next full maintainer inside that gap, while protecting review coverage and participation standards [7][9]. Measure delay separately inside and outside covered hours so roster problems are not blamed on individuals [3].\n\nFollow-the-sun review is an achievement, not a geographic accident. It exists when authorized, qualified people are scheduled so that gaps are short, handoffs are written, and contributors know when an answer can begin. Until a project can show that timeline, the honest claim is narrower and more useful: contributors everywhere, authority at stated hours, and a plan to close the longest gap. Honesty of that kind respects contributors, protects maintainers, and turns a comforting slogan into an auditable roster [10][12].\n\nFor teaching purposes, the exercise connects three skills that are often practised separately. Time-zone conversion supplies the windows. Interval union supplies the coverage and the gaps. Weighted averaging, with squared gap lengths, supplies the waiting penalty and the placement ranking. Students can reproduce every figure with pencil arithmetic, then debate the governance choices that the figures expose. That debate is the deeper lesson. Digital collaboration across countries is not only a technical arrangement of repositories, notifications, and automated checks. It is also a social arrangement of trust, authority, rest, and predictable response. A project that protects maintainer rest while publishing honest windows treats volunteers as people rather than as always-on infrastructure. The roster, read carefully, shows whether that respect is real. In the composite case, respect and speed point the same way: fill the longest gap, state the weekend expectation, and let the follow-the-sun claim be earned by the timeline instead of borrowed from the map.\n\nThe audit also gives maintainers a fairer language for discussing delay with contributors. Instead of apologising for a slow weekend or defending a five-hour silence, the team can point to the published timeline and show exactly when authority returns. That transparency reduces pressure for unhealthy always-on habits, because the schedule, rather than any individual's vigilance, carries the promise. Rest becomes part of the design instead of a private act of resistance against the queue."
+    }
+  ],
+  "slug": "open-source-maintainer-time-zone-coverage-gap-review-wait-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Maintainer authority windows and uncovered gaps in the declared composite project, weekdays, UTC.",
+      "rows": [
+        [
+          "Person or interval",
+          "Local window",
+          "UTC window",
+          "Hours",
+          "Reading"
+        ],
+        [
+          "Maintainer A at UTC-3",
+          "09:00-17:00",
+          "12:00-20:00",
+          "8",
+          "Afternoon and evening authority"
+        ],
+        [
+          "Maintainer B at UTC+8",
+          "09:00-17:00",
+          "01:00-09:00",
+          "8",
+          "Night and morning authority"
+        ],
+        [
+          "Morning gap",
+          "none",
+          "09:00-12:00",
+          "3",
+          "Hourly waits of 3, 2 and 1 hours"
+        ],
+        [
+          "Evening gap",
+          "none",
+          "20:00-01:00",
+          "5",
+          "Hourly waits of 5, 4, 3, 2 and 1 hours"
+        ],
+        [
+          "Covered total",
+          "two windows",
+          "union of both windows",
+          "16",
+          "66.7 percent of the weekday"
+        ],
+        [
+          "Uncovered total",
+          "two gaps",
+          "09:00-12:00 and 20:00-01:00",
+          "8",
+          "33.3 percent of the weekday"
+        ]
+      ],
+      "source": "Author's exact interval calculation from the declared invented composite roster; no real project or maintainer was measured."
+    },
+    {
+      "caption": "Counterfactual third-maintainer placements: coverage and unavoidable waiting for authority to appear.",
+      "rows": [
+        [
+          "Roster",
+          "Covered hours",
+          "Remaining gaps",
+          "Mean hourly wait",
+          "Maximum wait",
+          "Zero-wait share",
+          "Continuous mean wait"
+        ],
+        [
+          "Two maintainers",
+          "16",
+          "3 h and 5 h",
+          "0.875 h",
+          "5 h",
+          "66.7 percent",
+          "0.708 h"
+        ],
+        [
+          "Add UTC+3",
+          "19",
+          "5 h",
+          "0.625 h",
+          "5 h",
+          "79.2 percent",
+          "0.521 h"
+        ],
+        [
+          "Add UTC+0",
+          "19",
+          "5 h",
+          "0.625 h",
+          "5 h",
+          "79.2 percent",
+          "0.521 h"
+        ],
+        [
+          "Add UTC-8",
+          "21",
+          "3 h",
+          "0.250 h",
+          "3 h",
+          "87.5 percent",
+          "0.188 h"
+        ],
+        [
+          "Add UTC+12",
+          "20",
+          "3 h and 1 h",
+          "0.292 h",
+          "3 h",
+          "83.3 percent",
+          "0.188 h"
+        ]
+      ],
+      "source": "Author's exact scenario calculation from the declared invented composite roster and 240 hourly arrivals; no real project was measured."
+    }
+  ],
+  "title": "Awake Somewhere, Absent at Merge: Auditing Time-Zone Coverage Gaps in Open-Source Pull-Request Review"
+}
