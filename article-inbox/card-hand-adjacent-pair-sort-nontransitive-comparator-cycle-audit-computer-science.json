@@ -1,0 +1,273 @@
+{
+  "abstract": "The objective of this article is to audit adjacent-pair card sorting when the comparator is nontransitive, so sorted neighbours can hide a cyclic suit order. The method enumerates every distinct hand containing three hearts, three spades and three diamonds under a declared invented rule: hearts before spades, spades before diamonds and diamonds before hearts. A left-to-right bubble pass swaps neighbouring cards only when the right card should precede the left card, and pairwise violations count every inverted cross-suit pair, not only adjacent pairs. The results cover 1,680 hands and 66 different outputs. Every output passes the adjacent-neighbour test, yet final violations range from 9 to 13 of 27 cross-suit pairs, with mean 10.09. Only 762 hands, or 45.4 percent, reach the attainable minimum of 9 violations; the remaining 54.6 percent stop at a local optimum. Each swap reduces global violations by exactly one, so termination is guaranteed even though no fully consistent ordering exists. The conclusion is that a comparator contract audit must precede sorting: software should detect the three-suit cycle, then impose a documented total order or explicitly minimize pairwise violations instead of calling the cyclic result sorted.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact enumeration from the declared invented composite hand.",
+    "author_contributions": "The author conceived the adjacent-pair comparator audit, performed the exact enumeration calculations and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: the composite hand, cyclic rule, sorting procedure, enumeration counts, distributions, bounds and scaling formulas are stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals or personal data were involved. The nine-card hand and cyclic suit rule are a declared invented composite created for this audit; no real player, game or software log was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Distinct hands = 9! / (3! x 3! x 3!) = 362880 / 216 = 1680",
+    "Cross-suit pairs = 3 suit-type pairs x 3 x 3 = 27; satisfied + violated = 27",
+    "Triple bound: 3 x satisfied pairs <= 27 triples x 2 = 54, so satisfied <= 18 and violated >= 9",
+    "Each adjacent swap changes one pair order, so violations after = violations before - 1",
+    "Mean check: mean initial violations 13.50 - mean final violations 10.09 = mean swaps 3.41",
+    "Scaling with m cards per suit: cross-suit pairs = 3m^2 and minimum violations = m^2, a fraction of 1/3",
+    "Grouped hand HHHSSSDDD satisfies 9 + 9 = 18 pairs and violates the 9 diamond-before-heart pairs"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "adjacent-pair sorting",
+    "nontransitive comparator",
+    "bubble sort",
+    "card hand",
+    "pairwise violations",
+    "feedback arc set"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T13:21:36Z",
+  "references": [
+    {
+      "authors": "Astrachan, O.",
+      "database": "acm",
+      "source": "ACM SIGCSE Bulletin",
+      "source_site": "https://dl.acm.org",
+      "title": "Bubble Sort: An Archaeological Algorithmic Analysis",
+      "url": "https://doi.org/10.1145/792548.611918",
+      "year": 2003
+    },
+    {
+      "authors": "Cormen, T. H.; Leiserson, C. E.; Rivest, R. L.; Stein, C.",
+      "database": "mit press",
+      "source": "The MIT Press",
+      "source_site": "https://mitpress.mit.edu",
+      "title": "Introduction to Algorithms, Fourth Edition",
+      "url": "https://mitpressbookstore.mit.edu/book/9780262046305",
+      "year": 2022
+    },
+    {
+      "authors": "de Gouw, S.; de Boer, F. S.; Bubel, R.; Hähnle, R.; Rot, J.; Steinhöfel, D.",
+      "database": "springer",
+      "source": "Journal of Automated Reasoning",
+      "source_site": "https://link.springer.com",
+      "title": "Verifying OpenJDK's Sort Method for Generic Collections",
+      "url": "https://doi.org/10.1007/s10817-017-9426-4",
+      "year": 2019
+    },
+    {
+      "authors": "Auger, N.; Jugé, V.; Nicaud, C.; Pivoteau, C.",
+      "database": "lipics",
+      "source": "Leibniz International Proceedings in Informatics",
+      "source_site": "https://drops.dagstuhl.de",
+      "title": "On the Worst-Case Complexity of TimSort",
+      "url": "https://doi.org/10.4230/LIPIcs.ESA.2018.4",
+      "year": 2018
+    },
+    {
+      "authors": "Munro, J. I.; Wild, S.",
+      "database": "arxiv",
+      "source": "Leibniz International Proceedings in Informatics",
+      "source_site": "https://arxiv.org/abs/1805.04154",
+      "title": "Nearly-Optimal Mergesorts: Fast, Practical Sorting Methods That Optimally Adapt to Existing Runs",
+      "url": "https://doi.org/10.4230/LIPIcs.ESA.2018.63",
+      "year": 2018
+    },
+    {
+      "authors": "Kendall, M. G.; Babington Smith, B.",
+      "database": "oxford academic",
+      "source": "Biometrika",
+      "source_site": "https://academic.oup.com",
+      "title": "On the Method of Paired Comparisons",
+      "url": "https://doi.org/10.1093/biomet/31.3-4.324",
+      "year": 1940
+    },
+    {
+      "authors": "Slater, P.",
+      "database": "jstor",
+      "source": "Biometrika",
+      "source_site": "https://www.jstor.org",
+      "title": "Inconsistencies in a Schedule of Paired Comparisons",
+      "url": "https://doi.org/10.2307/2332752",
+      "year": 1961
+    },
+    {
+      "authors": "Tversky, A.",
+      "database": "apa psycnet",
+      "source": "Psychological Review",
+      "source_site": "https://psycnet.apa.org",
+      "title": "Intransitivity of Preferences",
+      "url": "https://doi.org/10.1037/h0026750",
+      "year": 1969
+    },
+    {
+      "authors": "Dwork, C.; Kumar, R.; Naor, M.; Sivakumar, D.",
+      "database": "acm",
+      "source": "Proceedings of the Tenth International World Wide Web Conference",
+      "source_site": "https://dl.acm.org",
+      "title": "Rank Aggregation Methods for the Web",
+      "url": "https://doi.org/10.1145/371920.372165",
+      "year": 2001
+    },
+    {
+      "authors": "Ailon, N.; Charikar, M.; Newman, A.",
+      "database": "acm",
+      "source": "Journal of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "Aggregating Inconsistent Information: Ranking and Clustering",
+      "url": "https://doi.org/10.1145/1411509.1411513",
+      "year": 2008
+    },
+    {
+      "authors": "Fagin, R.; Kumar, R.; Sivakumar, D.",
+      "database": "siam",
+      "source": "SIAM Journal on Discrete Mathematics",
+      "source_site": "https://epubs.siam.org",
+      "title": "Comparing Top k Lists",
+      "url": "https://doi.org/10.1137/S0895480102412856",
+      "year": 2003
+    },
+    {
+      "authors": "Brunelli, M.",
+      "database": "taylor francis",
+      "source": "International Journal of General Systems",
+      "source_site": "https://www.tandfonline.com",
+      "title": "A Survey of Inconsistency Indices for Pairwise Comparisons",
+      "url": "https://doi.org/10.1080/03081079.2018.1523156",
+      "year": 2018
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Sorting a hand of cards by comparing neighbouring pairs looks almost too simple to fail. A player scans from left to right, swaps any adjacent pair that is out of order, and repeats until a complete pass makes no swap. Bubble sort formalizes exactly that habit, and its long classroom history has attracted both affection and criticism [1]. Standard algorithm texts present the method beside insertion sort, merge sort and quicksort, while warning that its quadratic worst case makes it a poor default for large inputs [2]. Those warnings concern speed. This article examines a different failure, one that can occur in a hand of only nine cards and that no faster sorting algorithm can repair by itself.\n\nThe problem begins when the rule that decides which card comes first is cyclic rather than transitive. Suppose an invented game declares that hearts precede spades, spades precede diamonds, and diamonds precede hearts. Every pair of different suits then has a clear winner. No pair is ambiguous, and no comparison returns a contradictory answer when the same two cards are asked again. Nevertheless, the three answers cannot all be honoured by one linear hand. Put hearts first and spades second, and diamonds, which should precede hearts, are stranded at the end. Rotate the blocks and a different suit relation becomes the sacrificed one. Interleaving the suits does not remove the sacrifice; it merely spreads smaller numbers of violations across all three relations.\n\nThis distinction matters because sorting software normally assumes that its comparator defines a total order. Library implementations may detect some contract violations, but detection is neither universal nor a substitute for a valid ordering relation. Formal verification work on OpenJDK sorting exposed how deeply library correctness depends on invariants that users rarely inspect [3]. Research on adaptive merge sorts likewise proves strong running-time guarantees under the usual assumption that comparisons describe one coherent order [4][5]. If that assumption is false, an algorithm can terminate promptly, pass its own stopping test, and still deliver a hand that contradicts one third or more of the pairwise instructions it was given.\n\nThe research question is therefore precise: what does adjacent-pair sorting actually guarantee when the comparator contains a three-cycle? A vague answer such as \"the result is approximately sorted\" would hide the mechanism. The audit instead separates three claims that are often merged. First, does the procedure terminate? Second, does the final hand contain any inverted neighbouring pair? Third, how many of all cross-suit pairs, including pairs separated by other cards, agree with the declared rule? The first two answers turn out to be reassuring. The third is not, and the gap between the second and third answers is the contribution of this study.\n\nA declared invented composite hand makes the gap measurable without pretending to observe real players. The hand contains three hearts, three spades and three diamonds, with cards of the same suit treated as indistinguishable for ordering purposes. That choice yields 1,680 distinct suit sequences, few enough for complete enumeration and rich enough to show distributions rather than a single anecdote. Every sequence is sorted by the same deterministic left-to-right adjacent-swap rule. For each starting hand, the audit records swaps, passes, comparisons, distinct outputs and pairwise violations before and after sorting. A transitive comparator is also applied to the same hands as a control, so the effect of the cycle is not confused with the ordinary cost of bubble sort.\n\nThe headline result can be stated before the details. All 1,680 outputs are locally sorted in the neighbour sense, because the stopping rule guarantees that property. Yet their global violation counts range from 9 to 13 out of 27 cross-suit pairs. The minimum possible value is 9, attained by grouped blocks, but only 45.4 percent of starting hands reach that minimum under adjacent swaps. The rest stop earlier at local optima with 10, 11, 12 or 13 violations. Thus the familiar certificate \"no neighbouring pair is inverted\" is true and still materially incomplete.\n\nThis finding has practical consequences beyond a card game. Cyclic pairwise judgements arise in preference elicitation, tournament ranking, recommender comparisons and multi-criteria scoring, where each pairwise answer may be locally sensible while the collection has no consistent ranking [6][7][8]. Software that feeds such judgements into an ordinary sort silently converts an inconsistency problem into an arbitrary ordering problem. The output then depends on the starting permutation and on the algorithm's swap path, although the interface may present it as the sorted result. Naming that dependence is the first step toward an honest repair.\n\nThe article proceeds as follows. The theoretical background distinguishes total orders, tournaments, circular triads and minimum-violation rankings. The approach defines the composite hand, the swap rule, the violation metric and the enumeration protocol. The development section reports the exact distributions, proves why each swap lowers the global violation count by one, derives the lower bound of nine violations, and compares repairs. The conclusion restates the audit rule for programmers: test the comparator for transitivity before trusting any sorting certificate."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A total order is more than a procedure that answers pairwise questions. For distinct elements, a strict total order must be asymmetric and transitive: if hearts precede spades and spades precede diamonds, then hearts must precede diamonds. Sorting algorithms rely on that coherence when they infer facts about distant elements from a chain of local comparisons. Cormen and coauthors define sorting as producing a permutation that is nondecreasing under the given order, an objective that presupposes the order relation itself is coherent [2]. When transitivity fails, the phrase \"the sorted permutation\" loses its ordinary meaning, because no permutation can satisfy every pairwise demand.\n\nBubble sort is the clearest setting in which to see the loss. Astrachan's archaeological analysis traces how the algorithm survived in teaching despite weak performance, partly because its neighbouring swaps are easy to visualize [1]. That transparency is useful here. Each operation is local, each pass is easy to trace, and the stopping condition is explicit. If a misleading certificate can arise in this transparent procedure, the cause cannot be blamed on hidden pivots, recursion, run detection or merge policy. The cause must lie in the relation being sorted by, or in the difference between local and global criteria.\n\nModern library sorts add sophistication without removing that dependence. TimSort detects runs and merges them under invariants whose violation once caused failures in a widely used implementation [3]. Auger and coauthors later proved worst-case bounds for TimSort and uncovered related implementation trouble [4]. Munro and Wild designed Powersort and Peeksort to adapt nearly optimally to existing runs [5]. These achievements concern how efficiently a coherent order can be realized and how implementation invariants are maintained. They do not create coherence where the comparator supplies a cycle. A merge sort fed the cyclic suit rule would produce some permutation, perhaps a different one from bubble sort, but every possible permutation still violates at least nine of the twenty-seven cross-suit pair instructions in the nine-card hand.\n\nPaired-comparison theory recognized circular triads long before contemporary ranking software. Kendall and Babington Smith studied consistency in paired comparisons and treated circular triads as evidence that judgements do not collapse into one scale [6]. Slater then asked how many inconsistencies must remain in a schedule of paired comparisons, framing the search for an ordering that disagrees with as few judgements as possible [7]. Those questions map directly onto the card hand. The suit rule is a tournament on three suit types, replicated three times per suit. A circular triad is any choice of one heart, one spade and one diamond, because the three pairwise instructions form a directed cycle.\n\nIntransitivity is not merely a logical curiosity. Tversky showed that human preferences can violate transitivity systematically when alternatives differ across several attributes and the decision rule attends to those attributes in a noncompensatory way [8]. A game rule can create the same structure deliberately, as rock-paper-scissors does. A scoring interface can create it accidentally when different criteria dominate different pairwise contests. In each case, asking a sorting routine to hide the cycle is a category error. The correct output may be a minimum-disagreement ranking, a set of tied groups, or a warning that no ranking satisfies the inputs.\n\nRank aggregation research supplies the vocabulary for that correction. Dwork and coauthors studied how to combine rankings and pairwise evidence into an aggregate order, including local improvement by adjacent swaps [9]. Ailon, Charikar and Newman treated rank aggregation, feedback arc set in tournaments and clustering as problems of minimizing disagreement with inconsistent information [10]. Fagin, Kumar and Sivakumar developed distance measures between ranked lists, including measures based on pairwise disagreements [11]. Brunelli's survey of inconsistency indices for pairwise comparisons shows that many numerical summaries exist, each encoding a different notion of how bad the inconsistency is [12]. The present audit uses the simplest index that matches the sorting claim: the count of cross-suit pairs whose left-to-right order contradicts the declared precedence rule.\n\nThat count also explains why adjacent swaps are both powerful and limited. Swapping neighbouring cards changes the relative order of exactly one pair of cards. Every other pair keeps the same left-to-right relationship. If the swapped pair was violated before the swap, it becomes satisfied afterwards, and the global violation count falls by exactly one. This is a strong local improvement property. It guarantees that a procedure which only swaps inverted neighbours cannot cycle forever, because a nonnegative integer decreases at every swap. The same property, however, only proves descent to a local optimum. Once no neighbouring pair is inverted, the procedure stops, even if a non-neighbouring pair remains violated and even if a different arrangement would have fewer total violations.\n\nThe distinction between local and global optima is familiar in combinatorial optimization. A local optimum is a solution that cannot be improved by the allowed small move; a global optimum is best among all solutions. Adjacent transpositions are the allowed moves here. Under a transitive order, the two notions coincide for sorting: a permutation with no adjacent inversion is fully sorted. Under a cyclic comparator, they separate. The enumeration below measures how often they separate in the nine-card case and how large the separation can be.\n\nThree reference points organize the analysis. The first is the adjacent certificate: zero inverted neighbouring pairs. The second is the global minimum: nine violated cross-suit pairs, proved by a triple-counting argument and attained by suit blocks. The third is the transitive control: if diamonds are simply placed last in a genuine total order, adjacent sorting reaches zero violations, although it may need more swaps. Comparing these reference points prevents two opposite mistakes. One mistake is to declare bubble sort broken because it cannot satisfy an impossible relation. The other is to declare the output sorted because the neighbouring test passes. The algorithm does exactly what its local rule promises; the promise is weaker than users may assume."
+    },
+    {
+      "title": "Approach",
+      "text": "The audit uses a declared invented composite dataset. No real player, game, classroom or software log was measured. The composite hand contains three hearts, three spades and three diamonds. Suits are abbreviated H, S and D. Cards within a suit are indistinguishable in the ordering rule, because the invented precedence depends only on suit. A hand is therefore a sequence of nine symbols with exactly three copies of each letter. The number of distinct sequences is 9 factorial divided by 3 factorial three times, which equals 1,680. Complete enumeration is feasible, so sampling error does not arise.\n\nThe cyclic precedence rule is fixed before any sequence is examined. Hearts should precede spades, spades should precede diamonds, and diamonds should precede hearts. Equal suits impose no strict demand. For any two cards of different suits, exactly one left-to-right arrangement satisfies the rule and the other violates it. There are three unordered suit-type pairs, and each type pair contributes three times three, or nine, card pairs. The hand therefore contains twenty-seven cross-suit pairs whose satisfaction can be checked. Pairs within a suit, nine in total, are excluded from the violation count because the rule gives them no direction.\n\nThe sorting procedure is deterministic bubble sort with early stopping. A pass scans adjacent positions from left to right. At each neighbouring pair, the procedure asks whether the right card should precede the left card under the cyclic rule. If yes, the two cards swap immediately and the scan continues from the next adjacent position. If the suits are equal, or if the left card already should precede the right card, no swap occurs. Passes repeat until one complete pass performs no swap. That final confirming pass is counted in the pass and comparison totals, because a real implementation that stops by inspection must pay for the inspection. Each pass makes eight comparisons in a nine-card hand.\n\nFour measurements are recorded for every starting sequence. The first is the number of swaps. The second is the number of passes, including the confirming pass. The third is the number of comparisons, equal to eight times the number of passes. The fourth is the pairwise violation count before and after sorting. The audit also records the output sequence itself, which makes it possible to count distinct outputs and to see whether different starting hands converge to the same arrangement. Because enumeration is complete, means are exact population means over the 1,680 sequences, not estimates from a random sample.\n\nTwo controls keep the interpretation honest. The first control is the global minimum violation count over all 1,680 arrangements, found by direct enumeration and proved independently by triple counting. This control answers whether bubble sort merely fails to reach an impossible zero or also fails to reach the best attainable compromise. The second control replaces the cyclic rule with a transitive rule, hearts before spades before diamonds, and sorts the same starting sequences by adjacent swaps. Under that control, the unique grouped output has zero violations. Comparing swap counts between the cyclic and transitive rules shows that fewer swaps do not imply a better ordering when the target relation changes.\n\nA scaling calculation extends the nine-card result without new enumeration. If each suit appears m times, the hand has 3m cards and 3m squared cross-suit pairs. Grouping the suits into three blocks satisfies two of the three suit relations completely and violates the third completely, giving m squared violations. A triple-counting argument shows that no arrangement can do better. Each choice of one heart, one spade and one diamond forms a directed cycle, so at most two of its three pair instructions can be satisfied. Summing that bound over all m cubed triples counts each cross-suit pair m times and yields the lower bound. The unavoidable violation fraction is therefore one third at every scale.\n\nRepair options are evaluated against explicit criteria rather than taste. A repair must state whether it preserves every pairwise instruction, which is impossible under the cycle, or openly sacrifices some of them. It must say who chooses the sacrifice: the game designer, the user, or an optimization criterion. It must be deterministic enough to explain, and its cost must be proportionate to the setting. Candidate repairs include rejecting the comparator after a transitivity test, replacing it with a documented total order, grouping suits with an explicit sacrificed relation, scoring suits by wins, and directly minimizing pairwise violations. These options are compared in the development section after the enumeration results are established.\n\nSeveral limitations are declared in advance. The hand has only three suits and equal suit counts, so the exact percentages should not be transferred uncritically to larger tournaments. Cards of the same suit carry no rank, which removes a second ordering key that a real game might supply. The scan direction is left to right; a right-to-left or bidirectional variant could reach different local optima. Finally, the audit evaluates ordering quality, not player enjoyment. A cyclic rule may be excellent game design precisely because no suit dominates. The defect appears only when software or language claims that the resulting hand is sorted in the ordinary total-order sense.\n\nThe protocol also records enough detail for an independent reader to rebuild the enumeration from the definitions alone. A checker needs only generate the distinct sequences of three H, three S and three D symbols, apply the stated scan, and count violated cross-suit pairs before and after. No hidden random seed, sampling frame or software-specific comparator behaviour enters the result. This reproducibility follows the elementary presentation of bubble sort in the literature [1] and the explicit permutation objective used in standard algorithm texts [2]. If a checker obtains different means, the disagreement must come from a different scan direction, a different stopping rule, or a different violation definition, each of which can be identified and compared rather than debated in the abstract. The audit therefore treats definitions as part of the evidence, not as preliminary decoration."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The enumeration confirms termination in every case. Swap counts range from 0 to 9, with mean 3.41 swaps per starting hand. Pass counts, including the final confirming pass, range from 1 to 4, with mean 2.67. Comparison counts therefore range from 8 to 32, with mean 21.33. Sixty-six starting hands, or 3.9 percent, already pass the adjacent test and need no swap. At the other extreme, nine starting hands need nine swaps. The reverse-block hand DDDSSSHHH is one instructive extreme: it begins with all 18 violations that the reverse cyclic direction can produce in this setting, performs nine swaps over four passes, and ends as SSSDDDHHH with nine violations.\n\nTermination is not an accident of the small hand. Every permitted swap exchanges an adjacent violated pair and makes that pair satisfied. Because the swap is adjacent, it does not change the relative order of any other pair. The global violation count therefore falls by exactly one per swap. A nonnegative integer cannot fall forever, so the procedure must stop. More strongly, the number of swaps equals the initial violation count minus the final violation count. Initial violations range from 9 to 18 with mean 13.50. Final violations range from 9 to 13 with mean 10.09. The difference of the means is 3.41, matching the mean swap count exactly. This identity is a useful audit check: if an implementation reports swaps and violation counts that do not satisfy it, one of the measurements is wrong.\n\nThe central result is the separation between the adjacent certificate and global quality. Every one of the 66 distinct outputs has zero inverted neighbouring pairs. That statement sounds like success until the twenty-seven cross-suit pairs are counted. Final violations are 9 for 762 starting hands, 10 for 177 hands, 11 for 594 hands, 12 for 120 hands and 13 for 27 hands. In percentages, 45.4 percent reach the global minimum, while 54.6 percent stop above it. The mean final count, 10.09 violations, is 37.4 percent of all cross-suit pairs. Even the best outputs violate 33.3 percent of those pairs. A user told only that the hand is sorted would have no reason to suspect that one third of the pairwise instructions had been sacrificed.\n\nTwo concrete hands show why the certificate misleads. The repeating hand HSDHSDHSD needs no swaps at all. Each neighbouring step follows the cycle: H before S, S before D, and D before H. The adjacent test is perfectly satisfied. Yet the global count is 12 violations, three more than the minimum. By contrast, the grouped hand HHHSSSDDD also needs no swaps and has nine violations, because only the diamond-before-heart relation is sacrificed. Both hands receive the same local certificate. Their global quality differs by three pair instructions, and neither is fully consistent. An interface that displays a green \"sorted\" badge for both would erase exactly the information an auditor needs.\n\nThe lower bound of nine violations is structural, not a weakness of bubble sort. Consider any arrangement and count satisfied cross-suit pairs. Choose one heart, one spade and one diamond. Their three instructions form a cycle, so at most two can be satisfied in any linear order. There are twenty-seven such triples in the nine-card hand. Summing the bound over triples counts each cross-suit card pair three times, once for each possible choice of the third suit's card. Hence three times the number of satisfied pairs is at most fifty-four, so at most eighteen pairs can be satisfied. At least nine of the twenty-seven pairs must be violated. Grouped blocks attain eighteen satisfied and nine violated, proving that the bound is tight.\n\nThe same argument scales. With m cards per suit, at most 2m squared of the 3m squared cross-suit pairs can be satisfied, and at least m squared must be violated. For m equal to 1, the single cycle H, S, D already forces one violation among three pairs. For m equal to 2, at least four of twelve pairs are violated. For m equal to 5, at least twenty-five of seventy-five are violated. For m equal to 10, at least one hundred of three hundred are violated. The fraction never improves with size. Larger hands do not average the cycle away; they replicate it.\n\nWhy, then, does adjacent sorting often stop above the minimum? Because a local optimum can hide its remaining violations at a distance. In HSDHSDHSD, every neighbour agrees with the cycle, so no allowed move is triggered. Improving the global count would require a swap that temporarily makes a neighbouring pair violated, or a nonlocal rearrangement such as gathering the suits into blocks. Greedy adjacent descent cannot take that step. This is the precise sense in which the procedure is locally correct and globally incomplete. Rank aggregation methods that use adjacent-swap improvement face the same issue unless they add restarts, nonlocal moves or an explicit optimization objective [9][10].\n\nThe transitive control sharpens the lesson. Replace the cycle with hearts before spades before diamonds. The same 1,680 starting hands now sort to the single grouped output HHHSSSDDD with zero violations. Swap counts equal ordinary inversion counts, ranging from 0 to 27 with mean 13.50. The cyclic procedure uses far fewer swaps on average, 3.41 rather than 13.50, but that economy is not efficiency. It stops early because its target is incoherent and because many arrangements already satisfy the neighbour test. Comparing running time across different ordering relations without checking the relation would reward the procedure for giving up sooner.\n\nDistinct outputs provide another warning. Under the transitive control there is one correct output. Under the cyclic rule there are 66 distinct outputs, each defensible by the adjacent test and none fully consistent. The output therefore encodes the starting permutation and the scan path, not only the comparator. If two users enter the same multiset of cards in different orders, the software may return different \"sorted\" hands. That behaviour is deterministic for a fixed input, but it is not the input-independent canonical form that sorting normally promises. Documentation should say so, or the design should choose a canonical compromise deliberately.\n\nRepair begins with detection. For a comparator over a small set of key types, test all triples of distinct keys for transitivity before sorting. Here one triple, hearts, spades and diamonds, exposes the cycle immediately. For larger key spaces, property-based tests can sample triples, and domain modelling can prevent cyclic rules from being passed where a total order is required. Detection is cheap relative to the confusion it prevents. Library contract checks may catch some violations during a sort, but an application should not depend on an exception that may or may not be thrown for a particular input size and permutation [3].\n\nAfter detection, the honest options diverge. If the cycle was accidental, replace it with a total order and state the tie-breaking rule. For example, rank suits H, S, D explicitly and accept that diamonds no longer precede hearts. If the cycle is intentional game design, do not sort by it at all; display the cycle as a cycle, or group cards by suit under a presentation order chosen for readability. If pairwise judgements are evidence rather than commands, minimize total violations and report the minimum achieved. That is the feedback-arc or Kemeny-style objective studied in rank aggregation [10][11], and inconsistency indices can summarize the residual disagreement [12]. Scoring by wins is another option, but in the balanced hand each suit beats three cards and loses to three, so win scores tie and merely postpone the choice.\n\nThe choice among repairs is a product decision, not an algorithmic afterthought. A tournament organizer may prefer minimum violations because every pairwise result deserves equal respect. A card game may prefer suit blocks because players scan blocks quickly. A recommender system may prefer a probabilistic model because pairwise clicks are noisy. What none of them should do is call an arbitrary local optimum \"the sorted order\" while hiding the sacrificed pairs. The audit criterion is transparency: state the relation, state whether it is transitive, state the objective actually optimized, and state the residual violation count.\n\nSeveral objections deserve answers. First, bubble sort is slow, so perhaps a better algorithm would fix the hand. It would not. Merge sort, quicksort and Powersort all return permutations, and every permutation violates at least nine pairs [4][5]. Second, perhaps equal suits should be distinguished by rank. Rank can break ties within suits, but it cannot reconcile the three suit-level instructions unless rank is allowed to override suit precedence, which changes the rule. Third, perhaps the hand should be arranged in a circle. A circular display could honour the cycle beautifully, but then the data structure is no longer a linear sorted hand, and the interface must say that.\n\nThe results also suggest a compact regression test for sorting code that accepts user comparators. Feed the sorter a three-cycle over replicated keys, enumerate several starting permutations, and assert that the system either rejects the comparator or reports residual violations. Asserting one particular output permutation would be the wrong test, because many outputs are locally defensible. The invariant worth testing is honesty of the certificate. That test generalizes beyond cards to any interface that sorts by pairwise preference, expert judgement or multi-criteria wins.\n\nLimitations remain. Equal suit counts make the lower-bound fraction exactly one third; unequal counts change the arithmetic and may make one sacrificed relation cheaper than another. Three suits are the smallest possible cycle; larger tournaments can contain mixtures of transitive and cyclic regions. The left-to-right scan is one deterministic policy among several. None of these limitations weakens the main implication. Whenever a comparator contains a directed cycle, a linear output must sacrifice some pairwise instructions, and an adjacent-pair certificate cannot reveal how many were sacrificed."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this audit was to determine what adjacent-pair card sorting guarantees when the comparator is nontransitive. The method enumerated all 1,680 distinct hands with three hearts, three spades and three diamonds under the cyclic rule hearts before spades, spades before diamonds and diamonds before hearts. The results show a clean separation between local and global success. Bubble sorting always terminates, every output passes the sorted-neighbours test, and each swap reduces pairwise violations by exactly one. Nevertheless, final violations range from 9 to 13 of 27 cross-suit pairs, the mean is 10.09, and only 45.4 percent of starting hands reach the attainable minimum of 9.\n\nThe conclusion is therefore not that adjacent-pair sorting is useless. It is that its certificate must be read literally. No inverted neighbours does not imply a consistent ordering when the comparator contains a cycle. In the balanced hand, at least one third of cross-suit pair instructions must be sacrificed at any scale, and greedy neighbouring swaps often sacrifice more than the minimum. Sixty-six different outputs can all claim local sortedness, so the result also depends on the starting arrangement in a way that ordinary sorting should not.\n\nFor practice, the audit rule is short. Test the comparator for transitivity before sorting. If a cycle is found, choose and document the compromise: impose a total order, present the cycle as a cycle, group by a declared presentation order, or minimize and report pairwise violations. That contribution extends the catalogue theme of ordering cards by neighbouring pairs into a general software warning. Sorted neighbours are evidence of local order only; global order requires a transitive relation or an explicitly optimized compromise.\n\nThe broader lesson concerns certificates in general. A test can be exact, repeatable and honestly reported, yet still answer a narrower question than the user believes was asked. Neighbouring pairs are the pairs a bubble pass inspects, so the stopping test certifies precisely those pairs and no others. Extending that certificate to all pairs requires transitivity, which is a property of the comparator rather than of the scanning procedure. Programmers who separate those two properties will write clearer documentation, sharper tests and more honest interfaces. They will also recognize the moment when a sorting problem has quietly become an inconsistency-management problem, requiring a different objective and a different conversation with the user about which pairwise demands should yield.\n\nFuture audits can extend the same design to unequal suit counts, larger tournaments with several cycles, bidirectional scans and comparators that mix a transitive key with a cyclic secondary rule. Those extensions would change the percentages, the local optima and perhaps the cheapest repair. They would not change the underlying warning established here. Whenever pairwise instructions contain a directed cycle, no linear arrangement can honour them all, and local sortedness must never be presented as global consistency without a residual violation count beside it."
+    }
+  ],
+  "slug": "card-hand-adjacent-pair-sort-nontransitive-comparator-cycle-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Exact enumeration of adjacent-pair sorting over all 1,680 distinct hands with three hearts, three spades and three diamonds under the cyclic suit comparator.",
+      "rows": [
+        [
+          "Measure",
+          "Value",
+          "Reading"
+        ],
+        [
+          "Distinct starting hands",
+          "1680",
+          "9 factorial divided by 3 factorial cubed"
+        ],
+        [
+          "Distinct outputs",
+          "66",
+          "All pass the adjacent-neighbour test"
+        ],
+        [
+          "Swaps",
+          "0 to 9; mean 3.41",
+          "Each swap removes one global violation"
+        ],
+        [
+          "Passes including confirming pass",
+          "1 to 4; mean 2.67",
+          "Eight comparisons per pass"
+        ],
+        [
+          "Comparisons",
+          "8 to 32; mean 21.33",
+          "Eight times the pass count"
+        ],
+        [
+          "Initial pairwise violations",
+          "9 to 18; mean 13.50",
+          "Of 27 cross-suit pairs"
+        ],
+        [
+          "Final pairwise violations",
+          "9 to 13; mean 10.09",
+          "37.4 percent of cross-suit pairs on average"
+        ],
+        [
+          "Hands reaching global minimum",
+          "762 of 1680; 45.4 percent",
+          "Minimum is 9 violations"
+        ],
+        [
+          "Hands stopping above minimum",
+          "918 of 1680; 54.6 percent",
+          "Local optima under adjacent swaps"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite hand; no real player or game was measured."
+    },
+    {
+      "caption": "Distribution of final pairwise violations after adjacent-pair sorting stops.",
+      "rows": [
+        [
+          "Final violations",
+          "Starting hands",
+          "Share of hands",
+          "Interpretation"
+        ],
+        [
+          "9",
+          "762",
+          "45.4 percent",
+          "Global minimum attained"
+        ],
+        [
+          "10",
+          "177",
+          "10.5 percent",
+          "One excess violation"
+        ],
+        [
+          "11",
+          "594",
+          "35.4 percent",
+          "Two excess violations"
+        ],
+        [
+          "12",
+          "120",
+          "7.1 percent",
+          "Three excess violations"
+        ],
+        [
+          "13",
+          "27",
+          "1.6 percent",
+          "Four excess violations"
+        ]
+      ],
+      "source": "Author's exact enumeration of the declared invented composite hand."
+    }
+  ],
+  "title": "Sorted Neighbours, Cyclic Suits: Auditing Adjacent-Pair Card Sorting under a Nontransitive Comparator"
+}
