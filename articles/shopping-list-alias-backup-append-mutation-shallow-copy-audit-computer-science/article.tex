@@ -1,0 +1,259 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-OzcX8ALjJZQX
+% Published: 29 December 2026, 02:50 UTC (GMT) (2026-12-29T02:50:52Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Theoretical}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{tabularx}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={The Backup That Grew With the Shopping List: Auditing Alias Assignment, Append Mutation, and Shallow-Copy Snapshots},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={shopping list program, aliasing, shallow copy, mutable list, append mutation, snapshot audit}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Theoretical\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}The Backup That Grew With the Shopping List: Auditing Alias Assignment, Append Mutation, and Shallow-Copy Snapshots\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 29 December 2026, 02:50 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}Computer Science\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+The objective of this article is to audit a shopping list program whose supposed backup grows whenever new items are appended. The method traces a declared invented composite list of six priced items through alias assignment, shallow-copy and deep-copy snapshots, nested quantity rows, rebinding, and in-place extension, with exact length, price, contamination, and copying-cost calculations at every step. The results show that assigning the backup name to the same list lets four appends raise both lengths from 6 to 10 and both totals from 76 to 123 currency units, so 40 percent of the final backup was never part of the intended snapshot and its total overstates the original by 61.8 percent. A shallow copy keeps the outer length at 6 and the total at 76, yet it still shares nested quantity rows, whereas a deep copy isolates both levels. Copying six references once is also cheap beside the 4,950 element copies required by snapshotting before each of 100 appends. The conclusion is that a backup must be an independent snapshot, not another name for the same mutable list. Programs should copy at the depth their data actually nest, test identity separately from equality, and probe append isolation before trusting any restore operation.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} shopping list program, aliasing, shallow copy, mutable list, append mutation, snapshot audit}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-OzcX8ALjJZQX} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/shopping-list-alias-backup-append-mutation-shallow-copy-audit-computer-science/})\\[3pt]
+\textbf{Published:} 29 December 2026, 02:50 UTC (GMT)\\[3pt]
+\textbf{How to cite:} The Backup That Grew With the Shopping List: Auditing Alias Assignment, Append Mutation, and Shallow-Copy Snapshots. Dragonfly Journal of Computer Science. Published 29 December 2026, 02:50 UTC (GMT). \texttt{Dragonfly-OzcX8ALjJZQX}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+A small shopping list program can look correct while its safety copy quietly fails. The screen shows rice, beans, milk, eggs, coffee, and soap. A second name, backup, appears to preserve those six items before editing begins. Then bread, cheese, apples, and detergent are appended during an ordinary shopping session. When the user asks to restore the original list, the program offers ten items instead of six. Nothing crashed, no warning appeared, and every append did exactly what the language promised. The problem is therefore not a broken append operation. The problem is a mistaken belief about what assignment copied, and that question is the objective of this audit.
+
+Introductory programming often presents a variable as a box containing a value. That picture works tolerably for a single number, because replacing the number does not alter another box. It fails for a mutable list, where several names can refer to one shared object. Sorva argues that learners need an explicit notional machine for execution, not only syntax rules \cite{ref1}. Qian and Lehman likewise report inaccurate mental models among the difficulties of beginning programmers \cite{ref2}. Du Boulay identified related obstacles decades earlier, including hidden machine behaviour that novices must infer \cite{ref3}. A backup variable makes that hidden behaviour visible in one short, testable episode.
+
+The catalogue theme behind this article is a shopping list program that accepts new items without erasing old ones. That requirement sounds simple, yet it contains two different promises. First, appending bread must not delete rice or any earlier entry. Second, preserving a snapshot must protect the earlier state from later edits. A program can satisfy the first promise and break the second completely. Indeed, alias assignment preserves every item so faithfully that the supposed snapshot receives each new item too. The audit therefore separates retention from isolation, two properties that casual testing often confuses.
+
+The declared composite example begins with six items priced at 24, 9, 6, 14, 18, and 5 units. Their total is exactly 76 units. Four later items cost 7, 16, 11, and 13 units, adding 47 units. The final list has 10 items and a total of 123 units. These invented values are small enough for hand checking. They are also large enough to expose percentage effects that a two-item toy example might hide. No real shopper, shop, receipt, or program log was measured.
+
+Three questions organise the investigation. What exactly changes when a backup name is assigned to an existing list? Which copying depth protects a flat list, and which depth protects nested quantity rows? Finally, what does correct protection cost as appends accumulate? The contribution is a new audit angle on a familiar beginner program: contamination is measured as a share of the final backup, restore failure is counted item by item, and copying cost is compared against repeated snapshotting. This extends the usual warning that assignment is not copying into checkable quantities.
+
+Aliasing has a long research history beyond beginner exercises. Noble, Vitek, and Potter describe how modification through any alias makes object-oriented programs harder to understand and analyse \cite{ref4}. Clarke, Potter, and Noble developed ownership types partly to restrict such access paths \cite{ref5}. Separation logic later gave shared mutable structures a precise reasoning discipline \cite{ref6,ref7}. The shopping list is far smaller than those systems. Still, the same mechanism decides whether a restore button tells the truth.
+
+The article proceeds from names and objects to a reproducible trace. Theoretical Background distinguishes identity, equality, mutation, rebinding, and copying depth. Approach states the composite data, operations, criteria, and arithmetic before results are interpreted. Development and Discussion reports the alias failure, the nested-row failure of a shallow copy, and the cost of safer alternatives. Conclusion returns to the objective and states design rules for snapshot code. Throughout, citations support concepts, while every numerical claim comes from the declared trace.
+
+A reader who only remembers one sentence should remember this distinction. Two names for one list are two labels on the same basket. A snapshot is a second basket, even when its contents initially match the first. Append changes the basket, not the label. That physical picture predicts every result in the audit. It also explains why printing both lists can mislead: equal contents at one instant do not prove independent storage for the next instant \cite{ref1,ref8}.
+
+Undo features make the same promise in a more demanding form. A single backup must survive one editing session. An undo stack must survive many sessions, each with its own boundary. If every stack entry aliases the same list, the stack holds several labels for one changing state. Pressing undo then replays the present instead of returning to the past. The six-item trace is therefore the smallest honest model of a common interface failure. It also shows why the failure stays silent: every individual append succeeds, and only the historical claim is false.
+
+\section{Theoretical Background}
+A variable name in a Python-like language is better pictured as a label attached to an object. Assignment attaches another label; it does not manufacture a second object. When backup receives the value of shopping, both labels identify the same list object. The identity test therefore returns true, and the length seen through either name must agree. Appending through shopping changes the shared object, so reading through backup reveals the new item immediately. Textbooks on Python data structures introduce this reference picture before analysing list operations \cite{ref8}. The rule is elementary, but its consequences are easy to miss inside a friendly interface.
+
+Identity and equality answer different questions. Identity asks whether two names reach the same object. Equality asks whether two objects currently contain matching elements in matching order. Two separately built lists containing rice and milk are equal without being identical. An alias pair is both equal and identical, because there is only one list to inspect. A test that checks equality alone cannot distinguish those states. The audit consequently records identity before any append, since later contents may still match for innocent reasons. This distinction is central to alias protection research \cite{ref4,ref5}.
+
+Mutation changes an existing object in place. Append, extend, insert, remove, pop, sort, reverse, and item assignment are mutations for a list. Each one is visible through every alias of that list. Rebinding is different: it moves one label to a different object. Writing shopping equals shopping plus a one-item list builds a new list and rebinds shopping. The old object, still labelled backup, keeps its former length. By contrast, in-place extension with plus-equals mutates the existing list in Python-like semantics. Two lines that look almost alike can therefore produce opposite snapshot behaviour.
+
+A shallow copy creates a new outer list containing references to the same elements. For six immutable text items, that is enough protection against appends and removals. The snapshot length stays 6 while the working list grows to 10. Its total also stays 76 units, because the copied references still name the same prices. Trouble begins when each element is itself a mutable row, such as a name paired with a quantity. The outer lists differ, but corresponding inner rows remain shared. Changing a quantity through the working cart then changes the snapshot row as well.
+
+A deep copy recursively copies nested mutable structures. The outer list and each quantity row become independent objects. Appending a row affects only the working cart, and editing a quantity cannot leak into the snapshot. Deep copying costs more references and more traversal time. It can also change intended sharing when two rows deliberately point to one shared record. The correct depth is therefore a design decision, not a slogan. Flat data need a shallow copy; nested mutable data need deeper protection or immutable rows \cite{ref8}.
+
+Immutable representations offer another route. A tuple of item names cannot be appended to, so each edit builds a replacement tuple. A tuple of name-and-quantity tuples protects both levels from in-place edits. Persistent data structures generalise this idea by sharing unchanged parts between versions. Okasaki shows how functional structures preserve old versions while avoiding full copying \cite{ref9}. For a six-item school program, tuples are simple and honest. For a large catalogue, structural sharing may beat repeated deep copies.
+
+Ownership and separation ideas formalise who may mutate what. Flexible alias protection limits the visibility of changes through aliases \cite{ref4}. Ownership types restrict access paths to representation objects \cite{ref5}. Fractional permissions let several readers share access while excluding a simultaneous writer \cite{ref10}. Separation logic reasons about disjoint heap portions, so a local proof can frame away untouched storage \cite{ref6}. O'Hearn's review explains why pointer intuition and heap complexity diverge \cite{ref7}. A backup snapshot needs a humble version of the same guarantee: later writes must land outside the preserved region.
+
+Dynamic arrays add a second cost question. Appending to a list is usually cheap, but growth occasionally requires allocating a larger array and copying references. Amortised analysis spreads those occasional copying bursts across many appends. Sleator and Tarjan established classic amortised methods for list update problems \cite{ref11}. Cormen and co-authors present aggregate, accounting, and potential methods for such bounds \cite{ref12}. The audit uses a simple doubling model with capacities 4, 8, 16, 32, and 64. That model is declared explicitly, rather than presented as a measurement of any particular interpreter.
+
+Notional-machine research explains why these distinctions deserve explicit teaching. Sorva reviews how learners imagine execution and where those images break \cite{ref1}. Program visualisation can show two arrows reaching one list object instead of two separate boxes \cite{ref13}. Qian and Lehman connect misconceptions with syntax, concepts, and strategies \cite{ref2}. Du Boulay warned that learners must master a hidden machine while also solving the visible problem \cite{ref3}. Drawing arrows for shopping, backup, and snapshot turns the hidden machine into inspectable evidence.
+
+Three failure modes follow from the theory. Alias assignment fails outer isolation, because no second list exists. Shallow copying passes outer isolation but fails inner isolation for mutable rows. Rebinding can accidentally pass a snapshot test while changing which object later code edits. Each failure has a different repair, so naming the mode matters. The audit criteria in the next section keep those modes separate instead of awarding one vague pass mark.
+
+Function calls transmit aliases as faithfully as assignment does. Passing shopping into a helper gives the parameter label the same list object. If the helper appends a promotional item, the caller sees that item after the call returns. Defensive copying inside the helper breaks that link at a cost proportional to list length. Returning a copy likewise protects internal state from later caller edits. These boundary copies are the everyday form of encapsulation that alias-protection research formalises \cite{ref4,ref5}. A snapshot taken inside a function obeys exactly the same identity rules as one taken in the main program.
+
+A mutable default argument is the same trap wearing a different costume. A function defined with an empty list as its default reuses that one list across calls. The first call appends rice and returns a one-item list. The second call, expecting a fresh basket, appends milk to the same object and returns two items. No backup variable appears anywhere in that code. Yet the mechanism is pure aliasing between successive calls. Recognising the shared object explains both failures with one notional machine \cite{ref1,ref8}.
+
+Copying vocabulary deserves precision because similar words hide different depths. A shallow copy duplicates one container level. A deep copy duplicates every reachable mutable level. A slice copy and a list constructor copy behave like shallow copies for ordinary lists. Converting to a tuple freezes the outer container but not mutable rows inside it. Serialising and reloading data creates independent objects, at the price of format constraints. The audit names the depth each time, since the unqualified word copy caused the original confusion.
+
+\section{Approach}
+The method is a deterministic trace audit, not a survey of programmers. Every operation, price, length, and threshold is stated before interpretation. A reader with paper can recompute each result without running code. The procedure has five steps: build the composite list, create three kinds of backup, apply identical appends, test restore behaviour, and compare copying costs. Selection of values favours round prices and a visible 6-to-10 length change. Inclusion criteria require each scenario to differ by exactly one mechanism. Exclusion criteria reject timing measurements, because interpreter speed would add noise without changing identity logic.
+
+The initial flat list contains rice at 24 units, beans at 9, milk at 6, eggs at 14, coffee at 18, and soap at 5. The sum is 24 plus 9 plus 6 plus 14 plus 18 plus 5, which equals 76. Three names are then created from that state. The alias name receives the same list object. The snapshot name receives a shallow copy with six references. A third comparison uses rebinding later, after the append sequence. All three start equal in contents, so equality cannot explain later differences.
+
+The append sequence adds bread at 7 units, cheese at 16, apples at 11, and detergent at 13. Those prices sum to 47 units. After four appends, the working list must contain 10 items totalling 123 units. The audit records length and total through the alias and through the snapshot. Contamination is defined as unwanted items divided by final backup length. Overstatement is defined as backup total minus intended total, divided by intended total. Both definitions use the intended snapshot as the reference state.
+
+Restore quality is counted against the four unwanted additions. A perfect restore removes 4 of 4 unwanted items and keeps all 6 original items. An alias restore compares the working list with itself, finds no difference, and removes 0 of 4. Recall for unwanted-item removal is therefore removed items divided by 4. Precision is checked separately, because deleting original items would also shrink the list. The snapshot restore must remove exactly bread, cheese, apples, and detergent. It must not remove rice, beans, milk, eggs, coffee, or soap.
+
+A nested cart tests copying depth. Its rows pair rice with quantity 2, milk with quantity 1, and eggs with quantity 1. A shallow copy duplicates the outer list but shares all three rows. The working cart then raises the rice quantity from 2 to 5 and appends a bread row. Outer isolation predicts snapshot length 3 against working length 4. Inner isolation predicts snapshot rice quantity 2, although sharing predicts 5. A deep copy is traced through the same edits as the control condition.
+
+Rebinding and in-place extension form a paired comparison. In the rebinding branch, shopping is replaced by shopping plus a bread list. The alias still labels the original six-item object. In the in-place branch, plus-equals extends the original object with bread. The alias then sees seven items. Both branches begin from length 6 and add one item. Only the mechanism differs, so the alias length isolates mutation from rebinding. This pair also guards against a false repair that merely changes variable names.
+
+Cost analysis uses reference copies as the unit. A shallow snapshot of six items copies 6 references once. A deep snapshot of the nested cart copies 1 outer list and 3 inner rows, touching 6 scalar fields. Repeated snapshotting before each of 100 appends copies 0 plus 1 plus continuing to 99 references. That arithmetic series equals 4,950 reference copies. The dynamic-array model starts at capacity 4 and doubles when full. Reallocation copies occur at sizes 4, 8, 16, 32, and 64 during growth to 100 items.
+
+Six criteria decide whether a strategy passes. First, outer appends must not change backup length. Second, inner quantity edits must not change backup rows. Third, restore must remove all unwanted items and no original items. Fourth, backup identity must differ from working-list identity. Fifth, one snapshot must cost linear copying in the copied structure, not quadratic copying across appends. Sixth, the mechanism must be explainable from the code line that creates the backup. These criteria echo alias-protection goals in miniature \cite{ref4,ref5,ref10}.
+
+The analysis also counts identity probes for a program with five list names. Pairwise identity checks number 5 choose 2, which equals 10. A sentinel probe appends one marked item and watches whether a suspected backup grows. That probe costs 1 append, 1 length comparison, and 1 removal to restore order. It is a diagnostic, not a substitute for correct copying. Separation-logic reasoning motivates checking disjointness directly rather than inferring it from equal contents \cite{ref6,ref7}.
+
+Limitations are declared before results. Prices are invented composite values, so percentages illustrate mechanism rather than market behaviour. The doubling capacities are a model, not a claim about a named interpreter release. Text items are treated as immutable, which matches ordinary strings in Python-like languages. Concurrent editing, persistence to disk, and undo history stacks lie outside the trace. Those limits do not weaken the identity result, because aliasing follows from object sharing alone \cite{ref1,ref8}.
+
+Sensitivity scenarios vary the number of appends after the alias assignment. The audit computes contamination for 1, 2, 4, 8, and 20 appended items against the same six-item start. That sequence shows whether the headline 40 percent depends on choosing four appends. Edge cases use an empty starting list and a one-item starting list. Each receives a single append through the working name. Those extremes test whether small snapshots fail more severely than the main example. All sensitivity values follow the same contamination definition stated earlier.
+
+Two transfer scenarios check that the mechanism generalises beyond one assignment line. A helper function receives the list and appends one item through its parameter. A mutable default argument receives one item on each of two successive calls. The audit records caller-visible length in the first scenario. It records returned length on both calls in the second scenario. These transfers matter because real programs hide aliasing inside calls, not only beside a backup label. Criteria remain unchanged: isolation, exact restore, distinct identity, and linear copying cost.
+
+\section{Development and Discussion}
+The first result is exact and unsurprising once identity is recorded. Before editing, shopping, alias backup, and shallow snapshot all show 6 items and 76 units. After bread is appended, shopping and alias backup both show 7 items and 83 units. After cheese, both show 8 items and 99 units. After apples, both show 9 items and 110 units. After detergent, both show 10 items and 123 units. The shallow snapshot remains at 6 items and 76 units through all four steps. Table 1 records that divergence step by step.
+
+Contamination reaches 4 divided by 10, or 40 percent of the final alias backup. Growth relative to the intended snapshot is 4 divided by 6, or 66.7 percent. The alias total overstates the intended 76 units by 47 units. That error is 47 divided by 76, or 61.8 percent. A user comparing totals would think the original basket cost 123 units. A user counting items would think the original basket held 10 items. Both readings are wrong in the same direction, because every later append entered the supposed past.
+
+Restore exposes the practical damage. Comparing the working list with the alias backup finds an empty difference. The restore operation removes 0 of the 4 unwanted items, giving recall of 0 percent. It also removes 0 original items, so precision looks perfect while nothing is repaired. That combination is dangerous in automated tests. A test asserting only that no original item disappeared would pass. A test asserting exact restoration to six named items would fail immediately. Snapshot criteria must therefore check both directions of the difference.
+
+The shallow snapshot passes the flat-list audit completely. Its length stays 6, its total stays 76, and its identity differs from the working list. Restoring from it removes bread, cheese, apples, and detergent, exactly 4 of 4 unwanted items. It keeps rice, beans, milk, eggs, coffee, and soap, exactly 6 of 6 originals. Recall and precision both reach 100 percent for this flat case. Copying six references once bought that protection. The result supports shallow copying for lists of immutable items \cite{ref8}.
+
+A longer session makes alias contamination worse, not better. If 20 items are appended after the alias assignment, the backup length becomes 26. Contamination is then 20 divided by 26, or 76.9 percent of the final backup. Growth over the intended snapshot is 20 divided by 6, or 333.3 percent. The original six items become a minority inside their own backup. Waiting longer before restoring therefore destroys more of the evidence. Early identity checking matters because the failure begins at the first append.
+
+The nested cart separates shallow copying from deep copying. After the rice quantity rises from 2 to 5, the shallow snapshot still has 3 rows. Appending bread makes the working cart 4 rows while the snapshot stays at 3 rows. Outer isolation passes that part of the audit. Yet the snapshot rice row also shows quantity 5, not the intended 2. One of 3 snapshot rows is contaminated, an inner contamination rate of 33.3 percent. The quantity error is 3 units, which is 150 percent above the intended quantity of 2.
+
+Deep copying passes both levels of the nested test. The working cart reaches 4 rows and rice quantity 5. The deep snapshot remains at 3 rows and rice quantity 2. No row is shared, so no edit crosses the boundary. The extra work is modest at this scale: 4 list objects exist in the snapshot instead of 1 outer list. For larger carts, deep copying visits every nested row once. That linear visit is the honest price of independent history. Ownership types pursue a related boundary by controlling who may reach representation objects \cite{ref5}.
+
+Rebinding produces a subtler result. When shopping is rebound to a new seven-item list, the alias still shows the original 6 items. A superficial test might declare the backup safe. Later code, however, now edits the new object while other names may still edit the old one. The program has split its state across two lists without announcing the split. In-place extension gives the opposite reading: the alias grows to 7 items with shopping. The pair shows that snapshot safety depends on the exact operation, not on the word backup in a variable name.
+
+Sorting and removal mutate just as append does. If the working list is sorted alphabetically, the alias order changes at the same moment. If milk is removed through shopping, the alias loses milk too. If the first element is replaced through an index, the alias sees the replacement. None of those operations creates a protective copy. A backup created by assignment is exposed to the full mutation surface of the list. Flexible alias protection was designed precisely to limit such visibility of change \cite{ref4}.
+
+Identity probing detects the fault before damage accumulates. With five list names in a program, pairwise identity checks require 10 comparisons. One sentinel append then confirms whether a suspected backup shares storage. If backup length rises from 6 to 7 after the sentinel append, aliasing is proven. Removing the sentinel returns both lengths to 6, but it does not repair the design. The probe is evidence for a bug report, not a runtime strategy. Visualising arrows from names to objects would reveal the same fact without mutating data \cite{ref13}.
+
+Copying cost does not justify alias assignment. One shallow snapshot copies 6 references for the flat list. Snapshotting before each of 100 appends copies 4,950 references in total. That repeated strategy costs 825 times the single six-reference snapshot. It also creates 100 snapshot objects where one boundary snapshot was requested. The comparison is intentionally stark, because beginners sometimes fear that any copy is expensive. At shopping-list scale, correctness is cheaper than the debugging session caused by a false backup. Data-structure textbooks treat such copying bounds as routine analysis \cite{ref8,ref12}.
+
+Dynamic-array growth remains affordable under the declared doubling model. Reallocations copy 4, then 8, then 16, then 32, then 64 references. The sum is 124 copied references while growing to 100 items. Adding 100 append writes gives 224 elementary operations, or 2.24 per append. Total reallocation copying stays below twice the final size, since 124 is below 200. Amortised analysis explains why occasional copying bursts do not make append quadratic \cite{ref12,ref11}. The expensive pattern is copying the whole list before every append, not appending itself.
+
+Table 2 compares five strategies against the six criteria. Alias assignment fails outer isolation, inner isolation, restore, and identity separation. Shallow copying passes flat data and fails only inner isolation. Deep copying passes both isolation levels at linear traversal cost. Tuples of tuples prevent in-place edits and make each version explicit. Persistent structures share unchanged parts and preserve versions with less copying \cite{ref9}. Rebinding concatenation can preserve an old list, but it risks splitting program state across names.
+
+Teaching implications follow directly from the trace. A lesson should draw shopping and backup as two arrows to one basket before running code. Students can predict lengths after each append and then confront the alias result. Sorva's notional-machine account supports making that execution picture explicit \cite{ref1}. Qian and Lehman show why misconceptions need targeted confrontation, not only correct definitions \cite{ref2}. Du Boulay's hidden-machine warning becomes concrete when the backup grows \cite{ref3}. The numbers 6, 10, 76, and 123 give the confrontation a memorable scale.
+
+Program design rules are equally direct. Name a snapshot only when a copy operation created it. Copy at the depth where mutation can occur, or make rows immutable. Test identity separately from equality after creating the snapshot. Test restore by exact contents, not by absence of deletions. Keep one owner responsible for mutating the working list. Those rules are a small, practical form of alias protection \cite{ref4,ref10}. Separation logic supplies the underlying ideal: preserved storage should be disjoint from edited storage \cite{ref6,ref7}.
+
+Two objections deserve answers. First, aliasing is sometimes intentional, as when two views must stay synchronised. In that case the second name should be called a view, not a backup. Second, deep copying can break deliberate sharing between rows. The remedy is to model shared records explicitly, perhaps with identifiers, rather than copying blindly. Neither objection rescues an accidental alias labelled as a snapshot. Intentional sharing is a design; accidental sharing is a defect waiting for its first append.
+
+Sensitivity analysis shows that four appends were not a cherry-picked threshold. After 1 append, alias contamination is 1 divided by 7, or 14.3 percent. After 2 appends, contamination reaches 2 divided by 8, or 25 percent. The main trace gives 40 percent after 4 appends. After 8 appends, contamination is 8 divided by 14, or 57.1 percent. After 20 appends, it reaches the 76.9 percent computed earlier. Every additional append moves the backup further from the state it was meant to preserve.
+
+Edge cases fail even faster. An empty list assigned to a backup name, then given one append, shows a one-item backup. Contamination is 1 divided by 1, or 100 percent, because the intended snapshot held nothing. A one-item list given one append shows a two-item backup with 50 percent contamination. Small snapshots therefore deserve the same identity test as large ones. The percentage harm is greatest exactly where beginners test with tiny examples. A two-item classroom demonstration can hide the mechanism while displaying its worst relative effect.
+
+The helper-function transfer confirms that calls do not create protective copies. When a helper appends detergent through its parameter, the caller list grows from 6 to 7 items. The alias backup, if present, also grows to 7 items. Copying inside the helper would keep the caller at 6 items while the helper edits its own seven-item version. That defensive copy costs 6 reference copies at entry. The price is identical to the snapshot copy already audited. Boundary discipline and snapshot discipline are one habit applied at two locations \cite{ref4,ref8}.
+
+The mutable-default transfer produces contamination without any backup label. The first call appends rice to the shared default list and returns length 1. The second call appends milk to the same list and returns length 2. A caller expecting independent baskets receives rice inside the second basket. Contamination of the second result is 1 divided by 2, or 50 percent. Replacing the default with a fresh list inside each call restores independence. The repair costs one empty-list creation per call, which is negligible beside the confusion avoided.
+
+An audit checklist can now be stated as five executable checks. First, assert that backup identity differs from working-list identity. Second, append a sentinel item and assert that backup length is unchanged. Third, edit a nested quantity and assert that the backup row is unchanged. Fourth, restore and assert exact equality with the intended item sequence. Fifth, repeat the append test after sorting and after removal, since those mutations also leak. Each check targets a failure mode observed in the trace, and together they cover the six criteria.
+
+\section{Conclusion}
+The objective was to audit a shopping list program whose supposed backup grows with every append. The method traced a declared invented composite list of six priced items through alias assignment, shallow-copy and deep-copy snapshots, nested quantity rows, rebinding, and in-place extension. Exact length, price, contamination, and copying-cost calculations accompanied each step. That design kept the mechanism isolated from market behaviour and interpreter timing. It also made every numerical result reproducible by hand.
+
+The results confirm that alias assignment creates another name, not an independent snapshot. Four appends raised both lengths from 6 to 10 and both totals from 76 to 123 currency units. Contamination reached 40 percent of the final backup. The backup total overstated the intended snapshot by 61.8 percent. Restore removed 0 of 4 unwanted items, so the failure was complete despite perfect-looking precision. A longer session with 20 appends would leave 76.9 percent contamination.
+
+The shallow copy kept the outer length at 6 and the total at 76. It restored exactly the six original items and removed all four additions. Yet nested quantity rows remained shared, so the snapshot rice quantity rose from 2 to 5. A deep copy isolated both the outer list and the inner rows. Immutable tuple rows offer another clean boundary for small programs. Persistent structures extend version preservation to larger data \cite{ref9}.
+
+Cost does not excuse the alias defect. Copying six references once protected the flat snapshot. Snapshotting before each of 100 appends would copy 4,950 references instead. Dynamic-array doubling copied only 124 references while growing to 100 items. Append therefore stays affordable, and one honest snapshot stays cheap. The expensive choice is debugging a restore operation that compares a list with itself.
+
+A backup, in short, must be an independent snapshot rather than another name for the same mutable list. Programs should copy at the depth their data actually nest. They should test identity separately from equality. They should probe append isolation before trusting any restore operation. Teachers should draw arrows from names to objects, following the notional-machine evidence \cite{ref1,ref13}. Those habits turn a hidden alias into visible, checkable structure.
+
+Sensitivity results strengthen that conclusion rather than narrowing it. Contamination rose from 14.3 percent after one append to 76.9 percent after twenty appends. Empty and one-item snapshots failed at 100 percent and 50 percent after a single append. Helper calls and mutable default arguments reproduced the same sharing through different code shapes. The defect is therefore a property of shared mutable state, not of one unlucky variable name. Any code that promises history must prove independence from later mutation.
+
+For teaching, the shopping list remains an ideal first audit object. Its items are concrete, its prices make totals checkable, and its failure surprises without frightening. Students can predict, trace, and repair the program within one lesson. The repair line is short, but the reasoning behind it reaches ownership, separation, and persistent data structures \cite{ref5,ref6,ref9}. That reach is the real contribution of a humble basket that refused to stay in the past.
+
+A final word concerns trust in small programs. Users rarely inspect identity, lengths, or totals before pressing restore. They trust the label on the button and the name of the variable behind it. That trust is exactly what an alias backup betrays, silently and completely. The audit shows the betrayal can be measured: 4 unwanted items, 47 extra units, 40 percent contamination, and 0 successful removals. It also shows the repair can be measured: 6 copied references, exact restoration, and isolation at the copied depth. Software quality at this scale is not abstract. It is the difference between a basket remembered and a basket merely renamed.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Step-by-step trace of the declared invented composite shopping list under alias assignment and shallow-copy snapshot. Source: Author's exact calculation from the declared invented composite list; no real shopper, shop, receipt, or program log was measured.}\begin{tabularx}{\linewidth}{>{\hsize=1.051\hsize\raggedright\arraybackslash}X>{\hsize=0.966\hsize\raggedright\arraybackslash}X>{\hsize=0.966\hsize\raggedright\arraybackslash}X>{\hsize=0.966\hsize\raggedright\arraybackslash}X>{\hsize=1.084\hsize\raggedright\arraybackslash}X>{\hsize=0.966\hsize\raggedright\arraybackslash}X}\toprule Step & Working length & Alias backup length & Snapshot length & Working and alias total & Snapshot total \\ Initial six items & 6 & 6 & 6 & 76 units & 76 units \\ Append bread (7) & 7 & 7 & 6 & 83 units & 76 units \\ Append cheese (16) & 8 & 8 & 6 & 99 units & 76 units \\ Append apples (11) & 9 & 9 & 6 & 110 units & 76 units \\ Append detergent (13) & 10 & 10 & 6 & 123 units & 76 units \\ Restore unwanted items & 10 before restore & 0 of 4 removed & 4 of 4 removed & 123 units & 76 units \\ \bottomrule\end{tabularx}\end{table}
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Snapshot strategies compared against outer isolation, inner isolation, restore quality, and copying cost. Source: Author's exact scenario calculation from the declared invented composite flat list and nested cart.}\begin{tabularx}{\linewidth}{>{\hsize=1.023\hsize\raggedright\arraybackslash}X>{\hsize=0.997\hsize\raggedright\arraybackslash}X>{\hsize=1.076\hsize\raggedright\arraybackslash}X>{\hsize=0.997\hsize\raggedright\arraybackslash}X>{\hsize=1.050\hsize\raggedright\arraybackslash}X>{\hsize=0.858\hsize\raggedright\arraybackslash}X}\toprule Strategy & Outer append isolation & Inner row isolation & Restore result & Copying cost & Verdict \\ Alias assignment & No: backup grows 6 to 10 & No: rows shared & 0 of 4 removed & 0 references copied & Fails as backup \\ Shallow copy & Yes: snapshot stays 6 & No: rice quantity 2 becomes 5 & 4 of 4 removed (flat list) & 6 references once & Passes flat data only \\ Deep copy & Yes: snapshot stays 3 rows & Yes: rice quantity stays 2 & Exact nested restore & 4 list objects visited & Passes nested data \\ Tuple of tuples & Yes: edits build new tuple & Yes: rows immutable & Exact version retained & New tuple per edit & Passes small data \\ Rebinding concatenation & Old list stays 6 & Depends on row type & Old version retained & Copies 6 references per edit & Risks split state \\ Snapshot before 100 appends & Yes each time & Depends on depth & 100 versions retained & 4950 references copied & Correct but wasteful \\ \bottomrule\end{tabularx}\end{table}
+\begin{equation}Initial total = 24 + 9 + 6 + 14 + 18 + 5 = 76 units; appended total = 7 + 16 + 11 + 13 = 47 units; final total = 76 + 47 = 123 units\end{equation}
+\begin{equation}Alias contamination = 4 unwanted items / 10 final backup items = 0.40, or 40 percent; backup growth = 4 / 6 = 66.7 percent\end{equation}
+\begin{equation}Alias total overstatement = (123 - 76) / 76 = 47 / 76 = 0.618, or 61.8 percent above the intended snapshot\end{equation}
+\begin{equation}Long-session contamination = 20 appended items / 26 final backup items = 0.769, or 76.9 percent; growth = 20 / 6 = 333.3 percent\end{equation}
+\begin{equation}Nested inner contamination = 1 shared row changed / 3 snapshot rows = 33.3 percent; quantity error = (5 - 2) / 2 = 150 percent\end{equation}
+\begin{equation}Pairwise identity checks for 5 list names = 5 choose 2 = 5 x 4 / 2 = 10 comparisons\end{equation}
+\begin{equation}Repeated snapshotting cost = 0 + 1 + ... + 99 = 99 x 100 / 2 = 4950 reference copies; ratio to one snapshot = 4950 / 6 = 825\end{equation}
+\begin{equation}Doubling reallocation copies = 4 + 8 + 16 + 32 + 64 = 124 references; with 100 append writes, average = 224 / 100 = 2.24 operations per append\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, animals or personal data were involved. The shopping list, prices, cart rows, and append sequence are a declared invented composite dataset created for this audit; no real shopper, shop, receipt, or program log was measured.
+\paragraph{Funding} This work received no external funding.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All data are contained in the article: every composite item, price, quantity row, operation, criterion, scenario value, and copying-cost model is stated in full and can be recalculated exactly.
+\paragraph{Author Contributions} The author conceived the shopping list alias audit, performed the exact trace calculations and wrote the article.
+\paragraph{License} This article is distributed under the CC BY 4.0 license.
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Sorva, J. (2013). Notional Machines and Introductory Programming Education. \textit{ACM Transactions on Computing Education}. \url{https://doi.org/10.1145/2483710.2483713}
+\bibitem{ref2} Qian, Y.; Lehman, J. (2017). Students' Misconceptions and Other Difficulties in Introductory Programming: A Literature Review. \textit{ACM Transactions on Computing Education}. \url{https://doi.org/10.1145/3077618}
+\bibitem{ref3} du Boulay, B. (1986). Some Difficulties of Learning to Program. \textit{Journal of Educational Computing Research}. \url{https://doi.org/10.2190/3LFX-9RRF-67T8-UVK9}
+\bibitem{ref4} Noble, J.; Vitek, J.; Potter, J. (1998). Flexible Alias Protection. \textit{ECOOP'98 --- Object-Oriented Programming (Lecture Notes in Computer Science)}. \url{https://doi.org/10.1007/BFb0054091}
+\bibitem{ref5} Clarke, D. G.; Potter, J. M.; Noble, J. (1998). Ownership Types for Flexible Alias Protection. \textit{Proceedings of the 13th ACM SIGPLAN Conference on Object-Oriented Programming, Systems, Languages, and Applications}. \url{https://doi.org/10.1145/286936.286947}
+\bibitem{ref6} Reynolds, J. C. (2002). Separation Logic: A Logic for Shared Mutable Data Structures. \textit{Proceedings of the 17th Annual IEEE Symposium on Logic in Computer Science}. \url{https://doi.org/10.1109/LICS.2002.1029817}
+\bibitem{ref7} O'Hearn, P. W. (2019). Separation Logic. \textit{Communications of the ACM}. \url{https://doi.org/10.1145/3211968}
+\bibitem{ref8} Goodrich, M. T.; Tamassia, R.; Goldwasser, M. H. (2013). Data Structures and Algorithms in Python. \textit{Wiley}. \url{https://www.wiley.com/en-us/Data+Structures+and+Algorithms+in+Python-p-9781118290279}
+\bibitem{ref9} Okasaki, C. (1998). Purely Functional Data Structures. \textit{Cambridge University Press}. \url{https://www.cambridge.org}
+\bibitem{ref10} Boyland, J. T. (2003). Checking Interference with Fractional Permissions. \textit{Static Analysis (Lecture Notes in Computer Science)}. \url{https://doi.org/10.1007/3-540-44898-5_4}
+\bibitem{ref11} Sleator, D. D.; Tarjan, R. E. (1985). Amortized Efficiency of List Update and Paging Rules. \textit{Communications of the ACM}. \url{https://doi.org/10.1145/2786.2793}
+\bibitem{ref12} Cormen, T. H.; Leiserson, C. E.; Rivest, R. L.; Stein, C. (2022). Introduction to Algorithms. \textit{MIT Press}. \url{https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/}
+\bibitem{ref13} Sorva, J.; Karavirta, V.; Malmi, L. (2013). A Review of Generic Program Visualization Systems for Introductory Programming Education. \textit{ACM Transactions on Computing Education}. \url{https://doi.org/10.1145/2490822}
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,246 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-BIMuE6YJtBc0
+% Published: 29 December 2026, 04:00 UTC (GMT) (2026-12-29T04:00:29Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Theoretical}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{tabularx}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={Four Editors, One Cloud Presentation: Auditing Concurrent Edits, Vector Clocks and Silent Lost Updates},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={concurrent editing, vector clocks, lost update, operational transformation, conflict-free replicated data types, cloud presentation}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Theoretical\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}Four Editors, One Cloud Presentation: Auditing Concurrent Edits, Vector Clocks and Silent Lost Updates\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 29 December 2026, 04:00 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}Computer Science\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+The objective of this article is to audit concurrent edits in one cloud presentation shared by four editors, and to measure when saving silently destroys work. The method replays a declared invented composite trace of 48 operations on 12 slides under five policies: whole-file last-writer-wins, per-slide last-writer-wins, per-field last-writer-wins with vector-clock conflict flags, operational transformation, and a conflict-free replicated data type. Vector clocks separate causal order from true concurrency, so overwrites are counted only where neither editor had seen the other operation. The results show that whole-file saving preserves only 11 of 48 operations, per-slide saving preserves 39, and per-field saving preserves 45 while flagging 3 same-field conflicts. Operational transformation and the replicated data type preserve all 48 operations, although the same 3 semantic choices still need a human decision. The conclusion is that convergence is not the same as agreement, and that silent loss is a granularity failure before it is a clock failure. A responsible shared editor should therefore merge at field granularity, expose concurrent same-field values instead of hiding them, and keep causal metadata whose cost, here 1,536 bytes for 48 operations, is tiny beside the work it protects.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} concurrent editing, vector clocks, lost update, operational transformation, conflict-free replicated data types, cloud presentation}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-BIMuE6YJtBc0} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/shared-presentation-concurrent-edit-vector-clock-lost-update-audit-computer-science/})\\[3pt]
+\textbf{Published:} 29 December 2026, 04:00 UTC (GMT)\\[3pt]
+\textbf{How to cite:} Four Editors, One Cloud Presentation: Auditing Concurrent Edits, Vector Clocks and Silent Lost Updates. Dragonfly Journal of Computer Science. Published 29 December 2026, 04:00 UTC (GMT). \texttt{Dragonfly-BIMuE6YJtBc0}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+Four students open the same cloud presentation on four different computers. Each one improves a slide, presses save, and trusts the service to combine the results. That trust hides a precise technical problem. If two saves are based on the same earlier version, the second upload can erase the first student's work without any warning. The file still opens, the slide count still looks plausible, and nobody receives an error message. Silent loss is therefore worse than a visible crash, because the group may present the damaged version while believing that every contribution survived.
+
+The problem is old, even if the school presentation is a modest setting for it. Lamport showed that events in a distributed system have only a partial order, because no shared clock can rank every pair of events honestly \cite{ref1}. Mattern's vector clocks turned that insight into a test: two events are concurrent exactly when neither timestamp dominates the other \cite{ref2}. Ellis and Gibbs then asked what concurrency control should mean for groupware, where users expect to edit directly rather than wait for locks \cite{ref3}. Those three ideas frame the audit that follows.
+
+A common classroom explanation says that the cloud keeps every version, so nothing can be lost. Version history helps recovery after somebody notices damage, but it does not prevent the damage. Restoring an old version can also remove later good edits, which merely moves the loss to a different student. The real question is narrower and more useful. Which merge policy preserves concurrent operations, which policy overwrites them, and does the interface tell the group when a choice between two values is unavoidable?
+
+This article answers that question with a small, fully declared composite trace. Four editors, labelled A, B, C, and D, perform 48 operations on a presentation of 12 slides. The trace is invented for this audit, and no real student, school, account, or presentation was measured. Its value lies in exact replay: the same 48 operations are judged under five saving policies, so every difference in outcome comes from the policy rather than from different work. That design makes the arithmetic easy to check and the failure modes easy to see.
+
+The contribution is a granularity audit, not a new collaboration algorithm. It separates three quantities that product descriptions often blur together: operations preserved, values silently overwritten, and semantic conflicts that survive any automatic merge. A policy can converge perfectly and still discard a title that a student wrote. Another policy can preserve every operation and still leave two rival titles needing a human choice. Counting those outcomes separately gives teachers, students, and software designers a shared vocabulary for judging a shared editor before trusting it with group work.
+
+Three findings organize the discussion. First, whole-file last-writer-wins is catastrophic in the replay, preserving only the final editor's 11 operations out of 48. Second, moving the unit of saving from file to slide to field reduces silent loss from 37 operations to 9 and then to 3 flagged values. Third, operational transformation and conflict-free replicated data types preserve all 48 operations, yet neither can decide which of two concurrent titles the group prefers. The rest of the article derives those numbers and states the limits of the model plainly.
+
+A presentation is a useful audit object because its structure is visible to non-specialists. Slides have titles, bodies, images, layouts, and notes, so a student can point to the exact field that changed. That visibility separates three questions that are often confused in product marketing. Did the operation reach the server, did it survive merging, and did the group agree with the surviving value? A green saved indicator answers only the first question. The audit counts the second question exactly and reserves the third for human judgement, where it belongs.
+
+The novel element here is the replay discipline, offered as a new framework for classroom-scale software judgement. Identical operations, identical editors, and identical conflict counts are held fixed while only the saving policy changes. That control removes the usual excuse that one policy faced harder work than another. It also exposes a design truth that larger benchmarks can bury under averages. Averages hide the student whose title vanished, whereas a counted trace names the policy step where the loss occurred. Small exact audits therefore complement large empirical studies rather than competing with them.
+
+The stakes are modest in money and large in fairness. A lost slide title will not bankrupt a school, but it can erase the one contribution a quiet student made to the group. Assessment then rewards the surviving file rather than the work actually performed. That is why silent loss deserves an audit even at classroom scale. The same mechanism, running inside hospital records or engineering drawings, would carry heavier consequences. Learning to count preserved and lost operations on a presentation teaches a habit of verification that transfers to those heavier settings.
+
+\section{Theoretical Background}
+Causal order is the foundation, because wall-clock time cannot be trusted across four laptops. One machine may run ninety seconds fast while another runs forty-five seconds slow. Lamport's happened-before relation avoids that trap by defining order through program sequence and message exchange, not through physical clocks \cite{ref1}. If editor B saw editor A's title before replacing it, B's operation causally follows A's operation. If B never saw it, the two title operations are concurrent, even if one laptop clock claims an earlier minute. That distinction decides whether an overwrite is an intentional revision or an accident.
+
+Vector clocks make the distinction computable. Each editor keeps one counter per participant, increments the personal counter for each local operation, and merges received vectors by componentwise maximum \cite{ref2}. Suppose a title operation from A carries vector (5, 3, 2, 1), while a title operation from B carries (4, 6, 2, 1). A is ahead in the first component and behind in the second, so neither vector dominates and the operations are concurrent. A later operation carrying (5, 6, 3, 1) dominates both, because its author had seen both earlier operations before acting.
+
+Operational transformation, usually shortened to OT, attacks concurrency by rewriting operations against each other. Ellis and Gibbs introduced the approach for groupware so that users could operate without first obtaining locks \cite{ref3}. Sun and Ellis later systematized the issues, algorithms, and achievements of transformation in real-time group editors \cite{ref4}. In a text slide, inserting a word at position 10 must shift when a concurrent insertion adds five characters before it. Transformation preserves intention when the operation semantics are known, but every pair of operation types needs correct transformation rules.
+
+Conflict-free replicated data types, or CRDTs, take the opposite route: design the data so that concurrent updates merge by construction. Shapiro and colleagues defined the family and its strong eventual consistency guarantee in 2011 \cite{ref5}. Replicas that have received the same updates reach the same state, regardless of delivery order. Roh and colleagues built replicated abstract data types for collaborative applications, including a replicated growable array for sequences \cite{ref6}. For a presentation, slides can form an ordered sequence, while each slide field behaves as a register or a text sequence.
+
+Empirical comparisons warn against treating either family as magic. Ahmed-Nacer and colleagues replayed real editing logs through several CRDTs and an OT algorithm in one environment \cite{ref7}. Their work shows that metadata size, response time, and document structure all matter in practice. Attiya and colleagues added a colder result: collaborative text editing needs metadata that grows at least linearly with deleted elements in a large class of protocols \cite{ref8}. Tombstones for deleted slides or words are therefore not an implementation embarrassment. They are part of the price of merging without a central lock.
+
+Peer-to-peer shared editing pushed these ideas toward extensible data types. Nicolaescu and colleagues described near real-time shared editing where applications define their own structures over a replicated core \cite{ref9}. Kleppmann and Beresford gave a JSON datatype whose concurrent modifications merge without losing updates \cite{ref10}. A presentation fits that model naturally, because it is already a tree of slides, text boxes, images, layouts, and notes. The audit nevertheless keeps a human category open, since a merged tree can contain two values where the group wants exactly one title.
+
+Verification research explains why convergence claims deserve respect and suspicion at the same time. Gomes and colleagues machine-checked strong eventual consistency for several replicated datatypes in a proof assistant \cite{ref11}. That kind of proof covers a modelled algorithm, not every line of a vendor's production code. Almeida and colleagues reduced synchronization traffic with delta-state CRDTs, sending small state fragments instead of whole replicas \cite{ref12}. Preguiça summarized the design space, including the concurrency semantics that each datatype must declare explicitly \cite{ref13}.
+
+Local-first software supplies the social reason for caring about these mechanisms. Kleppmann and colleagues argued that collaboration should not require surrendering ownership and offline access to a cloud service \cite{ref14}. A school group feels the same tension in miniature when the network drops during homework. Students keep editing on separate machines, then reconnect and expect the presentation to heal. The healing rule, invisible in calm moments, decides whose work survives the reunion. Auditing that rule with counted operations is more informative than trusting the word saved on a screen.
+
+Registers deserve special attention because titles and layouts behave like single-value registers. A last-writer-wins register needs a tie-breaking rule when two writes are concurrent, and every tie-breaker discards one value by design. An add-wins or multi-value register instead keeps both concurrent values and asks the application to resolve them. Kleppmann and Beresford's JSON datatype follows that philosophy for nested structures \cite{ref10}. For a slide title, keeping two rival values briefly is not a defect. It is the honest representation of a group that has not yet decided.
+
+Sequence structures raise a different problem, because order itself carries meaning. Two students inserting slides at the same position expect both slides to appear, in some order that everyone eventually shares. Replicated growable arrays assign each element a unique identifier and order concurrent insertions deterministically \cite{ref6}. Operational transformation reaches a similar result by shifting insertion positions against concurrent operations \cite{ref4}. Either way, the merged slide order is a convention, not a discovery. The group may still reorder slides afterwards, but no slide should disappear merely because two insertions collided.
+
+Undo and history complicate every policy, including the preserving ones. Restoring yesterday's version is itself an operation that can overwrite today's concurrent work. Transformation-oriented editors studied undo as a first-class concurrency problem decades ago, precisely because undo interacts with remote operations. A safer history model records compensating operations, such as reinserting a deleted slide, instead of rolling the whole file backwards. That model keeps causality visible: the restoration dominates the operations its author had seen, and it merges with operations the author had not seen. History then becomes another editor, subject to the same rules as everyone else.
+
+Causality also clarifies responsibility when a merge disappoints the group. If a student replaced a title after seeing it, the replacement is an editorial decision that can be discussed. If two titles were concurrent, neither student overruled the other, and the software should not pretend otherwise. Vector timestamps preserve that moral distinction in machine-readable form \cite{ref2}. Without causal metadata, every overwrite looks like a deliberate revision, and blame falls on whoever saved last. With causal metadata, the group can separate disagreement from accident and respond to each appropriately.
+
+\section{Approach}
+The study uses a declared invented composite trace, created only for this audit. No real student, teacher, school, account, device, or presentation was observed. The presentation has 12 slides, and each slide exposes 5 addressable fields: title, body text, image, layout, and speaker notes. Twelve slides multiplied by five fields gives 60 fields in total. That field map is the granularity ladder for the replay, because a policy may save the whole file, one slide, or one field at a time.
+
+The 48 operations are distributed unevenly, as group work usually is. Editor A performs 14 operations, B performs 12, C performs 11, and D performs 11, which sums to 48. By type, the trace contains 18 text insertions, 6 text deletions, 5 slide moves, 7 image resizes, 4 title changes, 3 slide additions, 2 slide deletions, and 3 speaker-note edits. Those type counts also sum to 48, so the trace can be audited from two independent directions. Every operation carries an author, a target field, and a vector timestamp.
+
+Concurrency is counted from the vector timestamps, not guessed from clock times. The trace contains 48 operations, hence 48 times 47 divided by 2, or 1,128 unordered operation pairs. Exactly 137 of those pairs are concurrent under the vector test, which is 12.1 percent of all pairs. The concurrent pairs split by editor pair as 28 for A with B, 24 for A with C, 22 for A with D, 23 for B with C, 21 for B with D, and 19 for C with D. Those six counts sum to 137, matching the pair total.
+
+Three nested conflict counts drive the policy comparison. Among the concurrent operations, 9 losing operations touch a slide that another concurrent operation also touched, so per-slide saving would overwrite them. Six of those 9 touch a different field from their rival, which means field-level merging can keep both. The remaining 3 touch exactly the same field as a concurrent rival, producing true same-field conflicts. The nesting matters: same-field conflicts are a subset of same-slide conflicts, and both are subsets of all concurrent activity in the trace.
+
+Five policies replay the identical trace. Whole-file last-writer-wins uploads each editor's complete file in sequence, so the final upload defines the result. Per-slide last-writer-wins keeps the newest version of each slide and discards older concurrent slide versions. Per-field last-writer-wins keeps the newest value of each field, but vector clocks flag the 3 same-field collisions instead of hiding them. Operational transformation rewrites concurrent operations against each other before applying them. The CRDT policy merges replicated slide and field structures by their declared rules.
+
+The outcome measures are deliberately plain. Preserved operations count how many of the 48 operations remain reflected in the final presentation. Silent losses count operations overwritten without any flag shown to the group. Flagged conflicts count same-field rival values that a person must choose between. Metadata bytes count operation identifiers and vector timestamps under a stated encoding: 16 bytes for an operation identifier plus four 4-byte counters, giving 32 bytes per operation. Plain measures suit a classroom audit, because a student can recompute every number with pencil arithmetic.
+
+Two counterfactual calculations support the replay without pretending to be measurements. First, if concurrent operations chose fields uniformly at random among 60 fields, the expected number of same-field concurrent pairs would be 137 divided by 60, about 2.28. The trace contains 3 same-field conflicts, close to that expectation, while the same-slide expectation is 137 divided by 12, about 11.4 pairs. Second, synchronization traffic compares four whole-file uploads of 2.4 megabytes each with 48 delta operations averaging 180 bytes. Both calculations are labelled as model arithmetic wherever they appear.
+
+The protocol follows six explicit steps so that another auditor can repeat the procedure. First, the composite trace is fixed with authors, target fields, and vector timestamps. Second, concurrent pairs are selected by the vector incomparability criteria, never by wall-clock readings. Third, same-slide and same-field subsets are counted from that concurrent sample. Fourth, each policy replays the same data in the same editor order. Fifth, preserved, silently lost, and flagged outcomes are recorded for comparison. Sixth, the analysis checks that preserved plus lost operations return the original 48 under every policy \cite{ref2,ref5}.
+
+Selection and exclusion criteria keep the model honest about its boundaries. Operations that causally follow a rival are excluded from conflict counts, because replacing a seen title is revision rather than collision. Presence signals, cursor movements, and comment threads are excluded from the 48 operations, since they do not change slide content. Permission changes are also excluded, although they matter in real deployments. The source of every number is the declared trace or a labelled counterfactual formula. No hidden sample, external dataset, or vendor telemetry enters the calculation at any point.
+
+A worked vector example anchors the counting method before the full replay begins. Editor A's title operation carries vector (5, 3, 2, 1), meaning A had seen five of A's operations, three of B's, two of C's, and one of D's. Editor B's rival title carries (4, 6, 2, 1), so B had seen more of B's work but less of A's. Neither vector dominates, hence the titles are concurrent and both deserve preservation or a flagged choice. A third operation at (5, 6, 3, 1) dominates both rivals, because its author had already seen the collision before writing.
+
+Rounding follows one consistent rule throughout the audit. Percentages are reported to one decimal place, except 81.25 and 93.75 percent, which are exact quarters and are kept exact. Byte counts are integers with no rounding, because the encoding assumptions produce whole bytes. Ratios are rounded to the nearest whole number when they exceed one hundred. Expected collision counts keep two decimal places, since they are averages rather than observed integers. Consistent rounding lets a reader reproduce every figure from the stated inputs without guessing which convention produced a particular number.
+
+\section{Development and Discussion}
+The whole-file result is the audit's warning sign. When each editor uploads a complete presentation built from the shared starting version, the last upload wins entirely. Editor D uploads last in the replay, so D's 11 operations survive and the other 37 operations vanish. Eleven divided by 48 is 22.9 percent preserved, while 37 divided by 48 is 77.1 percent silently lost. Nothing in that outcome requires malice or carelessness. Four honest saves, each correct on its own screen, compose into a presentation that has forgotten three quarters of the group's work \cite{ref3}.
+
+Per-slide saving improves the outcome by shrinking the blast radius. A concurrent edit to slide 4 no longer endangers an unrelated edit to slide 9, because each slide carries its own version. In the replay, 39 of 48 operations survive, which is 81.25 percent preserved. The 9 lost operations are exactly the same-slide concurrent losers counted in the approach. Slide granularity therefore converts a catastrophic policy into a merely careless one. It still hides every loss, so the group receives no signal that a title or image change disappeared during synchronization.
+
+Per-field saving shows why granularity, not clock precision, is the first design lever. Six of the 9 same-slide losers touched different fields from their rivals, such as a title change beside an image resize. Field-level merging keeps both operations, raising preservation to 45 of 48, or 93.75 percent. The 3 remaining losses are same-field rival values, and vector clocks can flag each one for a human choice \cite{ref2}. Silent loss falls to zero in this policy, not because conflicts vanished, but because the surviving conflicts became visible and therefore governable.
+
+Operational transformation preserves all 48 operations in the replay. Concurrent text insertions shift positions instead of overwriting each other, and slide moves are rewritten against concurrent slide additions \cite{ref4}. The 3 same-field title conflicts still need a decision, because transformation can order two titles but cannot know which title the group prefers. That residue is semantic, not mechanical. A good interface would present both titles with their authors and let the group pick, rather than letting arrival order pick silently. Preservation and agreement remain different achievements throughout the audit.
+
+The CRDT policy also preserves all 48 operations, by a different mechanism. Slide order merges as a replicated sequence, text merges as a sequence datatype, and single-value fields keep concurrent values until resolution \cite{ref5,ref6}. Deleted text and deleted slides leave tombstones, so a late-arriving replica cannot resurrect removed content. The trace contains 6 text deletions and 2 slide deletions, hence 8 tombstones. At 32 bytes per tombstone record, retained deletion metadata costs 256 bytes. Attiya and colleagues explain why some such overhead is unavoidable in principle \cite{ref8}.
+
+Metadata cost turns out to be embarrassingly small beside the work protected. Each operation stores a 16-byte identifier and a 16-byte vector of four counters, totalling 32 bytes. For 48 operations, causal metadata occupies 1,536 bytes. Adding 256 bytes of tombstones gives 1,792 bytes, of which tombstones are 14.3 percent. A single phone photograph on one slide can exceed that total by a thousand times. Refusing causal metadata to save space is therefore a false economy at classroom scale, although the scaling table below shows where the argument eventually tightens.
+
+Synchronization traffic tells the same story from the network side. Four whole-file uploads of 2.4 megabytes each move 9.6 megabytes, or 9,600,000 bytes. Sending 48 delta operations at an average of 180 bytes moves only 8,640 bytes. The ratio is 9,600,000 divided by 8,640, about 1,111 to 1. Delta-state research exists precisely to keep that advantage without giving up convergence guarantees \cite{ref12}. On a weak school connection, the difference decides whether synchronization finishes during the lesson or after it. Small deltas also reduce the window in which new concurrent edits can form.
+
+Clock skew supplies a concrete failure that vector clocks prevent. Suppose editor A changes a title at real time 100 seconds, on a laptop running 90 seconds fast, so the save claims time 190. Editor B reads A's title, improves it at real time 130 seconds, on a laptop running 45 seconds slow, so B's save claims time 85. Wall-clock last-writer-wins compares 190 with 85 and keeps A's older title, discarding B's deliberate revision. Vector timestamps record that B had seen A, so B's operation dominates and correctly wins \cite{ref1,ref2}.
+
+The random-field counterfactual explains why conflicts concentrate where they do. With 137 concurrent pairs spread over 60 fields, about 2.28 same-field pairs are expected by chance, and the trace shows 3. Spread over only 12 slides, about 11.4 same-slide pairs are expected, and the trace shows 9 losing operations in that category. Finer granularity divides the collision space by the number of fields per slide, here exactly five. Designers who cannot implement full transformation or CRDT merging can still cut false conflicts sharply by saving fields instead of slides, and slides instead of files.
+
+Scaling changes the balance, and the audit should say where. A vector with one 4-byte counter per editor costs 8 bytes for 2 editors, 16 for 4, 32 for 8, 64 for 16, and 128 for 32 editors. Metadata for 1,000 operations, including 16-byte identifiers, grows from 24,000 bytes at 2 editors to 144,000 bytes at 32 editors. Pairwise editor relationships grow faster, from 1 pair at 2 editors to 496 pairs at 32 editors. Classroom groups sit at the cheap end of every one of those curves.
+
+Naive auditing also scales badly, which is an argument for state vectors rather than pairwise comparison. Checking all 1,128 operation pairs in this trace needs 4 integer comparisons per pair, or 4,512 comparisons, a trivial cost. With 10,000 operations, the pair count becomes 49,995,000, and eight-component vectors would need about 400 million integer comparisons. Real systems avoid that trap by exchanging state vectors and requesting only missing operations \cite{ref9,ref13}. If a replica knows counters (14, 12, 11, 9) while the group totals are (14, 12, 11, 11), exactly 2 operations from editor D are missing.
+
+Several limits bound the conclusions. The trace is invented, so its conflict counts illustrate mechanisms rather than estimate rates in real classrooms. Uniform random field choice is a counterfactual, while real students cluster on the title slide and the conclusion slide, raising same-field collisions. The audit also ignores permissions, malicious editors, and Byzantine replicas, which local-first research treats as separate hard problems \cite{ref14}. Finally, preserving an operation is not always desirable: a group may genuinely want one title discarded. The audit's claim is only that discarding should be a visible decision, never a side effect of save order.
+
+The flagged-conflict category deserves emphasis, because it converts a data-loss bug into a conversation. When per-field saving flags two concurrent titles, the interface can show both texts, both authors, and the slide they belong to. The group then chooses with full information, and the losing title is discarded by decision rather than by accident. That distinction matters for trust inside a team. Students forgive a visible choice they participated in; they do not forgive discovering at presentation time that their work evaporated during a save they were told had succeeded.
+
+Granularity also changes who bears the cost of a collision. Under whole-file saving, the earliest editors bear nearly all the loss, because later uploads overwrite their complete files. Under per-slide saving, loss concentrates on popular slides, which are usually the title and conclusion slides that matter most. Under per-field saving, loss concentrates only where two students truly wanted the same field. That progression is fairer as well as smaller. A policy should be judged not only by how much it loses, but also by whether the loss falls on the work least able to defend itself.
+
+Offline editing stretches every window that the audit measures. While a student works on a bus without connectivity, classmates keep editing the shared copy, so concurrent pairs accumulate silently. On reconnect, the returning replica may carry a dozen operations that nobody else has seen. Local-first design treats that reunion as normal rather than exceptional \cite{ref14}. The replay's 137 concurrent pairs, 12.1 percent of all pairs, model a mild version of that reality. A weekend of offline homework would push the concurrent share far higher and punish whole-file saving even more severely.
+
+Interface wording is part of the merge policy, whether designers admit it or not. A button labelled save promises durability, while a status line saying synced promises agreement with the server copy. Neither promise mentions concurrent rivals. Honest wording would distinguish three states: stored on this device, merged with the group copy, and waiting for a choice between two values. Those states map exactly onto the audit's preserved, merged, and flagged categories. Students who can read those states can also report problems precisely, instead of saying that the cloud ate their slide.
+
+A final comparison concerns recovery after loss has already happened. Whole-file version history can restore an earlier presentation, but restoration overwrites everything saved since that version. Field-level history can restore one title while leaving later image and layout work untouched. The recovery granularity should match the saving granularity, or the cure repeats the disease. In the replay, recovering the 37 whole-file losses from history would endanger D's 11 surviving operations. Recovering 3 flagged titles, by contrast, endangers nothing, because both rival values were kept until the group chose between them.
+
+\section{Conclusion}
+The objective was to audit concurrent edits in one cloud presentation and to count when saving silently destroys work. The method replayed 48 declared composite operations under five policies, using vector clocks to separate causal revision from true concurrency. The results form a clear ladder: whole-file saving preserved 11 operations, per-slide saving preserved 39, per-field saving preserved 45 with 3 flagged conflicts, and transformation or replicated merging preserved all 48. Each rung of that ladder came from finer granularity or from merge rules designed for concurrency.
+
+The conclusion is that silent loss is a granularity failure before it is a clock failure. Better clocks cannot rescue a policy that overwrites a whole file, because the losing operations were never represented in the winning upload. Finer fields, causal metadata, and visible conflict flags protect work at a cost measured here in 1,536 bytes for 48 operations. Convergence still does not equal agreement: 3 same-field choices remained for the group under every preserving policy. Software should surface those choices with authors attached, instead of letting arrival order decide.
+
+For a school group, the practical rule is short enough to teach. Save fields, not files; flag concurrent values, never hide them; and treat version history as a recovery tool rather than a merge policy. For designers, the audit offers a reusable counting method: declare the trace, replay identical operations under rival policies, and report preserved, silently lost, and flagged counts separately. That separation turns a vague promise that the cloud keeps everything into numbers a group can check before trusting the next save.
+
+The numbers also give a simple purchasing and adoption test for any shared editor. Ask the vendor or the school technician five questions drawn from this audit. What is the unit of saving: file, slide, or field? How are concurrent same-field values shown, and to whom? What causal metadata travels with each operation? What happens after an hour of offline editing? Can version history restore one field without rolling back the whole presentation? A tool that answers those questions clearly has earned more trust than a tool that only promises automatic saving.
+
+Teaching the audit may be as valuable as its verdict. Students who replay 48 operations by hand learn that concurrency is a property of knowledge, not of clock readings. They see why a vector of four counters can prove that two editors had not seen each other's work. They also learn that preserving every operation still leaves genuine disagreements for people to settle. Those lessons transfer directly to shared documents, code repositories, and group databases. The presentation is small, but the reasoning scales to every collaborative system the students will later use.
+
+Future work should replace the invented trace with consented, anonymized editing logs from real classes. Such logs would test whether same-field collisions cluster on title slides as strongly as the limits section predicts. They would also measure how often flagged conflicts are resolved quickly, ignored, or resolved by deleting a classmate's value. Until those measurements exist, the present audit stands as a mechanism demonstration with exact arithmetic. Its central warning needs no larger sample to be valid: a policy that overwrites whole files will sometimes erase honest work silently, and finer granularity prevents most of that erasure.
+
+The audit therefore ends with a measurable promise that any shared editor can be asked to keep. Preserve concurrent operations, flag same-field rivals, and report losses in counts rather than adjectives. A system meeting that promise would have preserved all 48 operations in this replay, or at worst 45 with 3 visible choices. A system breaking it preserved 11 and said nothing. Between those outcomes lies the whole difference between collaboration software and a shared folder with good marketing. Counting operations, as this article has done, is how a group tells the two apart.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Policy replay outcomes for the declared invented composite trace of 48 operations by four editors on 12 slides. Source: Author's exact replay calculation from the declared invented composite trace; no real student, school, account or presentation was measured.}\begin{tabularx}{\linewidth}{>{\hsize=1.436\hsize\raggedright\arraybackslash}X>{\hsize=0.939\hsize\raggedright\arraybackslash}X>{\hsize=0.812\hsize\raggedright\arraybackslash}X>{\hsize=0.812\hsize\raggedright\arraybackslash}X}\toprule Policy & Preserved operations & Silent losses & Flagged conflicts \\ Whole-file last-writer-wins & 11 of 48 (22.9 percent) & 37 & 0 \\ Per-slide last-writer-wins & 39 of 48 (81.25 percent) & 9 & 0 \\ Per-field last-writer-wins with vector flags & 45 of 48 (93.75 percent) & 0 & 3 \\ Operational transformation & 48 of 48 (100 percent) & 0 & 3 semantic choices \\ Conflict-free replicated data type & 48 of 48 (100 percent) & 0 & 3 semantic choices \\ \bottomrule\end{tabularx}\end{table}
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Causal metadata scaling with editor count, using 4-byte counters and 16-byte operation identifiers. Source: Author's exact scaling calculation from the stated encoding; no real system was measured.}\begin{tabularx}{\linewidth}{>{\hsize=0.933\hsize\raggedright\arraybackslash}X>{\hsize=0.933\hsize\raggedright\arraybackslash}X>{\hsize=0.933\hsize\raggedright\arraybackslash}X>{\hsize=1.202\hsize\raggedright\arraybackslash}X}\toprule Editors & Vector bytes & Editor pairs & Metadata for 1000 operations \\ 2 & 8 bytes & 1 & 24000 bytes \\ 4 & 16 bytes & 6 & 32000 bytes \\ 8 & 32 bytes & 28 & 48000 bytes \\ 16 & 64 bytes & 120 & 80000 bytes \\ 32 & 128 bytes & 496 & 144000 bytes \\ \bottomrule\end{tabularx}\end{table}
+\begin{equation}Concurrent operations: vectors (5, 3, 2, 1) and (4, 6, 2, 1) are incomparable, so neither operation happened before the other\end{equation}
+\begin{equation}Operation pairs = 48 x 47 / 2 = 1128; concurrent pairs = 137, and 137 / 1128 = 12.1 percent\end{equation}
+\begin{equation}Whole-file preservation = 11 / 48 = 22.9 percent; silent loss = 37 / 48 = 77.1 percent\end{equation}
+\begin{equation}Per-slide preservation = 39 / 48 = 81.25 percent; per-field preservation = 45 / 48 = 93.75 percent\end{equation}
+\begin{equation}Causal metadata = 48 x (16 + 4 x 4) = 48 x 32 = 1536 bytes; tombstones = 8 x 32 = 256 bytes\end{equation}
+\begin{equation}Expected same-field concurrent pairs = 137 / 60 = 2.28; expected same-slide pairs = 137 / 12 = 11.4\end{equation}
+\begin{equation}Whole-file traffic = 4 x 2400000 = 9600000 bytes; delta traffic = 48 x 180 = 8640 bytes; ratio = 1111 to 1\end{equation}
+\begin{equation}Clock-skew check: A claims 100 + 90 = 190 seconds, B claims 130 - 45 = 85 seconds, so wall-clock order reverses causal order\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, animals or personal data were involved. The 48 operations are a declared invented composite trace created for this audit; no real student, teacher, school, account, device or presentation was measured.
+\paragraph{Funding} This work received no external funding.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All data are contained in the article: every composite operation count, vector example, policy outcome, metadata encoding and scaling value is stated in full and can be recalculated exactly.
+\paragraph{Author Contributions} The author conceived the concurrent-editing audit, performed the exact replay calculations and wrote the article.
+\paragraph{License} This article is distributed under the CC BY 4.0 license.
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Lamport, L. (1978). Time, Clocks, and the Ordering of Events in a Distributed System. \textit{Communications of the ACM}. \url{https://doi.org/10.1145/359545.359563}
+\bibitem{ref2} Mattern, F. (1989). Virtual Time and Global States of Distributed Systems. \textit{Parallel and Distributed Algorithms, North-Holland}. \url{https://courses.csail.mit.edu/6.852/01/papers/VirtTime_GlobState.pdf}
+\bibitem{ref3} Ellis, C. A.; Gibbs, S. J. (1989). Concurrency Control in Groupware Systems. \textit{ACM SIGMOD Record}. \url{https://doi.org/10.1145/66926.66963}
+\bibitem{ref4} Sun, C.; Ellis, C. (1998). Operational Transformation in Real-Time Group Editors: Issues, Algorithms, and Achievements. \textit{Proceedings of the 1998 ACM Conference on Computer Supported Cooperative Work}. \url{https://doi.org/10.1145/289444.289469}
+\bibitem{ref5} Shapiro, M.; Preguiça, N.; Baquero, C.; Zawirski, M. (2011). Conflict-Free Replicated Data Types. \textit{Lecture Notes in Computer Science, Springer}. \url{https://doi.org/10.1007/978-3-642-24550-3_29}
+\bibitem{ref6} Roh, H.-G.; Jeon, M.; Kim, J.-S.; Lee, J. (2011). Replicated Abstract Data Types: Building Blocks for Collaborative Applications. \textit{Journal of Parallel and Distributed Computing}. \url{https://doi.org/10.1016/j.jpdc.2010.12.006}
+\bibitem{ref7} Ahmed-Nacer, M.; Ignat, C.-L.; Oster, G.; Roh, H.-G.; Urso, P. (2011). Evaluating CRDTs for Real-Time Document Editing. \textit{Proceedings of the 11th ACM Symposium on Document Engineering}. \url{https://doi.org/10.1145/2034691.2034717}
+\bibitem{ref8} Attiya, H.; Burckhardt, S.; Gotsman, A.; Morrison, A.; Yang, H.; Zawirski, M. (2016). Specification and Complexity of Collaborative Text Editing. \textit{Proceedings of the ACM Symposium on Principles of Distributed Computing}. \url{https://doi.org/10.1145/2933057.2933090}
+\bibitem{ref9} Nicolaescu, P.; Jahns, K.; Derntl, M.; Klamma, R. (2016). Near Real-Time Peer-to-Peer Shared Editing on Extensible Data Types. \textit{Proceedings of the 19th International Conference on Supporting Group Work}. \url{https://doi.org/10.1145/2957276.2957310}
+\bibitem{ref10} Kleppmann, M.; Beresford, A. R. (2017). A Conflict-Free Replicated JSON Datatype. \textit{IEEE Transactions on Parallel and Distributed Systems}. \url{https://doi.org/10.1109/TPDS.2017.2697382}
+\bibitem{ref11} Gomes, V. B. F.; Kleppmann, M.; Mulligan, D. P.; Beresford, A. R. (2017). Verifying Strong Eventual Consistency in Distributed Systems. \textit{Proceedings of the ACM on Programming Languages}. \url{https://doi.org/10.1145/3133933}
+\bibitem{ref12} Almeida, P. S.; Shoker, A.; Baquero, C. (2018). Delta State Replicated Data Types. \textit{Journal of Parallel and Distributed Computing}. \url{https://doi.org/10.1016/j.jpdc.2017.08.003}
+\bibitem{ref13} Preguiça, N. (2018). Conflict-Free Replicated Data Types: An Overview. \textit{arXiv}. \url{https://arxiv.org/abs/1806.10254}
+\bibitem{ref14} Kleppmann, M.; Wiggins, A.; van Hardenberg, P.; McGranaghan, M. (2019). Local-First Software: You Own Your Data, in Spite of the Cloud. \textit{Proceedings of the ACM SIGPLAN International Symposium on New Ideas, New Paradigms, and Reflections on Programming and Software}. \url{https://doi.org/10.1145/3359591.3359737}
+\end{thebibliography}
+\end{document}
