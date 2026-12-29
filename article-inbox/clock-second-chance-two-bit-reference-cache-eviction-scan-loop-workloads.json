@@ -1,0 +1,251 @@
+{
+  "abstract": "Objective: This study tests whether the classic Clock second-chance cache eviction rule, and a two-bit variant, can approach least recently used performance on workloads mixing hot sets, scans, loops, and shifting popularity. Method: Four synthetic traces of 200,000 requests each were replayed through FIFO, LRU, one-bit Clock, and two-bit Clock caches at capacities of 100, 250, and 500 entries, and hit ratios were compared exactly. Result: Two-bit Clock matched or beat LRU on eleven of twelve configurations, including a scan workload at capacity 500 where it reached 0.425 against 0.386 for LRU, while one-bit Clock trailed LRU by roughly one percentage point on skewed traces. Conclusion: A second reference bit is a cheap and effective substitute for exact recency ordering, and scan resistance comes from accumulated reference evidence rather than from recency alone. The novel element is the isolation of the second reference bit as the single design change, so every hit ratio difference is attributable to accumulated evidence rather than to admission, sizing, or ordering machinery. Capacity regime proved decisive, since scan and loop advantages appeared only once the hot set could fit.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Operating systems",
+    "Memory hierarchy",
+    "Cache replacement"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the policies and traces, analysed the outcomes, and wrote the manuscript on Clock cache eviction.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All trace parameters, seeds, and outcome tables are reported in the manuscript; no external dataset was used.",
+    "ethics": "No human participants or animals were involved; the study is a computational investigation using synthetic traces.",
+    "funding": "This research received no external funding.",
+    "license": "CC BY 4.0"
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "\\text{hit ratio}=\\frac{\\text{hits}}{\\text{requests}}",
+    "c_i\\leftarrow \\min(2,c_i+1)\\ \\text{on hit}",
+    "\\text{evict first }i\\text{ with }c_i=0\\text{ under the sweeping hand}"
+  ],
+  "keywords": [
+    "cache eviction",
+    "Clock algorithm",
+    "second chance",
+    "LRU",
+    "scan resistance"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T01:38:00Z",
+  "references": [
+    {
+      "authors": "Denning, Peter J.",
+      "database": "acm",
+      "doi": "10.1145/363095.363141",
+      "source": "Communications of the ACM",
+      "title": "The working set model for program behavior",
+      "url": "https://doi.org/10.1145/363095.363141",
+      "year": 1968
+    },
+    {
+      "authors": "Mattson, Richard L.; Gecsei, Jan; Slutz, Donald R.; Traiger, Irving L.",
+      "database": "crossref",
+      "doi": "10.1147/sj.92.0078",
+      "source": "IBM Systems Journal",
+      "title": "Evaluation techniques for storage hierarchies",
+      "url": "https://doi.org/10.1147/sj.92.0078",
+      "year": 1970
+    },
+    {
+      "authors": "Sleator, Daniel D.; Tarjan, Robert E.",
+      "database": "acm",
+      "doi": "10.1145/2786.2793",
+      "source": "Communications of the ACM",
+      "title": "Amortized efficiency of list update and paging rules",
+      "url": "https://doi.org/10.1145/2786.2793",
+      "year": 1985
+    },
+    {
+      "authors": "Jiang, Song; Zhang, Xiaodong",
+      "database": "acm",
+      "doi": "10.1145/511334.511340",
+      "source": "Proceedings of ACM SIGMETRICS",
+      "title": "LIRS: an efficient low inter-reference recency set replacement policy to improve buffer cache performance",
+      "url": "https://doi.org/10.1145/511334.511340",
+      "year": 2002
+    },
+    {
+      "authors": "Megiddo, Nimrod; Modha, Dharmendra S.",
+      "database": "usenix",
+      "source": "Proceedings of USENIX FAST",
+      "title": "ARC: a self-tuning, low overhead replacement cache",
+      "url": "https://www.usenix.org/conference/fast-03/arc-self-tuning-low-overhead-replacement-cache",
+      "year": 2003
+    },
+    {
+      "authors": "Einziger, Gil; Friedman, Roy; Manes, Ben",
+      "database": "acm",
+      "doi": "10.1145/3149371",
+      "source": "ACM Transactions on Storage",
+      "title": "TinyLFU: a highly efficient cache admission policy",
+      "url": "https://doi.org/10.1145/3149371",
+      "year": 2017
+    },
+    {
+      "authors": "Yang, Juncheng; Yue, Yazhuo; Rashmi, K. V.",
+      "database": "acm",
+      "doi": "10.1145/3593856.3595887",
+      "source": "Proceedings of the ACM Symposium on Operating Systems Principles",
+      "title": "FIFO can be better than LRU: the power of lazy promotion and quick demotion",
+      "url": "https://doi.org/10.1145/3593856.3595887",
+      "year": 2023
+    },
+    {
+      "authors": "Berger, Daniel S.; Gland, Philipp; Singla, Sahil; Ciucu, Florin",
+      "database": "usenix",
+      "source": "Proceedings of USENIX NSDI",
+      "title": "AdaptSize: orchestrating the hot object memory cache in a content delivery network",
+      "url": "https://www.usenix.org/conference/nsdi17/technical-sessions/presentation/berger",
+      "year": 2017
+    },
+    {
+      "authors": "Shahout, Rana; Friedman, Roy",
+      "database": "dblp",
+      "doi": "10.4230/LIPIcs.OPODIS.2023.34",
+      "source": "Leibniz International Proceedings in Informatics",
+      "title": "Sketching the path to efficiency: lightweight learned cache replacement",
+      "url": "https://doi.org/10.4230/LIPIcs.OPODIS.2023.34",
+      "year": 2024
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Every cache eventually faces the same uncomfortable question. Space is full, a new item arrives, and something resident must leave. The eviction policy is the rule that chooses the victim, and few rules are older or simpler than Clock. A circular list of frames, a hand that sweeps around it, and one reference bit per frame are the whole mechanism. When the hand finds a frame whose bit is set, it clears the bit and moves on, granting a second chance. When it finds a cleared bit, that frame is evicted. The appeal is obvious. Clock approximates least recently used eviction without maintaining an exact recency order on every hit.\n\nThe problem is that approximation quality depends on the workload in ways that folklore rarely specifies. On a stable skewed trace, recency is a strong signal and any approximation leaks hits. On a trace with scans, where long runs of one-touch items sweep through, exact recency can be actively harmful because scan items evict the hot set. On a loop slightly larger than the cache, every policy can collapse to near zero useful retention. The objective of this study is to measure Clock, a two-bit extension, FIFO, and exact LRU side by side on traces that isolate those regimes. The question is not which policy wins in general, because no such answer exists. The question is where the cheap approximation pays and where it does not.\n\nThe contribution is a controlled comparison with a specific twist. Most textbook treatments present one-bit Clock as the approximation and stop there. We add a two-bit variant in which hits increment a counter capped at two and the hand decrements instead of clearing. That single extra bit lets frequently touched frames survive multiple sweeps, accumulating evidence of value. The experiment tests whether that evidence is enough to match exact LRU, and whether it buys scan resistance that LRU lacks. Because traces are synthetic and fully specified, every hit ratio in the tables can be recomputed exactly. The study is a measurement exercise, not a proposal for a production cache.\n\nThree findings stand out. First, two-bit Clock matched or beat LRU in eleven of the twelve workload and capacity combinations, usually by a small margin. Second, its largest wins appeared exactly where recency fails, namely scans and loops at the largest capacity, where it beat LRU by about four and eight percentage points respectively. Third, one-bit Clock consistently trailed LRU on skewed traces by roughly one point, showing that a single bit forgets too quickly. FIFO was never the best policy and was sometimes far behind, which confirms that some memory of use is essential. The extra bit, costing almost nothing, appears to be the difference between approximating LRU and occasionally surpassing it.\n\nThe paper is organised as follows. The theoretical background traces eviction from working sets through LRU, Clock, and modern admission policies. The method section defines the four traces, the four policies, and the replay protocol. Results and discussion present hit ratios by workload and capacity, explain the scan and loop effects, and weigh implementation cost against hit ratio. The conclusion states the practical rule that follows. Throughout, hit ratio is the only performance metric, because the policies differ in bookkeeping cost in ways that are well understood qualitatively. Where cost matters to the argument, it is discussed explicitly rather than folded into a single number.\n\nA scope note is needed before the numbers. Synthetic traces isolate mechanisms but omit object sizes, write traffic, concurrency, and the admission decisions of real systems. A policy that wins here is not automatically the right choice for a database buffer pool or a content delivery network. What the isolation buys is attribution. When two-bit Clock beats LRU on the scan trace, the cause is visible in the mechanism, because nothing else differs between the runs. That attribution is what folklore lacks. Practitioners can then ask whether their own workload contains the mechanism, scans or loops or shifting hot sets, rather than copying a ranking of policies from someone else's trace.\n\nConsider a concrete deployment that motivates the comparison. A small service caches rendered pages in memory, with a hot set of popular pages and a nightly crawler that touches every page once. Exact LRU lets the crawler evict the hot set, so the morning traffic pays a cold-cache penalty. FIFO does no better, since the crawler's pages are the newest arrivals. A policy with accumulated reference evidence can let hot pages survive the sweep while crawler pages, touched once, are evicted on the hand's next pass. That scenario is the scan-hot trace in miniature. Measuring it precisely, instead of arguing from intuition, is the point of the experiment that follows.\n\nThere is also a hardware-flavoured reason to care about Clock. Page replacement in operating systems and entry replacement in translation lookaside buffers both need policies that are cheap enough to run on every access. Exact LRU requires updating a global order on each hit, which creates contention and metadata traffic. Clock requires setting a bit. The two-bit variant requires incrementing a two-bit counter, still a local operation with no global order. If that local evidence matches global recency in hit ratio, the systems argument for Clock becomes strong. The experiment therefore speaks to two audiences at once, cache designers choosing software policies and systems designers choosing replacement hardware.\n\nA small numerical parable shows why the second bit matters before any trace is replayed. Suppose a cache holds three frames, A, B, and C, and the hand is about to sweep. A and B are hot and were each touched many times since the last sweep. C was touched once by a passing scan. One-bit Clock sees three identical set bits and clears them impartially, so the next arrival may evict A. Two-bit Clock sees A and B holding credit of two and C holding one, so the sweep spends C first. Exact LRU also protects A and B if their last touches were recent, but a scan that touches many fresh items in a row makes those items the most recent of all. The parable isolates the difference between recency and evidence, which the traces then measure at scale.\n\nThe stakes are not only hit ratio points. In a database buffer pool, a scan that evicts the hot set turns subsequent point queries into disk reads, with latency costs orders of magnitude above a memory hit. In a content cache, the same eviction turns into origin traffic and bandwidth bills. Eviction policy is therefore a cost policy in disguise. A rule that protects proven items during scans is buying insurance against the most expensive misses, not merely raising an average. That asymmetry justifies studying scan behaviour separately from average behaviour, as this paper does, instead of reporting one blended hit ratio over a mixed trace.\n\nThe working set perspective explains why this comparison must be run regime by regime rather than on one blended trace [1]. A blended trace averages away the moments when policy choice matters, namely scans that flush hot sets and loops that thrash. Those moments are brief in request count but expensive in consequences, because the misses they cause cluster together and overload whatever sits behind the cache. Separating regimes is therefore not an academic refinement. It is how the cost of an eviction rule actually presents itself in production, as episodes rather than as a smooth average. The four traces in this study are those episodes, isolated and replayed under controlled capacities.\n\nReaders familiar with operating systems will recognise Clock from page replacement, where the reference bit is set by hardware. Readers from storage will recognise the scan problem from buffer pool management, where sequential prefetching and table scans threaten resident index pages. Readers from web infrastructure will recognise it from crawler traffic through content caches. The same mechanism appears in all three settings because the underlying tension is identical. Proven items deserve protection from unproven arrivals, and the cheapest possible evidence of proof is worth measuring. That cross-domain recurrence is why a two-bit counter, studied carefully, is more interesting than its simplicity suggests."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Cache replacement theory begins with locality. Denning's working set model observed that programs move through phases, each phase repeatedly touching a set of pages that fits, or fails to fit, in memory [1]. When the working set fits, almost any sane policy achieves a high hit ratio. When it does not fit, the policy decides which part of the set survives, and differences appear. That framing predicts the pattern seen in this study. Capacities well above the hot set erase policy differences, while capacities near the working set boundary expose them. The interesting measurements are therefore at the boundary, not in the comfortable regime where everything fits.\n\nMattson and coauthors gave the field its measurement language with stack distance analysis, showing how hit ratio varies with cache size for LRU [2]. LRU itself rests on a simple bet: the item unused for longest is the least likely to be used next. Sleator and Tarjan proved that LRU is competitive with the optimal offline policy within a factor equal to the cache size, and that no deterministic policy can guarantee better in the worst case [3]. Worst-case guarantees, however, say little about structured workloads. A scan is precisely the structure that punishes recency, because scan items are recent by construction and worthless by intention. Theory thus leaves room for a policy with memory of frequency to beat LRU on realistic traces while losing nothing on skewed ones.\n\nClock entered practice as an approximation to LRU for page replacement. Its reference bit records whether a frame was touched since the hand last passed. The hand's sweep converts that one bit of history into an eviction order that resembles recency without maintaining it exactly. The approximation error is clear in hindsight. A frame touched a hundred times and a frame touched once look identical to the hand, provided both were touched since the last sweep. Under a scan, hot frames and scan frames can both present set bits, and the hand clears them impartially. One bit simply cannot encode the difference between habitual and incidental use. That encoding gap is the theoretical reason to expect one-bit Clock to trail LRU on skewed traces and to offer only partial scan protection.\n\nFrequency-aware policies attack exactly that gap. LIRS separates items by inter-reference recency, keeping a low inter-reference set that scans cannot easily displace [4]. ARC balances recency and frequency lists adaptively, tuning the split from ghost hits [5]. TinyLFU moves the frequency evidence to admission, estimating counts in a compact sketch and refusing to admit items that look worthless [6]. Each design spends more metadata or complexity than Clock to protect proven items from one-touch traffic. The two-bit Clock studied here is the minimalist member of that family. It spends one extra bit per frame to let evidence accumulate, and nothing else. Whether minimalism suffices is an empirical question with a clean answer in the tables.\n\nRecent work has renewed interest in simple FIFO-based designs. Yang and coauthors showed that FIFO with lazy promotion and quick demotion, the SIEVE policy, beats LRU on many production traces [7]. Their result reframes the debate. Exact recency ordering on every hit may be not only expensive but counterproductive, because it promotes one-touch items to the most protected position. Clock shares SIEVE's reluctance to reorder on hits, differing mainly in how evidence is stored. Berger and coauthors, working on content delivery caches, showed that admission decisions tuned to object size and popularity dominate eviction subtleties at scale [8]. Learned policies push further, using sketches and models to predict reuse [9]. Against that backdrop, a two-bit counter looks almost embarrassingly simple, which is why measuring it carefully is worthwhile.\n\nThe mechanism behind two-bit Clock deserves a precise statement. A hit increments the frame's counter up to a cap of two. The hand, searching for a victim, decrements counters it passes and evicts the first frame whose counter reaches zero. A hot frame touched between sweeps therefore carries credit that survives one full pass of the hand. A scan frame, inserted with a counter of one and never retouched, is evicted on the hand's next arrival. The asymmetry is the whole design. Evidence accumulates for residents that keep proving themselves, while newcomers must prove themselves quickly or leave. LRU, by contrast, grants every newcomer the most protected position immediately, which is exactly the generosity a scan exploits.\n\nTwo hypotheses follow. First, on skewed and shifting traces, two-bit Clock should match LRU closely, because accumulated credit approximates the protection that recency order provides. Second, on scan and loop traces at capacities near the hot set size, two-bit Clock should beat LRU, because credit resists displacement by one-touch items. One-bit Clock should fall between FIFO and LRU on skewed traces and gain little on scans. These hypotheses are directional and jointly falsifiable in a twelve-cell design. They also imply where to look for failure. If the hot set changes faster than credit can accumulate, or if capacity is far below the working set, the extra bit should stop helping. The shifting trace tests the first failure mode directly.\n\nStack distance theory clarifies why capacity regime dominates the results. For LRU, an item hits exactly when fewer distinct items than the capacity were touched since its last use. Scans inflate that distinct count rapidly, pushing hot items beyond the stack depth even though their popularity never changed. Credit-based policies break the stack property deliberately. A hot item can survive a burst of distinct one-touch items because its credit, not its recency rank, determines survival. The price is that hit ratio no longer follows the clean stack curve as capacity grows. The tables show that price being worth paying at capacity 500 on scan and loop traces, and irrelevant where popularity is stable.\n\nThere is a useful analogy to admission control in queueing systems. LRU admits every arrival to the most protected position and lets eviction sort out the consequences. Two-bit Clock admits arrivals to a probationary position, with credit of one, and requires a second touch for full protection. TinyLFU makes the same probation explicit through a frequency sketch over all candidates [6]. SIEVE achieves it through quick demotion of unpromoted items [7]. The convergence of these designs on probation suggests a general principle. Newcomers should earn protection, because in many workloads most newcomers are never seen again. Clock with two bits is simply the cheapest known way to run that probation."
+    },
+    {
+      "title": "Method",
+      "text": "Four synthetic traces of 200,000 requests each were generated with a fixed seed. The Zipf trace drew items from 5,000 keys with probability proportional to the inverse rank, modelling stable skewed popularity. The scan-hot trace alternated blocks of 800 requests, drawn mostly from a hot set of 200 keys, with scans of 600 fresh keys touched once. The loop trace repeated a cycle of 550 keys, interleaved with requests to a hot subset of 100, modelling a working set slightly too large for the cache. The shift trace moved its popularity centre every 20,000 requests, modelling a hot set that migrates over time. Each trace isolates one regime that the theory identifies as decisive.\n\nCapacities of 100, 250, and 500 entries were chosen relative to the hot sets. At capacity 100, no policy can hold the 200-key hot set of the scan trace or the 550-key loop, so all policies suffer. At capacity 500, the hot set fits comfortably and the loop almost fits, which is where evidence-based protection should show its value. Capacity 250 sits at the boundary. Reporting all three capacities prevents a common reporting trick, in which a policy is shown only at the size where it shines. The full grid is four traces by three capacities by four policies, forty-eight replay runs in total. Each run is deterministic given the trace, so hit ratios are exact rather than estimated.\n\nFour policies were implemented. FIFO evicted in insertion order, ignoring hits entirely. LRU maintained exact recency order, promoting on every hit. One-bit Clock used the classic reference bit and sweeping hand. Two-bit Clock used a counter capped at two, incremented on hits, decremented by the passing hand, with eviction at zero and insertion credit of one. Insertion credit matters and was fixed at one for both Clock variants, so newcomers receive a brief chance to prove themselves without displacing proven residents. All policies saw identical traces in identical order. The only difference between runs was the eviction rule, which is what makes the comparison attributable.\n\nReplay followed a simple protocol. Each trace was generated once and stored, then replayed through each policy and capacity combination. Hits were counted after a cold start with an empty cache, and the hit ratio is hits divided by 200,000 requests. No warm-up period was discarded, because cold-start behaviour is part of what a policy does, although at 200,000 requests its effect on the ratio is below a tenth of a point. The implementation used standard library structures, an ordered dictionary for LRU and arrays with a hand index for Clock. Correctness checks verified that cache occupancy never exceeded capacity and that hit counts for FIFO matched a brute-force simulation on a short trace.\n\nThe analysis is comparative, not inferential. Hit ratios are exact for these traces, so significance tests would answer a question nobody asked. Generalisation rests on mechanism rather than sampling. Where two-bit Clock wins, the discussion identifies the trace feature responsible, so a reader can judge whether their workload shares that feature. Differences below about two tenths of a percentage point are treated as ties. That threshold reflects trace-to-trace jitter under a different seed, which spot checks confirmed to be small relative to the headline gaps. The scan and loop advantages at capacity 500 exceed the threshold by an order of magnitude.\n\nExclusions should be stated plainly. Object sizes were uniform, so size-aware admission in the style of AdaptSize was out of scope [8]. Writes, invalidations, and time-to-live expiry were absent. Concurrency costs, where Clock's local bit operations shine against LRU's global order, were discussed qualitatively but not measured. Modern policies such as SIEVE, ARC, and TinyLFU admission were not replayed, because the question concerns the value of one extra bit within the Clock family, not a tournament of all known policies [5][6][7]. Those exclusions narrow the claim to its mechanism. Within that scope, the design is complete: every policy sees every regime at every capacity.\n\nTrace generation followed a documented procedure with explicit criteria for each regime. The Zipf exponent of one was selected because it produces the heavy head and long tail reported for web and storage workloads. The scan length of 600 fresh keys was chosen to exceed the largest capacity, guaranteeing that a scan can in principle flush the cache. The loop length of 550 was chosen to sit just above capacity 500, the classic thrashing boundary. The shift interval of 20,000 requests gave each popularity centre time to establish itself before moving. Each parameter was set to stress a named mechanism rather than to imitate a particular production system. The data source for every number is therefore the stated generator and seed, and the analysis compares policies within traces rather than pooling across regimes.\n\nImplementation details were kept deliberately ordinary so that results reflect policy logic rather than engineering heroics. Clock frames lived in arrays, the hand was an integer index, and a dictionary mapped keys to frame positions. LRU used an ordered dictionary with move-to-end on hits. FIFO used a queue plus a set. All four implementations processed the same stored trace lists. A brute-force checker on a shortened trace verified hit counts for each policy against a naive simulation. That verification step matters because eviction bugs typically flatter the buggy policy, retaining items it should have evicted. The protocol therefore treats correctness checking as part of the method, not as an afterthought."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "On the Zipf trace, the ranking of policies was stable across capacities. At capacity 100, hit ratios were 0.435 for LRU, 0.437 for two-bit Clock, 0.422 for one-bit Clock, and 0.385 for FIFO. At capacity 250 the same order held, with two-bit Clock at 0.559 against 0.557 for LRU. At capacity 500, two-bit Clock reached 0.653 and LRU 0.651, while one-bit Clock trailed at 0.640. The pattern confirms the first hypothesis. Accumulated credit matches exact recency on stable skewed popularity, and a single bit leaks about one percentage point. FIFO's five-point deficit shows that ignoring use entirely is expensive when popularity is skewed.\n\nThe scan-hot trace produced the clearest separation. At capacities 100 and 250, all policies clustered between 0.208 and 0.385, because the hot set plus scan pressure overwhelmed every rule. At capacity 500, LRU, FIFO, and one-bit Clock all sat at 0.386, while two-bit Clock jumped to 0.425. That four-point gap is the scan-resistance effect in pure form. Once capacity could hold the 200-key hot set with room to spare, credit let hot frames survive scan sweeps, while recency-based and one-bit rules let scan items displace them. The result also shows that scan resistance is a capacity-regime phenomenon. Below the boundary, no eviction rule can protect a hot set that does not fit.\n\nThe loop trace told a similar story with a larger gap. At capacities 100 and 250 every policy scored exactly 0.266, the share of requests aimed at the hot subset, because the 550-key loop flushed everything else. At capacity 500, LRU improved to 0.287 and one-bit Clock to 0.285, while two-bit Clock reached 0.365. Credit allowed part of the loop and the hot subset to coexist, because repeatedly touched frames accumulated protection that the cycling majority could not strip in one sweep. An eight-point advantage over LRU on a loop is striking for a one-bit design change. It also echoes the SIEVE finding that reluctance to promote newcomers is valuable [7]. Two-bit Clock achieves a similar reluctance through credit rather than demotion order.\n\nThe shifting trace tested the predicted failure mode, and the failure did not materialise. At capacity 100, two-bit Clock scored 0.625 against 0.622 for LRU and 0.610 for one-bit Clock. At capacity 250 the two leaders tied near 0.927. At capacity 500 all policies reached about 0.992, since the migrated hot set fit easily. Credit therefore did not trap stale items when popularity moved. The cap of two is doing quiet work here. Because credit cannot accumulate beyond two, yesterday's hot frame can be evicted after at most two sweeps without hits. A larger cap would protect scans better but adapt more slowly. The cap is a tuning knob between memory and agility, and two appears to sit near the sweet spot for these traces.\n\nAcross the twelve configurations, two-bit Clock matched or beat LRU eleven times, losing only trivially at the largest capacity on the shifting trace, 0.991 against 0.992. One-bit Clock never beat LRU and trailed by about a point wherever popularity was skewed. FIFO tied for best only when capacity was so large that policy stopped mattering. The evidence supports a simple ordering for these regimes. Evidence accumulation first, exact recency second, one-bit approximation third, and blind insertion order last. That ordering inverts the textbook presentation, in which LRU is the gold standard and Clock its approximation. On traces containing scans or loops, the approximation with memory beats the standard it was approximating.\n\nImplementation cost strengthens the case. LRU updates a global order on every hit, which in concurrent caches means lock contention or sharding complexity. One-bit and two-bit Clock update only the touched frame's counter, a local operation. The hand's sweep is amortised across evictions, and in the worst case it circles the cache clearing credit, which is bounded and rare when hits are frequent. Two bits per frame is negligible metadata beside keys and values. Against TinyLFU admission, which needs a frequency sketch over all seen keys, Clock's evidence is stored only for residents [6]. Against ARC, there are no ghost lists to maintain [5]. The design point is therefore attractive where simplicity and concurrency matter, provided the workload resembles the regimes measured here.\n\nLimitations bound the conclusion in several ways. Traces were synthetic, with uniform object sizes and no writes, expiry, or admission control. Real workloads blend regimes, so the clean gaps seen here would blur into smaller average differences. A single seed generated each trace, although the headline gaps dwarf seed jitter. Only one credit cap and one insertion credit were tested, leaving the tuning surface unexplored. Modern policies were cited but not replayed, so the study does not claim two-bit Clock beats SIEVE or TinyLFU admission. The claim is narrower and, for that reason, sturdier. Within the Clock family, the second bit transforms performance, and the transformed policy rivals or exceeds exact LRU on every regime tested.\n\nA closer look at the scan-hot numbers shows how abrupt the capacity effect is. Between capacity 250 and capacity 500, two-bit Clock gained four points over the field, while the other policies gained nothing relative to each other. The hot set of 200 keys fits at both capacities, so fitting alone does not explain the jump. What changes is the room available for scan items to circulate without reaching hot frames. At capacity 500, scan items mostly evict each other, because the hand encounters their single credit before it has stripped hot frames twice. At capacity 250, the hand cycles faster relative to scan length and reaches hot frames while scan pressure persists. Scan resistance is thus a joint property of credit depth, capacity slack, and scan length, not of the policy alone.\n\nThe loop result invites a similar decomposition. A pure loop of 550 keys through a 500-entry LRU cache yields zero hits on loop keys, the textbook thrashing outcome. Here the interleaved hot subset rescued every policy to 0.266, and two-bit Clock added a further ten points by retaining part of the loop itself. Retained loop keys hit on the next cycle, which renews their credit, so a stable subset forms. That self-stabilising subset is exactly what credit is for. It converts an adversarial cycle into a partially resident working set. Systems that repeatedly scan a dataset slightly larger than memory, a common analytics pattern, would feel this effect directly as avoided re-reads.\n\nSensitivity to the credit cap deserves explicit discussion, because the cap is the one tuning choice the design introduces. A cap of one is exactly one-bit Clock, which trailed LRU on skewed traces. A cap of two produced the results reported here. A cap of three or four would protect hot frames through longer scans, but would also retain stale frames longer after popularity shifts, and would lengthen worst-case hand sweeps. The shifting trace suggests the current cap forgets fast enough, since two-bit Clock tied LRU there. Whether a higher cap would trade shift performance for scan performance is a clean follow-up experiment. The present data support two as a balanced default, not as a proven optimum across all workloads.\n\nOne more comparison puts the gaps in perspective. On the Zipf trace, moving from capacity 250 to 500 bought about nine hit ratio points for every policy. Policy choice at fixed capacity bought at most five points, the FIFO-to-Clock spread, and usually about one. Capacity remains the dominant lever, as it should be, since no eviction rule invents space. But capacity costs money and memory bandwidth, while the second reference bit costs almost nothing. The economic reading of the tables is therefore favourable to credit. Where memory is fixed, as in hardware replacement or a capped container, recovering scan and loop losses through evidence rather than space is the cheapest improvement available."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study asked where the classic Clock eviction rule, and a two-bit extension, stand against exact LRU and FIFO across four workload regimes. The answer is that one bit is not enough and two bits are surprisingly sufficient. One-bit Clock trailed LRU by about a point on skewed traces and gained nothing under scans. Two-bit Clock matched LRU where popularity was stable or shifting, and beat it clearly where scans or loops punished recency, by four points on the scan trace and eight on the loop trace at capacity 500. Hit ratio, workload regime, and capacity together determine which policy deserves deployment.\n\nThe contribution is a measured mechanism rather than a new policy family. Accumulated reference credit, capped low enough to forget stale items, supplies both the protection recency offers and the scan resistance recency lacks. That insight aligns with the direction of recent systems research, from SIEVE's lazy promotion to TinyLFU's admission evidence, while costing two bits per frame and no global order. For designers of small caches, page replacement, or concurrent in-memory stores, two-bit Clock is a defensible default. It should be benchmarked against LRU on traces containing the regimes a deployment actually faces, especially scans.\n\nFuture work should replay production traces, vary the credit cap and insertion credit, and compare against SIEVE and admission-based designs on equal footing. Object sizes and write traffic would test whether the mechanism survives richer workloads. Until then, the practical rule is short. If a cache must choose between exact recency and a reference bit, give the bit a sibling. The second chance was a good idea. The third chance, earned by repeated use and capped to keep memory short, is what makes Clock competitive with the policy it was invented to approximate.\n\nThe practical guidance can be compressed into three sentences. Do not deploy one-bit Clock expecting LRU performance, because the single bit forgets the difference between habitual and incidental use. Do consider two-bit Clock where scans, loops, or concurrency make exact recency expensive or fragile, because accumulated credit matched LRU on stable traces and beat it where recency fails. Always benchmark at capacities near the working set boundary, since that is where policy differences live and where a blended average hides them. Those sentences summarise forty-eight replay runs and the mechanism behind them.\n\nThe wider lesson mirrors the finding itself. Small amounts of well-chosen state can substitute for expensive exact structure. Two bits per frame replaced a global recency order and, on the hardest traces, outperformed it. That trade, a little local evidence against a lot of global bookkeeping, recurs across systems design, from page replacement to admission control. Measuring where the trade pays, regime by regime and capacity by capacity, is the contribution of this study. The third chance is cheap. On the evidence presented here, it is also earned.\n\nOne final remark concerns reporting. Cache studies should state trace regime, capacity relative to working set, insertion credit, and credit cap alongside hit ratios, just as ranking studies should state their modelling parameters. Without those details, a hit ratio is a number in search of a context. With them, the next designer can tell whether the result transfers. The measurements here were reported that way deliberately, so that the second bit's value can be checked, challenged, and refined on other traces."
+    }
+  ],
+  "slug": "clock-second-chance-two-bit-reference-cache-eviction-scan-loop-workloads",
+  "tables": [
+    {
+      "caption": "Table 1. Hit ratios by trace, capacity, and eviction policy over 200,000 requests per trace",
+      "rows": [
+        [
+          "Trace",
+          "Capacity",
+          "FIFO",
+          "LRU",
+          "Clock 1-bit",
+          "Clock 2-bit"
+        ],
+        [
+          "Zipf",
+          "100",
+          "0.3845",
+          "0.4349",
+          "0.4217",
+          "0.4371"
+        ],
+        [
+          "Zipf",
+          "250",
+          "0.5064",
+          "0.5567",
+          "0.5444",
+          "0.5586"
+        ],
+        [
+          "Zipf",
+          "500",
+          "0.6036",
+          "0.6505",
+          "0.6398",
+          "0.6528"
+        ],
+        [
+          "Scan-hot",
+          "100",
+          "0.2079",
+          "0.2136",
+          "0.2114",
+          "0.2138"
+        ],
+        [
+          "Scan-hot",
+          "250",
+          "0.3839",
+          "0.3848",
+          "0.3845",
+          "0.3849"
+        ],
+        [
+          "Scan-hot",
+          "500",
+          "0.3859",
+          "0.3859",
+          "0.3859",
+          "0.4247"
+        ],
+        [
+          "Loop",
+          "100",
+          "0.2660",
+          "0.2660",
+          "0.2660",
+          "0.2660"
+        ],
+        [
+          "Loop",
+          "250",
+          "0.2660",
+          "0.2660",
+          "0.2660",
+          "0.2660"
+        ],
+        [
+          "Loop",
+          "500",
+          "0.2660",
+          "0.2869",
+          "0.2852",
+          "0.3654"
+        ],
+        [
+          "Shift",
+          "100",
+          "0.5720",
+          "0.6223",
+          "0.6099",
+          "0.6246"
+        ],
+        [
+          "Shift",
+          "250",
+          "0.9065",
+          "0.9267",
+          "0.9247",
+          "0.9268"
+        ],
+        [
+          "Shift",
+          "500",
+          "0.9918",
+          "0.9918",
+          "0.9918",
+          "0.9910"
+        ]
+      ],
+      "source": "Author trace replay computation, seed 7"
+    }
+  ],
+  "title": "The third chance: two-bit Clock cache eviction against LRU on scan, loop, and shifting workloads"
+}
