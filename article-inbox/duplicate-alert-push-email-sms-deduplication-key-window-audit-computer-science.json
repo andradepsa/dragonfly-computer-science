@@ -1,0 +1,299 @@
+{
+  "abstract": "The objective of this article is to audit duplicate alerts when one school or family event reaches the same person by push notification, email and SMS. The method uses a declared invented composite log of 40 distinct events and 94 channel deliveries, exact multiplicity accounting, alternative deduplication keys, suppression windows and an acknowledgement-aware hold-and-release policy. The results show an amplification of 2.35 deliveries per event, with 54 duplicate deliveries forming 57.4 percent of everything shown. A text-only key falsely merges five legitimate repeated events, while a 30-minute window still leaves nine duplicates visible. Holding duplicates silently and releasing one escalation only after ten minutes without acknowledgement shows 49 alerts instead of 94. That policy preserves acknowledgement for 38 of 40 events in the composite. The conclusion is that deduplication should key on recipient and event identity, retain that key beyond the slowest channel, and treat acknowledgement, not arrival alone, as the signal that cancels fallback copies.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite log.",
+    "author_contributions": "The author conceived the duplicate-alert audit, performed the exact calculations and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite count, multiplicity, channel combination, delay band, acknowledgement count, policy rule and scenario parameter is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals or personal data were involved. The forty events and ninety-four deliveries are a declared invented composite log created for this audit; no real recipient, school, family, provider or telephone number was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Amplification = 94 deliveries / 40 events = 2.35 deliveries per event",
+    "Multiplicity check: 4 x 1 + 18 x 2 + 18 x 3 = 4 + 36 + 54 = 94 deliveries",
+    "Duplicate share = (94 - 40) / 94 = 54 / 94 = 0.574, or 57.4 percent",
+    "Thirty-minute window suppression = (31 + 14) / 54 = 45 / 54 = 0.833, or 83.3 percent",
+    "Text-only false merging = 5 lost events / 40 events = 0.125, or 12.5 percent",
+    "Acknowledgement-aware showing = 40 first copies + 9 escalations = 49 alerts; reduction = (94 - 49) / 94 = 47.9 percent",
+    "Acknowledgement gain = (38 - 31) / 40 = 7 / 40 = 0.175, or 17.5 percentage points",
+    "Checking time saved at ninety seconds per duplicate = (54 - 9) x 1.5 minutes = 67.5 minutes"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "duplicate notifications",
+    "deduplication key",
+    "push email SMS alerts",
+    "acknowledgement",
+    "alert fatigue",
+    "idempotence"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T16:34:05Z",
+  "references": [
+    {
+      "authors": "Iqbal, S. T.; Horvitz, E.",
+      "database": "acm",
+      "source": "Proceedings of the 2010 ACM Conference on Computer Supported Cooperative Work",
+      "source_site": "https://dl.acm.org",
+      "title": "Notifications and awareness: a field study of alert usage and preferences",
+      "url": "https://doi.org/10.1145/1718918.1718926",
+      "year": 2010
+    },
+    {
+      "authors": "Mark, G.; Gudith, D.; Klocke, U.",
+      "database": "acm",
+      "source": "Proceedings of the SIGCHI Conference on Human Factors in Computing Systems",
+      "source_site": "https://dl.acm.org",
+      "title": "The cost of interrupted work: more speed and stress",
+      "url": "https://doi.org/10.1145/1357054.1357072",
+      "year": 2008
+    },
+    {
+      "authors": "Sahami Shirazi, A.; Henze, N.; Dingler, T.; Pielot, M.; Weber, D.; Schmidt, A.",
+      "database": "acm",
+      "source": "Proceedings of the SIGCHI Conference on Human Factors in Computing Systems",
+      "source_site": "https://dl.acm.org",
+      "title": "Large-scale assessment of mobile notifications",
+      "url": "https://doi.org/10.1145/2556288.2557189",
+      "year": 2014
+    },
+    {
+      "authors": "Bailey, B. P.; Konstan, J. A.",
+      "database": "elsevier",
+      "source": "Computers in Human Behavior",
+      "source_site": "https://www.sciencedirect.com",
+      "title": "On the need for attention-aware systems: Measuring effects of interruption on task performance, error rate, and affective state",
+      "url": "https://doi.org/10.1016/j.chb.2005.12.009",
+      "year": 2006
+    },
+    {
+      "authors": "Pielot, M.; Church, K.; de Oliveira, R.",
+      "database": "acm",
+      "source": "Proceedings of the 16th International Conference on Human-Computer Interaction with Mobile Devices and Services",
+      "source_site": "https://dl.acm.org",
+      "title": "An in-situ study of mobile phone notifications",
+      "url": "https://doi.org/10.1145/2628363.2628364",
+      "year": 2014
+    },
+    {
+      "authors": "Mehrotra, A.; Pejovic, V.; Vermeulen, J.; Hendley, R.; Musolesi, M.",
+      "database": "acm",
+      "source": "Proceedings of the 2016 CHI Conference on Human Factors in Computing Systems",
+      "source_site": "https://dl.acm.org",
+      "title": "My Phone and Me: Understanding People's Receptivity to Mobile Notifications",
+      "url": "https://doi.org/10.1145/2858036.2858566",
+      "year": 2016
+    },
+    {
+      "authors": "Ancker, J. S.; Edwards, A.; Nosal, S.; Hauser, D.; Mauer, E.; Kaushal, R.",
+      "database": "bmc",
+      "source": "BMC Medical Informatics and Decision Making",
+      "source_site": "https://bmcdigitalhealth.biomedcentral.com",
+      "title": "Effects of workload, work complexity, and repeated alerts on alert fatigue in a clinical decision support system",
+      "url": "https://doi.org/10.1186/s12911-017-0430-8",
+      "year": 2017
+    },
+    {
+      "authors": "Helland, P.",
+      "database": "acm",
+      "source": "Queue",
+      "source_site": "https://dl.acm.org",
+      "title": "Idempotence Is Not a Medical Condition: An essential property for reliable systems",
+      "url": "https://doi.org/10.1145/2181796.2187821",
+      "year": 2012
+    },
+    {
+      "authors": "Mehrotra, A.; Musolesi, M.",
+      "database": "arxiv",
+      "source": "arXiv",
+      "source_site": "https://arxiv.org",
+      "title": "Intelligent Notification Systems: A Survey of the State of the Art and Research Challenges",
+      "url": "https://arxiv.org/abs/1711.10171",
+      "year": 2017
+    },
+    {
+      "authors": "Kushlev, K.; Proulx, J.; Dunn, E. W.",
+      "database": "acm",
+      "source": "Proceedings of the 2016 CHI Conference on Human Factors in Computing Systems",
+      "source_site": "https://dl.acm.org",
+      "title": "Silence Your Phones: Smartphone Notifications Increase Inattention and Hyperactivity Symptoms",
+      "url": "https://doi.org/10.1145/2858036.2858359",
+      "year": 2016
+    },
+    {
+      "authors": "Fitz, N.; Kushlev, K.; Jagannathan, R.; Lewis, T.; Paliwal, D.; Ariely, D.",
+      "database": "elsevier",
+      "source": "Computers in Human Behavior",
+      "source_site": "https://www.sciencedirect.com",
+      "title": "Batching smartphone notifications can improve well-being",
+      "url": "https://doi.org/10.1016/j.chb.2019.07.016",
+      "year": 2019
+    },
+    {
+      "authors": "Pielot, M.; Rello, L.",
+      "database": "acm",
+      "source": "Proceedings of the 19th International Conference on Human-Computer Interaction with Mobile Devices and Services",
+      "source_site": "https://dl.acm.org",
+      "title": "Productive, Anxious, Lonely - 24 Hours Without Push Notifications",
+      "url": "https://doi.org/10.1145/3098279.3098526",
+      "year": 2017
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A school closure message can arrive three times before breakfast. The phone buzzes with a push notification at the kitchen table. Email repeats the same sentence on a laptop a minute later. An SMS then vibrates in a pocket during the bus ride. Each copy is technically a successful delivery, yet the person experiences one event as three interruptions. Notification research has long separated the value of awareness from the cost of being pulled away from a task [1]. That distinction matters here because the second and third copies add almost no awareness. They mainly ask the recipient to check whether something new has happened.\n\nThe problem is therefore narrower than notification overload in general. A service may send few distinct events and still interrupt often. Multi-channel fallback is usually designed for reliability, especially when a message is urgent. Reliability logic, however, can quietly become repetition logic. If every channel fires immediately, the system never learns whether the first copy already worked. Interrupted work can be completed faster while feeling more stressful and effortful [2]. A duplicate check is a small interruption, but small checks accumulate across a week. The relevant audit question is how much of the alert stream is event information and how much is channel echo.\n\nLarge-scale mobile studies show that notifications are numerous, varied and unevenly valued by category [3]. A duplicate of a valued message is not automatically valued three times. Messaging alerts may deserve attention, while promotional copies are routinely dismissed [3]. The same event copied across channels sits between those cases. Its first arrival can be useful and its later arrivals can still be waste. Counting only distinct events hides that waste. Counting only deliveries hides the opposite risk, namely suppressing a fallback that was genuinely needed. A sound audit must count both quantities and keep them separate.\n\nThis article examines that separation in a deliberately small composite case. The setting is a declared invented alert log for one recipient over one week. Forty distinct events generate ninety-four deliveries through push, email and SMS. No real school, family, provider or telephone number is represented. The composite is invented so that every multiplicity, delay and acknowledgement count can be checked exactly. Its purpose is not to estimate a population rate. Its purpose is to expose the arithmetic that a real service should reproduce with its own logs.\n\nThe research question has three parts. First, how large is the duplicate share when fallback channels fire without coordination? Second, which deduplication key removes copies without merging distinct events that happen to share wording? Third, can acknowledgement turn a duplicate from an interruption into a silent insurance copy? The gap addressed is practical rather than purely psychological. Studies of receptivity explain when alerts disturb people, while systems writing explains why repeated operations need identity. Fewer accounts join those ideas into a countable policy for one event crossing several channels.\n\nThe contribution is an acknowledgement-aware deduplication audit with exact composite accounts. It distinguishes event identity, message text, channel delivery and human acknowledgement. Those four objects are often collapsed into a single log line. Collapsing them produces two opposite errors. A text key can erase a legitimate repeated event, such as a second closure notice on another day. A short time window can preserve late duplicates merely because email or SMS travelled slowly. The proposed rule keys on recipient and event identity, holds later copies silently, and releases one escalation only when acknowledgement is absent. That rule is simple enough for a school application and precise enough to test in server logs.\n\nThe catalogue anchor for this audit is the impact of digital technologies on social and professional relations. A notification that arrives once supports autonomy because the recipient can plan around known information. The same notification arriving three times weakens autonomy by taxing attention without adding choice. Inclusion is also involved, since caregivers with older phones or expensive data may depend on SMS as the reliable channel. A policy that simply deletes SMS copies could exclude exactly those recipients. Holding a copy silently until acknowledgement fails protects both attention and access. That balance between autonomy, cooperation and inclusion is why the audit treats escalation as a feature rather than a defect.\n\nThe argument proceeds from interruption evidence to identity design. The theoretical background reviews awareness, receptivity, alert fatigue and idempotence. The approach defines the composite log, the candidate keys, the windows and the outcome measures. The development section reports multiplicity, delay, false merging and acknowledgement trade-offs. The conclusion states the design rule and its limits. Throughout, percentages refer only to the declared composite unless a cited study is being described. That boundary keeps invented arithmetic from masquerading as field evidence."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Notifications persist because awareness has real value. Iqbal and Horvitz found that workplace email alerts often served passive awareness rather than immediate task switching [1]. People could glance, defer and still feel informed about incoming work. The same study also showed that removing alerts changed monitoring behaviour rather than simply removing cost [1]. This finding warns against treating every suppressed copy as pure gain. A recipient who trusts the first channel may stop checking the others. A recipient who distrusts it may self-interrupt to search for confirmation. Deduplication therefore has to preserve confidence, not only reduce buzzing.\n\nInterruption cost is also more subtle than lost minutes. Mark, Gudith and Klocke reported faster completion under interruption alongside higher stress, frustration and effort [2]. People compensated by speeding up, so output alone concealed the burden. A duplicate alert invites a similar compensation pattern. The recipient scans quickly, decides that nothing changed and returns to the interrupted activity. That scan may take seconds, yet it still breaks the thread of attention. Repeated scans teach a second lesson as well. The person learns that alerts from the service often contain no news. Later, a genuinely new event may receive the slower response reserved for echoes.\n\nAttention-aware systems research treats timing and task state as design variables. Bailey and Konstan measured interruption effects on performance, error rate and affective state [4]. Their work supports a distinction between delivering information and demanding attention at a particular moment. A held duplicate respects that distinction. The information remains available in a log or inbox, but it does not demand a fresh glance. Only the absence of acknowledgement converts the held copy into a new demand. In that sense, acknowledgement is a timing signal supplied by the recipient. It tells the system that awareness has already been achieved.\n\nMobile notification studies add scale and heterogeneity to the picture. Sahami Shirazi and colleagues assessed notifications across many users and categories [3]. Pielot, Church and de Oliveira examined mobile notifications in situ and linked volume with emotion and connectedness [5]. More messages could make people feel connected, while more notifications in general could accompany negative emotions [5]. A duplicate copy is unlikely to add connectedness because no new sender intention is revealed. It may still add negative affect by repeating a demand. Category-level design therefore needs an event-level duplicate measure inside each category. Otherwise, a valued category can look successful while its channel echo grows unnoticed.\n\nReceptivity depends on context, activity and perceived disruption. Mehrotra and colleagues studied how cognitive and physical factors shaped response to mobile notifications [6]. A copy arriving during a meeting differs from a copy arriving while walking. Yet neither copy carries new content, so context mainly changes the price of checking it. This asymmetry strengthens the case for silent holding. The system does not need to predict the perfect moment for a duplicate. It needs only to avoid spending attention until evidence suggests that the first copy failed. Acknowledgement absence is imperfect evidence, but it is directly tied to the event.\n\nAlert fatigue research from clinical systems offers a warning about repeated signals. Ancker and colleagues linked workload, complexity and repeated alerts with alert fatigue in decision support [7]. The clinical setting differs from a school message, and the stakes are not comparable. The mechanism still travels in a limited way. Repetition can reduce the care given to each signal, especially when many signals require no new action. A duplicate school alert requires the action of recognising sameness. That recognition burden is exactly what a deduplication key should remove from the person and place on the machine.\n\nThe systems side begins with identity. Helland describes idempotence as the property that repeated invocation has the same effect as one invocation [8]. Retried messages are normal in reliable systems, so receivers need a way to recognise work already done [8]. Notification delivery has an analogous requirement at the attention layer. Sending may be at-least-once across channels, while showing should be effectively once per event and recipient. That sentence is the theoretical core of this audit. It separates transport reliability from presentation reliability. Push, email and SMS can each try hard, provided that presentation logic knows they represent one event.\n\nIdentity must be chosen carefully. A message text is not an identity, because legitimate events repeat templates. A timestamp is not an identity, because channels arrive at different speeds. A channel message identifier is not an event identity, because each provider mints its own value. The stable key is the pair formed by recipient and event identifier. Recipient belongs in the key because the same closure event legitimately alerts many households. Event identifier belongs in the key because the same household legitimately receives repeated wording on different days. Removing either component creates a characteristic false merge.\n\nIntelligent notification surveys describe mechanisms that infer context, preferences and opportune moments [9]. Those mechanisms are valuable, but deduplication is a prior and simpler layer. Before asking whether now is a good moment, the system should ask whether this event has already been presented. Before learning a preference model, it should avoid counting one event as three preferences. Duplicate removal also cleans the data used by smarter layers. Response time to a third copy is not evidence about receptivity to the event. Dismissal of a duplicate is not evidence that the event was unwanted. Clean identity therefore improves both user experience and measurement validity.\n\nAcknowledgement introduces a second state beyond presentation. An alert can be delivered, shown, seen, acknowledged or acted upon. Those states are often confused in product dashboards. Delivery means a provider accepted or transported a copy. Showing means the recipient device presented it. Acknowledgement means the person signalled receipt through a tap, reply or equivalent action. Action means the underlying task was completed. This audit uses acknowledgement only as a cancellation signal for held copies. It does not claim that acknowledgement proves understanding or completed action. That restraint keeps the policy modest and auditable.\n\nChannel trust complicates the state model in a useful way. Some recipients trust SMS because it arrives without an application login. Others trust push because it opens the relevant screen directly. Email may be trusted as a record even when it is not read immediately. A held copy should therefore remain visible in a quiet history, even when it never buzzes. Silent holding must not mean silent deletion. The recipient who searches later should find one event with its channel trail. That trail proves that fallback existed and explains why no second buzz occurred. Transparency converts suppression from a hidden decision into an inspectable service behaviour.\n\nUrgency classes need separate treatment within the same identity framework. A routine reminder can tolerate a long acknowledgement horizon or no escalation. A same-day closure needs a shorter horizon because action depends on timely receipt. A safety warning may justify immediate presentation on every channel. The identity key does not decide urgency, but it makes urgency policy countable. Without identity, a service cannot tell whether three buzzes were a deliberate emergency pattern or an accidental echo. With identity, deliberate repetition can be labelled, limited and reviewed. That labelling is essential for ethical design, because repetition should be a chosen cost rather than a side effect."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is an exact accounting audit of a declared invented composite log. The composite contains one recipient, forty distinct events and three channels during one week. Push contributes thirty-eight deliveries, email contributes thirty-four and SMS contributes twenty-two. The total is ninety-four deliveries. Four events arrive once, eighteen arrive twice and eighteen arrive three times. Those multiplicities reproduce the same total without rounding. Every event has a stable event identifier in the composite. Every delivery also has a channel, an arrival delay from the first copy and an acknowledgement state.\n\nThe composite was constructed to include the difficult cases rather than only easy duplicates. Six distinct events share identical wording on different days, representing repeated templates. Their text is the same, but their event identifiers and dates differ. Duplicate delays extend beyond two hours for three copies, representing slow fallback paths. Some first copies receive no acknowledgement within ten minutes. A smaller number receive no acknowledgement even after escalation. These features prevent a trivial answer in which every duplicate is instant and every recipient responds. They also make false merging and missed escalation visible in the same table.\n\nCandidate policies are compared on identical input. The raw policy shows every delivery. The text-only policy suppresses any later delivery whose wording has appeared before. Window policies use recipient and event identity but forget the key after five, thirty or one hundred twenty minutes. The permanent-key policy retains recipient and event identity for the whole week and shows only the first copy. The acknowledgement-aware policy also retains the key, holds later copies silently and releases one escalation after ten minutes without acknowledgement. Held copies that are never released remain in the log but do not interrupt.\n\nThe procedure has five steps. First, count distinct events and deliveries separately. Second, classify events by multiplicity and channel combination. Third, classify duplicate deliveries by delay from the first shown copy. Fourth, apply each candidate key and window to the same ninety-four deliveries. Fifth, compare shown alerts, duplicate alerts shown, distinct events lost and events acknowledged. This protocol is replicable with real logs if event identity is recorded before channel dispatch. Without that field, later reconstruction from text and timestamps remains guesswork.\n\nSelection criteria for the composite were arithmetic transparency and edge-case coverage. Inclusion required at least one single, double and triple delivery pattern. Inclusion also required repeated wording, slow duplicates and unacknowledged first copies. Exclusion removed personal data, provider names, message content beyond a generic template and any claim about a real population. The sample is therefore a worked example, not a survey. Its data source is the declared construction in this article. That declaration is a limitation and also the reason every count can be verified by hand.\n\nOutcome measures are defined before results are interpreted. Amplification is deliveries divided by distinct events. Duplicate share is deliveries beyond the first divided by all deliveries. Suppression rate is duplicate deliveries not shown divided by all duplicate deliveries. False merging counts distinct events that never appear because another event shared their key. Acknowledgement coverage counts events acknowledged after the shown copies allowed by a policy. Checking time is a declared scenario parameter, not a measured psychological constant. The central scenario assigns ninety seconds to checking one shown duplicate, with sixty and one hundred eighty seconds as sensitivity values.\n\nExperimental notification studies motivate the acknowledgement and timing measures. Kushlev, Proulx and Dunn found higher inattention and hyperactivity symptoms when phone alerts were maximised [10]. Fitz and colleagues found benefits from batching notifications three times daily in a randomized field experiment [11]. Pielot and Rello found that a day without push notifications brought both relief and anxiety about responsiveness [12]. Those studies do not validate the composite numbers. They justify measuring attention and acknowledgement together instead of optimising delivery counts alone. A policy that shows nothing would win a naive count contest and lose the communication purpose.\n\nAnalysis compares policies by trade-off rather than by a single score. Shown alerts measure interruption exposure. Distinct events lost measure information destruction. Acknowledgement coverage measures whether fallback still helps when the first copy fails. Duplicate alerts shown measure residual echo. Checking time translates residual echo into a transparent scenario cost. No statistical test is applied because the composite is invented and fully enumerated. Uncertainty concerns transfer to real services, not arithmetic inside the example. That distinction is stated plainly so that exactness is not confused with external validity.\n\nThree consistency checks guard the accounting. Channel counts must sum to total deliveries. Multiplicity counts must reproduce the same total through a different route. Delay bands must sum to the number of duplicate deliveries. A fourth check follows acknowledgement through each policy, so that a suppressed copy cannot secretly create receipt. A fifth check names the reason for every duplicate still shown. Late arrival, deliberate escalation and emergency repetition are different reasons with different design implications. These checks are simple, but they catch the common dashboard error of mixing deliveries, events and people in one denominator.\n\nShadow-mode evaluation is the bridge from composite to production. A real service can compute candidate policies without changing what recipients see. Shadow results reveal duplicate share, false-merge risk and escalation volume under actual delays. Only after that review should holding become visible behaviour. Recipients should also be told that one buzz normally means one event. That promise is part of the intervention, because trust changes checking behaviour. If the promise is broken by unexplained echoes, recipients return to treating every buzz as possibly new. The method therefore includes communication of the rule, not only implementation of the rule."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first result is amplification. Ninety-four deliveries represent forty events, giving 2.35 deliveries per event. Fifty-four deliveries are duplicates beyond the first copy. Those duplicates form 57.4 percent of everything shown under the raw policy. Put differently, most interruptions in the composite carry no new event. That finding does not mean most messages are useless. The first copy of each event may be valuable, timely and wanted. The waste sits specifically in uncoordinated repetition after presentation. A dashboard reporting ninety-four successful deliveries would therefore overstate communication by a factor of 2.35.\n\nMultiplicity shows where the echo concentrates. Four events arrive once and contribute four deliveries. Eighteen events arrive twice and contribute thirty-six deliveries. Eighteen events arrive three times and contribute fifty-four deliveries. Triple-delivered events are forty-five percent of events but fifty-seven percent of deliveries. They also contribute thirty-six of the fifty-four duplicates. A service seeking quick improvement should inspect triple-fire rules first. Those rules often encode urgency, yet urgency is precisely where acknowledgement should govern escalation. Firing every channel at once spends the escalation budget before knowing whether escalation is needed.\n\nChannel combinations reveal the fallback design hidden inside the counts. Push appears in thirty-eight deliveries, email in thirty-four and SMS in twenty-two. The four single deliveries split into two push and two email copies. Among double deliveries, fourteen combine push with email and four combine push with SMS. No double combines email with SMS in the composite. Every triple contains all three channels. Push is therefore the primary path, email is the routine companion and SMS is the heavier escalation. That structure makes immediate triple firing especially questionable. SMS is treated as stronger medicine, yet it is administered before the first dose has had time to work.\n\nDelay distribution explains why short windows fail. Thirty-one duplicates arrive within five minutes of the first copy. Fourteen more arrive between six and thirty minutes. Six arrive between thirty-one and one hundred twenty minutes. Three arrive after more than two hours. A five-minute deduplication window suppresses thirty-one duplicates and leaves twenty-three visible. A thirty-minute window suppresses forty-five and leaves nine visible. A one-hundred-twenty-minute window suppresses fifty-one and leaves three visible. Longer windows help because slow channels are not rare exceptions in the composite. They are part of the fallback path that created the duplicates.\n\nWindow length is nevertheless a proxy for identity retention. If the key is correct, forgetting it after thirty minutes has no informational justification. The event does not become a new event because email was slow. Retention should cover the maximum plausible channel delay plus the acknowledgement horizon. Storage cost for one key per recipient and event is tiny beside the cost of repeated interruption. Privacy and data-minimisation duties still require expiry after a defined period. Expiry after days is different from expiry after minutes. The audit favours retention measured in days for school-style alerts, with the exact period set by policy and law.\n\nText-only deduplication fails in the opposite direction. Six distinct events share identical wording across different days. A text key shows that wording once and suppresses the other five events entirely. Five of forty events are lost, a false-merge rate of 12.5 percent. The shown count falls to thirty-five, which looks efficient until the missing events are named. This is the central danger of deduplicating by content similarity. Templates are designed to repeat, so sameness of wording is weak evidence of sameness of event. Dates inside the text could rescue some cases, but parsing dates from prose is fragile. Event identity should be assigned by the sending system before templates are rendered.\n\nRecipient omission creates a parallel failure in multi-household systems. The composite follows one recipient, so that error cannot appear in its counts. In production, the same event identifier sent to three guardians must produce three legitimate presentations. A key containing only event identity would show the alert to the first guardian and suppress it for the others. That would convert deduplication into accidental rationing. The pair of recipient and event is therefore minimal, not decorative. Channel must stay outside the key, because channel variation is the duplication being audited. Including channel would make every copy unique by definition and defeat the policy.\n\nThe permanent event-key policy shows forty alerts and no duplicates. It loses no distinct event in the composite. On interruption counts alone, it is perfect. Its weakness appears in acknowledgement coverage. Thirty-one events are acknowledged within ten minutes of the first shown copy. Nine events are not, and permanent suppression offers them no second chance. Acknowledgement coverage remains thirty-one of forty, or 77.5 percent. Some of those nine recipients might later open the original alert without a new buzz. The composite does not assume that rescue. It asks what the policy guarantees when the first presentation fails to produce a signal.\n\nAcknowledgement-aware holding changes the meaning of the duplicate copies. Later copies are recorded but not shown while the acknowledgement clock runs. If acknowledgement arrives within ten minutes, held copies are cancelled silently. If no acknowledgement arrives, one held copy is released as an escalation. In the composite, nine events trigger that release. Total shown alerts become forty-nine, consisting of forty first copies and nine intentional escalations. Compared with ninety-four raw deliveries, forty-five interruptions are avoided. The reduction is 47.9 percent of all raw showings and 83.3 percent of duplicate showings.\n\nEscalation quality matters more than the raw reduction. Seven of the nine escalated events are acknowledged after release. Total acknowledgement rises from thirty-one to thirty-eight events. Coverage becomes ninety-five percent, a gain of 17.5 percentage points. Two events remain unacknowledged even after escalation. Those two should enter a different process, such as a human follow-up list, rather than triggering endless channel repetition. The policy thus creates a clean exception queue. Silence after a first copy and one escalation is information. It should not be drowned by a fourth and fifth copy of the same sentence.\n\nComparison with the thirty-minute window is instructive. Both policies show forty-nine alerts in the composite. The resemblance ends there. The window leaves nine duplicates visible merely because they arrived late. The acknowledgement-aware policy shows nine escalations because recipients had not signalled receipt. One set of nine is selected by channel slowness, while the other is selected by human need. Equal counts can therefore hide opposite logic. This evidence supports reporting the reason for every shown duplicate. A duplicate shown for escalation is a designed second chance. A duplicate shown after key expiry is an accident of forgetting.\n\nChecking-time scenarios translate residual echo into minutes without pretending to measure cognition. At ninety seconds per shown duplicate, raw checking consumes eighty-one minutes in the week. Acknowledgement-aware escalation consumes thirteen and a half minutes of duplicate checking. The saving is sixty-seven and a half minutes for one recipient. At sixty seconds per duplicate, the saving is forty-five minutes. At one hundred eighty seconds, the saving is one hundred thirty-five minutes. These values exclude deeper refocusing costs and exclude the value of the first copy. They are scenario arithmetic, clearly labelled, and they scale linearly with duplicate count.\n\nThe results align with the interruption literature without borrowing its effect sizes. Mark and colleagues showed that compensation can hide strain behind maintained output [2]. Here, recipients may still respond to every event while paying repeated checking costs. Kushlev and colleagues linked maximised alerts with inattention symptoms [10]. Removing echo is a narrower intervention than silencing a phone. Fitz and colleagues showed that predictable batching can improve well-being relative to ordinary delivery [11]. Holding duplicates is also a predictability intervention, because the recipient learns that a new buzz means a new event or a deliberate escalation. Pielot and Rello showed that total absence can create anxiety about responsiveness [12]. Acknowledgement-aware escalation answers that anxiety by preserving a second chance.\n\nSeveral implementation details decide whether the policy works outside the composite. Event identifiers must be minted once and propagated to every channel adapter. Acknowledgement must write back to the same event record, regardless of channel. Held copies need a state machine with held, released, cancelled and expired states. Release should choose the channel most likely to reach the recipient, not automatically the next provider in a list. Quiet hours and urgency classes may change the acknowledgement horizon. A safety alert may justify immediate multi-channel showing, while a routine reminder may justify no escalation at all. The audit rule is a default for ordinary important alerts, not a universal law for emergencies.\n\nShared devices and shared guardians create another boundary case. One guardian may acknowledge an event that another guardian still needs to see. Recipient-level keys handle that case when each guardian has a separate recipient record. A shared family tablet is harder, because one acknowledgement may represent household receipt rather than individual receipt. The policy should state whose acknowledgement cancels which held copies. Ambiguity here can recreate the rationing error inside one home. Clear recipient semantics are therefore part of the data model, not a user-interface detail. The composite avoids the case by following one recipient, and field design must not avoid it.\n\nCost accounting also changes once duplicates are named. SMS copies usually carry a direct monetary price, while push and email appear cheap. In the composite, twenty-two SMS deliveries include eighteen copies inside triple events. If acknowledgement had cancelled held SMS copies for the thirty-one promptly acknowledged events, several paid copies might never have been sent. The composite does not assign prices, so no monetary saving is claimed. The structural point remains that holding should occur before paid dispatch when possible. Suppressing a buzz after paying for SMS saves attention but not money. Designing the hold at dispatch time can save both, provided that release remains fast enough.\n\nMeasurement should change alongside the policy. Dashboards should report distinct events, deliveries, shown alerts, held copies, released escalations and acknowledgements. Duplicate share should be reported by event category and channel pair. False merges should be audited by sampling suppressed copies and checking event identity. Acknowledgement coverage should be reported with and without escalation. Time to acknowledgement should be measured from first showing, not from the last duplicate. Otherwise, a late SMS can steal credit for awareness created by an earlier push. Honest attribution prevents fallback channels from justifying themselves with echoes.\n\nLimitations are substantial and should not be softened. The composite is invented, small and limited to one recipient. Delay and acknowledgement counts were chosen to expose mechanisms, not estimated from a provider log. Real services may have different multiplicity, slower email, shared devices or guardians who acknowledge for one another. Acknowledgement may be absent because the recipient acted without tapping anything. Escalation may annoy a person who saw the first copy but chose not to signal. Those possibilities argue for field measurement before deployment. They do not rescue text-only keys or five-minute forgetting, whose failure modes are structural.\n\nA field version of this audit is straightforward to specify. Log event identity, recipient pseudonym, channel, dispatch time, showing time and acknowledgement time. Run candidate policies in shadow mode before changing what recipients see. Compare shown duplicates, false merges, escalation releases and acknowledgement coverage. Interview recipients about trust, because silent holding must not feel like missing information. That design follows the awareness lesson from Iqbal and Horvitz [1]. It also respects the fatigue warning from Ancker and colleagues by tracking repeated signals per person [7]. The composite supplies the accounting template, while field data must supply the rates."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to audit duplicate push, email and SMS alerts as one event crossing several channels. The method separated forty distinct events from ninety-four deliveries in a declared invented composite. It compared raw showing, text-only merging, timed forgetting, permanent event identity and acknowledgement-aware holding. The results show amplification of 2.35 deliveries per event and a duplicate share of 57.4 percent. Text-only deduplication loses five legitimate repeated events. Short windows leave late duplicates visible because slow channels outlive the key. Those findings identify identity and acknowledgement as the two missing controls.\n\nThe main result is the hold-and-release policy. Holding duplicates silently and releasing one escalation after ten minutes without acknowledgement shows forty-nine alerts instead of ninety-four. Forty-five interruptions are avoided in the composite week. Acknowledgement coverage rises from thirty-one to thirty-eight of forty events. The nine shown duplicates are no longer accidents of channel delay. They are deliberate second chances selected by absence of receipt. That distinction is the contribution of the audit. Deduplication should not merely delete copies, because some copies carry insurance value.\n\nThe design rule is compact. Key deduplication on recipient and event identity, never on wording alone. Retain the key beyond the slowest channel and the acknowledgement horizon. Show the first copy, hold later copies and cancel them on acknowledgement. Release one escalation only when acknowledgement is absent. Send still-unacknowledged events to a human or higher-urgency process instead of repeating the same alert indefinitely. Report events, deliveries, showings, held copies, escalations and acknowledgements as separate quantities.\n\nFor education and family communication, the rule has a plain-language version. One event should normally buzz once. A second buzz should mean that the first one did not land, or that a genuinely new event has occurred. Recipients who can trust that meaning no longer need to inspect every echo. Senders who respect that meaning keep fallback reliability without spending attention three times. That trust is the social value behind the arithmetic. It connects the technical key to autonomy, cooperation and inclusion in everyday digital relations.\n\nThis new approach extends idempotence from message processing to attention presentation [8]. Intelligent notification systems can still infer context and preference after duplicate echo is removed [9]. The order matters because context models should learn from events, not from channel copies. A recipient who dismisses a third copy is not rejecting the underlying event. A recipient who answers an escalation is showing that fallback worked. Clean event identity makes those behaviours interpretable. It also makes product promises testable in ordinary server logs.\n\nFuture work should test the acknowledgement horizon rather than treating ten minutes as sacred. Routine reminders may tolerate an hour, while same-day changes may need five minutes. Different recipient groups may also need different escalation channels. The audit template can compare those settings without changing the identity key. Shadow-mode counts should come first, followed by a small field trial with consent. Recipient interviews should ask whether silent holding increased or decreased trust. That evidence would complete the move from exact composite arithmetic to responsible deployment.\n\nLimits remain clear. The composite is invented and cannot estimate rates for any real school, family or provider. Acknowledgement is an imperfect signal of seeing, understanding or acting. Emergency alerts may need immediate multi-channel presentation despite duplication. Privacy rules must govern retention of recipient-event keys. Field logs and recipient interviews are the next evidence step. Within those limits, the conclusion is firm: one event should normally buzz once, and a second buzz should mean that the first one did not land."
+    }
+  ],
+  "slug": "duplicate-alert-push-email-sms-deduplication-key-window-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Multiplicity and channel accounting for the declared invented composite of forty events and ninety-four deliveries.",
+      "rows": [
+        [
+          "Measure",
+          "Count",
+          "Reading"
+        ],
+        [
+          "Distinct events",
+          "40",
+          "Information units that deserved presentation"
+        ],
+        [
+          "Push deliveries",
+          "38",
+          "Primary channel copies"
+        ],
+        [
+          "Email deliveries",
+          "34",
+          "Routine companion copies"
+        ],
+        [
+          "SMS deliveries",
+          "22",
+          "Heavier escalation copies"
+        ],
+        [
+          "All deliveries",
+          "94",
+          "38 + 34 + 22"
+        ],
+        [
+          "Events shown once",
+          "4",
+          "2 push and 2 email singles"
+        ],
+        [
+          "Events shown twice",
+          "18",
+          "14 push-email and 4 push-SMS pairs"
+        ],
+        [
+          "Events shown three times",
+          "18",
+          "All three channels fired"
+        ],
+        [
+          "Duplicate deliveries",
+          "54",
+          "94 - 40, or 57.4 percent of deliveries"
+        ],
+        [
+          "Amplification",
+          "2.35",
+          "94 / 40 deliveries per event"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite log; no real recipient, school, family or provider was measured."
+    },
+    {
+      "caption": "Candidate deduplication policies applied to the same declared invented composite log.",
+      "rows": [
+        [
+          "Policy",
+          "Shown alerts",
+          "Duplicates shown",
+          "Distinct events lost",
+          "Events acknowledged"
+        ],
+        [
+          "Raw showing",
+          "94",
+          "54",
+          "0",
+          "38 of 40 after all copies"
+        ],
+        [
+          "Text-only key",
+          "35",
+          "0",
+          "5",
+          "Not comparable for lost events"
+        ],
+        [
+          "Event key, 5-minute window",
+          "63",
+          "23",
+          "0",
+          "38 of 40 in composite"
+        ],
+        [
+          "Event key, 30-minute window",
+          "49",
+          "9 late duplicates",
+          "0",
+          "38 of 40 in composite"
+        ],
+        [
+          "Event key, 120-minute window",
+          "43",
+          "3 late duplicates",
+          "0",
+          "38 of 40 in composite"
+        ],
+        [
+          "Event key, first copy only",
+          "40",
+          "0",
+          "0",
+          "31 of 40 within ten minutes"
+        ],
+        [
+          "Acknowledgement-aware hold-and-release",
+          "49",
+          "9 deliberate escalations",
+          "0",
+          "38 of 40 after escalation"
+        ]
+      ],
+      "source": "Author's exact policy calculation from the declared invented composite log, including duplicate delays and acknowledgement states."
+    }
+  ],
+  "title": "One Event, Three Buzzing Channels: Auditing Duplicate Push, Email and SMS Alerts with an Acknowledgement-Aware Deduplication Key"
+}

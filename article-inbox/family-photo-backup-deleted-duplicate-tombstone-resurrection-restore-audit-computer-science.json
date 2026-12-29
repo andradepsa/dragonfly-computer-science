@@ -1,0 +1,302 @@
+{
+  "abstract": "The objective of this article is to audit family photo backup before phone replacement when deleted duplicate photographs return during restore. The method uses a declared invented composite library of 1,200 photographs, 150 delete-everywhere decisions, 30 remove-from-phone decisions, replica acknowledgement accounting, tombstone expiry scenarios, and exact set, byte, hash, and review-burden calculations. The results show a desired restore of 1,050 photographs, while a 30-day tombstone expiry allows 90 deleted photographs, or 60.0 percent of delete-everywhere decisions, to resurrect from a lagging tablet and desktop folder. Those returning files add 336 megabytes, although all 150 tombstones occupy only 38,400 bytes at 256 bytes each. Acknowledgement-gated retention keeps 90 tombstones and prevents resurrection, while hash and asset-identifier blocking stops 81 of 90 returns and misses 9 re-encoded copies. The conclusion is that backup completeness must report unacknowledged deletions beside protected photographs, retain tombstones until every replica that can reintroduce a file has acknowledged or been fenced, and quarantine returning devices without discarding their unique photographs. Deletion durability, not the first restore count, is the proposed standard for trustworthy migration.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite.",
+    "author_contributions": "The author conceived the deletion-durability audit, performed the exact calculations, and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite count, replica overlap, acknowledgement slot, timeline, file-size assumption, policy rule, and scenario parameter is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals, personal data, or real photographs were involved. The 1,200-photograph library, replicas, deletions, timeline, and file sizes form a declared invented composite created for this audit.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the Creative Commons Attribution 4.0 International License (CC BY 4.0)."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Desired restore = 1020 untouched + 30 remove-from-phone-only = 1050 photographs",
+    "At-risk deletions = 70 tablet + 45 desktop - 25 both = 90 distinct photographs",
+    "Resurrection rate = 90 resurrected / 150 delete-everywhere = 0.600 = 60.0 percent",
+    "Contaminated library = 1050 desired + 90 resurrected = 1140 photographs; unwanted share = 90 / 1140 = 7.9 percent",
+    "Resurrected bytes = 60 x 4.2 MB + 30 x 2.8 MB = 252 MB + 84 MB = 336 MB",
+    "Tombstone bytes = 150 x 256 bytes = 38400 bytes; payload ratio = 336000000 / 38400 = 8750",
+    "Acknowledgement completeness = (150 cloud + 80 tablet + 105 desktop) / 450 slots = 335 / 450 = 74.4 percent",
+    "Hash or identifier blocked = 72 hash + 54 identifier - 45 both = 81; escaped = 90 - 81 = 9"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "photo backup",
+    "deletion tombstone",
+    "restore resurrection",
+    "replica acknowledgement",
+    "cloud storage",
+    "duplicate photos"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T16:43:19Z",
+  "references": [
+    {
+      "authors": "Clark, J. W.; Snyder, P.; McCoy, D.; Kanich, C.",
+      "database": "acm",
+      "source": "Proceedings of the 33rd Annual ACM Conference on Human Factors in Computing Systems",
+      "source_site": "https://dl.acm.org",
+      "title": "\"I Saw Images I Didn't Even Know I Had\": Understanding User Perceptions of Cloud Storage Privacy",
+      "url": "https://doi.org/10.1145/2702123.2702535",
+      "year": 2015
+    },
+    {
+      "authors": "Khan, M. T.; Hyun, M.; Kanich, C.; Ur, B.",
+      "database": "acm",
+      "source": "Proceedings of the 2018 CHI Conference on Human Factors in Computing Systems",
+      "source_site": "https://dl.acm.org",
+      "title": "Forgotten But Not Gone: Identifying the Need for Longitudinal Data Management in Cloud Storage",
+      "url": "https://doi.org/10.1145/3173574.3174117",
+      "year": 2018
+    },
+    {
+      "authors": "Murillo, A.; Kramm, A.; Schnorf, S.; De Luca, A.",
+      "database": "usenix",
+      "source": "Proceedings of the Fourteenth Symposium on Usable Privacy and Security",
+      "source_site": "https://www.usenix.org",
+      "title": "\"If I press delete, it's gone\": User Understanding of Online Data Deletion and Expiration",
+      "url": "https://www.usenix.org/conference/soups2018/presentation/murillo",
+      "year": 2018
+    },
+    {
+      "authors": "Zürn, X.; Broekhuijsen, M.; van Gennip, D.; Bakker, S.; Zijlema, A.; van den Hoven, E.",
+      "database": "acm",
+      "source": "Proceedings of the 2019 Conference on Human Information Interaction and Retrieval",
+      "source_site": "https://dl.acm.org",
+      "title": "Stimulating Photo Curation on Smartphones",
+      "url": "https://doi.org/10.1145/3295750.3298947",
+      "year": 2019
+    },
+    {
+      "authors": "Shapiro, M.; Preguiça, N.; Baquero, C.; Zawirski, M.",
+      "database": "springer",
+      "source": "Lecture Notes in Computer Science",
+      "source_site": "https://link.springer.com",
+      "title": "Conflict-Free Replicated Data Types",
+      "url": "https://doi.org/10.1007/978-3-642-24550-3_29",
+      "year": 2011
+    },
+    {
+      "authors": "Terry, D. B.; Theimer, M. M.; Petersen, K.; Demers, A. J.; Spreitzer, M. J.; Hauser, C. H.",
+      "database": "acm",
+      "source": "Proceedings of the Fifteenth ACM Symposium on Operating Systems Principles",
+      "source_site": "https://dl.acm.org",
+      "title": "Managing Update Conflicts in Bayou, a Weakly Connected Replicated Storage System",
+      "url": "https://doi.org/10.1145/224056.224070",
+      "year": 1995
+    },
+    {
+      "authors": "Demers, A.; Greene, D.; Hauser, C.; Irish, W.; Larson, J.; Shenker, S.; Sturgis, H.; Swinehart, D.; Terry, D.",
+      "database": "acm",
+      "source": "Proceedings of the Sixth Annual ACM Symposium on Principles of Distributed Computing",
+      "source_site": "https://dl.acm.org",
+      "title": "Epidemic Algorithms for Replicated Database Maintenance",
+      "url": "https://doi.org/10.1145/41840.41841",
+      "year": 1987
+    },
+    {
+      "authors": "Santry, D. S.; Feeley, M. J.; Hutchinson, N. C.; Veitch, A. C.; Carton, R. W.; Ofir, J.",
+      "database": "acm",
+      "source": "ACM SIGOPS Operating Systems Review",
+      "source_site": "https://dl.acm.org",
+      "title": "Deciding When to Forget in the Elephant File System",
+      "url": "https://doi.org/10.1145/319344.319159",
+      "year": 1999
+    },
+    {
+      "authors": "Bauwens, J.; Gonzalez Boix, E.",
+      "database": "acm",
+      "source": "Proceedings of the 11th ACM SIGPLAN International Workshop on Virtual Machines and Intermediate Languages",
+      "source_site": "https://dl.acm.org",
+      "title": "Memory Efficient CRDTs in Dynamic Environments",
+      "url": "https://doi.org/10.1145/3358504.3361231",
+      "year": 2019
+    },
+    {
+      "authors": "Preguiça, N.; Baquero, C.; Shapiro, M.",
+      "database": "springer",
+      "source": "Encyclopedia of Big Data Technologies",
+      "source_site": "https://link.springer.com",
+      "title": "Conflict-Free Replicated Data Types (CRDTs)",
+      "url": "https://doi.org/10.1007/978-3-319-63962-8_185-2",
+      "year": 2022
+    },
+    {
+      "authors": "Quinlan, S.; Dorward, S.",
+      "database": "usenix",
+      "source": "Proceedings of the Conference on File and Storage Technologies",
+      "source_site": "https://www.usenix.org",
+      "title": "Venti: A New Approach to Archival Storage",
+      "url": "http://9p.io/sources/plan9/sys/doc/venti/venti.html",
+      "year": 2002
+    },
+    {
+      "authors": "Keeton, K.; Santos, C.; Beyer, D.; Chase, J.; Wilkes, J.",
+      "database": "usenix",
+      "source": "Proceedings of the Third USENIX Conference on File and Storage Technologies",
+      "source_site": "https://www.usenix.org",
+      "title": "Designing for Disasters",
+      "url": "https://static.usenix.org/events/fast04/tech/full_papers/keeton/keeton.pdf",
+      "year": 2004
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A family photograph can be deleted carefully and still come back. Before replacing a phone, a person removes duplicate birthday pictures, blurred screenshots, and accidental pocket photographs. The backup screen then reports that every remaining photograph is protected. The old phone is wiped, the new phone restores the library, and the count looks correct. Weeks later, a tablet reconnects to the home network. A desktop folder resumes synchronization after a holiday. Deleted photographs quietly reappear between the pictures that were meant to survive.\n\nThis return is not a failure to copy files. It is a failure to preserve negative information, namely the record that a file was intentionally removed. Cloud photo collections often contain images that owners did not realize were uploaded [1]. Forgotten cloud files also accumulate until people later want many of them deleted [2]. Deletion therefore begins inside an already imperfect mental map of where copies live. A backup audit that counts only surviving objects cannot detect whether removal decisions will survive contact with an old replica.\n\nThe problem becomes sharp during phone replacement. Replacement creates a deadline, a wipe, and a moment when one device leaves the replica set. It also creates false confidence, because a successful restore proves that wanted photographs arrived. It does not prove that unwanted photographs stayed away. Users commonly understand deletion through the visible interface rather than through servers, replicas, and retention periods [3]. That gap matters when a delete command must travel farther than the screen on which it was pressed.\n\nPhoto curation itself is already effortful. People may enjoy voting on photographs while finding deletion frustrating and easy to postpone [4]. When someone finally spends an evening removing duplicates, the system should not silently undo that work. Resurrection also damages trust in a particular way. The returning duplicates look like user error, although the decisive event was an expired deletion marker meeting a lagging copy.\n\nThis article asks a precise question. Under what retention rule does a deleted photograph stay deleted after backup, phone replacement, restore, and the late return of another replica? The gap addressed here is the missing audit of deletion durability beside ordinary backup completeness. The contribution is an original acknowledgement-aware audit that treats tombstones as protected data, compares expiry with acknowledgement-gated retention, and separates resurrection prevention from preservation of unique photographs on returning devices. A novel accounting distinction is central: a library can be complete in positive content and incomplete in deletion knowledge at the same time.\n\nThe argument proceeds through a declared invented composite rather than a claim about a named commercial service. Exact counts expose the mechanism without pretending to measure a real family. The composite includes duplicate photographs, unwanted single photographs, a remove-from-phone decision that should restore, an offline tablet holding unique new pictures, and a desktop folder that syncs late. Those ingredients force every proposed policy to answer two questions together. Can it stop deleted files from returning, and can it avoid punishing a returning device by discarding photographs that exist nowhere else?\n\nThe scene has many domestic variants. A grandparent's tablet synchronizes only when it visits the house and joins the wireless network. A laptop folder wakes after an operating-system update. A spare phone, kept for travel, signs in months after the main phone changed. Each device carries a partial memory of the family archive, and each can mistake that partial memory for news. Synchronization is valuable precisely because devices can contribute while apart, yet the same autonomy lets stale presence compete with a newer deletion decision.\n\nThis article therefore treats deletion as data that deserves backup. The advance is not another reminder to keep copies of wanted files. It is a testable rule for when removal knowledge may safely be forgotten. If a replica can still reintroduce a photograph, the corresponding tombstone remains part of the protected state. If that replica has acknowledged the deletion or lost upload authority until it reconciles, the marker can retire. The audit makes that boundary visible before the old phone disappears.\n\nThe replacement moment also concentrates responsibility. After the wipe, the person can no longer inspect the old phone to reconstruct what was removed or why. The service becomes the custodian of both the surviving archive and the cleanup decisions. That custodial role should be explicit in the interface, the synchronization protocol, and the retention schedule."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A tombstone is a small record stating that an identified object was deleted. It is not the photograph, and it need not contain image content. Its function is to defeat stale presence. Without such a marker, a replica that missed the deletion can present its old copy as current truth. Replicated data types use tombstones and related metadata so that remove operations can prevail over concurrent or delayed add operations [5].\n\nWeak connectivity is the normal condition behind the failure. Bayou was designed for replicated storage in which clients could work while disconnected and reconcile later [6]. A family tablet in a drawer is a domestic version of that setting. It is not malicious, broken, or even unusually old. It simply holds a state from before the deletion session. When it reconnects, synchronization must decide whether its photographs are new contributions, stale copies, or a mixture of both.\n\nEpidemic replication explains why the decision cannot rely on one central moment. Updates spread through pairwise exchanges, and different replicas learn facts at different times [7]. Deletion is an update with the same propagation problem as creation. The cloud may know, the old phone may know, and the new phone may inherit the result, while the tablet still knows nothing. A calendar deadline does not create knowledge in a device that has not communicated.\n\nForgetting is nevertheless necessary. Storage systems cannot retain every version and every marker forever without cost, confusion, or privacy risk. The Elephant file system asked when old versions should be forgotten, making retention a deliberate policy rather than an accident [8]. Tombstone garbage collection poses the same question in miniature. The safe moment to forget a deletion is not merely when the marker feels old. It is when no surviving replica can still use ignorance of that deletion to reintroduce the object.\n\nMemory-efficient replicated designs try to reduce metadata once operations become stable [9]. Later summaries of conflict-free replicated data types likewise treat deletion metadata as part of convergence rather than as disposable decoration [10]. Stability is the key word. A deletion is stable for garbage-collection purposes when the relevant replicas have acknowledged it, or when a non-acknowledging replica has been fenced so that it cannot upload stale state as current. Age can support a lease or an investigation, but age alone is not acknowledgement. Thirty quiet days may mean that every device agreed, or it may mean that the only dissenting device was switched off in a drawer.\n\nUser-facing deletion has at least three meanings that systems often compress into one trash icon. Remove from this device frees local space while preserving the cloud copy. Remove from an album changes organization without destroying the photograph. Delete everywhere expresses an intention that the object should leave the user's library across replicas. Murillo and colleagues found contrasting interface-based and backend-aware understandings of online deletion and expiration [3]. An audit must therefore record intent scope, because resurrection is a defect only relative to the scope the user chose.\n\nOwnership adds another boundary. A photograph in a shared album may belong to a relative's account even when it appears in the user's view. The user may remove it from a personal library without having authority to erase the relative's copy. Correct behavior then has two parts: respect the other owner's retention, and do not re-import that copy into the deleting user's restored library. The composite in this article excludes shared-owner copies from its numerical sets, so every counted resurrection is an own-replica failure rather than a dispute about family ownership.\n\nBackup completeness consequently needs two ledgers. The positive ledger asks whether each wanted photograph has a restorable copy with intact content and metadata. The negative ledger asks whether each delete-everywhere decision has reached, or safely fenced, every replica capable of reintroducing the file. Research on forgotten cloud storage shows why the second ledger cannot be reconstructed from memory after the fact [2]. Once the old phone is wiped, its local knowledge may be gone, while the tablet's stale knowledge remains fully operational.\n\nCausal stability gives the boundary a formal name. A deletion is stable when every replica that might later speak for the old state has either incorporated the deletion or been prevented from speaking without first reconciling. Acknowledgement vectors can represent that knowledge compactly, recording which replica confirmed which deletion epoch. The vector need not expose image content. It answers a narrower question: whose ignorance remains capable of changing the library? Until that set is empty, garbage collection is a gamble rather than a cleanup.\n\nA trash folder is related but not identical. Trash delays destruction and supports undo, usually for a fixed period. A tombstone records that destruction or removal was chosen, so that other replicas can learn the decision. Version history serves yet another purpose, preserving earlier states for recovery. Confusing these mechanisms produces two opposite errors. Keeping a recoverable copy in trash may violate a user's expectation of erasure, while deleting the tombstone too early may resurrect the very copy the user rejected. Retention policy must name which object is being retained and why.\n\nIdentity is layered because photographs travel through transformations. An asset identifier names the library object across devices. A cryptographic content hash recognizes identical bytes. A perceptual fingerprint can recognize a resized or recompressed picture, although it may also resemble a different frame from the same burst. Metadata can help, until an export strips it. No single signal is synonymous with user intent. The theoretical task is to combine identity evidence with deletion scope and replica authority, rather than asking a hash to decide what the user meant.\n\nAcknowledgement should not be confused with mere delivery. A push notification may reach a device whose photo application never applies the deletion. A folder watcher may download a marker while an exported copy sits outside its watched directory. The meaningful acknowledgement is application-level: the replica has removed or quarantined every local copy within the deletion scope and will not upload it again. Protocol design should record that state transition, including the epoch at which it occurred. Otherwise, a green synchronization tick can certify transport while the library semantics remain unresolved."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is a theoretical audit of a declared invented composite. No real family, account, device, photograph, or provider was measured. Every count is stated so that the arithmetic can be checked exactly. The starting library contains 1,200 photographs, all present in cloud backup before cleanup. The replica set consists of the cloud, the old phone, a tablet, and a desktop folder. A new phone joins only at restore, after the old phone has been wiped and removed from the set.\n\nCleanup creates three disjoint groups. First, 1,020 photographs receive no removal decision. Second, 30 photographs are removed from the old phone only, so they should return during restore. Third, 150 photographs receive delete-everywhere decisions. Those 150 consist of 100 exact duplicate copies and 50 unwanted single photographs. The desired restored library is therefore 1,020 plus 30, which equals 1,050 photographs. This separation prevents a common audit error: treating every locally absent file as though the user wanted it erased everywhere.\n\nDeletion knowledge is uneven when the old phone is wiped. The cloud and old phone know all 150 delete-everywhere decisions. The tablet still holds 70 deleted photographs, so it has acknowledged only 80 deletions. The desktop folder still holds 45 deleted photographs, so it has acknowledged 105. The overlap is 25 photographs held by both lagging replicas. Inclusion and exclusion gives 70 plus 45 minus 25, or 90 distinct deleted photographs still present on at least one lagging replica. The remaining 60 deletions are absent from both.\n\nThe timeline makes expiry decisive. Deletions occur on day 0 in three cleanup batches. Each tombstone occupies an assumed 256 bytes and carries the asset identifier, content hash, deletion scope, epoch, and acknowledgement state. Under the baseline policy, tombstones expire after 30 days regardless of acknowledgement. The old phone is wiped on day 35 after a backup-complete message. The new phone restores 1,050 photographs on day 36. The tablet reconnects on day 46, and desktop synchronization resumes on day 47.\n\nThe tablet is not merely a source of stale copies. It also holds 25 unique photographs taken while offline, and those files exist nowhere else. Any policy that simply blocks the returning tablet would protect deletions by endangering wanted content. The audit therefore scores unique-photo preservation beside resurrection. A good rule must quarantine stale uploads long enough to apply deletion knowledge, then admit the 25 unique photographs.\n\nContent identity supplies a second line of defense. Venti showed how a hash of content can identify a block and coalesce duplicate copies [11]. In the composite, exact content hashes match 72 of the 90 at-risk deleted photographs. Asset identifiers survive on 54, and both signals are present on 45. Their union blocks 81 returns, leaving 9 re-encoded or resized copies whose hash changed and whose identifier was stripped. Five later intentional re-imports of previously deleted content are also included as a scenario parameter, testing whether a blocklist can distinguish resurrection from a fresh user decision.\n\nSix policies are compared under identical counts. They are unconditional 30-day expiry, unconditional 90-day expiry, acknowledgement-gated retention, acknowledgement with lease expiry and returning-device quarantine, a one-year hash and identifier blocklist, and a human review queue. Criteria include resurrected photographs, tombstones retained, unique photographs preserved, review burden, and the principal failure mode. Selection of these criteria follows the audit question rather than provider marketing categories. The analysis compares policies by exact set accounting, byte accounting, acknowledgement slots, and sensitivity to a later replica return. This mirrors recovery design more broadly, where protection choices must be judged by the restored state rather than by one component in isolation [12].\n\nSensitivity checks vary the assumptions that a provider might dispute. The returning tablet is tested on day 46 and day 120, separating a retention interval from a correctness rule. Tombstone size is also tested at 4,096 bytes, sixteen times the baseline, to see whether storage cost changes the recommendation. A tenfold library is considered as a scale check, with 12,000 starting photographs and proportionally larger deletion sets. These variations do not create new empirical claims. They show which conclusions depend on fragile parameters and which follow from the set structure itself.\n\nClassification rules are fixed before policies are scored. A return counts as resurrection only when a delete-everywhere photograph re-enters the user's library without a fresh intentional import. The 30 remove-from-phone photographs are legitimate returns. A copy owned by another family member is outside the numerical composite, because the user lacks authority to erase it. An intentional re-import after deletion is also legitimate, provided the interface records the new decision. These distinctions keep the audit from rewarding a system that merely blocks everything old.\n\nThe audit also records what would falsify its recommendation. If acknowledgement-gated retention caused large storage growth, blocked unique photographs, or forced frequent review, the policy would need revision. The composite tests those harms directly through tombstone bytes, unique-photo preservation, and decision-card counts. A policy wins only when it prevents resurrection without transferring an unreasonable burden to the user."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The baseline result is stark. Restore initially succeeds with exactly 1,050 photographs. When the tablet and desktop folder return after tombstone expiry, their 90 distinct stale copies are accepted as though they were new. The library grows to 1,140 photographs. Ninety of the 150 delete-everywhere decisions have been reversed, a resurrection rate of 60.0 percent. Unwanted files form 90 divided by 1,140, or 7.9 percent of the restored library. A user who checks only on restore day sees perfection, while the defect arrives eleven days later.\n\nComposition matters because not every returning file creates the same burden. Sixty resurrected files are exact duplicates, and 30 are unwanted singles. The duplicates re-create the clutter that cleanup was meant to remove. The singles may be blurred, accidental, or sensitive, so their return can be worse than a mere count suggests. Cloud-storage research has repeatedly found photographs whose presence surprises their owners [1]. Resurrection manufactures that surprise after an explicit deletion, which is a stronger breach of expectation than passive accumulation.\n\nByte accounting removes the usual excuse for early tombstone disposal. At an assumed average of 4.2 megabytes, the 60 duplicate copies add 252 megabytes. At 2.8 megabytes, the 30 singles add 84 megabytes. The total returning payload is 336 megabytes. All 150 tombstones occupy 150 times 256 bytes, or 38,400 bytes. Using decimal megabytes, the resurrected payload is 8,750 times the size of the complete tombstone set. Saving 38,400 bytes by expiry purchases a 336-megabyte restoration of rejected content.\n\nAcknowledgement accounting shows why the calendar gave the wrong signal. After the old phone is wiped and fenced by removal, three replicas can still affect the library: cloud, tablet, and desktop. They create 450 acknowledgement slots for 150 deletions. The cloud supplies 150 acknowledgements, the tablet 80, and the desktop 105, for a total of 335. Thus 115 slots are missing, and acknowledgement completeness is 74.4 percent. The missing slots concentrate on 90 distinct photographs because 25 are missing from both lagging replicas. A backup screen could have displayed that fact before the wipe.\n\nAcknowledgement-gated retention changes the outcome without retaining every marker forever. Sixty tombstones can be purged immediately because neither lagging replica holds those photographs. Ninety tombstones remain until the tablet and desktop acknowledge, or until those replicas are fenced. Their storage is 90 times 256 bytes, or 23,040 bytes. When the devices return, the retained markers instruct them to delete stale copies instead of uploading them. Resurrection falls from 90 to zero, and the 25 unique tablet photographs can still be admitted after the deletion delta is applied.\n\nExtending expiry to 90 days only postpones the same logical defect. In the stated timeline, the tablet returns on day 46, so a 90-day rule prevents resurrection. If the tablet instead returns on day 120, the same 90 photographs come back. Nothing about the replica became safer during the extra month; only the race between return and expiry changed. Longer retention can be a useful safety margin, but it should not be described as a correctness condition. Eventual consistency requires the deletion fact to reach replicas or lose its power safely, not merely to survive for a fashionable interval [5][10].\n\nLease expiry can bound retention when a device never returns. Suppose the tablet remains missing beyond a declared lease and its upload epoch is revoked. The system may then purge tombstones, provided that a later appearance is treated as a returning stale replica rather than as a trusted current one. On reconnection, the device enters quarantine, downloads the current deletion ledger or a compact successor, removes stale copies locally, and only then uploads. Its 25 unique photographs survive this process because quarantine delays admission instead of deleting unknown content. Fencing converts absence into a controlled re-entry procedure.\n\nHash and identifier blocking is useful but incomplete. Exact hashes catch 72 of the 90 stale copies, identifiers catch 54, and the union catches 81. Nine copies escape because re-encoding changed the bytes and metadata stripping removed the asset identifier. A blocklist therefore reduces resurrection by 90.0 percent in this composite, from 90 files to 9, but it does not make deletion durable. Content addressing is powerful for recognizing identical blocks [11]. A photograph, however, can remain recognizably the same picture after resizing, recompression, or format conversion.\n\nA blocklist also creates an intention problem. If the user later deliberately re-imports five previously deleted photographs, an absolute block would reject a fresh decision. The correct response is an explicit override that creates a new asset epoch and records that the user chose to revive the content. That prompt should appear for intentional import, not for silent synchronization. Distinguishing those paths preserves both deletion durability and user autonomy. It also prevents an old tombstone from becoming a permanent ban on a picture that family circumstances have made welcome again.\n\nHuman review can catch what automation misses, at a measurable cost. Quarantining all 90 returning stale copies prevents automatic resurrection. The 60 duplicate copies belong to 48 kept originals, because 36 originals have one extra copy and 12 have two. Review can therefore present 48 duplicate groups plus 30 single photographs, or 78 decision cards. Batching by the three cleanup sessions reduces the visible choices to three bulk confirmations, but bulk approval risks sweeping a wanted file into the same gesture. Review is best reserved for the 9 identity-escaping copies and for ambiguous shared-owner cases.\n\nThe strongest design layers the mechanisms in the right order. Acknowledgement-gated tombstones provide the correctness rule. Lease expiry plus quarantine bounds the wait for vanished devices. Hash and identifier checks catch copies arriving through exports, messaging applications, or folder imports outside the replica protocol. Review handles residual ambiguity instead of becoming the primary synchronization algorithm. This ordering matters because each layer answers a different question: who knows, who may upload, what content is this, and what did the user intend now?\n\nThe backup-complete message should change accordingly. Instead of a single green badge, it should report positive and negative completeness separately. In the composite, an honest message on day 35 would say that 1,050 photographs are protected and that 90 deletions await acknowledgement from two replicas. It could add that tombstones will be retained and returning devices quarantined. Such wording does not frighten the user with distributed-systems vocabulary. It tells the user that cleanup is protected, names the remaining condition, and avoids declaring victory before the lagging replicas have spoken.\n\nPrivacy strengthens the case for small, careful tombstones. A deletion marker should not retain a thumbnail, caption, location, or other content that the user asked to remove. Asset identifier, salted content hash, scope, epoch, and acknowledgement state are enough for the audit function. Retention of that minimal marker is not equivalent to retaining the photograph. Indeed, premature marker disposal can cause the full image to return, defeating both storage and privacy goals. Data-minimal tombstones reconcile durable deletion with the principle that deleted content should actually disappear.\n\nSeveral limits bound the conclusion. The composite assumes one account, own-replica copies, exact duplicate groups, a 256-byte tombstone, and no malicious device forging acknowledgements. Real services may use trash periods, version histories, shared albums, family accounts, and export paths that alter the sets. Those features do not invalidate the accounting method; they add rows to it. Each additional copy source must be classified as acknowledged, fenced, outside the user's authority, or capable of reintroduction. A policy that cannot classify a source should not claim that deletion is complete.\n\nSensitivity analysis shows that storage cost does not rescue unconditional expiry. Even if each tombstone occupied 4,096 bytes instead of 256, all 150 markers would total 614,400 bytes. The 336-megabyte returning payload would still be about 547 times larger. At tenfold scale, 1,500 deletions would create 384,000 bytes of baseline tombstones and expose 900 photographs to resurrection. Scale increases the absolute embarrassment faster than it increases the cost of remembering. The economic argument therefore points toward retention, while the correctness argument identifies the safe retention endpoint.\n\nClock disagreement is another reason to distrust a purely calendar-based rule. A tablet may have the wrong date, a desktop may sleep through scheduled synchronization, and a phone may be replaced while travelling across time zones. Server receipt time can order tombstone creation, but it cannot prove that a silent device received the deletion. Acknowledgement is evidence of communication. Expiry is evidence only that time passed somewhere else. Systems that confuse those two forms of evidence will eventually meet a drawer, a holiday home, or a forgotten laptop.\n\nReplica identity must also survive ordinary recovery tricks. Restoring an old phone backup onto a spare handset can clone settings, account tokens, and perhaps a device identity. If the clone inherits upload authority without a fresh epoch, it becomes a new mouth speaking with an old memory. Fencing should therefore bind authority to a device instance and synchronization epoch, not merely to account credentials. A cloned or long-absent instance should reconcile deletions before its library state is trusted. That requirement protects wanted photographs too, because reconciliation can separate unique contributions from stale duplicates.\n\nExports create a side door around the replica protocol. A photograph sent through a messaging application, saved from a shared album, or copied into a watched desktop folder may return without its asset identifier. Exact hashing catches unchanged bytes, while perceptual matching can flag a resized relative for review. The audit's 9 escaping copies represent that side door. They argue for a residual review queue, not for abandoning acknowledgement. A small queue of ambiguous imports is manageable; silently restoring 90 rejected files is not.\n\nInterface design can make the safe policy legible. Before wiping the old phone, the backup screen can show a deletion receipt with three numbers: deletions confirmed everywhere, deletions awaiting named replicas, and the date or condition for marker retirement. If a tablet is the blocker, the user can wake it, remove it from the account, or accept quarantine on its return. That choice respects autonomy better than a silent expiry. It also turns an invisible distributed-systems state into a household action that a non-specialist can understand.\n\nSecurity and privacy require the marker to stay minimal and authenticated. A salted hash can support recognition without storing a thumbnail or location trail. Acknowledgements should be authenticated so that a compromised or cloned device cannot falsely declare that deletions were applied. Encryption-key rotation must not orphan tombstones while leaving photographs readable through an old replica. The deletion ledger is part of the protected archive, so its integrity, confidentiality, and availability deserve the same engineering care as the images themselves.\n\nA deletion receipt would also help after something goes wrong. Support staff could distinguish a replica that never acknowledged, an export that bypassed synchronization, a shared-owner copy, and an intentional re-import. Each cause has a different remedy, yet all four look identical when a photograph simply reappears. Without provenance, the user is asked to delete again and hope. With provenance, the system can repair the specific path that allowed return and can show whether the same path remains open for other files."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to audit family photo backup before phone replacement when deleted duplicate photographs return during restore. The method used a declared invented composite of 1,200 photographs, 150 delete-everywhere decisions, 30 remove-from-phone decisions, replica acknowledgement accounting, tombstone expiry scenarios, and exact calculations. The results preserve the central contrast: the desired restore contains 1,050 photographs, but 30-day tombstone expiry allows 90 deleted photographs to resurrect from lagging replicas. That is 60.0 percent of delete-everywhere decisions, adding 336 megabytes after an apparently successful restore.\n\nThe conclusion is that backup completeness must include deletion completeness. All 150 tombstones occupy only 38,400 bytes, while acknowledgement-gated retention keeps just 90 tombstones, or 23,040 bytes, and prevents resurrection. Hash and asset-identifier blocking is a valuable second defense, stopping 81 of 90 returns, but 9 re-encoded copies show why identity matching cannot replace acknowledgement. Lease expiry is safe only when paired with fencing and quarantine, so a returning tablet can surrender stale copies while preserving its 25 unique photographs.\n\nA trustworthy phone-replacement flow should therefore report protected photographs and unacknowledged deletions side by side. It should retain minimal tombstones until every replica that can reintroduce a file has acknowledged or been fenced. It should treat intentional re-import as a new decision rather than silent synchronization. Deleted should mean deleted after the tablet wakes, after the desktop folder resumes, and after the new phone has taken its place. That durability, not the first restore count, is the real proof that family photo backup respected the user's cleanup.\n\nThree practical rules follow for product design. First, never let a backup-complete badge hide unacknowledged deletions; report protected photographs and pending deletion acknowledgements together. Second, retire a tombstone only after acknowledgement from every replica that can reintroduce the file, or after fencing that replica into quarantine and controlled re-entry. Third, use hash and asset-identifier blocking as a side-door defense, with an explicit override for intentional re-import and human review for re-encoded ambiguity. These rules preserve the 25 unique tablet photographs in the composite while preventing the 90 unwanted returns.\n\nThe human stakes are easy to underestimate because duplicates look harmless. Yet deletion work is curation, privacy management, and sometimes emotional labour. Research on cloud storage shows that forgotten files and surprising images already strain people's understanding of where their data lives [1][2]. Interface-based beliefs about deletion make silent resurrection especially corrosive, because the user did press delete and received apparent confirmation [3]. A system that later reverses that decision teaches people that cleanup is futile.\n\nFuture empirical work should audit real synchronization protocols without exposing family archives. Synthetic libraries can be seeded across phones, tablets, desktop folders, shared albums, and exported copies, then deleted under controlled timelines. Researchers can measure acknowledgement visibility, tombstone retention, quarantine behaviour, and the fate of unique photographs on returning devices. Such tests would replace the composite counts here with provider-specific evidence while retaining the same accounting questions. The theoretical result would remain the benchmark: no replica should be able to resurrect what it never learned was deleted.\n\nFamily photo backup succeeds when wanted photographs survive phone replacement and unwanted photographs do not. The desired restore of 1,050, the 90 resurrected deletions, the 336 returning megabytes, and the 38,400 bytes of tombstones make that standard concrete. Acknowledgement-gated retention, fencing, quarantine, and identity blocking together respect both sides of the user's decision. Keeping a photograph is an instruction. Deleting a duplicate is also an instruction. A mature backup system must remember both with equal fidelity.\n\nThe standard can be stated as a household promise. Photographs chosen for keeping will be restored, photographs removed only from one phone will return, and photographs deleted everywhere will stay deleted when old devices wake. That promise is more demanding than a file count, but it matches what cleanup means to the person who performed it. It also gives engineers a testable invariant for synchronization, retention, identity matching, and interface wording. Every design choice can be asked whether it preserves both halves of the promise under delayed communication."
+    }
+  ],
+  "slug": "family-photo-backup-deleted-duplicate-tombstone-resurrection-restore-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Deletion, replica, and resurrection accounting for the declared invented composite family photo library.",
+      "rows": [
+        [
+          "Measure",
+          "Count",
+          "Reading"
+        ],
+        [
+          "Starting backed-up photographs",
+          "1200",
+          "All photographs before cleanup"
+        ],
+        [
+          "No removal decision",
+          "1020",
+          "Wanted throughout"
+        ],
+        [
+          "Remove from phone only",
+          "30",
+          "Should return at restore"
+        ],
+        [
+          "Delete everywhere",
+          "150",
+          "100 duplicates and 50 singles"
+        ],
+        [
+          "Desired restore",
+          "1050",
+          "1020 + 30"
+        ],
+        [
+          "Deleted copies on tablet",
+          "70",
+          "Tablet acknowledged 80 deletions"
+        ],
+        [
+          "Deleted copies on desktop",
+          "45",
+          "Desktop acknowledged 105 deletions"
+        ],
+        [
+          "Held by both lagging replicas",
+          "25",
+          "Overlap in inclusion and exclusion"
+        ],
+        [
+          "Distinct at-risk deletions",
+          "90",
+          "70 + 45 - 25"
+        ],
+        [
+          "Absent from both lagging replicas",
+          "60",
+          "150 - 90; tombstones purgeable"
+        ],
+        [
+          "Contaminated library after expiry",
+          "1140",
+          "1050 + 90 resurrected"
+        ],
+        [
+          "Unique tablet photographs",
+          "25",
+          "Must survive quarantine"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite; no real family, device, account, photograph, or provider was measured."
+    },
+    {
+      "caption": "Policy comparison for tombstone retention, resurrection, unique-photo preservation, and principal failure mode.",
+      "rows": [
+        [
+          "Policy",
+          "Resurrected",
+          "Tombstones retained",
+          "Unique preserved",
+          "Principal failure"
+        ],
+        [
+          "30-day unconditional expiry",
+          "90",
+          "0 after day 30",
+          "25",
+          "Lagging replicas re-upload stale copies"
+        ],
+        [
+          "90-day unconditional expiry",
+          "0 on day 46; 90 on day 120",
+          "150 until day 90",
+          "25",
+          "Correctness depends on return date"
+        ],
+        [
+          "Acknowledgement-gated retention",
+          "0",
+          "90 until acknowledgement",
+          "25",
+          "Markers wait for lagging replicas"
+        ],
+        [
+          "Acknowledgement, lease, quarantine",
+          "0",
+          "90, then 0 after fencing",
+          "25",
+          "Returning device needs controlled re-entry"
+        ],
+        [
+          "Hash and identifier blocklist",
+          "9",
+          "150 blocklist entries",
+          "25",
+          "Re-encoded copies escape both signals"
+        ],
+        [
+          "Human review queue",
+          "0 after review",
+          "90 pending decisions",
+          "25",
+          "78 decision cards burden the user"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite and stated policy rules; no commercial service was measured."
+    }
+  ],
+  "title": "Deleted, Backed Up, and Back Again: Auditing Family Photo Backup Tombstone Expiry and Restore Resurrection Before Phone Replacement"
+}
