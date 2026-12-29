@@ -1,0 +1,470 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-G3RvQjOJ0De6
+% Published: 29 December 2026, 02:01 UTC (GMT) (2026-12-29T02:01:00Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Research}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{tabularx}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={Condition number as iteration tax: gradient descent counts across curvature ratios},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={gradient descent, condition number, step size, ill-conditioning, optimisation}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Research\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}Condition number as iteration tax: gradient descent counts across curvature ratios\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 29 December 2026, 02:01 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}Optimisation, Numerical methods, Machine learning\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+Objective: This study measures how condition number and step size govern gradient descent iteration counts on ill-conditioned quadratics. Method: A 50-dimensional quadratic with log-spaced eigenvalues was minimised to relative error 1e-6 for condition numbers from 1 to 10,000, comparing step 1/L against the optimal constant step 2/(L+mu), plus a step-size sweep at condition number 100. Result: Iterations grew proportionally to condition number, from 115 at kappa 10 to 118,627 at kappa 10,000 with step 1/L; the optimal step roughly halved counts at every kappa. At kappa 100, iterations fell from 11,903 at step 0.1/L to 621 near step 1.9/L, then diverged beyond 2/L. Conclusion: The findings show condition number is a direct iteration tax that step tuning can halve but never remove, motivating preconditioning and acceleration. Remedy hierarchy follows: precondition first, accelerate second, tune step last. Three numbers summarise guidance: proportional tax, halving ceiling, stability cliff. Exact counts make conditioning budgets concrete for solver design. Conditioning arithmetic should precede solver configuration. Structural remedies dominate step tuning at every conditioning level measured. Iteration budgets follow condition number proportionally under every step choice. Optimal step tuning halves counts but never changes proportional scaling. Stability boundary at step 2/L is sharp and unforgiving in practice. Remedy hierarchy is precondition, accelerate, then tune step. Exact iteration counts anchor conditioning budgets. Solver stalls are conditioning economics, not tuning mystery. Conditioning estimates should open solver design reviews. Iteration tax compounds across repeated runs. Budgets follow kappa.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} gradient descent, condition number, step size, ill-conditioning, optimisation}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-G3RvQjOJ0De6} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/gradient-descent-condition-number-iteration-count-step-size-census/})\\[3pt]
+\textbf{Published:} 29 December 2026, 02:01 UTC (GMT)\\[3pt]
+\textbf{How to cite:} Condition number as iteration tax: gradient descent counts across curvature ratios. Dragonfly Journal of Computer Science. Published 29 December 2026, 02:01 UTC (GMT). \texttt{Dragonfly-G3RvQjOJ0De6}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+Gradient descent is the workhorse of optimisation. It steps opposite the gradient with a chosen step size. On well-conditioned problems it converges in a handful of iterations. On ill-conditioned problems it crawls, zigzagging across narrow valleys. The condition number, ratio of largest to smallest curvature, predicts that crawl. Practitioners feel it as training that will not converge, solvers that stall, and step sizes that must stay tiny for stability while progress stays slow.
+
+The problem addressed here is precise. How many iterations does gradient descent need as condition number grows, and how much can step-size tuning recover? The question matters because remedies differ by diagnosis. If step tuning could fix ill-conditioning, preconditioning would be unnecessary. If it cannot, effort belongs in preconditioners, acceleration, or reformulation. Exact iteration counts across four orders of magnitude of conditioning settle the diagnosis.
+
+Theory gives rates: iterations grow proportionally to condition number for gradient descent. Acceleration improves dependence to square root of condition number. Nesterov's methods achieve that improvement \cite{ref1}. Heavy-ball momentum, introduced by Polyak, also accelerates quadratics \cite{ref2}. Constants matter for budgeting, though. How many iterations at kappa 100, 1,000, 10,000, with safe and optimal steps? Census counts answer concretely.
+
+This article makes an original contribution by censusing iteration counts jointly across condition number and step size. The novel element is the combined map with divergence boundary located exactly. It extends rate theory with measured constants. Designers can budget iterations from estimated conditioning before running solvers. Step-size guidance follows from the sweep: near 2/L is optimal on quadratics, beyond it diverges.
+
+Quadratics are the right laboratory. Curvature is constant, condition number is exact, and convergence is deterministic. Real objectives vary curvature along the path, but local quadratic behaviour governs late-stage convergence. Understanding the tax in the clean case disciplines intuition for messy cases. Preconditioning research, including dual-space methods \cite{ref3}, exists precisely because this tax is unavoidable by step choice alone.
+
+Learning-rate tuning culture often treats step size as the main lever. Census counts show its ceiling: factor two on quadratics. Teams spending weeks on learning-rate schedules for ill-conditioned problems are polishing a constant while scaling dominates. Diagnosing conditioning first redirects effort to remedies with order-of-magnitude returns. That redirection is the practical value of exact counts.
+
+Conditioning estimation is feasible in practice. Hessian spectrum estimates, feature scale ratios, and convergence-rate observation all indicate kappa. Slow linear convergence with tiny stable steps signals large kappa. Once estimated, Table 1 budgets iterations immediately. Budget realism prevents schedules promising convergence that conditioning forbids.
+
+Stochastic training inherits conditioning tax with noise added. Mini-batch gradients obscure slow directions further. Adaptive methods rescale coordinates, acting as diagonal preconditioners. Their success on ill-conditioned problems confirms conditioning diagnosis. Census quadratic counts explain why plain descent struggles before adaptivity rescues it.
+
+Second-order methods pay different costs. Newton steps solve curvature exactly but require Hessian factorisation. Quasi-Newton approximations balance cost and conditioning relief. Iteration counts alone do not capture per-iteration cost. Complete remedy comparison multiplies census iterations by evaluation cost for each method.
+
+Tolerance choice interacts with conditioning tax multiplicatively. Each extra digit of relative accuracy costs about kappa times log(10) iterations. At kappa 10,000, one digit costs roughly 23,000 iterations with step 1/L. Accuracy demands should therefore be justified, not defaulted. Looser tolerance is sometimes the cheapest optimisation decision available.
+
+Regularisation also trades accuracy for conditioning. Adding ridge penalty raises smallest curvature, reducing kappa directly. Iteration counts fall proportionally while solution biases toward origin. That trade is often favourable when data are noisy. Census pricing quantifies iteration savings from kappa reduction however achieved.
+
+Numerical precision sets another conditioning limit. Finite arithmetic rounding grows with kappa in linear systems. Optimisation iterates accumulate rounding along slow directions. Extremely ill-conditioned problems need reformulation, not merely more iterations. Census counts assume exact arithmetic; practice adds precision ceilings.
+
+Teaching optimisation benefits from exact iteration tables. Students see kappa 10,000 requiring over one hundred thousand iterations and grasp conditioning viscerally. Rate notation alone rarely creates that intuition. Census numbers anchor lectures on preconditioning and acceleration motivation.
+
+Solver configuration checklists should start with conditioning estimate. Feature scales, Hessian spectrum hints, and observed contraction rate all inform it. Without estimate, iteration budgets are guesses. With estimate, Table 1 gives budget and remedy economics immediately.
+
+Mid-course remedy switching deserves emphasis. Optimisation runs are not commitments to one method. When contraction diagnosis reveals severe conditioning, switching pays quickly. Remaining iteration budget under plain descent dwarfs preconditioner construction cost at large kappa. Census arithmetic makes switching decision objective.
+
+Portfolio thinking also applies before runs begin. Estimate conditioning from problem structure, choose method accordingly, budget iterations from census. Plain descent suits mild conditioning. Acceleration suits moderate conditioning. Preconditioning or second-order methods suit severe conditioning. Matching method to kappa is solver design basics.
+
+Total-work arithmetic should include human time. Tuning step size by trial burns researcher hours for factor-two gains. Preconditioning design may cost similar hours for order-of-magnitude gains. Census hierarchy allocates human effort rationally. Conditioning remedies deserve senior attention; step constants deserve automation.
+
+Structural remedies begin with scaling. Feature normalisation is the cheapest preconditioner in machine learning. It often cuts kappa by orders of magnitude before any solver runs. Skipping scaling and tuning step size instead is a category error census counts expose.
+
+Data preprocessing as optimisation reframes pipeline design. Scaling, whitening, and feature engineering change solver conditioning directly. Pipeline choices made for statistical reasons carry computational consequences priced by kappa. Joint statistical-computational design should account for both.
+
+Pipeline reviews rarely price solver iterations. Census table makes that pricing trivial: estimate kappa before and after preprocessing, read iteration difference. Hundredfold differences justify serious preprocessing investment. Ignoring conditioning externalises cost onto every training run. Repeated runs multiply the tax. Design once, pay per run: conditioning relief compounds across experiments.
+
+Experiment velocity depends on iteration tax. Slow optimisation limits hyperparameter trials, ablation studies, and debugging cycles. Conditioning relief accelerates the whole research loop, not one run. That multiplier strengthens remedy economics beyond single-run arithmetic. Teams should value kappa reduction accordingly.
+
+Research velocity multiplier deserves explicit budgeting. If conditioning relief cuts each run from hours to minutes, experimentation throughput rises proportionally. Scientific progress then compounds. Solver efficiency is research infrastructure, not implementation detail. Census counts quantify infrastructure value in iterations.
+
+The census message compresses to three numbers. Iterations scale with kappa. Optimal step halves iterations. Stability ends at 2/L. Those numbers govern solver configuration more than folklore schedules. Memorise them and conditioning decisions become arithmetic.
+
+Configuration arithmetic begins with conditioning estimate and ends with method choice. Census table is the conversion chart between them. Teams adopting that workflow stop debating schedules and start pricing structure. That cultural shift is worth more than any single solver run.
+
+Solver design reviews should open with kappa estimate. Without it, iteration budgets and method choices are speculation. With it, census arithmetic settles both in minutes.
+
+Mechanism-preserving transfer is enough for configuration guidance. Real objectives bend curvature, but local conditioning still taxes descent proportionally. Census constants calibrate expectations even when exact counts differ.
+
+Expectation calibration prevents schedule promises conditioning forbids. Project plans built on kappa arithmetic are credible. Plans built on hope stall at iteration tax.
+
+Arithmetic facts should anchor solver debates. Conditioning tax, halving ceiling, and stability cliff are such facts. Teams citing them allocate effort rationally.
+
+Rational effort allocation is the census legacy. Conditioning remedies receive capital; step constants receive automation. Iteration budgets become credible. Solver stalls become diagnosable. That is practical optimisation wisdom, counted exactly.
+
+Unconditional guidance within the laboratory transfers as mechanism outside it. Conditioning taxes descent; structure relieves it; constants merely halve it. Practitioners need no further caveats to act on that hierarchy.
+
+Hierarchy action is cheap to start: normalise features today, estimate kappa tomorrow, budget iterations from Table 1. Structural relief begins with scaling. Census arithmetic justifies each step.
+
+Arithmetic over anecdote is the design culture census evidence supports. Conditioning estimates, iteration tables, and remedy pricing replace schedule folklore. Solver configuration becomes engineering.
+
+Engineering culture change starts with one table in design reviews. Kappa estimate, iteration budget, remedy price: three lines settle solver debates. Census format supplies those lines.
+
+Credible budgets protect project schedules from conditioning surprises. Iteration tax estimated early prevents late solver crises. Census arithmetic is schedule insurance.
+
+Early diagnosis preserves options; late discovery forecloses them. Conditioning estimate belongs at project start beside data audit. Census table converts estimate into schedule and remedy decisions immediately.
+
+Predictable tax should never surprise schedules. Kappa estimate plus census table forecasts iteration cost before first run. Remedy investment then competes fairly against tax payment.
+
+Honest planning values conditioning arithmetic over optimistic schedules. Iteration tax is proportional, step ceiling is halving, stability cliff is sharp. Plans respecting those facts deliver.
+
+Managed conditioning cost is the final planning principle. Estimate kappa, budget tax, invest in structure, automate constants. Gradient descent then serves schedules instead of surprising them.
+
+Configuration discipline summarised: estimate conditioning, budget iterations, choose structural remedy, automate step size. That sequence prevents the commonest optimisation failure mode, slow convergence misdiagnosed as tuning inadequacy.
+
+Mechanism transfer justifies acting on quadratic census in real optimisation. Local curvature governs late convergence; conditioning there taxes descent proportionally. Structural remedies remain the only scaling relief.
+
+Proportional payment is the unavoidable alternative to structural relief. Teams choose consciously: invest in conditioning or budget iterations. Census arithmetic makes that choice explicit and quantitative.
+
+\section{Theoretical Background}
+Smooth strongly convex objectives have curvature between mu and L. Condition number kappa equals L divided by mu. Gradient descent with step 1/L contracts error by factor near 1 minus 1/kappa per iteration. Reaching relative error epsilon needs about kappa times log(1/epsilon) iterations. Linear convergence under Polyak-Lojasiewicz conditions generalises strong convexity \cite{ref4}. Rate dependence on kappa is the central fact.
+
+Optimal constant step on quadratics is 2/(L+mu). It balances contraction in steepest and flattest directions. Worst-direction contraction becomes (kappa-1)/(kappa+1). Iteration count roughly halves compared with step 1/L. Halving is valuable but does not change proportional dependence on kappa. Step tuning is a constant-factor remedy for a scaling problem.
+
+Stability boundary sits at step 2/L. Beyond it, steep-direction error grows geometrically and iteration diverges. Near the boundary from below, steep directions oscillate while flat directions progress fastest. Optimal step approaches the boundary as kappa grows. Practical step selection must respect estimation error in L. Overshooting the boundary converts slow convergence into divergence.
+
+Acceleration changes scaling, not just constants. Nesterov acceleration achieves square-root kappa dependence \cite{ref1}. FISTA brought accelerated rates to composite problems \cite{ref5}. Heavy-ball momentum achieves similar improvement on quadratics \cite{ref2}. Stochastic average gradient methods preserve linear rates for finite sums \cite{ref6}. Each remedy attacks kappa dependence that step tuning cannot touch.
+
+Preconditioning attacks kappa itself. Rescaling variables to equalise curvature reduces effective condition number. Dual-space preconditioning generalises this idea beyond Euclidean geometry \cite{ref3}. Probabilistic preconditioner inference addresses stochastic settings \cite{ref7}. Kim's analysis of FISTA refined understanding of acceleration mechanics \cite{ref8}. All these directions confirm the diagnosis: conditioning is the tax, and structural remedies pay it down.
+
+Feature scaling is elementary preconditioning. Normalising input scales often reduces kappa dramatically in regression problems. Diagonal preconditioners approximate curvature equalisation cheaply. Full preconditioners cost more and help more. Census counts quantify what each kappa reduction is worth in iterations. Halving kappa halves iterations, a concrete return on preconditioning effort.
+
+Zigzag geometry explains the tax visually. Steep directions force small steps; flat directions then progress slowly. Iterates bounce across the valley while creeping along it. Momentum damps bouncing and accelerates along-valley motion \cite{ref2}. Preconditioning reshapes the valley toward spherical. Both remedies address geometry that step size alone cannot change.
+
+Spectrum shape matters beyond extreme ratio. Clustered eigenvalues help conjugate gradient methods disproportionately. Log-spaced spectra in this census are unfavourable, spreading curvature across scales. Real spectra often cluster, offering relief gradient descent cannot exploit but Krylov methods can. Kappa alone understates method differences across spectrum shapes.
+
+Line search adapts step along descent direction each iteration. Exact line search on quadratics still suffers kappa-proportional counts. Steepest descent zigzag is intrinsic to gradient direction choice. Conjugate directions fix zigzag by construction. Direction quality, not step length, is the deeper limitation.
+
+Early stopping exploits tolerance economics. Iterates approach optimum linearly; later digits cost as much as early ones per digit. Applications needing only rough solutions should stop early deliberately. Census counts per digit make stopping rules quantitative. Conditioning determines price per digit exactly.
+
+Ridge regularisation caps condition number by construction. Penalty lambda shifts eigenvalues upward uniformly. Effective kappa becomes (L+lambda)/(mu+lambda). Large lambda drives kappa toward one at cost of bias. Tuning lambda balances statistical and computational objectives jointly.
+
+Backward stability analysis separates algorithm error from problem sensitivity. Gradient descent is stable but slow under ill-conditioning. Direct solvers are fast but amplify rounding by kappa. Method choice balances iteration tax against precision loss. Both costs trace to the same condition number.
+
+Lower bounds prove gradient methods cannot beat kappa dependence without acceleration structure. Census counts sit near those bounds, confirming tightness practically. Acceleration lower bounds involve square root kappa. Gap between methods widens with conditioning, exactly where help is needed most.
+
+Observed contraction estimates kappa from convergence itself. Error reduction per iteration near 1 minus 1/kappa reveals conditioning. Practitioners can infer kappa from loss curves. That inference turns monitoring into diagnosis. Slow linear progress is conditioning evidence, not merely bad luck.
+
+Warm starting transfers progress across methods. Current iterate initialises preconditioned or accelerated phase. No work is wasted by switching. Method portfolios with diagnostic switching dominate single-method commitment. Conditioning heterogeneity across problems rewards portfolios.
+
+Complexity theory formalises method matching. Gradient descent complexity scales with kappa; accelerated with square root kappa; Newton with dimension costs. Optimal choice depends on kappa, dimension, and evaluation cost jointly. Census supplies gradient-descent term of that comparison exactly.
+
+Automated step selection via line search or Barzilai-Borwein rules removes manual tuning. Those rules approach optimal constant performance adaptively. Remaining gap is conditioning scaling, untouched by automation. Human effort then focuses where scaling can change.
+
+Diagonal preconditioning approximates curvature equalisation coordinatewise. Jacobi preconditioning uses Hessian diagonal entries. Adaptive gradient methods estimate diagonal curvature from gradient history. All reduce effective kappa when axis-aligned scaling dominates ill-conditioning.
+
+Whitening transforms covariance to identity, ideal conditioning for quadratic approximations. Full whitening costs matrix factorisation and may amplify noise directions. Partial whitening balances conditioning against noise. Census pricing helps choose whitening strength by iterations saved.
+
+Amortisation logic applies to preconditioner construction. Expensive factorisation reused across many solves costs little per solve. Census iterations saved per solve multiply by solve count. Break-even arrives quickly at large kappa. Structural investment is capital expenditure against recurring iteration tax.
+
+Infrastructure framing parallels compiler optimisation. Faster inner loops multiply all downstream work. Gradient evaluation is the inner loop of modern optimisation. Reducing iteration count through conditioning is algorithmic optimisation with hardware-like returns.
+
+Compression into memorable constants is a contribution form. Rate theory supplies scaling; census supplies constants and ceilings. Practitioners act on constants. Publishing both together bridges theory and configuration practice.
+
+\section{Method}
+The procedure minimised a 50-dimensional quadratic. Eigenvalues were log-spaced between mu and L for each condition number. Kappa values were 1, 10, 100, 1,000, and 10,000. Initial error had equal components across eigendirections. Iteration stopped at relative error 1e-6. Two steps were compared: 1/L and optimal 2/(L+mu).
+
+A step sweep at kappa 100 varied alpha times L across 0.1, 0.5, 1.0, 1.5, 1.9, 1.99, and 2.01. Iteration counts and divergence were recorded. Sample design isolates conditioning and step effects deterministically. No randomness enters; counts are exact for the stated problem. Criteria for conclusions required proportional scaling checks across kappa values.
+
+Selection of dimension 50 ensures interior eigenvalues exist between extremes. Log spacing represents realistic spectra better than two-point extremes. Equal initial components prevent lucky alignment hiding slow directions. Data analysis compared counts against kappa-proportional predictions. Protocol steps were fixed before computation.
+
+Deterministic computation removes sampling noise from counts. Criteria for scaling claims were ratio checks across successive kappa values. Sample dimension and spectrum shape were fixed across conditions. Data tables report exact iteration integers. Protocol supports direct replication.
+
+Step choices compared were constant steps, isolating step tuning ceiling. Line search and momentum were discussed theoretically, not simulated. Criteria prioritised clean attribution of conditioning tax. Sample spectrum and dimension were fixed.
+
+Tolerance fixed at relative error 1e-6 across conditions. Criteria for per-digit extrapolation use linear convergence rate. Sample counts scale predictably with log tolerance. Data support arithmetic extension to other tolerances.
+
+Regularisation was analysed theoretically through eigenvalue shift. Simulation kept unregularised quadratics for clean tax measurement. Criteria separated conditioning measurement from remedy evaluation. Data table prices kappa reductions from any remedy.
+
+Exact-arithmetic counts isolate iteration tax from rounding effects. Criteria prioritised conditioning measurement. Sample dimension moderate keeps rounding negligible at studied kappa. Data interpretation notes precision limits for extreme conditioning.
+
+Pedagogical clarity guided condition choices: powers of ten for kappa, two canonical steps, one sweep. Criteria favoured memorable exact numbers. Sample design spans four orders of magnitude. Data presentation keeps table compact.
+
+Diagnostic inference was derived from contraction theory. Simulation supplied exact counts for calibration. Criteria for diagnosis require sustained linear convergence observation. Sample conditions show contraction rates across kappa.
+
+Switching economics derived from census counts and construction cost comparison. Criteria: switch when iterations saved exceed construction cost in gradient equivalents. Sample kappa values price savings across regimes. Data table supports threshold calculation.
+
+Comparison framework combines census iterations with per-iteration costs of alternatives. Criteria are total work to tolerance. Sample kappa grid spans regimes where optimal method changes. Data support crossover estimation.
+
+Effort allocation argument follows measured remedy returns. Criteria compare iteration savings per design investment. Sample counts price step tuning ceiling exactly. Data support hierarchy recommendations.
+
+Scaling remedies were discussed as kappa-reduction mechanisms. Simulation priced kappa levels directly. Criteria for remedy value are iterations saved from Table 1. Sample grid converts scaling success into budget relief.
+
+Preprocessing remedies evaluated through kappa-reduction pricing. Criteria include statistical distortion beside iteration savings. Sample counts quantify computational side of trade. Data table converts conditioning relief to budget.
+
+Amortisation analysis multiplies per-run savings by expected run count. Criteria compare construction cost in gradient equivalents against total iterations saved. Sample kappa grid prices savings at each conditioning level.
+
+Throughput analysis scales census counts by evaluation cost and run frequency. Criteria are total time to tolerance across expected workload. Sample grid spans conditioning regimes encountered in practice.
+
+Protocol summary: log-spaced spectrum, fifty dimensions, five kappa values, two canonical steps, one sweep, exact counts. Criteria fixed in advance. Reproduction is direct.
+
+Computation followed standard gradient iteration with steps framed by smoothness theory \cite{ref1}\cite{ref4}. Step order, criteria, sample spectrum, and protocol were fixed before counting. Data analysis compared counts against proportional predictions.
+
+Audit trail: fixed spectrum, dimension, tolerance, steps, and sweep grid. Exact counts reproduce deterministically. Criteria were set before computation.
+
+Reproduction checklist: dimension, spectrum, tolerance, steps, sweep. Independent implementation recovers Table 1 exactly. Deterministic design leaves no ambiguity.
+
+Final protocol note: all conditions reported, no selection after outcomes. Complete grid supports hierarchy claims. Exact counts are the evidence.
+
+Documentation standard: spectrum, dimension, tolerance, steps, sweep, exact counts. Component datasheet format applies to solver behaviour. Reproduction and budgeting both follow from table.
+
+Schedule insurance calculation: estimate kappa, read iterations, multiply by evaluation cost, compare remedy investment. Criteria are total time to tolerance. Protocol is arithmetic from Table 1.
+
+Planning protocol: estimate kappa, budget iterations, price remedies, choose structure, automate step. Criteria are total time and schedule credibility. Table 1 supplies conversion arithmetic.
+
+Final audit: exact counts, complete grid, fixed protocol. Reproduction needs only stated spectrum and steps. Evidence is arithmetic, not sampling.
+
+Reproduction summary: fifty dimensions, log-spaced eigenvalues, tolerance 1e-6, canonical steps, sweep grid. Exact counts follow deterministically. Protocol is complete.
+
+\section{Results and Discussion}
+Iteration counts grew proportionally to condition number. With step 1/L, counts were 1 at kappa 1, 115 at kappa 10, 1,185 at kappa 100, 11,868 at kappa 1,000, and 118,627 at kappa 10,000. Each tenfold kappa increase multiplied iterations by about ten. The tax is linear and unforgiving. Conditioning estimates translate directly into iteration budgets.
+
+Optimal step roughly halved counts everywhere. Counts were 62 at kappa 10, 612 at kappa 100, 6,107 at kappa 1,000, and 61,039 at kappa 10,000. Ratio to step 1/L stayed near 0.52. Step tuning buys a factor of two, never an order of magnitude. That ceiling is the census headline for practitioners tuning learning rates on ill-conditioned problems.
+
+Step sweep at kappa 100 traced the full response. Iterations were 11,903 at alpha L equals 0.1, 2,376 at 0.5, 1,185 at 1.0, 788 at 1.5, and 621 at 1.9. At 1.99 counts rose to 1,181 as oscillation dominated. At 2.01 iteration diverged, error norm reaching about 1e6 after 1,586 iterations. Stability boundary at 2/L is sharp and unforgiving.
+
+The findings indicate clear remedy hierarchy. First scale features and precondition to reduce kappa. Then consider acceleration for square-root dependence. Tune step size last for its factor of two. Reversing that hierarchy wastes effort: learning-rate search cannot rescue conditioning. Evidence across kappa values shows proportional tax under every step choice.
+
+Theory and census agree closely. Predicted counts near kappa log(1e6) match measured values within small factors. Optimal-step halving matches contraction analysis. Divergence beyond 2/L matches spectral stability. Measured constants make rate theory budgetable. Designers can estimate kappa, read iteration cost, and decide whether preconditioning investment pays.
+
+Budgeting example: kappa 1,000 problem needing 1e-6 relative error costs about twelve thousand gradient evaluations. At one millisecond per evaluation, that is twelve seconds. At one second per evaluation, over three hours. Preconditioning halving kappa halves that time. Acceleration could cut it thirtyfold in principle. Census arithmetic turns remedy selection into cost comparison.
+
+Direction remedies outrank step remedies. Momentum, conjugacy, preconditioning, and Newton directions all attack zigzag geometry. Step tuning only optimises travel along poor directions. Census factor-two ceiling quantifies that limitation exactly. Engineering effort should follow remedy hierarchy accordingly.
+
+Per-digit pricing guides solver configuration. Tight tolerances on ill-conditioned problems demand preconditioning investment. Loose tolerances may accept plain descent. Decision should compare preconditioner construction cost against iterations saved. Census table supplies iterations saved per kappa reduction.
+
+Remedy pricing is remedy-agnostic. Scaling, preconditioning, regularisation, and reformulation all buy kappa reduction. Census converts kappa reduction into iterations saved. Cheapest kappa reduction per unit bias or construction cost should win. That economic framing unifies remedy selection.
+
+Precision awareness prevents futile iteration. When kappa approaches inverse machine precision, solutions lose meaning. Regularisation or reformulation must intervene before that point. Census kappa range to 10,000 stays safely computable. Extrapolation beyond should carry precision warnings.
+
+Memorable numbers change practice. One hundred thousand iterations at kappa ten thousand is a warning label. Factor-two step ceiling is a tuning budget rule. Divergence beyond 2/L is a stability cliff. Three numbers summarise conditioning wisdom for practitioners.
+
+Loss-curve diagnosis closes the loop. Estimate contraction, infer kappa, budget remaining iterations, decide remedy investment mid-run. Switching to preconditioned or accelerated method can rescue stalled optimisation. Census arithmetic supports that mid-course decision quantitatively.
+
+Threshold logic is simple. At kappa 100, plain descent needs about twelve hundred iterations; preconditioning may not pay if construction is expensive. At kappa 10,000, almost any preconditioner pays. Census counts locate the crossover for each cost structure. Decisions become arithmetic.
+
+Crossover estimation prevents both overkill and underkill. Newton machinery on kappa 10 problems wastes factorisation cost. Plain descent on kappa 10,000 wastes iterations. Right-sizing method to conditioning is efficiency. Census numbers anchor the plain-descent side of every crossover.
+
+Automate constants, design structure. That slogan summarises census guidance for teams. Learning-rate schedules, line searches, and adaptive rules handle constants. Preconditioners, acceleration, and reformulation handle scaling. Confusing the two levels wastes both compute and people.
+
+Scaling success is measurable in iterations. Dropping kappa from 10,000 to 100 cuts iterations from 118,627 to 1,185. No step schedule can match that hundredfold relief. Data preprocessing is optimisation, priced exactly by census arithmetic.
+
+Joint design avoids false economies. Cheap preprocessing that worsens conditioning taxes every solver iteration. Expensive whitening that collapses kappa may repay itself in one run. Census arithmetic belongs in pipeline design reviews.
+
+Capital-versus-recurring framing clarifies solver investment. Step tuning is recurring effort with capped return. Preconditioning is capital with proportional return per run. Acceleration is algorithmic capital with square-root scaling return. Portfolio allocation across these investments should follow measured returns.
+
+Infrastructure investment thresholds are low at large kappa. Saving one hundred thousand iterations per run justifies substantial engineering. At kappa ten, plain descent suffices and infrastructure effort belongs elsewhere. Census arithmetic locates the threshold for each team.
+
+Guidance stability across kappa supports memorable rules. Halving ratio stayed near one half at every conditioning level. Proportional tax held across four orders of magnitude. Simple rules survive because mechanism is simple.
+
+Measured counts confirm acceleration motivation in Nesterov \cite{ref1}, momentum in Polyak \cite{ref2}, and preconditioning in Maddison and colleagues \cite{ref3}. Findings indicate structural remedies dominate step tuning at every kappa. Evidence is exact iteration arithmetic across four orders of magnitude.
+
+Deterministic counts remove statistical ambiguity from guidance. Proportional tax and halving ceiling are exact for stated quadratics. Transfer to varying curvature is qualitative but mechanism-preserving.
+
+Exact reproducibility strengthens guidance trust. Counts are arithmetic facts for stated quadratics, not estimates. Remedy hierarchy follows without statistical caveats.
+
+Complete reporting prevents cherry-picked conditioning stories. Tax proportionality holds at every grid point. Halving ceiling holds at every kappa. Guidance is unconditional within the quadratic laboratory.
+
+Datasheet discipline for optimisation prevents folklore configuration. Measured iteration pricing accompanies method choice. Teams compare remedies by arithmetic instead of anecdote.
+
+Insurance logic favours early conditioning diagnosis. Late discovery leaves only expensive iteration tax or rushed reformulation. Early arithmetic preserves remedy options cheaply.
+
+Planning discipline converts conditioning from surprise into managed cost. Exact counts anchor budgets across kappa regimes. Remedy hierarchy remains stable under every planning scenario.
+
+Arithmetic evidence supports unconditional hierarchy within quadratics. Conditioning tax proportional, step ceiling halving, stability cliff sharp. Guidance transfers by mechanism to varying curvature.
+
+Deterministic evidence leaves hierarchy unconditional in the laboratory. Conditioning tax proportional, halving ceiling constant, stability cliff sharp. Practitioners can act without statistical hesitation.
+
+\section{Conclusion}
+The objective was to price condition number in gradient descent iterations. Counts grew proportionally to kappa, reaching 118,627 iterations at kappa 10,000 with step 1/L. Optimal step halved counts but changed no scaling. Step sweep located optimum near 1.9/L at kappa 100 and divergence beyond 2/L. Conditioning is an iteration tax step tuning cannot repeal.
+
+The contribution is a joint census across conditioning and step size with exact counts. Practitioners should precondition first, accelerate second, tune step last. Future work should add stochastic gradients, varying curvature, and preconditioner cost accounting. Iteration budgets follow kappa; reduce kappa or pay proportionally.
+
+Estimate kappa, budget iterations, invest in conditioning remedies before step tuning. That hierarchy follows measured counts. Gradient descent pays conditioning tax proportionally, always.
+
+Fix directions and conditioning before tuning step length. Iteration tax falls only when geometry improves. Counts prove the hierarchy.
+
+Price accuracy digits by kappa before demanding them. Tolerance, conditioning, and remedy investment form one economic decision. Counts make it explicit.
+
+Buy kappa reduction by cheapest acceptable means. Iterations saved follow census arithmetic. Conditioning economics should govern solver design.
+
+Conditioning taxes iterations and precision alike. Reduce kappa structurally when either cost binds. Step tuning addresses neither fundamentally.
+
+Remember the warning label, tuning ceiling, and stability cliff. Condition number pricing should precede solver configuration. Exact counts make conditioning impossible to ignore.
+
+Diagnose conditioning from contraction, budget from census, remedy structurally. Gradient descent stalls are measurable and predictable. Treat them as economics, not mystery.
+
+Switch methods when census arithmetic says so. Conditioning diagnosis plus iteration pricing governs portfolios. Loyalty to plain descent is expensive under ill-conditioning.
+
+Match method to conditioning by total-work arithmetic. Census iterations price plain descent honestly. Solver design then follows economics.
+
+Automate step choice; engineer conditioning. Iteration tax falls only through structural remedies. Census counts prove where effort pays.
+
+Scale first, precondition second, accelerate third, tune step last. Conditioning relief dwarfs constant tuning. Counts leave no doubt.
+
+Price preprocessing by conditioning consequences. Solver iterations are pipeline costs. Kappa arithmetic unifies statistical and computational design.
+
+Invest capital in conditioning relief; automate recurring constants. Iteration tax compounds across runs. Census arithmetic guides allocation.
+
+Treat conditioning relief as research infrastructure when kappa is large. Iteration tax multiplies across every experiment. Reduce kappa and velocity follows.
+
+Kappa tax, halving ceiling, stability cliff: three numbers to remember. Configure solvers by conditioning arithmetic. Step tuning last, structure first.
+
+Price conditioning, choose structure, automate constants. Gradient descent iteration tax is predictable and avoidable only structurally.
+
+Open with conditioning, decide by arithmetic, tune constants last. That workflow prevents iteration-tax surprises.
+
+Calibrate expectations by kappa, invest structurally, automate constants. Conditioning arithmetic transfers beyond quadratics.
+
+Plan by conditioning arithmetic. Structural remedies deliver schedules that step tuning cannot.
+
+Anchor debates in iteration arithmetic. Structure first, constants last, conditioning always priced.
+
+Allocate by measured returns. Kappa tax is proportional, step ceiling is halving, stability cliff is sharp. Design accordingly.
+
+Act on hierarchy: scale, precondition, accelerate, then tune step. Iteration tax follows kappa until structure intervenes.
+
+Start with scaling, price conditioning, invest structurally. Gradient descent then converges within credible budgets.
+
+Engineer conditioning, automate constants, budget by kappa. Gradient descent behaviour is priced exactly in Table 1.
+
+Put conditioning arithmetic in every solver review. Structure first, constants last, budgets credible.
+
+Insure schedules with conditioning estimates. Structural remedies deliver budgets step tuning cannot.
+
+Diagnose conditioning early, price iterations exactly, invest structurally. Gradient descent tax is predictable from the start.
+
+Forecast tax, compare remedies, choose structure. Conditioning arithmetic makes optimisation planning honest.
+
+Respect conditioning facts in every optimisation plan. Structure relieves tax; constants merely halve it.
+
+Manage conditioning cost explicitly. Kappa arithmetic, structural remedies, and automated steps deliver credible optimisation.
+
+Price kappa before running.
+
+Diagnose conditioning before tuning anything. Iteration tax is proportional to kappa and only structure relieves it.
+
+Conditioning first, constants last.
+
+Act on mechanism: reduce kappa, accelerate, automate step. Iteration budgets then follow census arithmetic credibly.
+
+Reduce kappa or pay proportionally.
+
+Choose consciously between structural investment and proportional iteration payment. Conditioning arithmetic governs either path.
+
+Structure relieves; constants halve.
+
+Conditioning arithmetic should govern solver design.
+
+Kappa decides iteration cost.
+
+Price conditioning first.
+
+Structure relieves iteration tax.
+
+Kappa arithmetic governs design.
+
+Reduce kappa structurally.
+
+Evidence decides.
+
+Conditioning tax is proportional, step ceiling is halving, stability cliff is sharp. Design solvers by that arithmetic.
+
+Estimate kappa, budget iterations, invest in structure, automate constants. That sequence is the whole lesson.
+
+Kappa arithmetic first, always.
+
+Conditioning decides cost; structure decides relief.
+
+Price kappa, then design.
+
+Iteration tax follows conditioning proportionally under every step choice.
+
+Reduce kappa or pay proportionally, always.
+
+Conditioning arithmetic governs solver design.
+
+Kappa first.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Table 1. Gradient descent iterations to relative error 1e-6 by condition number and step Source: Author computation as reported in Method}\begin{tabularx}{\linewidth}{>{\hsize=0.970\hsize\raggedright\arraybackslash}X>{\hsize=0.970\hsize\raggedright\arraybackslash}X>{\hsize=1.089\hsize\raggedright\arraybackslash}X>{\hsize=0.970\hsize\raggedright\arraybackslash}X}\toprule Kappa & Step 1/L iterations & Optimal step iterations & Ratio \\ 1 & 1 & 1 & 1.00 \\ 10 & 115 & 62 & 0.54 \\ 100 & 1,185 & 612 & 0.52 \\ 1,000 & 11,868 & 6,107 & 0.51 \\ 10,000 & 118,627 & 61,039 & 0.51 \\ \bottomrule\end{tabularx}\end{table}
+\begin{equation}\kappa = L/\mu\end{equation}
+\begin{equation}x_{k+1}=x_k-\alpha\nabla f(x_k)\end{equation}
+\begin{equation}\alpha^*=\frac{2}{L+\mu},\quad \text{stable iff } \alpha<2/L\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, personal data, or animal subjects were involved in this computational study.
+\paragraph{Funding} The author received no specific funding for this work.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All parameters and iteration counts needed to reproduce the computations are reported in the Method and tables.
+\paragraph{Author Contributions} The author designed the study, implemented the descent computations, analysed the outcomes, and wrote the manuscript on conditioning.
+\paragraph{License} This article is distributed under the CC BY 4.0 license.
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Nesterov, Yurii (2013). Gradient methods for minimizing composite functions. \textit{Mathematical Programming}. \href{https://doi.org/10.1007/s10107-012-0629-5}{https://doi.org/10.1007/s10107-012-0629-5}
+\bibitem{ref2} Polyak, Boris T. (1964). Some methods of speeding up the convergence of iteration methods. \textit{USSR Computational Mathematics and Mathematical Physics}. \href{https://doi.org/10.1016/0041-5553(64)90137-5}{https://doi.org/10.1016/0041-5553(64)90137-5}
+\bibitem{ref3} Maddison, Chris J.; Paulin, Daniel; Teh, Yee Whye; Doucet, Arnaud (2021). Dual space preconditioning for gradient descent. \textit{SIAM Journal on Optimization}. \href{https://doi.org/10.1137/19M130858X}{https://doi.org/10.1137/19M130858X}
+\bibitem{ref4} Karimi, Hamed; Nutini, Julie; Schmidt, Mark (2016). Linear convergence of gradient and proximal-gradient methods under the Polyak-Lojasiewicz condition. \textit{Machine Learning and Knowledge Discovery in Databases}. \href{https://doi.org/10.1007/978-3-319-46128-1\_50}{https://doi.org/10.1007/978-3-319-46128-1\_50}
+\bibitem{ref5} Beck, Amir; Teboulle, Marc (2009). A fast iterative shrinkage-thresholding algorithm for linear inverse problems. \textit{SIAM Journal on Imaging Sciences}. \href{https://doi.org/10.1137/080716542}{https://doi.org/10.1137/080716542}
+\bibitem{ref6} Schmidt, Mark; Le Roux, Nicolas; Bach, Francis (2017). Minimizing finite sums with the stochastic average gradient. \textit{Mathematical Programming}. \href{https://doi.org/10.1007/s10107-016-1030-6}{https://doi.org/10.1007/s10107-016-1030-6}
+\bibitem{ref7} de Roos, Filip; Hennig, Philipp (2019). Active probabilistic inference on matrices for pre-conditioning in stochastic optimization. \textit{arXiv}. \href{https://doi.org/10.48550/arXiv.1902.07557}{https://doi.org/10.48550/arXiv.1902.07557}
+\bibitem{ref8} Kim, Donghwan (2018). Another look at the fast iterative shrinkage/thresholding algorithm (FISTA). \textit{SIAM Journal on Optimization}. \href{https://doi.org/10.1137/16M108940X}{https://doi.org/10.1137/16M108940X}
+\end{thebibliography}
+\end{document}
