@@ -1,0 +1,282 @@
+{
+  "abstract": "The objective of this article is to audit a temperature sensor fan controller whose single threshold can chatter when readings hover near the switching point. The method replays one declared invented composite trace of sixty one-minute readings under five rules: a single threshold at 28.0 degrees Celsius, narrow and wide hysteresis deadband rules, a three-reading dwell rule, and a three-reading moving average. The results show ten fan starts and twenty-five running minutes for the single threshold, with nine runs lasting at most two minutes. The wide hysteresis deadband cuts starts to one and running time to twenty minutes, but its first start waits until minute nineteen. The narrow deadband starts four times, responds at minute ten, and uses 16.5 watt-hours at a declared fan power of forty-five watts. Offset tests show that a sensor bias of 0.4 degrees can move running time from eleven to forty-four minutes under the single threshold. The conclusion is that hysteresis should be sized against sensor noise and checked against calibration offset, not copied as a magic number. For this trace, the narrow deadband offers the most balanced fan controller, while the wide deadband suits settings where avoiding starts matters more than prompt cooling.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite trace.",
+    "author_contributions": "The author conceived the fan controller audit, performed the exact replay calculations and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite reading, controller rule, threshold, offset scenario and audit criterion is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals or personal data were involved. The sixty temperature readings are a declared invented composite trace created for this audit; no real room, sensor, student or fan was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Single threshold rule: fan on exactly when reading >= 28.0 degrees Celsius, otherwise off",
+    "Narrow hysteresis: on at reading >= 28.2, off at reading <= 27.8, otherwise keep previous state; band width = 28.2 - 27.8 = 0.4 degrees",
+    "Wide hysteresis: on at reading >= 28.5, off at reading <= 27.5, otherwise keep previous state; band width = 28.5 - 27.5 = 1.0 degrees",
+    "Energy at declared 45 watts: watt-hours = 45 x running minutes / 60 = 0.75 x running minutes; rule A = 0.75 x 25 = 18.75 Wh, rule C = 0.75 x 20 = 15.0 Wh",
+    "Start reduction from wide hysteresis: (10 - 1) / 10 = 0.90, a 90 percent reduction in starts on the composite trace",
+    "Uniform noise crossing probability at true 27.9 with noise in [-0.3, +0.3]: P(reading >= 28.0) = (28.2 - 28.0) / 0.6 = 0.333",
+    "Offset effect: a sensor reading 0.4 degrees high makes the nominal 28.0 threshold act at true 28.0 - 0.4 = 27.6 degrees",
+    "Noise span check: uniform noise span = 0.6 degrees; wide band 1.0 > 0.6 cannot be crossed by that noise alone from mid-band, narrow band 0.4 < 0.6 can"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "temperature sensor",
+    "fan controller",
+    "hysteresis deadband",
+    "threshold chattering",
+    "on-off control",
+    "switching audit"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T17:13:29Z",
+  "references": [
+    {
+      "authors": "Fayazbakhsh, M. A.; Bagheri, F.; Bahrami, M.",
+      "database": "elsevier",
+      "doi": "10.1016/j.enconman.2015.06.071",
+      "source": "Energy Conversion and Management",
+      "source_site": "https://www.sciencedirect.com",
+      "title": "Gray-box model for energy-efficient selection of set point hysteresis in heating, ventilation, air conditioning, and refrigeration controllers",
+      "url": "https://doi.org/10.1016/j.enconman.2015.06.071",
+      "year": 2015
+    },
+    {
+      "authors": "Faria, L. C. de; Romero, M. de A.; Porras-Amores, C.; Pirró, L. F. de S.; Saez, P. V.",
+      "database": "MDPI",
+      "doi": "10.3390/buildings12020101",
+      "source": "Buildings",
+      "source_site": "https://www.mdpi.com",
+      "title": "Prediction of the Impact of Air Speed Produced by a Mechanical Fan and Operative Temperature on the Thermal Sensation",
+      "url": "https://doi.org/10.3390/buildings12020101",
+      "year": 2022
+    },
+    {
+      "authors": "Hammer, J.",
+      "database": "taylor francis",
+      "doi": "10.1080/00207179.2024.2429713",
+      "source": "International Journal of Control",
+      "source_site": "https://www.tandfonline.com",
+      "title": "Bang-bang feedback controllers with minimal switching",
+      "url": "https://doi.org/10.1080/00207179.2024.2429713",
+      "year": 2024
+    },
+    {
+      "authors": "Radfar, S.; Nejati, A.; Bastan, Y.; Amiri, P.",
+      "database": "MDPI",
+      "doi": "10.3390/electronics9050806",
+      "source": "Electronics",
+      "source_site": "https://www.mdpi.com",
+      "title": "A Sub-Threshold Differential CMOS Schmitt Trigger with Adjustable Hysteresis Based on Body Bias Technique",
+      "url": "https://doi.org/10.3390/electronics9050806",
+      "year": 2020
+    },
+    {
+      "authors": "Ziras, C.; Vrettos, E.; You, S.",
+      "database": "springer",
+      "doi": "10.1007/s40565-016-0262-z",
+      "source": "Journal of Modern Power Systems and Clean Energy",
+      "source_site": "https://link.springer.com",
+      "title": "Controllability and stability of primary frequency control from thermostatic loads with delays",
+      "url": "https://doi.org/10.1007/s40565-016-0262-z",
+      "year": 2017
+    },
+    {
+      "authors": "Abdinoor, J. A.; Hashim; Kulmány, I. M.",
+      "database": "MDPI",
+      "doi": "10.3390/atmos16070842",
+      "source": "Atmosphere",
+      "source_site": "https://www.mdpi.com",
+      "title": "Performance of Low-Cost Air Temperature Sensors and Applied Calibration Techniques—A Systematic Review",
+      "url": "https://doi.org/10.3390/atmos16070842",
+      "year": 2025
+    },
+    {
+      "authors": "Vovna, O. V.; Laktionov, I. S.; Koyfman, O. O.; Stashkevych, I. I.; Lebediev, V. A.",
+      "database": "Serbian Journal of Electrical Engineering",
+      "doi": "10.2298/SJEE2001001V",
+      "source": "Serbian Journal of Electrical Engineering",
+      "source_site": "https://sjee.ftn.kg.ac.rs",
+      "title": "Study of Metrological Characteristics of Low-Cost Digital Temperature Sensors for Greenhouse Conditions",
+      "url": "https://doi.org/10.2298/SJEE2001001V",
+      "year": 2020
+    },
+    {
+      "authors": "Camargo, T. F. B.; Silva, R. L.; Higa, M.; Coutinho, M. R.; Oliveira, J. C. D. de; Conceição, W. A. dos S.",
+      "database": "scielo",
+      "doi": "10.1590/1807-1929/agriambi.v23n9p694-701",
+      "source": "Revista Brasileira de Engenharia Agrícola e Ambiental",
+      "source_site": "https://www.scielo.br",
+      "title": "Thermal comfort monitoring in aviaries by a real-time data acquisition system",
+      "url": "https://doi.org/10.1590/1807-1929/agriambi.v23n9p694-701",
+      "year": 2019
+    },
+    {
+      "authors": "Lee, E. A.; Seshia, S. A.",
+      "database": "MIT Press",
+      "source": "MIT Press",
+      "source_site": "https://mitpress.mit.edu",
+      "title": "Introduction to Embedded Systems: A Cyber-Physical Systems Approach",
+      "url": "https://leeseshia.org",
+      "year": 2017
+    },
+    {
+      "authors": "Åström, K. J.; Hägglund, T.",
+      "database": "elsevier",
+      "doi": "10.1016/0005-1098(84)90014-1",
+      "source": "Automatica",
+      "source_site": "https://www.sciencedirect.com",
+      "title": "Automatic Tuning of Simple Regulators with Specifications on Phase and Amplitude Margins",
+      "url": "https://doi.org/10.1016/0005-1098(84)90014-1",
+      "year": 1984
+    },
+    {
+      "authors": "Upadhyay, D.; Glenn, B. C.",
+      "database": "arxiv",
+      "source": "arXiv",
+      "source_site": "https://arxiv.org",
+      "title": "Frequency Content of the Sliding Variable in Relay Sliding Mode Control with First-Order Actuator Dynamics",
+      "url": "https://arxiv.org/abs/2612.12925",
+      "year": 2026
+    },
+    {
+      "authors": "Luo, X. J.; Fong, K. F.; Sun, Y. J.; Leung, M. K. H.",
+      "database": "elsevier",
+      "doi": "10.1016/j.enbuild.2019.01.006",
+      "source": "Energy and Buildings",
+      "source_site": "https://www.sciencedirect.com",
+      "title": "Development of clustering-based sensor fault detection and diagnosis strategy for chilled water system",
+      "url": "https://doi.org/10.1016/j.enbuild.2019.01.006",
+      "year": 2019
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A small program that reads a temperature sensor and switches a fan looks almost too simple to audit. The code fits in a few lines, the sensor reports a number, and the fan either turns or rests. Yet this simplicity hides a genuine problem for anyone learning programming with physical devices. When the room temperature hovers near the chosen threshold, tiny reading changes can start and stop the fan again and again. The question of this article is therefore practical rather than decorative. How much switching does a single threshold create, and what does a hysteresis deadband buy in exchange for its delay? The objective is to answer with exact counts from one declared composite trace, not with impressions about comfort or noise.\n\nThe setting comes from an ordinary classroom scene. A sensor sends a reading, the program compares that reading with a limit, and a fan responds when the room feels warm. Students often write the comparison as one condition, because one condition matches the sentence they first imagine. If the temperature reaches twenty-eight degrees, turn the fan on; otherwise, turn it off. That sentence sounds complete until the readings begin to alternate between 27.9 and 28.1 degrees. Each crossing then becomes a command, even when the room itself has barely changed. The program is obedient, but obedience to a jittery signal is not the same as good control.\n\nResearch on heating, ventilation, air conditioning, and refrigeration controllers treats the choice of on and off set points as a real design decision. Fayazbakhsh, Bagheri, and Bahrami showed that set point hysteresis selection can change energy use and compressor starts in on-off systems [1]. Their context is larger equipment, but the underlying logic is the same two-state logic examined here. A fan is gentler than a compressor, so the cost of each start is smaller. Still, starts produce sound, relay wear, current surges, and a feeling that the device cannot make up its mind. Counting those starts turns a vague annoyance into an auditable quantity.\n\nComfort also matters, because a fan that starts late is not automatically a better fan. Faria and coauthors studied how air speed from a mechanical fan changes thermal sensation at warm operative temperatures [2]. Their work reminds the reader that moving air has value precisely when people feel hot. A controller that saves starts by waiting too long may protect the relay while disappointing the person in the chair. The audit must therefore report delay and unserved warm minutes beside switching counts. A single score would hide exactly the trade-off that a designer needs to see.\n\nControl theory gives this trade-off a precise vocabulary. A bang-bang controller applies one of two actions, full on or full off, according to the sign of an error. Hammer examined bang-bang feedback controllers with minimal switching, which shows that switching itself can be an explicit design objective [3]. In the present small system, minimal switching is not the only objective. The fan should also respond soon enough, avoid absurdly short runs, and behave predictably when the sensor is biased. Those extra aims keep the audit honest, because a controller that never starts would win on starts alone.\n\nThis article makes three contributions within its declared limits. First, it provides a fully reproducible composite trace of sixty one-minute readings, stated in full so that every count can be checked by hand or by a short program. Second, it compares five controller rules on that same trace: one single threshold, two hysteresis bands, a three-reading dwell rule, and a three-reading moving average. Third, it stress-tests the rules against constant sensor offsets, which are a common failure of cheap temperature sensing. This new framework is deliberately small, and its smallness is the point. A student can rerun every number, change one threshold, and watch the conclusion move.\n\nThe headline result can be stated before the details. On the composite trace, the single threshold at 28.0 degrees starts the fan ten times in one hour. Nine of those ten runs last at most two minutes, so the fan spends much of the hour announcing decisions it immediately reverses. A wide hysteresis band, switching on at 28.5 and off at 27.5, starts only once. The price is patience: the first start arrives at minute nineteen, eleven minutes after the first reading at or above 28.0. A narrower band starts four times and responds at minute ten, offering a middle path. The rest of the article explains why these numbers arise and when each rule deserves trust.\n\nTwo cautions belong at the front rather than in a footnote. The trace is invented and declared as invented, so it proves properties of the rules on that trace, not frequencies in real bedrooms or classrooms. Also, the fan does not cool the sensor in the model, because the same trace is replayed under every rule. That replay design isolates the decision logic, which is the object under audit. Real rooms add feedback, placement effects, humidity, and human overrides. Those additions matter for deployment, but they would blur the first question a beginner should ask. Given these readings, what exactly does my condition do?"
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Hysteresis means that the threshold for entering a state differs from the threshold for leaving it. Electronics uses the same idea in the Schmitt trigger, where separate switching levels keep a noisy input from producing a burst of output transitions. Radfar and coauthors described a CMOS Schmitt trigger with adjustable hysteresis, showing that the width of the band is itself a tunable design parameter [4]. A fan controller in software copies that memory effect with one Boolean variable. Inside the band, the program keeps the previous decision instead of asking the latest reading to decide everything. That single remembered bit is what separates a state machine from a bare comparison.\n\nThermostatic loads in power systems use the same structure at a much larger scale. Ziras, Vrettos, and You modeled thermostatically controlled loads that keep temperature within a deadband by switching heating or cooling elements on and off [5]. Their analysis includes delays and lockout constraints, which resemble the dwell rule tested later in this article. The resemblance is instructive for students, because the classroom fan and the aggregated refrigerator fleet share a mathematical skeleton. Scale changes the stakes, the sensors, and the consequences of error. It does not change the fact that two thresholds plus memory produce different behavior from one threshold without memory.\n\nThe width of the band should be read against the uncertainty of the sensor. Abdinoor, Hashim, and Kulmány reviewed low-cost air temperature sensors and the calibration techniques applied to them, finding a crowded field of devices with uneven performance [6]. A display that shows tenths of a degree can easily suggest more accuracy than the sensing element delivers. Resolution, repeatability, and accuracy are different properties, and a threshold rule reacts to all three. If readings wander by a few tenths around a steady room, a band narrower than that wander cannot calm the output. The band must first exceed the noise it is meant to absorb.\n\nMetrological studies of inexpensive digital sensors make the same warning concrete. Vovna and coauthors measured systematic deviations in several low-cost digital temperature sensors and derived calibration equations for them [7]. Their results support a simple audit habit: never treat the printed reading as the room itself. A constant offset shifts every effective threshold by the same amount, even when the code looks untouched. A sensor that reads 0.4 degrees high makes a 28.0 threshold behave like a 27.6 threshold in true temperature. That is why the present audit replays the trace under positive and negative offsets instead of trusting the nominal numbers.\n\nClassroom and field deployments show how ordinary these sensors have become. Camargo and coauthors built a real-time acquisition system with Arduino hardware and DHT22 temperature and humidity sensors for thermal comfort monitoring in aviaries [8]. The specifications they reported for that sensor family include 0.1 degree resolution and accuracy around half a degree. Those two numbers, placed side by side, explain the whole chattering problem in miniature. The program receives fine-grained steps, so crossings look precise. The underlying accuracy is coarser, so some crossings are only measurement weather. Good control logic respects the second number at least as much as the first.\n\nThree distinct disturbances should not be confused with one another. Noise is rapid variation around a value, and it mainly threatens a single threshold with repeated crossings. Offset is a persistent shift, and it mainly threatens the meaning of the threshold itself. Drift is a slow change in offset over time, and it threatens last month's tuning rather than today's reading. Hysteresis answers noise well, answers offset only partially, and answers drift hardly at all. A dwell rule answers noise in the time domain by demanding persistence before acting. A moving average answers noise by smoothing, at the cost of lagging behind genuine changes. Naming the disturbance correctly prevents the common error of prescribing one remedy for every fault.\n\nSampling adds a fourth consideration that beginners rarely notice. The composite trace contains one reading per minute, so events shorter than a minute are invisible by construction. A faster loop would see more crossings and could switch even more often under a single threshold. A slower loop would miss brief warm excursions and would delay every response. Neither choice is neutral, because the sampling interval is part of the controller whether the programmer chose it deliberately or not. Fayazbakhsh and coauthors likewise treated starts per hour as an outcome worth estimating, not as an afterthought [1]. Counting starts per hour on a stated sampling grid follows that example at classroom scale.\n\nFinally, the fan itself is not a refrigerator, and the difference shapes fair criteria. A fan does not remove heat from the room; it moves air across skin and changes perceived comfort [2]. Short runs are therefore less damaging than short compressor cycles, but they are still audible and mechanically wasteful. Long delays are also less dangerous than in a cold-storage room, yet they defeat the purpose of automatic control. The audit criteria adopted here reflect that middle ground. Starts, short runs, warm minutes without the fan, and energy use are reported together, so no single virtue can disguise a failure elsewhere.\n\nEmbedded systems theory describes this remembered bit as state, and state is what makes the behavior analyzable. Lee and Seshia present finite-state machines as a basic model for embedded controllers that react to inputs over time [9]. Under that lens, the fan controller has two states, off and on, plus guarded transitions between them. A single threshold makes both guards depend on the same comparison, so the machine can oscillate whenever the input straddles the guard. Hysteresis separates the guards, and the region between them becomes a zone where the current state persists. Drawing those two circles and two arrows is not decoration for a student project. The drawing predicts the chattering before any hardware is switched on, which is exactly what an audit should do."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is a replay audit, chosen because it separates decision logic from room physics. One declared invented composite trace supplies sixty readings, one per minute, in degrees Celsius. The first thirty readings are: 26.8, 27.0, 27.2, 27.4, 27.6, 27.8, 27.9, 28.1, 27.9, 28.2, 27.8, 28.0, 28.3, 27.9, 28.1, 27.7, 28.2, 28.4, 28.6, 28.8, 29.0, 29.2, 29.4, 29.3, 29.1, 28.9, 28.7, 28.5, 28.3, and 28.1. The remaining thirty readings are: 27.9, 28.2, 27.8, 28.0, 27.6, 27.9, 28.1, 27.7, 27.5, 27.8, 28.0, 28.2, 27.9, 27.6, 27.4, 27.2, 27.0, 26.9, 27.1, 27.3, 27.5, 27.7, 27.9, 28.1, 27.8, 27.6, 27.4, 27.2, 27.0, and 26.8. No real room, sensor, student, or fan produced these numbers. Their shape is deliberate: a warm-up, a hovering interval near the threshold, a clear warm peak, a second hovering interval, and a cool-down.\n\nThe trace summary already explains why the audit is interesting. Its mean is 27.905 degrees, its minimum is 26.8, and its maximum is 29.4. Twenty-five of the sixty readings reach at least 28.0 degrees, while only ten reach at least 28.5. Sixteen readings sit at or below 27.5, and thirty-four readings fall inside the ambiguous band from 27.6 to 28.4. In other words, more than half of the hour is spent where small measurement differences decide the output. A controller tested only on a hot afternoon would never reveal this weakness. Hovering near the threshold is the stress case, so the composite trace concentrates there on purpose.\n\nFive rules are compared under identical conditions, following a fixed protocol. Rule A is the single threshold: the fan runs exactly when the current reading is at least 28.0. Rule B is narrow hysteresis: switch on at 28.2 or above, switch off at 27.8 or below, and otherwise keep the previous state. Rule C is wide hysteresis: switch on at 28.5 or above, switch off at 27.5 or below, and otherwise keep the previous state. Rule D keeps the single threshold but demands three consecutive readings demanding a change before the state flips. Rule E applies the single threshold to the mean of the current and previous two readings. Every rule starts from the off state at minute one, and a state decided at a reading counts for that minute.\n\nThe state machine view from Lee and Seshia clarifies what changes between rules [9]. Rules B and C change the guards on the transitions, widening the zone where state persists. Rule D adds a counter to the state, so the machine remembers how long a demand has persisted. Rule E changes the input itself, replacing the raw reading with a short memory of recent readings. These are three different places to intervene: thresholds, timing, and signal conditioning. Comparing them on one trace shows students that anti-chattering is a design space, not a single trick. It also prevents a common classroom mistake, namely stacking every remedy at once and then being unable to say which one helped.\n\nFour criteria are recorded for each rule, with selection made before looking at outcomes. The first criterion is the number of starts, because starts carry sound, wear, and switching stress. The second is running minutes, converted to energy at a declared fan power of forty-five watts. The third is responsiveness, measured by the minute of the first start and by warm minutes at or above 28.0 with the fan off. The fourth is run quality, especially how many runs last at most two minutes. A rule that wins on one criterion while failing another is reported as a trade-off, never as a champion. This discipline mirrors the set point selection problem in larger on-off systems, where energy and starts must be weighed together [1].\n\nTwo sensitivity analyses complete the procedure. First, every reading is shifted by minus 0.4, minus 0.2, plus 0.2, and plus 0.4 degrees, simulating constant calibration offset while preserving the trace shape. Rules A, B, and C are replayed on each shifted trace, and starts and running minutes are recorded. Second, a simple noise model asks how often a reading crosses 28.0 when the true temperature is steady. The model assumes uniform noise between minus 0.3 and plus 0.3 degrees, a declared assumption rather than a measured distribution. Both analyses are exact arithmetic on stated assumptions, so a reader can dispute the assumptions without doubting the calculations.\n\nThe audit deliberately excludes several real effects, and the exclusions are part of the method. Humidity is absent, although thermal sensation depends on more than dry temperature [2]. Sensor placement is absent, although a sensor in sunlight or near the fan outlet would tell a different story. Feedback is absent, because the fan does not alter the replayed trace. Human override is absent, although real users switch fans for reasons no threshold captures. Relay autotuning in the tradition of Åström and Hägglund is also out of scope, since no process model is being identified here [10]. What remains is the pure logic question, isolated on purpose: given these readings, which rule behaves best, and at what price?\n\nReproducibility checks were applied to the counts before any interpretation was written. The run lengths of rule A sum to its twenty-five running minutes, and its starts equal its stops because the trace ends cool. The wide band run from minute nineteen to minute thirty-eight inclusive contains twenty minutes, matching its reported duty. Energy figures were recomputed from running minutes rather than copied between rules. Offset replays preserved the order and spacing of readings, changing only their level. These small cross-checks catch the most common audit errors: off-by-one minutes, swapped thresholds, and energy totals that drift from duty. A student replicating the audit should perform the same checks, ideally with an independent recount from the printed trace."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The results confirm that the single threshold is the busiest and least decisive rule on the trace. Rule A starts the fan ten times, stops it ten times, and accumulates twenty-five running minutes. Its run lengths are one, one, two, one, fourteen, one, one, one, two, and one minutes. Nine of the ten runs therefore last at most two minutes, and only the warm peak produces a sustained run. The fan is not malfunctioning; it is faithfully executing a condition that the hovering readings keep reversing. That distinction matters for teaching, because students often search for a wiring fault when the real fault is logical. The evidence shows a specification problem wearing the costume of a hardware problem.\n\nEnergy use follows running minutes exactly, since fan power is declared constant. At forty-five watts, each running minute costs 0.75 watt-hours. Rule A therefore uses 18.75 watt-hours in the hour, rule B uses 16.5, and rule C uses 15.0. The wide band saves 3.75 watt-hours against the single threshold, a twenty percent reduction on this trace. Those savings are modest in money terms for one fan, and the article does not pretend otherwise. Their value is diagnostic: they show that chattering is not free even before wear is counted. In larger on-off equipment, the same selection logic can move energy use far more dramatically [1].\n\nResponsiveness tells the opposite half of the story. Rule A first starts at minute eight, the first reading at or above 28.0, and never leaves a warm minute unserved. Rule B first starts at minute ten and leaves six warm minutes with the fan off. Rule C first starts at minute nineteen and leaves ten warm minutes unserved, although none of those minutes reaches 28.5 while the fan rests. The wide band is thus patient rather than negligent: it waits for unambiguous warmth, then runs for twenty consecutive minutes. Whether that patience feels wise or stubborn depends on the person in the room. Thermal sensation research warns against treating that person as an afterthought [2].\n\nThe narrow band emerges as the balanced compromise on this particular trace. Rule B starts four times, runs twenty-two minutes, and responds only two minutes after the single threshold. Its 0.4 degree band is wider than the 0.1 degree resolution of a typical low-cost sensor, yet narrower than the half-degree accuracy such sensors may carry [8]. That relationship explains both its success and its fragility. Against the hovering pattern in the trace, 0.4 degrees is enough to absorb most reversals. Against a noisier sensor or a larger offset, the same band could prove too thin. A band width is therefore a claim about the sensor, whether the programmer realizes it or not.\n\nThe dwell rule performs surprisingly well, and its mechanism deserves attention. Rule D, demanding three consecutive readings before any change, starts only once and runs twenty-one minutes. It matches the wide band on starts while running one minute longer, and it also first responds at minute nineteen. Persistence in time substitutes for distance in temperature: brief excursions are ignored because they do not last. The weakness appears when a genuine change is brief or when readings alternate for a long time without three in a row. A dwell counter can then postpone a needed start indefinitely, which lockout constraints in thermostatic load models also have to manage [5]. Dwell is a strong remedy, but it needs a maximum waiting safeguard in any serious deployment.\n\nThe moving average sits between the extremes, as smoothing usually does. Rule E starts five times, runs twenty-four minutes, first responds at minute ten, and leaves four warm minutes unserved. Averaging three readings halves the starts of the raw threshold while keeping responsiveness close to the narrow band. The cost is hidden state: the output now depends on readings the user no longer sees on the display. When the fan starts while the current reading shows 27.9, a student may think the program is broken. Documenting the filter, or showing the averaged value, removes that confusion. Signal conditioning is legitimate engineering, but invisible state is a teaching hazard [9].\n\nSensor offset changes the picture more than any rule choice does. Shifting every reading down by 0.4 degrees makes rule A start once and run eleven minutes, because the peak barely crosses the threshold. Shifting up by 0.4 makes rule A run forty-four minutes with only three starts, because the fan rarely finds a reason to stop. The wide band is calmer under offset, moving from ten running minutes at minus 0.4 to forty-four at plus 0.4, with starts staying at one or two. Calmness, however, is not correctness: a biased sensor with a wide band is confidently wrong for longer stretches. Calibration studies of low-cost sensors exist precisely because this failure is common and quiet [6][7]. No threshold logic can repair a measurement that systematically lies.\n\nThe noise calculation explains why hovering is so destructive for rule A. With uniform noise of plus or minus 0.3 degrees around a true 27.9, the reading reaches 28.0 with probability one third. Around a true 28.0, the crossing probability is one half, so consecutive readings behave almost like coin tosses. Around a true 27.8, the probability falls to one sixth, which still produces occasional starts during a long hover. A deadband wider than the full noise span of 0.6 degrees cannot be crossed by noise alone from the middle of the band. The wide band, at 1.0 degree, satisfies that condition; the narrow band, at 0.4, does not. Schmitt trigger design follows the same principle in hardware, sizing hysteresis against the disturbance it must reject [4].\n\nWear arithmetic should be presented as a scenario, not as a promise about a specific relay. Suppose, purely for scale, a switching device rated for one hundred thousand starts. At ten starts in every hovering hour, that budget lasts ten thousand such hours, about four hundred seventeen days of continuous hovering. At one start per hovering hour, the same budget lasts one hundred thousand hours, over eleven years of continuous hovering. Real rooms do not hover continuously, so both figures are scale illustrations rather than lifetime predictions. Recent work on relay chattering likewise treats switching frequency as a quantity to budget during design, not to discover after failure [11]. The audit habit is to count starts early, while changing a constant is still free.\n\nFault behavior completes the audit, because sensors fail in ways thresholds cannot fix. A sensor stuck at 27.9 keeps every rule off forever, while a sensor stuck at 28.1 keeps rule A on forever. Sensor fault detection research in building systems treats bias, drift, and complete failure as distinct cases needing distinct responses [12]. For a classroom fan, the proportionate response is simpler: range checks, a stuck-value watchdog, and a manual override that always wins. A reading outside a plausible interval should raise a flag instead of silently commanding the fan. Likewise, an unchanged reading for an implausibly long stretch should be treated as suspect. These guards cost a few lines of code and convert silent failure into visible failure.\n\nThe design recommendation follows from the evidence rather than from taste. For a fan whose sensor resembles the composite trace, narrow hysteresis at 28.2 and 27.8, plus a short dwell safeguard, offers the best balance of starts, responsiveness, and energy. Where starts are unusually costly or noise is larger, the wide band is the safer choice, accepting later response as its price. Where the sensor is uncalibrated, neither band should be trusted until offset is checked against a reference. Bang-bang control with minimal switching is a legitimate objective, but minimal is not the same as zero [3]. The right question is how much switching the application can afford, and this audit shows how to count it before deciding.\n\nA minute-by-minute walk through the first hovering interval shows the mechanism without any statistics. At minute eight the reading reaches 28.1 and rule A starts the fan. Minute nine falls to 27.9, so the fan stops after a single minute of service. Minute ten rises to 28.2 and starts it again, minute eleven falls to 27.8 and stops it, and minutes twelve and thirteen produce another two-minute run. Nothing in the room plausibly changed that fast; the readings are wandering around the guard. Rule B, by contrast, starts at minute ten, survives the dips to 27.9 because its off guard sits at 27.8, and stops only when minute sixteen reports 27.7. Watching the state persist through a dip is the moment hysteresis stops being a definition and becomes a behavior. Teachers can reproduce that moment on a whiteboard with the printed trace and two colored markers.\n\nThe second hovering interval, after the warm peak, tests the rules in the cooling direction. Readings descend through 28.3 and 28.1, dip to 27.9, rise to 28.2, and wander between 27.5 and 28.2 until minute forty-two. Rule A fragments this descent into four short runs separated by single cool readings. Rule C simply continues its one long run until minute thirty-nine, when 27.5 finally satisfies its off guard. The contrast exposes an asymmetry that averages conceal. Chattering is not only a start-up problem; it also shreds the shutdown into nervous fragments. A controller audit that reports only total duty would call both rules similar, while a person listening to the fan would disagree immediately.\n\nA practical classroom protocol follows naturally from these observations. First, log readings for an hour without controlling anything, so the hovering behavior of the actual sensor becomes visible. Second, replay that log under candidate rules and count starts, duty, and unserved warm minutes before connecting the fan. Third, check offset against a reference thermometer at a temperature near the intended threshold, not only at room temperature. Fourth, choose the band wider than the observed noise span, then verify that the delay remains acceptable to the people in the room. This sequence turns tuning from guesswork into measurement, using the same discipline that set point selection research applies to larger systems [1]. It also gives students a defensible answer when asked why their constants have those values."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The conclusion of this audit is that a temperature sensor fan controller should be judged by counted behavior, not by the brevity of its code. On the declared composite trace of sixty one-minute readings, the single threshold at 28.0 degrees produced ten starts, twenty-five running minutes, and nine runs of at most two minutes. That is threshold chattering in exact form: faithful obedience to readings that hover around the guard. The wide hysteresis deadband reduced starts to one and running time to twenty minutes, but its first start waited until minute nineteen. The narrow deadband started four times, responded at minute ten, and used 16.5 watt-hours, the most balanced result for this trace.\n\nThe method matters as much as the ranking. Replaying one stated trace under five rules separated decision logic from room physics and made every count checkable. Offset tests then showed the limit of logic alone, since a bias of 0.4 degrees moved single-threshold running time between eleven and forty-four minutes. Hysteresis sized against sensor noise, calibration checked near the threshold, a dwell safeguard, and a stuck-sensor watchdog together form a responsible design. Minimal switching is a worthy objective for bang-bang control, provided responsiveness remains part of the objective [3]. A fan that starts rarely but late has traded one failure for another.\n\nFor teaching and for small embedded projects, the practical rule is simple to state and easy to verify. Log first, replay second, choose thresholds third, and only then connect the actuator. Count starts the way energy researchers count compressor starts, because switching is a cost even when each start is cheap [1]. Respect the difference between resolution and accuracy that low-cost sensor studies keep documenting [6][8]. Treat the remembered state in hysteresis as the core idea, the same idea that Schmitt triggers implement in hardware [4]. A program built that way will still be short, but it will no longer be naive. It will know why it waits, why it starts, and how often it expects to change its mind.\n\nThe limits of the audit should travel with its recommendation wherever the numbers are quoted. One invented hour cannot estimate how often real rooms hover, how a particular fan sounds at night, or how humidity changes the value of moving air. The replay design also freezes the trace, so it cannot show how fan airflow might cool the sensor or the occupants and thereby change later readings. Those omissions were chosen to isolate the logic, and they bound every conclusion drawn from the counts. A field version of the audit would log several days, include a reference thermometer, and record manual overrides as data rather than treating them as noise. Until then, the honest claim is narrower and stronger: on a hovering trace, these rules behave in these counted ways, and the mechanisms behind the counts are general.\n\nThat narrower claim is exactly what a beginner needs before touching hardware. The single threshold fails in a way that can be predicted from a drawing of two states and one shared guard [9]. Hysteresis repairs the prediction by separating the guards, dwell repairs it by demanding persistence, and averaging repairs it by calming the input. Each repair has a price that the same replay can measure, so the choice among them becomes an engineering decision instead of a copied constant. Sensor fault research adds the final guardrail: when the measurement itself cannot be trusted, the controller should say so visibly [12]. A short program that logs, counts, waits, and warns is still a short program. It is simply one whose behavior its author can defend, number by number, when the fan starts for the tenth time in an hour."
+    }
+  ],
+  "slug": "temperature-sensor-fan-single-threshold-chattering-hysteresis-deadband-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Controller rules replayed on the declared composite trace of sixty one-minute readings; fan power declared at 45 watts.",
+      "rows": [
+        [
+          "Rule",
+          "Starts",
+          "Running minutes",
+          "Energy (Wh)",
+          "First start (minute)",
+          "Warm minutes at or above 28.0 with fan off"
+        ],
+        [
+          "A single threshold 28.0",
+          "10",
+          "25",
+          "18.75",
+          "8",
+          "0"
+        ],
+        [
+          "B narrow hysteresis 28.2/27.8",
+          "4",
+          "22",
+          "16.5",
+          "10",
+          "6"
+        ],
+        [
+          "C wide hysteresis 28.5/27.5",
+          "1",
+          "20",
+          "15.0",
+          "19",
+          "10"
+        ],
+        [
+          "D single threshold, three-reading dwell",
+          "1",
+          "21",
+          "15.75",
+          "19",
+          "10"
+        ],
+        [
+          "E single threshold on three-reading mean",
+          "5",
+          "24",
+          "18.0",
+          "10",
+          "4"
+        ]
+      ],
+      "source": "Author's exact replay calculation from the declared invented composite trace; no real room, sensor, or fan was measured."
+    },
+    {
+      "caption": "Sensitivity of starts and running minutes to constant sensor offset added to every reading of the composite trace.",
+      "rows": [
+        [
+          "Offset (degrees Celsius)",
+          "A starts / minutes",
+          "B narrow starts / minutes",
+          "C wide starts / minutes"
+        ],
+        [
+          "-0.4",
+          "1 / 11",
+          "1 / 11",
+          "1 / 10"
+        ],
+        [
+          "-0.2",
+          "5 / 17",
+          "1 / 13",
+          "1 / 15"
+        ],
+        [
+          "0",
+          "10 / 25",
+          "4 / 22",
+          "1 / 20"
+        ],
+        [
+          "+0.2",
+          "5 / 37",
+          "4 / 34",
+          "1 / 33"
+        ],
+        [
+          "+0.4",
+          "3 / 44",
+          "2 / 43",
+          "2 / 44"
+        ]
+      ],
+      "source": "Author's exact replay calculation with declared constant offsets; offsets simulate calibration bias and are not measured values."
+    }
+  ],
+  "title": "Ten Starts in One Hour: Auditing a Temperature Sensor Fan Controller Against Single-Threshold Chattering and Hysteresis Deadband"
+}
