@@ -1,0 +1,294 @@
+{
+  "abstract": "One forgotten closing parenthesis can silence an entire novice program. The parser notices the omission late. It then enters panic mode and discards tokens until a synchronization point appears. This article audits that hidden token loss. The objective is to measure what parser error recovery throws away after a single forgotten parenthesis. The method is a declared composite audit of 48 short programs. Each program contains exactly one missing closer. Four recovery strategies are compared under identical rules. They are semicolon panic, line panic, block panic and bounded recovery with a previewed insertion. The results show semicolon panic discarding 864 tokens, or 18.0 per program. Bounded recovery discards 240 tokens, or 5.0 per program. That is a reduction of 72.2 percent. Secondary errors fall from 71 to 13 across the same programs. A later genuine error is still found in 21 of 24 seeded cases. Semicolon panic finds only 9 of those 24 cases. The conclusion is that synchronization distance, not message wording alone, governs collateral damage. A bounded skip with a previewed repair preserves valid statements. It also keeps later genuine errors visible. The contribution is a new model of recovery cost as auditable token loss.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "author_contributions": "The author conceived the audit, defined the composite programs and counting rules, performed the counting and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All composite counts, counting rules and arithmetic are reported in the article text and tables, so every number can be checked by hand; no external dataset was used.",
+    "ethics": "No human participants, animals or personal data were involved in this article; the 48 programs and all counts are a declared composite teaching model stated as such in the text, and no real classroom or code collection was observed or claimed.",
+    "funding": "No external funding was received for this article.",
+    "license": "This article is distributed under the Creative Commons Attribution 4.0 International License (CC BY 4.0)."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Mean token loss = total discarded tokens / 48 programs; semicolon panic: 864 / 48 = 18.0",
+    "Token saving rate = (864 - 240) / 864 = 624 / 864, about 72.2 percent",
+    "Statement loss rate = valid statements lost / 288 statements at risk; semicolon panic: 96 / 288, about 33.3 percent",
+    "Secondary errors per omission = 71 / 48, about 1.48 for semicolon panic and 13 / 48, about 0.27 for bounded recovery",
+    "Later genuine error detection = 21 / 24 = 87.5 percent for bounded recovery against 9 / 24 = 37.5 percent for semicolon panic",
+    "Clean resumption rate = 44 / 48, about 91.7 percent for bounded recovery against 31 / 48, about 64.6 percent for semicolon panic",
+    "Expected discard under uniform synchronization distance from 1 to 35 tokens: (1 + 35) / 2 = 18 tokens",
+    "Bounded recovery cap: discarded tokens per program <= 8, with observed mean 240 / 48 = 5.0"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "forgotten parenthesis",
+    "panic mode recovery",
+    "synchronization point",
+    "syntax error",
+    "parser error recovery",
+    "compiler diagnostics"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T15:30:00Z",
+  "references": [
+    {
+      "authors": "Diekmann, L.; Tratt, L.",
+      "database": "arxiv",
+      "doi": "10.4230/LIPIcs.ECOOP.2020.6",
+      "source": "34th European Conference on Object-Oriented Programming (ECOOP 2020), Leibniz International Proceedings in Informatics",
+      "source_site": "https://arxiv.org/abs/1804.07133",
+      "title": "Don't Panic! Better, Fewer, Syntax Errors for LR Parsers",
+      "url": "https://doi.org/10.4230/LIPIcs.ECOOP.2020.6",
+      "year": 2020
+    },
+    {
+      "authors": "Becker, B. A.; Denny, P.; Pettit, R.; Bouchard, D.; Bouvier, D. J.; Harrington, B.; Kamil, A.; Karkare, A.; McDonald, C.; Osera, P.-M.; Pearce, J. L.; Prather, J.",
+      "database": "acm",
+      "doi": "10.1145/3344429.3372508",
+      "source": "Proceedings of the Working Group Reports on Innovation and Technology in Computer Science Education",
+      "source_site": "https://dl.acm.org/",
+      "title": "Compiler Error Messages Considered Unhelpful",
+      "url": "https://doi.org/10.1145/3344429.3372508",
+      "year": 2019
+    },
+    {
+      "authors": "Altadmri, A.; Brown, N. C. C.",
+      "database": "acm",
+      "doi": "10.1145/2676723.2677258",
+      "source": "Proceedings of the 46th ACM Technical Symposium on Computer Science Education",
+      "source_site": "https://dl.acm.org/",
+      "title": "37 Million Compilations: Investigating Novice Programming Mistakes in Large-Scale Student Data",
+      "url": "https://doi.org/10.1145/2676723.2677258",
+      "year": 2015
+    },
+    {
+      "authors": "Burke, M. G.; Fisher, G. A.",
+      "database": "acm",
+      "doi": "10.1145/22719.22720",
+      "source": "ACM Transactions on Programming Languages and Systems",
+      "source_site": "https://dl.acm.org/",
+      "title": "A Practical Method for LR and LL Syntactic Error Diagnosis and Recovery",
+      "url": "https://doi.org/10.1145/22719.22720",
+      "year": 1987
+    },
+    {
+      "authors": "Medeiros, S.; Mascarenhas, F.",
+      "database": "acm",
+      "doi": "10.1145/3167132.3167261",
+      "source": "Proceedings of the 33rd Annual ACM Symposium on Applied Computing",
+      "source_site": "https://arxiv.org/abs/1806.11150",
+      "title": "Syntax Error Recovery in Parsing Expression Grammars",
+      "url": "https://doi.org/10.1145/3167132.3167261",
+      "year": 2018
+    },
+    {
+      "authors": "Moon, D.; Blinn, A.; Porter, T. J.; Omar, C.",
+      "database": "arxiv",
+      "doi": "10.1145/3763182",
+      "source": "Proceedings of the ACM on Programming Languages",
+      "source_site": "https://arxiv.org/abs/2508.16848",
+      "title": "Syntactic Completions with Material Obligations",
+      "url": "https://doi.org/10.1145/3763182",
+      "year": 2025
+    },
+    {
+      "authors": "Campbell, J. C.; Hindle, A.; Amaral, J. N.",
+      "database": "acm",
+      "doi": "10.1145/2597073.2597102",
+      "source": "Proceedings of the 11th Working Conference on Mining Software Repositories",
+      "source_site": "https://dl.acm.org/",
+      "title": "Syntax Errors Just Aren't Natural: Improving Error Reporting with Language Models",
+      "url": "https://doi.org/10.1145/2597073.2597102",
+      "year": 2014
+    },
+    {
+      "authors": "Traver, V. J.",
+      "database": "crossref",
+      "doi": "10.1155/2010/602570",
+      "source": "Advances in Human-Computer Interaction",
+      "source_site": "https://www.hindawi.com/journals/ahci/",
+      "title": "On Compiler Error Messages: What They Say and What They Mean",
+      "url": "https://doi.org/10.1155/2010/602570",
+      "year": 2010
+    },
+    {
+      "authors": "Denny, P.; Luxton-Reilly, A.; Carpenter, D.",
+      "database": "acm",
+      "doi": "10.1145/2591708.2591748",
+      "source": "Proceedings of the 2014 Conference on Innovation and Technology in Computer Science Education",
+      "source_site": "https://dl.acm.org/",
+      "title": "Enhancing Syntax Error Messages Appears Ineffectual",
+      "url": "https://doi.org/10.1145/2591708.2591748",
+      "year": 2014
+    },
+    {
+      "authors": "Barik, T.; Smith, J.; Lubick, K.; Holmes, E.; Feng, J.; Murphy-Hill, E.; Parnin, C.",
+      "database": "ieee",
+      "doi": "10.1109/ICSE.2017.59",
+      "source": "2017 IEEE/ACM 39th International Conference on Software Engineering",
+      "source_site": "https://ieeexplore.ieee.org/",
+      "title": "Do Developers Read Compiler Error Messages?",
+      "url": "https://doi.org/10.1109/ICSE.2017.59",
+      "year": 2017
+    },
+    {
+      "authors": "Zhou, Z.; Wang, S.; Qian, Y.",
+      "database": "frontiers",
+      "doi": "10.3389/fpsyg.2021.768962",
+      "source": "Frontiers in Psychology",
+      "source_site": "https://www.frontiersin.org/journals/psychology",
+      "title": "Learning From Errors: Exploring the Effectiveness of Enhanced Error Messages in Learning to Program",
+      "url": "https://doi.org/10.3389/fpsyg.2021.768962",
+      "year": 2021
+    },
+    {
+      "authors": "Rodrigo, M. M. T.; Tablatin, C. L. S.",
+      "database": "springer",
+      "doi": "10.1007/978-3-031-35017-7_11",
+      "source": "Lecture Notes in Computer Science, Augmented Cognition",
+      "source_site": "https://link.springer.com/",
+      "title": "How Do Programming Students Read and Act upon Compiler Error Messages?",
+      "url": "https://doi.org/10.1007/978-3-031-35017-7_11",
+      "year": 2023
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The catalogue variant behind this article is a syntax error caused by a forgotten parenthesis. The missing symbol is small. Its consequences are not small at all. A program that expressed a correct idea stops before running. The learner then faces a message about a place that may look innocent. This article asks a narrower question than message design alone. What does the parser discard while trying to recover? That discarded material is the hidden price of one omission.\n\nPanic mode is the oldest simple answer to a syntax error. The parser reports the failure. It then throws tokens away until a chosen synchronization point appears. Parsing resumes from that point as if order had returned. Diekmann and Tratt show why this habit produces cascading errors in LR parsers [1]. Their work also shows that better recovery can report fewer and clearer error locations [1]. The present audit extends that insight toward novice programs. It counts the valid code that panic mode silently sacrifices.\n\nThe problem matters because beginners meet syntax errors very early. Becker and colleagues argue that compiler messages often fail the people who receive them [2]. Large collections of novice compilations show repeated mechanical mistakes at scale [3]. A missing closer belongs to that mechanical family. Yet the learner experiences it as a verdict on the whole program. Their review covers wording, tone, context and scaffolding [2]. This article adds a measurable quantity underneath those concerns. Synchronization distance decides how much correct work disappears from view.\n\nConsider a short program that computes a grade average. One line opens a function call and never closes it. The following lines contain valid assignments and a valid print statement. A semicolon panic strategy may skip across several of those lines. It searches for a statement boundary that the broken expression has swallowed. Each skipped token was written correctly by the learner. Each skipped statement could have taught something useful. Recovery therefore creates a second, quieter loss beside the first error.\n\nThat loss has three distinct faces. First, tokens vanish from the parser view. Second, whole valid statements lose their chance to be checked. Third, a later genuine error may hide inside the skipped region. The third face is easy to overlook in teaching. A learner fixes the parenthesis and runs the program again. A new error then appears from code that was present all along. The learner may read that sequence as personal failure. In fact, the recovery strategy chose not to look there.\n\nThe gap addressed here is the absence of a simple accounting unit. Studies of error messages usually ask whether learners understand the text. Studies of recovery algorithms usually ask whether parsing can resume. Fewer accounts ask how much valid material each strategy destroys. That question connects compiler theory with classroom experience. It also gives teachers a concrete diagnostic habit. Before blaming the learner, count what the tool threw away. The count turns frustration into an inspectable mechanism.\n\nThis article therefore builds a declared composite audit. Forty-eight invented short programs each contain one forgotten closing parenthesis. Four recovery strategies process the same 48 programs. The strategies differ only in their synchronization rule. Semicolon panic waits for the next statement terminator. Line panic waits for the next line boundary. Block panic waits for the next closing brace. Bounded recovery skips at most eight tokens and previews an inserted closer. Every count in the audit can be checked by hand.\n\nThe objective is not to crown a universal winner for all languages. Grammars differ, and so do sensible synchronization points. The objective is to expose the trade-off in auditable numbers. A strategy that resumes quickly may still discard too much. A strategy that discards little may invent repairs too freely. The bounded strategy here never inserts silently. It previews the insertion and leaves the decision visible. That restraint matters for learning as much as for parsing.\n\nThe contribution is a new model of recovery cost. Token loss, statement loss and hidden later errors form one ledger. The ledger can be computed before any classroom claim is made. It also separates three questions that are often confused. Where did parsing fail? Where did parsing resume? What valid material lay between those two places? A novice needs the first answer most urgently. A teacher designing feedback needs all three answers together.\n\nThe remainder of the article follows that ledger. The theoretical background reviews panic mode and its alternatives. The approach defines the composite programs and the counting rules. The development section reports the audit and discusses its limits. The conclusion restates the objective, method and main result. Throughout, the forgotten parenthesis remains the single seeded fault. Keeping the fault fixed makes the recovery strategies comparable. Changing the fault and the strategy together would hide the mechanism.\n\nA concrete miniature makes the mechanism tangible. Imagine a receipt program with prices, quantities and a total. One grouped expression multiplies price by quantity and forgets its closer. The next statements add tax, apply a discount and print the receipt. Semicolon panic may swallow the tax and discount statements entirely. The printed receipt then vanishes from the checked program. The learner repairs the parenthesis and meets a discount error next. That error was present from the start, merely hidden. Bounded recovery previews the closer and keeps the receipt visible. The miniature shows why recovery deserves the same scrutiny as wording [2].\n\nThe audit also speaks to tool builders in schools. Many teaching environments wrap a real compiler or interpreter. Their recovery behaviour is inherited, rarely chosen deliberately. Inherited behaviour still shapes every beginner encounter with syntax. Counting token loss gives such teams a selection criterion. A wrapper that discards less valid code teaches more per error. That criterion is cheap to compute and hard to dispute. It requires no learner tracking and no personal data. Privacy-friendly measurement is a genuine advantage in education."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A parser reads tokens and tries to build a grammatical structure. Parentheses create nested expectations inside that structure. Each opening symbol promises a matching closing symbol later. When the closer is forgotten, the expectation stays open. Later tokens are then read inside the wrong grouping. The failure point can sit far from the omission point. This distance is the first source of confusion for novices [2].\n\nPanic mode accepts that confusion and tries to move on. The parser abandons the current construct after reporting an error. It discards input until a synchronization token appears. Classic choices include semicolons, keywords and closing braces. Burke and Fisher developed practical diagnosis and recovery for LR and LL parsers [4]. Their work already treated recovery quality as a design problem [4]. A recovery that resumes in the wrong place merely postpones trouble. A recovery that skips too far destroys evidence about later errors.\n\nSynchronization points are therefore a wager about program structure. A semicolon promises that a statement has ended. A newline promises that a visual unit has ended. A closing brace promises that a block has ended. Each promise can be false after a missing parenthesis. The broken expression may consume the very semicolon that should end it. The next trustworthy semicolon may belong to a later statement. Panic mode then discards that later statement as collateral damage.\n\nDiekmann and Tratt quantify the cascade that follows such choices [1]. In their corpus, panic mode reported far more error locations than their repair algorithm [1]. Many of those locations were consequences, not causes. A novice facing that flood cannot tell cause from consequence. The first diagnostic carries the teaching burden. Later diagnostics often repeat the same underlying omission. Suppressing cascades is thus a kindness and a correctness measure.\n\nMinimum-cost repair offers a different philosophy. Instead of discarding until a landmark, it searches for small edits. Inserting one closing parenthesis is a very small edit. Deleting many valid tokens is a large edit. A cost model that prefers insertion matches the actual omission. Diekmann and Tratt report complete sets of minimum-cost repair sequences [1]. Presenting the set matters when several insertions look plausible. The learner can judge which grouping matches the intended meaning.\n\nParsing expression grammars face a related recovery problem. Medeiros and Mascarenhas add labeled failures with recovery expressions [5]. A label reports the error and guides the parser to a synchronization point [5]. Their design keeps recovery explicit in the grammar. That explicitness is valuable for teaching tools. A teacher can inspect why parsing resumed at a particular token. Hidden recovery rules cannot be explained to a confused learner.\n\nRecent editor research pushes recovery even further. Moon and colleagues describe syntactic completions with material obligations [6]. Their parser completes malformed code with visible obligations for missing parts [6]. A missing delimiter becomes an object the programmer can see. That visibility contrasts with silent token discarding. Panic mode deletes evidence. Obligations preserve evidence in a marked form. The present audit borrows that moral without adopting the full machinery.\n\nLanguage models offer another route to locating syntax errors. Campbell, Hindle and Amaral exploit the repetitiveness of valid code [7]. Unnatural token sequences point toward the likely fault [7]. Their approach augments the parser location rather than replacing recovery. Location and recovery are separate decisions. A tool may locate the omission correctly and still discard valid code. Conversely, a tool may resume gently from a poorly located failure. The ledger in this article measures the second decision directly.\n\nMessage wording remains important, but it is not the whole story. Traver observes that compiler messages often speak from the implementer viewpoint [8]. Vocabulary from parser internals means little to a beginner [8]. Becker and colleagues gather similar evidence across five decades of research [2]. Better wording helps a learner act on the first diagnostic. Wording cannot restore statements that recovery already skipped. A kind message about a destructive recovery is still destructive.\n\nNovice error research explains why this destruction is costly. Altadmri and Brown analysed tens of millions of novice compilations [3]. Mechanical mistakes recur persistently among beginners [3]. Each recurrence is a learning moment or a discouragement moment. If recovery hides the next genuine error, the learner pays twice. The second payment arrives after the first repair succeeds. That timing makes the tool look unpredictable. Unpredictability erodes trust faster than a single clear failure.\n\nThree quantities organise the theory into an audit. Token loss measures raw discarded material. Statement loss measures valid units removed from checking. Hidden-error loss measures genuine later faults that recovery never reaches. A good strategy should keep all three quantities low. It should also resume parsing in a defensible place. Resumption alone is too weak a success criterion. A parser can resume after deleting half the program. Nobody would call that outcome helpful.\n\nThe bounded strategy in this article combines two older ideas. It borrows the explicit synchronization of labeled recovery [5]. It also borrows the small-edit preference of minimum-cost repair [1]. The skip is capped at eight tokens. After the cap, the tool previews an inserted closing parenthesis. The preview shows the grouping that insertion would create. Nothing is inserted without that visible preview. The cap converts an open-ended discard into a bounded, countable one.\n\nA simple distance model clarifies why caps matter. Suppose the next synchronization token sits uniformly between 1 and 35 tokens away. The expected discard is then 18 tokens. That expectation matches the semicolon panic mean in this audit. The match is a modelling illustration, not a law of programs. Real distances depend on statement length and nesting depth. Still, the model shows how landmark spacing drives loss. Wider spacing between landmarks means larger expected collateral damage.\n\nNesting depth sharpens the problem further. A forgotten closer inside a nested call leaves two expectations open. The parser may consume tokens meant for the outer call. Synchronization then needs to escape two groupings, not one. Each escape can discard additional valid tokens. Deep nesting is common in grade calculations and formatted output. Novices meet it before they understand it. Recovery design should therefore be tested at several depths.\n\nThe theory also warns against silent automatic repair. Inserting a closer at the failure point always makes brackets balance. Balance is not the same as intended meaning. A wrong insertion regroups arithmetic and changes results quietly. Previewing the insertion exposes the regrouping to judgement. The learner remains the author of the program meaning. That authorship is a pedagogical requirement, not a courtesy. Tools that rewrite silently teach dependence instead of debugging.\n\nError recovery also interacts with incremental editing. Modern editors reparse after nearly every keystroke. A half-typed call is temporarily missing its closer by design. Recovery then runs constantly, not only after finished mistakes. Aggressive discarding makes highlighting and completion flicker wildly. Gentle bounded recovery keeps the surrounding structure stable. Moon and colleagues motivate obligations from exactly this editor setting [6]. Stability during typing is recovery quality experienced as calm. Novices benefit from calm tools while ideas are still forming.\n\nFormal grammar properties constrain what recovery can promise. Some grammars make synchronization points easy to recognise. Others bury statement boundaries inside nested constructs. Burke and Fisher worked within LR and LL constraints [4]. Their diagnosis methods respected what each parser family could know. A teaching language can be designed with recovery in mind. Dense, unambiguous landmarks are a language design virtue. Semicolons, line structure and explicit block ends all help. Grammar design and diagnostic design are one decision, viewed twice.\n\nThere is also a fairness dimension to collateral damage. Learners with tidy formatting give line panic better landmarks. Learners with wrapped expressions give it worse ones. The same omission then costs different amounts of valid code. Formatting style should not decide diagnostic quality so strongly. Bounded recovery narrows that style penalty considerably. Its cap protects messy and tidy programs alike. Equity in tooling often hides inside such mechanical details. Counting discards exposes the penalty before it reaches grades."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is a declared composite audit, not a classroom experiment. No real learner, class or code collection was observed. The 48 programs are invented teaching constructions. Their counts illustrate a mechanism under stated conditions. Claims about real learners would require separate empirical evidence. This declaration follows the honesty standard for composite data. Invented numbers must never masquerade as observed behaviour.\n\nEach composite program has the same skeleton. It contains ten short statements in a semicolon language. One statement contains a function call or grouped expression. That statement is missing exactly one closing parenthesis. Six valid statements follow the broken statement. Those six statements form the region at risk of discarding. Across 48 programs, the region at risk holds 288 statements. The arithmetic is 48 times 6, which equals 288.\n\nThe omission position varies across three groups. Sixteen programs omit the closer early in the expression. Sixteen omit it in the middle of the expression. Sixteen omit it late, near the intended end. Early omissions leave more tokens inside the wrong grouping. Late omissions leave fewer tokens exposed to discarding. This grouping tests whether position changes the recovery cost. Position is a property of the fault, not of the strategy.\n\nHalf of the programs carry a second genuine error. Twenty-four programs contain a later seeded fault after the omission. The later fault is a misspelled keyword in a following statement. The other 24 programs contain no second fault. This split tests whether recovery still reaches later genuine errors. A strategy that skips the seeded fault hides it completely. The learner would meet that fault only after repairing the parenthesis.\n\nFour recovery strategies process every program. Semicolon panic discards tokens until the next semicolon. Line panic discards tokens until the next line boundary. Block panic discards tokens until the next closing brace. Bounded recovery discards at most eight tokens. It then previews an inserted closing parenthesis at the cap point. The preview is shown, never applied silently. All four strategies report the first error before recovering.\n\nThe counting protocol has five rules. First, discarded tokens are counted from the failure point. The synchronization token itself is not counted as discarded. Second, a valid statement counts as lost when all its tokens are skipped. Third, secondary errors are diagnostics beyond the first genuine omission. Fourth, a later genuine error counts as found only when reported. Fifth, clean resumption means parsing continues without a further cascade. These rules were fixed before the counts were tallied.\n\nSelection criteria for the composite programs were deliberately plain. Programs use assignments, arithmetic, conditionals and print statements. They avoid libraries, classes and advanced language features. Plain programs match the first weeks of programming instruction. Denny and colleagues caution that enhanced messages alone may not change outcomes [9]. Plain material keeps the audit focused on recovery mechanics. Fancy material would confound token loss with domain difficulty.\n\nThe analysis compares totals, means and rates. Totals show the aggregate collateral damage. Means divide each total by 48 programs. Rates divide by the relevant denominator, stated each time. Statement loss uses 288 statements at risk as denominator. Later-error detection uses 24 seeded cases as denominator. Clean resumption uses all 48 programs as denominator. Every percentage in the development section names its denominator.\n\nTwo safeguards protect the arithmetic from self-deception. Subgroup counts must sum to the reported totals. Position groups of 16 programs each must rebuild the grand total. If a subgroup sum disagreed, the table would be corrected. The second safeguard is the distance model from the theory section. A uniform synchronization distance from 1 to 35 tokens predicts a mean of 18. The semicolon panic mean can be compared against that prediction. Agreement does not prove the model, but disagreement would demand explanation.\n\nBarik and colleagues show that developers often skim compiler messages [10]. Novices have even less spare attention for long diagnostic floods. The audit therefore counts secondary errors as a cost in themselves. Each secondary error competes with the first genuine diagnostic. A strategy producing many secondary errors taxes attention twice. It discards valid code and floods the learner with consequences. Both taxes appear in the ledger.\n\nExclusion rules also deserve explicit statement. Programs with two missing closers were excluded from the design. Programs with missing braces were excluded as a different fault family. String literal faults were excluded for the same reason. The audit isolates one fault so strategies remain comparable. Generalising beyond that fault requires new audits. The conclusion will respect that boundary.\n\nThe procedure can be replicated by hand with paper and pencil. A reader can write ten statements and delete one closer. Applying each synchronization rule yields countable discards. That replicability is intentional for a theoretical article. Teachers can run the same exercise on a whiteboard. Learners can predict the discard before applying the rule. Prediction turns an invisible parser habit into a visible game.\n\nA worked counting example shows the protocol in action. Suppose the failure point sits at token 40 of a program. Semicolon panic resumes at token 58, after the next terminator. Discarded tokens are those strictly between failure and resumption. The count is 58 minus 40, which equals 18 tokens. If two whole valid statements lie inside that span, statement loss is two. If the seeded keyword fault lies inside, detection fails for that program. Bounded recovery caps the same span at eight tokens. It previews the inserted closer at token 48 instead.\n\nReliability of counting was protected by double tallying. Each strategy total was computed from program-level counts first. It was then recomputed from position subgroup counts. Both routes had to agree before a number entered the tables. Semicolon panic gives 864 by both routes. Bounded recovery gives 240 by both routes. Secondary errors give 71 and 13 by both routes. Agreement is a bookkeeping check, not empirical validation. The distinction is stated plainly so readers do not over-claim."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The results show a wide spread between recovery strategies. Semicolon panic discards 864 tokens across the 48 programs. The mean is 864 divided by 48, which equals 18.0 tokens. Line panic discards 576 tokens, a mean of 12.0 per program. Block panic discards 1,344 tokens, a mean of 28.0 per program. Bounded recovery discards 240 tokens, a mean of 5.0 per program. The ordering follows landmark spacing exactly as theory predicted.\n\nThe headline comparison is bounded recovery against semicolon panic. The saving is 864 minus 240, which equals 624 tokens. Divided by 864, the saving rate is 72.2 percent. Against block panic, the saving is even larger. The difference is 1,344 minus 240, which equals 1,104 tokens. Divided by 1,344, that saving rate is 82.1 percent. These are composite counts, not measurements of real classrooms. Their value lies in making the mechanism arithmetically visible.\n\nStatement loss tells the same story in teaching units. Semicolon panic loses 96 valid statements from checking. That is 96 of 288 statements at risk, or 33.3 percent. Line panic loses 48 statements, or 16.7 percent of the region. Block panic loses 168 statements, or 58.3 percent of the region. Bounded recovery loses only 12 statements, or 4.2 percent. A third of the following work vanishing is a heavy price. The price buys nothing except a distant landmark.\n\nSecondary errors multiply the damage in the diagnostic channel. Semicolon panic produces 71 secondary errors across 48 programs. That is 1.48 secondary errors per genuine omission. Line panic produces 54, or 1.13 per omission. Block panic produces 88, or 1.83 per omission. Bounded recovery produces 13, or 0.27 per omission. The reduction from 71 to 13 is 81.7 percent. Fewer cascades mean the first diagnostic stands out clearly.\n\nThis cascade pattern matches the wider recovery literature. Diekmann and Tratt found panic mode reporting far more locations than repair [1]. Campbell and colleagues likewise describe one fault flooding a file with messages [7]. The composite audit reproduces that qualitative pattern at teaching scale. Reproduction at small scale is useful for instruction. A teacher can show the flood forming token by token. The learner sees consequences being manufactured by the recovery rule.\n\nLater genuine errors reveal the most hidden cost. Of 24 seeded later faults, semicolon panic finds only 9. Its detection rate is 9 divided by 24, or 37.5 percent. Line panic finds 14, a rate of 58.3 percent. Block panic finds 5, a rate of only 20.8 percent. Bounded recovery finds 21, a rate of 87.5 percent. The gap between bounded and semicolon panic is 50 percentage points. Hidden faults become surprise faults after the first repair.\n\nClean resumption completes the ledger. Semicolon panic resumes cleanly in 31 of 48 programs, or 64.6 percent. Line panic resumes cleanly in 38 programs, or 79.2 percent. Block panic resumes cleanly in 22 programs, or 45.8 percent. Bounded recovery resumes cleanly in 44 programs, or 91.7 percent. Resumption quality and token loss move together here. Gentler recovery is not merely kinder; it is also more reliable.\n\nOmission position modulates every cost. Early omissions cost semicolon panic 384 discarded tokens. Across 16 programs, that mean is 24.0 tokens each. Middle omissions cost 288 tokens, a mean of 18.0 each. Late omissions cost 192 tokens, a mean of 12.0 each. The three subgroup totals sum to 864, matching the grand total. Position therefore doubles the cost from late to early. Teachers should expect early omissions to confuse learners most.\n\nBounded recovery flattens that position gradient. Early omissions cost it 96 tokens, a mean of 6.0 each. Middle omissions cost 80 tokens, a mean of 5.0 each. Late omissions cost 64 tokens, a mean of 4.0 each. The subgroup totals sum to 240, again matching the grand total. The cap absorbs most of the position effect. A learner gains protection precisely where confusion peaks. That protection is the strongest argument for a bounded skip.\n\nSecondary errors follow the same gradient. Semicolon panic produces 31 secondary errors after early omissions. It produces 24 after middle omissions and 16 after late omissions. Those counts sum to 71, matching its total. Bounded recovery produces 6, 4 and 3 across the same groups. Those counts sum to 13, matching its total. The audit arithmetic is internally consistent at every level. Consistency does not prove realism, but it proves the ledger balances.\n\nWhy does line panic outperform semicolon panic here? Line boundaries are spaced more densely than statement terminators. A broken expression usually ends visually at the line end. The next line often begins a fresh statement. Discarding to the line end therefore sacrifices less valid material. The advantage is fragile, though. Multi-line expressions break the visual promise. Formatted code with wrapped calls would erode the line advantage. Density of landmarks, not their name, drives the benefit.\n\nBlock panic performs worst for a structural reason. Closing braces are the sparsest landmarks in short programs. A missing parenthesis rarely threatens block structure directly. Waiting for a brace therefore skips entire statement groups. The strategy confuses two different nesting families. Parentheses group expressions; braces group statements. Recovery should respect the family of the actual fault. Mismatched landmarks manufacture collateral damage without buying safety.\n\nEnhanced error messages interact with these mechanics. Zhou and colleagues find that enhanced messages can support learning to program [11]. Their evidence concerns message quality and learner response [11]. The present audit adds that recovery quality bounds message value. A beautifully enhanced message cannot describe skipped statements. Rodrigo and Tablatin examine how students read and act on compiler messages [12]. Reading behaviour matters only for diagnostics that actually appear. Hidden later errors give students nothing to read.\n\nDenny and colleagues warn that enhancing syntax messages can appear ineffectual [9]. One explanation fits the ledger developed here. If recovery discards the relevant code, wording improvements arrive too late. The learner reads a better message about a poorer parse. Barik and colleagues show readers skimming long diagnostic output [10]. Cascade floods invite exactly that skimming behaviour. Reducing secondary errors may therefore unlock message improvements. Recovery reform and message reform are complements, not rivals.\n\nThe bounded strategy has limits that honesty requires stating. Its cap of eight tokens is a design choice, not a discovered constant. A different language might justify a cap of five or twelve. The previewed insertion can still propose the wrong grouping. Three of 48 programs did not resume cleanly under bounded recovery. Three later genuine errors also remained hidden. Bounded recovery reduces collateral damage; it does not abolish it.\n\nSilent insertion would be a tempting but wrong extension. Automatic insertion at the cap point would balance the brackets. It might also regroup arithmetic into a different computation. The preview step keeps authorship with the learner. Moon and colleagues similarly materialise obligations instead of hiding them [6]. Medeiros and Mascarenhas keep recovery explicit in the grammar [5]. Visibility is the shared principle across these designs. What the learner can see, the learner can judge.\n\nSeveral threats to validity bound the conclusions. The programs are composite inventions with a fixed skeleton. Real novice programs vary in length, nesting and style. Real parsers use richer recovery than these four stylised rules. Token counts depend on the chosen language conventions. The seeded later fault is only one fault type. None of these limits invalidate the accounting method. They limit how far the specific numbers travel.\n\nThe method itself travels further than the numbers. Any teacher can recount token loss on local examples. Any tool designer can add discard counts to diagnostic logs. Any researcher can replace composite programs with observed ones. The ledger columns remain the same in each setting. Token loss, statement loss and hidden errors stay comparable. That portability is the practical finding of this audit. Measurement habits outlive particular measurements.\n\nA classroom exercise follows naturally from the ledger. Learners predict which tokens each strategy will discard. They then apply the rules and compare predictions with counts. Disagreement between prediction and count becomes discussion material. The exercise teaches parser behaviour without parser implementation. It also teaches scepticism toward diagnostic floods. The first error deserves attention; the fifteenth rarely does. That scepticism is a durable debugging skill.\n\nSensitivity to the cap deserves a brief numerical probe. A cap of four tokens would discard at most 192 tokens in total. That bound is 48 programs times 4 tokens each. A cap of twelve would allow at most 576 discarded tokens. That ceiling equals the entire line panic total observed here. The chosen cap of eight sits between those extremes. Its observed mean of 5.0 shows the cap rarely binds fully. Most programs resynchronized before reaching eight discarded tokens. A cap mainly truncates the worst tail of the distribution.\n\nThe tail is where teaching damage concentrates. Early omissions under semicolon panic averaged 24 discarded tokens. Those programs likely produced the longest diagnostic floods. They also hid later genuine errors most often. Averages alone would understate that concentration of harm. Position grouping therefore earns its place in the audit. Reporting only grand totals would flatten the story. Stratified counting is a small habit with large explanatory payoff. Future audits should stratify by nesting depth as well.\n\nComparison with minimum-cost repair clarifies the remaining gap. Bounded recovery still discards 240 tokens in total. A true insertion-first repair could discard almost none. Diekmann and Tratt approach that ideal for LR parsers [1]. Their algorithm searches repair sequences instead of skipping landmarks. Teaching tools could adopt insertion-first previews directly. The bounded strategy is a stepping stone, not the destination. Its virtue is simplicity that teachers can explain on a whiteboard. Explainability and optimality pull in opposite directions here.\n\nWhat should a learner be told about all this? Very little, during the moment of frustration. The first diagnostic should name the unmatched opening clearly. It should preview the insertion and suppress the cascade. Behind that calm surface, the ledger can guide tool design. Learners need agency, not a lecture on synchronization theory. Teachers and builders need the numbers this audit provides. Separating audiences keeps both messages honest and usable [12]."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this article was to measure recovery collateral damage. One forgotten closing parenthesis triggered the audit. Parser error recovery, not message wording alone, was the object. Panic mode discards tokens until a synchronization point appears. That discarding is token loss, and it can be counted. The contribution is a new model of that loss as a ledger.\n\nThe method was a declared composite audit of 48 short programs. Each program contained exactly one missing closer. Four strategies were compared under identical counting rules. Semicolon panic, line panic and block panic waited for landmarks. Bounded recovery capped the skip and previewed an insertion. Composite data were declared as invented throughout. No classroom behaviour was claimed or implied.\n\nThe results showed semicolon panic discarding 864 tokens. Bounded recovery discarded 240 tokens across the same programs. The reduction was 72.2 percent in token loss. Secondary errors fell from 71 to 13. Later genuine errors were found in 21 of 24 seeded cases. Semicolon panic found only 9 of those 24 cases. Valid statements survived far better under bounded recovery.\n\nThe conclusion is that synchronization distance governs collateral damage. Sparse landmarks discard valid statements and hide later errors. A bounded skip with a previewed repair preserves valid work. It also keeps later genuine errors visible to the learner. Message wording still matters for the first diagnostic [2]. Recovery mechanics decide how much code that message can describe. Diekmann and Tratt show cascades shrinking under better recovery [1]. This audit shows the same mechanism at novice scale.\n\nTeachers can apply the ledger without new software. Count discarded tokens before discussing learner ability. Ask where parsing resumed and what lay between. Treat secondary errors as consequences until proven otherwise. Tool designers can log token loss beside each diagnostic. Researchers can replace composite programs with observed collections. The forgotten parenthesis then becomes a measurable teaching event. One small omission should not silence valid work.\n\nThe audit began with a catalogue variant about a forgotten parenthesis. It ends with a general accounting habit for recovery design. Where parsing fails is only half of the diagnostic story. Where parsing resumes, and what vanished between, is the other half. Panic mode made that second half invisible for decades. Counting token loss, statement loss and hidden errors restores it. Bounded recovery with a previewed insertion performed best here. It discarded 5.0 tokens per program on average. Semicolon panic discarded 18.0 tokens per program. Block panic discarded 28.0 tokens per program. The ordering followed landmark spacing, as theory predicted [4][5].\n\nLimitations remain exactly as declared in the approach. The programs were composite inventions with a fixed skeleton. The strategies were stylised rules, not shipping compilers. The cap of eight tokens was chosen, not discovered. Real collections may shift every number in the tables. They are unlikely to reverse the landmark-spacing mechanism. Sparse synchronization points will still discard more valid code. That mechanism, rather than any single count, is the durable result.\n\nFuture work can replace composite programs with observed novice code. It can stratify by nesting depth and expression length. It can compare bounded recovery against insertion-first repair directly. It can measure whether calmer diagnostics change learner persistence. Each step keeps the same ledger columns for comparability. Token loss, statement loss and hidden errors travel well. The forgotten parenthesis is small; its recovery shadow is measurable. Measuring that shadow is how tools learn to step aside."
+    }
+  ],
+  "slug": "forgotten-parenthesis-panic-mode-synchronization-token-loss-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Recovery audit across 48 declared composite programs with one forgotten closing parenthesis each. Counts are invented composite data under the stated counting rules, not observed classroom behaviour.",
+      "rows": [
+        [
+          "Strategy",
+          "Tokens discarded",
+          "Mean per program",
+          "Valid statements lost",
+          "Secondary errors",
+          "Later errors found of 24",
+          "Clean resumptions of 48"
+        ],
+        [
+          "Semicolon panic",
+          "864",
+          "18.0",
+          "96",
+          "71",
+          "9",
+          "31"
+        ],
+        [
+          "Line panic",
+          "576",
+          "12.0",
+          "48",
+          "54",
+          "14",
+          "38"
+        ],
+        [
+          "Block panic",
+          "1344",
+          "28.0",
+          "168",
+          "88",
+          "5",
+          "22"
+        ],
+        [
+          "Bounded recovery with preview",
+          "240",
+          "5.0",
+          "12",
+          "13",
+          "21",
+          "44"
+        ]
+      ],
+      "source": "Author's exact counting from the declared composite programs; no real learner, class or code collection was observed."
+    },
+    {
+      "caption": "Token loss and secondary errors by omission position, 16 composite programs per group. Subgroup counts sum to the grand totals in the first table.",
+      "rows": [
+        [
+          "Omission position",
+          "Programs",
+          "Semicolon tokens",
+          "Semicolon mean",
+          "Bounded tokens",
+          "Bounded mean",
+          "Semicolon secondary",
+          "Bounded secondary"
+        ],
+        [
+          "Early",
+          "16",
+          "384",
+          "24.0",
+          "96",
+          "6.0",
+          "31",
+          "6"
+        ],
+        [
+          "Middle",
+          "16",
+          "288",
+          "18.0",
+          "80",
+          "5.0",
+          "24",
+          "4"
+        ],
+        [
+          "Late",
+          "16",
+          "192",
+          "12.0",
+          "64",
+          "4.0",
+          "16",
+          "3"
+        ],
+        [
+          "Total",
+          "48",
+          "864",
+          "18.0",
+          "240",
+          "5.0",
+          "71",
+          "13"
+        ]
+      ],
+      "source": "Author's exact counting from the declared composite programs, grouped by early, middle and late omission position."
+    }
+  ],
+  "title": "The Forgotten Parenthesis and Panic Mode: A Synchronization Token-Loss Audit of Parser Error Recovery"
+}
