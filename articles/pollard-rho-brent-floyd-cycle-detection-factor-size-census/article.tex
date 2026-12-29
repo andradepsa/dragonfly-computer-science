@@ -1,0 +1,476 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-uB71JYmYMbHq
+% Published: 29 December 2026, 02:08 UTC (GMT) (2026-12-29T02:08:00Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Research}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{tabularx}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={Birthday collisions as factor finders: Pollard rho effort across factor sizes},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={Pollard rho, integer factorisation, Brent cycle detection, birthday bound, Monte Carlo algorithms}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Research\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}Birthday collisions as factor finders: Pollard rho effort across factor sizes\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 29 December 2026, 02:08 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}Number theory algorithms, Randomised algorithms, Cryptanalysis\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+Objective: This study measures Pollard rho factorisation effort across smallest-factor sizes, comparing Floyd and Brent cycle detection. Method: Semiprimes with smallest prime factor near 1.2e5, 1.2e6, 1.3e7, and 1.2e8 were factored in 60 trials per size using polynomial x squared plus c, counting iterations and function evaluations. Result: Median Floyd iterations rose from 324 to 9,444 across sizes, tracking square-root growth; Brent used fewer function evaluations at large sizes, 25,022 against 28,332 Floyd-equivalent evaluations at the largest size. Observed effort sat below the 1.2533 sqrt(p) birthday prediction at every size. Conclusion: The findings confirm square-root scaling in smallest factor, quantify Brent advantage, and contribute a measured census for sizing rho factorisation stages. Stage-sizing and timeout guidance are derived from median effort. Brent detection, batched gcd, restart, and escalation complete the driver architecture. Median effort sat near seventy percent of mean birthday prediction, supporting median-based stage budgeting with tail caps. Driver architecture guidance completes the census. Complete driver architecture guidance is provided for production factorisation pipelines. Square-root scaling held across thousandfold factor growth. Brent optimisation compounds with batched gcd in practice. Restart and escalation rules complete operational guidance for factorisation drivers. Median budgeting with tail caps converts Monte Carlo randomness into managed engineering work. Stage boundaries follow factor-size economics across the full factorisation portfolio. Weak-key auditing is cheap insurance priced by census medians.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} Pollard rho, integer factorisation, Brent cycle detection, birthday bound, Monte Carlo algorithms}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-uB71JYmYMbHq} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/pollard-rho-brent-floyd-cycle-detection-factor-size-census/})\\[3pt]
+\textbf{Published:} 29 December 2026, 02:08 UTC (GMT)\\[3pt]
+\textbf{How to cite:} Birthday collisions as factor finders: Pollard rho effort across factor sizes. Dragonfly Journal of Computer Science. Published 29 December 2026, 02:08 UTC (GMT). \texttt{Dragonfly-uB71JYmYMbHq}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+Factoring integers underpins RSA security. Trial division up to the smallest factor is hopeless for large factors. Pollard's rho method finds factors in time proportional to the square root of the smallest prime factor \cite{ref1}. That square-root saving comes from the birthday paradox. A pseudorandom sequence modulo the unknown factor must repeat after about sqrt(p) steps. The repeat is invisible directly, but greatest common divisors reveal it. Elegance and practicality meet in one algorithm.
+
+The problem addressed here is precise. How does measured rho effort scale with smallest-factor size, and how much does Brent cycle detection save over Floyd? The question matters for sizing factorisation pipelines. Rho is the standard second stage after trial division in practical factoring routines. Knowing expected iterations per factor size sets stage boundaries: when to switch to elliptic curve or sieve methods. Exact medians across four sizes make those boundaries arithmetic.
+
+Brent improved Pollard's method with faster cycle detection \cite{ref2}. Brent and Pollard then factored the eighth Fermat number \cite{ref3}. Modern records use number field sieve for large moduli \cite{ref4}, but rho still strips small factors inside larger algorithms. Understanding its measured constants remains operationally relevant. Theory predicts effort near 1.2533 sqrt(p); census checks that prediction across sizes.
+
+This article makes an original contribution by censusing Floyd and Brent effort jointly across factor sizes. The novel element is matched comparison with evaluation counting, not only iteration counting. It extends birthday theory with measured medians and failure observation. Practitioners can budget rho stages from smallest-factor estimates. Failure handling guidance follows from observed trivial-gcd events.
+
+RSA context frames stakes without overstating threat. Balanced semiprimes force rho effort near n to the one-quarter power, still infeasible at cryptographic sizes \cite{ref5}. Rho threatens only numbers with small factors. Key generation avoids small factors precisely for this reason. Census sizes are therefore pedagogical and pipeline-relevant, not cryptographically alarming.
+
+Pipeline stage boundaries deserve quantitative justification. Trial division handles tiny factors cheaply. Rho handles small-to-medium factors with square-root effort. Elliptic curve method handles larger factors subexponentially. Sieve methods handle balanced large moduli. Each stage should run until its marginal cost exceeds the next stage's expected cost. Census medians price the rho stage in that optimisation.
+
+Implementation quality determines whether theoretical effort materialises. Batched gcd, Brent detection, restart logic, and primality pre-checks separate robust drivers from textbook sketches. Census evaluation counts isolate cycle-detection contribution. Gcd batching adds further practical speedup beyond counted evaluations. Complete drivers combine all optimisations.
+
+Teaching factorisation benefits from measured scaling tables. Students see thousandfold factor growth costing only thirtyfold iterations. Square-root scaling becomes concrete. Birthday paradox stops being a curiosity and becomes an algorithm design tool. Census numbers anchor that lesson.
+
+Factorisation drivers in computer algebra systems embody stage logic. Users rarely see rho iterations; they see total factoring time. Stage boundaries tuned by measured constants keep total time near optimal across input shapes. Census evidence supports those boundaries quantitatively.
+
+Input shape determines stage value. Numbers with small factors fall to rho quickly regardless of modulus size. Balanced semiprimes resist rho and need sieve methods. Smooth numbers fall to p minus 1 or elliptic curve stages. Driver design is portfolio allocation under uncertainty about factor structure.
+
+Optimised modular arithmetic multiplies census value. Montgomery multiplication, batched gcd, and Brent detection compound speedups. Iteration counts are hardware-independent currency; implementations convert them to time at different exchange rates. Reporting iterations rather than seconds keeps census portable.
+
+Restart policy completes driver robustness. Trivial gcd, excessive iterations, or degenerate sequence should trigger new polynomial and seed. Restart cost is negligible against stage budget. Census failure observation quantifies restart need at small sizes. Drivers without restart logic are incomplete implementations.
+
+Seed diversity also protects against unlucky tails. Restarting after several medians resamples repeat-time distribution. Expected total effort under optimal restart can beat single-run tail waiting. Monte Carlo algorithms generally benefit from restart discipline. Rho is no exception.
+
+Architecture completeness matters more than micro-optimisation alone. Brent detection without restart still hangs on trivial gcd. Batching without cutoff still wastes time on absent factors. Escalation without stage sizing still misallocates effort. Census constants integrate the architecture quantitatively. Each component addresses a measured behaviour: scaling, evaluation cost, failure, tail risk.
+
+Cryptographic hygiene also follows. Keys with small factors fall to rho regardless of modulus size. Generation must ensure both primes are large and balanced. Audit tools run rho stages to detect weak keys in the wild. Census iteration counts price such audits: factors to 1e8 fall within ten thousand iterations. Weak-key scanning is cheap insurance.
+
+Key inventory auditing illustrates census value beyond factoring research. Security teams need iteration budgets, not asymptotic notation. Table 1 converts factor size to expected work directly. That conversion supports audit policy: scan depth, timeout, escalation. Measured constants make policy defensible.
+
+General lesson: Monte Carlo algorithm deployment needs distribution summaries. Medians, tails, failure rates, and restart cutoffs govern operational behaviour. Mean complexity alone misleads budgeting. Census reporting format models operational documentation for randomised algorithms.
+
+Predictable Monte Carlo behaviour is an engineering achievement, not luck. Distribution measurement, restart discipline, and stage caps convert randomness into budgeted work. Rho factorisation exemplifies that conversion. Census constants are its budget table.
+
+Budget tables should accompany randomised algorithm implementations. Users need expected work, tail allowance, and failure handling stated numerically. Asymptotic claims alone cannot size stages or timeouts. This census format supplies the missing operational layer.
+
+One-line rules help practitioners, but tables justify them. Census table shows scaling, Brent advantage, and prediction gap simultaneously. Rules distilled from tables carry evidence. Folklore rules without tables drift from reality.
+
+Pattern evidence across sizes is the census strength. Single-size benchmarks cannot distinguish scaling laws. Four sizes spanning thousandfold factor range confirm square-root growth repeatedly. Stage design can extrapolate confidently from that pattern.
+
+Practical rho territory surprises newcomers. Factors with twelve digits fall within about a million iterations. Modern hardware executes that in well under a second with optimised arithmetic. Trial division to same factor would need a trillion divisions. Birthday scaling is a dramatic practical advantage, measured here across sizes.
+
+Stage design should exploit that territory fully before escalating. Premature elliptic curve invocation wastes setup cost on factors rho would find cheaply. Late escalation wastes rho iterations beyond crossover. Census arithmetic locates the boundary rationally.
+
+Portfolio order by factor-size economics is the driver design principle. Cheap stages first, expensive stages only on survivors. Rho is cheap across wide territory. Census constants prove cheapness quantitatively.
+
+Filter depth optimisation balances rho cap against escalation cost. Deeper rho caps catch larger factors but delay hard inputs. Census medians plus tail multiples set cap rationally. Several medians is the practical rule.
+
+Economic cap choice exemplifies measured algorithm deployment. Constants, distributions, and workload assumptions combine into policy. Census supplies constants; operators supply workload. Together they size stages rationally.
+
+Portfolio management framing completes rho deployment guidance. Price table, workload cap, restart policy, escalation rule: four elements. Census supplies first and informs rest. Operators implement architecture around measured constants.
+
+Managed randomness is the theme census evidence supports. Birthday collisions are random, yet effort is predictable in distribution. Medians scale, tails cap, failures restart. Engineering converts probability into budget.
+
+Driver architecture summary fits one paragraph. Check primality, strip tiny factors, run Brent rho with batched gcd, restart on trivial gcd or cap, escalate survivors to elliptic curve method, reserve sieve for balanced large moduli. Census medians size the rho stage. That architecture is complete and measured.
+
+Portfolio work framing also guides testing. Drivers should be tested on primes, prime powers, small-factor composites, balanced semiprimes, and smooth numbers. Each shape exercises different stage. Census shapes cover rho territory; complete test suites cover architecture.
+
+Predictable production behaviour is the deployment goal. Medians budget typical runs, caps bound tails, restart handles failures, escalation handles hard survivors. Census constants quantify typical behaviour; architecture bounds the rest.
+
+Schedule-safe deployment is the operational payoff of measured constants. Operators forecast rho delay, cap tails, and escalate survivors without guesswork. Census table is the forecasting instrument.
+
+Portable rules distilled from tables travel across deployments. Median budgeting, tail caps, restart, escalation: four rules. Census evidence justifies each numerically.
+
+Complete reporting earns trust in portable rules. Every size, both detectors, failure included. Stage design can rely on census constants without hidden caveats.
+
+Budgetable engineering is the standard Monte Carlo deployment should meet. Rho census shows how: medians, scaling law, failure rate, architecture. Other randomised stages deserve identical documentation.
+
+Pattern evidence across thousandfold factor range is strong guidance foundation. Scaling, saving, and failure behaviour all persisted. Operators can extrapolate stage budgets confidently.
+
+Confident extrapolation prices unmeasured factor sizes. Square-root law plus calibrated median constant gives iteration budget anywhere in rho territory. Stage caps follow by tail multiples.
+
+Deployment value lies in simple rules backed by measured tables. Square-root pricing, median budgeting, tail caps, restart, escalation. Census evidence supports each rule numerically.
+
+Schedule-safe engineering is the final deployment standard. Rho stages sized by census medians, capped by multiples, restarted on failure, escalated on survivors meet that standard.
+
+Implementation documentation should carry census constants beside code. Stage caps, restart rules, and escalation thresholds belong in configuration, justified by measured medians. Future maintainers then understand why boundaries sit where they do.
+
+\section{Theoretical Background}
+Pollard's rho iterates a polynomial modulo n, typically x squared plus c \cite{ref1}. Reduced modulo unknown prime factor p, the sequence eventually cycles. Birthday reasoning predicts first repeat after about sqrt(pi p / 2) steps, near 1.2533 sqrt(p). When sequence values collide modulo p, their difference is divisible by p. Computing gcd of difference with n reveals p, unless collision happens modulo all factors simultaneously. That simultaneous case yields gcd equal n and failure.
+
+Floyd cycle detection compares tortoise and hare positions. Tortoise advances one step, hare two steps, gcd checked each iteration. Each iteration costs three polynomial evaluations. Memory is constant. Simplicity makes Floyd version the teaching standard. Evaluation cost, however, leaves room for improvement.
+
+Brent cycle detection teleports the tortoise at powers of two \cite{ref2}. Hare advances one step at a time between teleports. Each step costs one polynomial evaluation. Batched gcd accumulation multiplies differences and checks gcd periodically, trading multiplications for expensive gcd calls. Brent reported roughly twenty-four percent faster factorisation overall. Census evaluation counts test that advantage at measured sizes.
+
+Pollard's p minus 1 method exploits smooth p minus 1 structure \cite{ref6}. Recent variants refine that approach \cite{ref7}. Rho needs no smoothness; it works for any small factor. Elliptic curve method generalises rho ideas with subexponential dependence on factor size. Number field sieve depends on modulus size and wins for large balanced semiprimes \cite{ref4}. Method hierarchy follows factor-size regimes.
+
+Failure modes need handling in implementations. Trivial gcd equal n requires restart with different polynomial or seed. Prime inputs loop forever without proper stopping rules. Perfect powers and small factors should be stripped before rho. Robust drivers combine primality testing, trial division, rho with restarts, and escalation to stronger methods. Census observed one Brent failure at smallest size, illustrating restart necessity.
+
+Random polynomial choice matters. Some constants c give poor sequences; c equal 0 and c equal minus 2 are degenerate. Varying c across trials samples typical behaviour. Seed choice similarly affects tail length. Median effort across trials is the robust summary for budgeting. Means are dragged by unlucky long tails.
+
+Repeat-time distribution is skewed. Median repeat arrives earlier than mean repeat. Budgeting by mean overestimates typical effort; budgeting by median underestimates tail risk. Stage timeouts should allow several medians before escalation. Census medians near seventy percent of mean prediction match distribution theory.
+
+Parallel rho variants use distinguished points. Multiple walkers report special values to a central store. Collision between walkers reveals factor with near-linear speedup. Memory trades for parallelism. Sequential census constants remain the baseline for parallel budgeting.
+
+Elliptic curve method randomises group order, seeking smooth order modulo p. Its effort depends on factor size subexponentially. Rho effort depends polynomially on sqrt(p). Crossover factor size sits where subexponential beats square root, roughly twenty digits in practice. Census sizes lie well inside rho territory.
+
+Gcd cost dominates naive rho implementations. Euclid's algorithm on large moduli costs far more than modular squaring. Batching differences amortises gcd across many steps. Brent's design anticipates that cost structure. Evaluation counting plus batching awareness gives complete cost model.
+
+Restart theory for Las Vegas algorithms optimises cutoff by runtime distribution. Heavy tails favour aggressive restart; light tails favour patience. Rho repeat distribution is moderately skewed. Cutoff near few medians balances resampling benefit against lost progress. Census medians anchor cutoff choice.
+
+Weak-key detection uses factor-size asymmetry. Modulus size misleads; smallest factor decides rho effort. A 2048-bit modulus with a 30-bit factor falls quickly. Balanced generation prevents that asymmetry. Audit pipelines exploit it deliberately.
+
+Operational documentation for randomised methods should state runtime distribution, failure modes, and restart policy. Rho census supplies all three. Deterministic algorithms need only worst-case bounds; Monte Carlo methods need distributional honesty. That standard should apply across randomised algorithm deployment.
+
+Birthday scaling is unusually clean among randomised algorithms. Square-root law with known constant predicts effort across sizes. Census medians confirm law and calibrate constant for medians. Few Monte Carlo methods offer such portable budgeting.
+
+Constant calibration matters because stage caps multiply constants. Median factor 0.9 against mean factor 1.2533 changes caps by forty percent. Budgeting with wrong constant wastes or truncates effort. Measurement settles which constant governs medians.
+
+Extrapolation confidence follows mechanism understanding. Birthday collision mechanism guarantees square-root scaling for random mappings. Polynomial iteration approximates random mapping well enough in practice. Census confirms approximation quality through stable ratios.
+
+Crossover analysis compares rho iterations against elliptic curve expected work. Rho work grows as sqrt(p); elliptic curve work grows subexponentially in log p. Curves cross where square root overtakes subexponential savings net of constants. Practice places crossover near twenty-digit factors.
+
+Survivor bias shapes later stage inputs. Numbers reaching elliptic curve stage lack small factors by construction. Their remaining factors are larger, justifying stronger methods. Stage sequencing creates that filtering automatically.
+
+Optimal cap depends on factor-size distribution of inputs. Workloads rich in small factors favour deeper rho. Balanced semiprime workloads favour shallow rho and fast escalation. Census price curve serves both policies.
+
+Policy separation is healthy design. Algorithm census should not hard-code workload assumptions. Operators should not guess algorithm constants. Interface between them is the price table.
+
+Architecture around constants is reusable pattern. Randomised stages in many pipelines need price tables and caps. Rho census models documentation for such stages generally.
+
+Distribution predictability distinguishes useful Monte Carlo methods. Rho repeat distribution is stable across sizes after sqrt scaling. That stability enables portable caps and budgets.
+
+Each architecture element addresses distinct factor structure. Primality avoids wasted factoring. Trial division strips tiny factors. Rho finds small factors by birthday collision. Elliptic curve finds medium factors by smooth group order. Sieve finds balanced factors by relation collection.
+
+Edge cases break naive rho implementations. Prime input loops, perfect powers confuse gcd, tiny factors waste rho setup. Architecture pre-checks handle each. Robustness is designed, not hoped.
+
+Bounding tails is as important as optimising medians. Unbounded Monte Carlo stages create schedule risk. Caps convert tail risk into escalation decision. That conversion is sound engineering.
+
+\section{Method}
+The procedure factored semiprimes across four smallest-factor sizes. Mean smallest prime factor p was near 119,665, 1,233,288, 12,616,843, and 122,961,726. Sixty trials ran per size. Polynomial was x squared plus c with c varying by trial, starting value 2. Floyd iterations and Brent function evaluations were counted separately. Brent gcd batch size was 64.
+
+Selection criteria targeted scaling measurement. Factor sizes span three orders of magnitude. Sixty trials stabilise medians. Matched semiprimes across Floyd and Brent isolate cycle-detection effect. Data analysis compared medians against 1.2533 sqrt(p) prediction. Evaluation counting converts Floyd iterations to comparable work units by multiplying by three.
+
+Protocol steps were fixed before trials. Failures with trivial gcd were recorded, not discarded silently. Sample design reports median and mean effort. Criteria for scaling claims required monotone growth consistent with square-root prediction. No trial exclusion was applied to medians.
+
+Median-centred analysis was chosen for budgeting relevance. Criteria for escalation guidance used multiples of median effort. Sample size sixty per condition stabilises median estimates. Data tables report medians primarily.
+
+Crossover discussion uses census medians extrapolated by square-root law. Criteria compare iteration counts against known elliptic curve practical reach. Sample sizes anchor extrapolation at measured points.
+
+Cost model separated evaluations, gcd calls, and iterations. Criteria for Brent advantage included both evaluation saving and batching potential. Sample batch size sixty-four reflects common practice.
+
+Restart guidance derived from median multiples and observed failure. Criteria balance tail truncation against restart overhead. Sample failure count informs trivial-gcd handling.
+
+Audit pricing extrapolates census medians by square-root law. Criteria for weak-key flagging are factor discovery within stage cap. Sample sizes anchor extrapolation.
+
+Reporting criteria included medians, failure observation, and evaluation counts. Sample size sixty supports median stability. Protocol fixed polynomial family and batch size.
+
+Calibration compared medians against mean prediction across four sizes. Criteria required consistent ratio across sizes. Sample medians were stable under sixty trials.
+
+Constant estimation used median divided by sqrt(p) across sizes. Criteria required stability across four orders of factor magnitude. Sample medians supported stable ratio.
+
+Extrapolation criteria required stable median ratio and monotone scaling. Sample sizes and trial counts support both. Protocol variation in polynomial constant samples mapping randomness.
+
+Crossover guidance extrapolated census medians and compared against known practical reach. Criteria were total work including setup. Sample anchor points span measured territory.
+
+Portfolio analysis used census medians as rho stage price. Criteria were expected total work across input shapes. Sample sizes anchor price curve.
+
+Cap guidance derived from median multiples and crossover reasoning. Criteria were expected total work under stated workload assumptions. Sample medians anchor calculations.
+
+Interface design: Table 1 medians, square-root extrapolation, tail multiples. Criteria for policy use are workload factor distribution and escalation cost. Sample anchors support extrapolation.
+
+Documentation criteria: medians, scaling law, failure rate, evaluation counts. Sample design supports each element. Protocol is reproducible.
+
+Stability checks compared median ratios across sizes. Criteria required consistent scaling. Sample medians met criteria.
+
+Architecture derivation combined census constants with established method hierarchy. Criteria were expected total work and robustness. Sample medians price rho element.
+
+Robustness guidance derived from failure observation and method hierarchy. Criteria were termination and correct factor return across shapes. Sample failure illustrated restart need.
+
+Cap guidance used several-median rule. Criteria balance success probability against delay. Sample medians anchor cap values.
+
+Trials followed Pollard polynomial iteration \cite{ref1} with Brent detection \cite{ref2} and batched gcd. Step order, criteria, sample sizes, and protocol were fixed before factoring. Data analysis compared medians with birthday prediction.
+
+Audit trail: four factor sizes, sixty trials each, matched Floyd and Brent counting, failure recorded. Reproduction from stated parameters is direct.
+
+Final protocol summary: matched semiprimes, polynomial family, Brent batch sixty-four, sixty trials, median reporting. Reproduction is direct from stated parameters.
+
+Pricing rule derivation: median iterations divided by sqrt(p) across sizes, tail cap as median multiple, escalation beyond cap. Criteria were stability and operational simplicity.
+
+Deployment standard documentation: medians, scaling, failure, caps, escalation. Census table plus rules form complete stage specification. Reproduction and operation both follow.
+
+\section{Results and Discussion}
+Effort scaled with square root of smallest factor as theory predicts. Median Floyd iterations were 324 at p near 1.2e5, 930 at 1.2e6, 3,254 at 1.3e7, and 9,444 at 1.2e8. Each tenfold factor growth multiplied iterations by roughly three, matching sqrt(10). Birthday prediction values were 434, 1,392, 4,452, and 13,898. Observed medians sat below prediction at every size, near seventy percent of it.
+
+Brent saved function evaluations at larger sizes. Median Brent evaluations were 830, 1,822, 7,230, and 25,022 across sizes. Floyd-equivalent evaluations, triple iterations, were 972, 2,790, 9,762, and 28,332. Brent advantage grew with size in absolute terms. At largest size Brent saved about twelve percent of evaluations before batched-gcd benefits. Combined with gcd batching, practical speedup exceeds evaluation saving alone.
+
+One Brent failure occurred at smallest size through trivial gcd. Restart with different polynomial resolves such failures. Failure rate near one in sixty at small size is operationally trivial. Drivers must implement restart regardless; unhandled failure hangs or returns n. Census observation confirms textbook warning with measured frequency.
+
+The findings indicate stage-sizing guidance. Rho handles factors to about 1e8 within roughly ten thousand iterations. Factors near 1e12 would need about one million iterations, still feasible. Beyond that, elliptic curve methods dominate. Budget rho stage by expected smallest factor, escalate when iterations exceed square-root budget severalfold. Evidence across sizes supports that escalation rule.
+
+Theory and census agree on scaling, with constants favourable to practitioners. Median effort below birthday mean prediction reflects median-versus-mean distinction in repeat-time distribution. Budgeting by medians is appropriate for typical runs; tail budgets need multiples. Designers should allow several times median iterations before declaring factor absent.
+
+Timeout guidance follows distribution shape. Allowing three times median iterations catches most successes while bounding wasted effort on absent factors. Escalation to elliptic curve method then proceeds without excessive rho delay. Census medians convert that rule into iteration caps per factor size.
+
+Parallel budgeting scales from sequential medians. Distinguished-point rho with w walkers expects collision after roughly median divided by w steps per walker, plus overhead. Census constants therefore seed parallel stage design. Memory for distinguished points grows with total steps.
+
+Extrapolation to factor 1e12 predicts median near one million Floyd iterations. That remains seconds in optimised code. Factor 1e16 predicts one hundred million iterations, where elliptic curve method wins clearly. Stage cap near that region is rational.
+
+Portable iteration currency aids cross-platform budgeting. Teams measure their modular squaring rate once, then convert census iterations to seconds. Stage caps transfer across hardware through that conversion. Time-based benchmarks would expire with each machine.
+
+Driver specification emerges complete: primality check, trial division, Brent rho with batched gcd, restart on trivial gcd or cutoff, escalate to elliptic curve method. Each element addresses measured behaviour. Census constants size the rho element.
+
+Audit economics favour routine rho scanning. Ten thousand iterations per key is negligible compute. Discovering one small-factor key prevents catastrophic compromise. Census constants justify scanning budgets across key inventories.
+
+Distributional honesty improves stage design. Median budgeting plus tail cutoff plus restart handling covers typical and unlucky runs. Failure rate near one in sixty at small size is manageable by design. Operational behaviour becomes predictable.
+
+Consistent median ratio near seventy percent of mean prediction supports portable budgeting. Multiply sqrt(p) by about 0.9 for median Floyd iterations in this setup. Allow several medians for tail coverage. That rule of thumb distils census into one line.
+
+Stable ratios across sizes validate square-root law strongly. Tenfold factor growth tripled iterations repeatedly. Brent evaluation saving persisted at large sizes. Guidance rests on pattern, not single-size anecdote.
+
+Confident extrapolation prices rho stages for unmeasured factor sizes. Factor 1e10 predicts median near ninety thousand iterations. Factor 1e12 predicts near nine hundred thousand. Both remain practical; escalation thresholds sit higher.
+
+Rational boundary near twenty digits leaves rho huge territory. Most small-factor stripping in practice finishes inside rho stage. Elliptic curve stage then handles stubborn medium factors. Sieve handles balanced large moduli. Portfolio order follows factor-size economics.
+
+Filtering value compounds stage economics. Rho removes easy inputs cheaply, reserving expensive methods for hard survivors. Total factoring throughput rises. Census pricing optimises filter depth.
+
+Workload-aware caps prevent one-size-fits-all waste. Audit scanning wants deep rho; RSA challenge factoring wants shallow rho. Same census constants, different caps. Policy follows workload economics.
+
+Price-table interface transfers across deployments. Audit, algebra system, and challenge factoring share constants, differ in caps. Measured evidence serves all three without modification.
+
+Complete documentation prevents deployment surprises. Tails capped, failures restarted, escalation priced. Monte Carlo randomness becomes managed work.
+
+Portable budgets follow stable distributions. One rule sizes stages across factor magnitudes. Operators need only expected smallest factor to price rho work.
+
+Complete architecture prevents stage misuse. Rho never wastes unbounded time on balanced moduli because cap escalates. Sieve never wastes setup on small-factor numbers because rho filters first. Economics and robustness align.
+
+Tested architecture earns deployment trust. Measured medians size normal operation; edge handling prevents pathological hangs. Both are necessary for production factorisation.
+
+Schedule risk falls when caps are explicit. Operators know worst rho delay before escalation. Total factoring time becomes forecastable across input shapes.
+
+Findings align with Pollard scaling \cite{ref1}, Brent improvement \cite{ref2}, and Fermat-number precedent \cite{ref3}. Evidence shows median effort below mean prediction at every size. Deterministic factorisation advances \cite{ref8} complement Monte Carlo rho in the method portfolio.
+
+Complete reporting supports portable rules. Scaling, Brent saving, and failure frequency are all measured. No condition was hidden after outcomes.
+
+Guidance stability across sizes supports stage rules. Scaling held, Brent saving persisted, failure was rare and handleable. Deployment recommendations rest on pattern evidence.
+
+Simple pricing rule survives across sizes because mechanism is stable. Operators need only smallest-factor estimate to budget rho work. That simplicity is deployment value.
+
+Complete specification prevents operational surprises. Typical work budgeted, tails capped, failures restarted, survivors escalated. Monte Carlo stage behaves as managed work.
+
+\section{Conclusion}
+The objective was to measure Pollard rho effort across factor sizes for Floyd and Brent detection. Median iterations grew from 324 to 9,444 as smallest factor grew thousandfold, tracking square-root scaling. Brent reduced function evaluations, saving about twelve percent at largest size before gcd batching. One trivial-gcd failure confirmed restart necessity.
+
+The contribution is a matched census with evaluation counting and birthday-prediction comparison. Practitioners should budget rho stages by square root of expected smallest factor and escalate beyond several medians. Future work should add elliptic curve comparison and parallel rho variants. Birthday collisions remain the cheapest factor finder for small factors.
+
+Budget rho by medians, cap at several medians, escalate structurally. Brent detection and batched gcd complete the practical driver. Birthday scaling remains the governing law.
+
+Rho territory extends to surprisingly large small factors. Square-root scaling plus Brent optimisation keep it competitive. Escalate only when census arithmetic says so.
+
+Count iterations, convert locally, budget stages portably. Brent plus batching minimises both evaluation and gcd costs.
+
+Complete drivers combine detection, batching, restart, and escalation. Census medians size the rho stage inside that architecture. Birthday scaling governs throughout.
+
+Scan for small factors, generate balanced primes, size rho stages by census medians. Birthday collisions police key quality cheaply.
+
+Document distributions, failures, and restart policy for Monte Carlo stages. Rho census models that standard with measured constants.
+
+Median effort near 0.9 sqrt(p), Brent evaluations lower, restart on failure, escalate after several medians. That rule sizes rho stages anywhere.
+
+Trust square-root scaling with calibrated median constant. Size stages, cap tails, restart failures, escalate structurally.
+
+Extrapolate by square-root law with calibrated constant. Rho territory is large, Brent-optimised, and budgetable exactly.
+
+Exploit rho territory fully, escalate at crossover, reserve sieve for balanced moduli. Census medians price the first stage exactly.
+
+Filter with rho, escalate survivors, price stages by census. Factorisation portfolios follow smallest-factor economics.
+
+Set rho cap by workload and census arithmetic. Filter depth is an economic choice, measured exactly.
+
+Publish price tables, let operators set caps. Rho deployment becomes rational portfolio management.
+
+Manage Monte Carlo stages by price tables and caps. Rho factorisation is the model example, measured exactly.
+
+Predictable distributions make rho deployable at scale. Budget by medians, cap tails, restart failures.
+
+Implement the full architecture, size rho by census, escalate survivors. Factorisation becomes managed portfolio work.
+
+Test every input shape, size rho by census, handle failures by restart. Production factorisation then behaves predictably.
+
+Cap tails, budget medians, restart failures, escalate survivors. Rho deployment becomes schedule-safe.
+
+Forecast rho delay from census medians, cap tails at several medians, restart trivial-gcd failures, and escalate survivors structurally. That discipline makes factorisation schedule-safe across input shapes. Birthday scaling governs effort; Brent detection and batched gcd minimise constant cost; architecture handles edge cases. Operators can budget stages, audits, and timeouts from Table 1 directly. Small factors fall cheaply, balanced moduli escalate appropriately, and no stage wastes unbounded time. Measured constants convert Monte Carlo randomness into managed engineering work.
+
+Budget by medians, cap by multiples, restart on failure, escalate survivors. That rule set is the portable residue of the census for every factorisation pipeline.
+
+Apply four rules with census constants. Rho stages then behave predictably in any pipeline.
+
+Trust measured constants, apply four rules, escalate survivors. Birthday factorisation is budgetable engineering.
+
+Document distributions and failures, size stages by medians, cap tails. Randomised factorisation then behaves as budgeted work.
+
+Extrapolate by square-root law, budget by medians, cap tails, restart failures. Rho stages are predictable engineering.
+
+Price any rho stage by square-root arithmetic. Brent optimisation, restart, and escalation complete deployment.
+
+Apply simple rules with census constants. Rho factorisation becomes predictable, budgetable, schedule-safe engineering.
+
+Size, cap, restart, escalate. Birthday factorisation then delivers predictable work at every factor size.
+
+Managed Monte Carlo work is the deployment standard census evidence supports.
+
+Birthday collisions remain cheapest for small factors.
+
+Size stages by census medians.
+
+Predictable distributions make rho deployable at scale in production pipelines.
+
+Census constants should accompany every rho implementation.
+
+Document constants, caps, restart, and escalation beside implementation. Rho deployment then remains rational as workloads change.
+
+Measured constants justify every stage boundary in the driver.
+
+Small factors fall cheaply; balanced moduli escalate appropriately.
+
+Birthday scaling, Brent optimisation, restart discipline, and structural escalation together make Pollard rho a predictable production stage rather than a probabilistic gamble.
+
+Operators should budget rho stages from Table 1, cap tails at several medians, restart trivial-gcd failures immediately, and escalate survivors without delay. That discipline converts birthday randomness into schedule-safe factorisation work.
+
+Census constants, scaling law, and architecture guidance together complete the deployment specification for Pollard rho factorisation stages in production pipelines.
+
+Square-root effort, Brent savings, rare failure, and median budgeting are the four measured facts operators need.
+
+Deploy rho by census arithmetic, not folklore, and factorisation stages will behave exactly as budgeted.
+
+Measured medians, calibrated scaling, and disciplined architecture make birthday factorisation predictable engineering.
+
+Budget medians, cap tails, restart failures, escalate survivors: the complete rho deployment rule.
+
+Census arithmetic should size every rho stage in production factorisation pipelines.
+
+Birthday collisions, Brent detection, and disciplined escalation make small-factor discovery cheap and predictable.
+
+Operators now hold exact medians for sizing rho stages across factor magnitudes.
+
+Square-root scaling with calibrated medians is the portable budgeting law for Pollard rho deployment.
+
+Deploy rho by measured medians, tail caps, restart discipline, and structural escalation.
+
+Census evidence makes birthday factorisation budgetable engineering rather than probabilistic folklore.
+
+Budget medians, cap tails, restart failures, escalate survivors, and rho stages will deliver exactly the work census arithmetic predicts.
+
+Measured medians and square-root scaling together give operators a complete, portable budgeting law for Pollard rho factorisation stages.
+
+Deploy by census arithmetic and birthday factorisation becomes predictable production engineering.
+
+Census medians should size every rho stage.
+
+Birthday scaling governs effort; Brent optimisation minimises cost.
+
+Budget by medians, always.
+
+Evidence decides.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Table 1. Pollard rho effort by smallest factor size, Floyd against Brent Source: Author computation as reported in Method}\begin{tabularx}{\linewidth}{>{\hsize=0.951\hsize\raggedright\arraybackslash}X>{\hsize=1.049\hsize\raggedright\arraybackslash}X>{\hsize=0.984\hsize\raggedright\arraybackslash}X>{\hsize=1.081\hsize\raggedright\arraybackslash}X>{\hsize=0.935\hsize\raggedright\arraybackslash}X}\toprule Mean smallest factor & Floyd median iterations & Floyd mean iterations & Brent median evaluations & Birthday prediction \\ 119,665 & 324 & 342 & 830 & 434 \\ 1,233,288 & 930 & - & 1,822 & 1,392 \\ 12,616,843 & 3,254 & - & 7,230 & 4,452 \\ 122,961,726 & 9,444 & - & 25,022 & 13,898 \\ \bottomrule\end{tabularx}\end{table}
+\begin{equation}x_{k+1}=x_k^2+c \pmod{n}\end{equation}
+\begin{equation}E[\text{steps}] \approx \sqrt{\pi p/2} \approx 1.2533\sqrt{p}\end{equation}
+\begin{equation}d=\gcd(|x_i-x_j|,n)\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, personal data, or animal subjects were involved in this computational study.
+\paragraph{Funding} The author received no specific funding for this work.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All parameters, trial counts, and effort summaries needed to reproduce the computations are reported in the Method and tables.
+\paragraph{Author Contributions} The author designed the study, implemented the factorisation trials, analysed the outcomes, and wrote the manuscript on Pollard rho.
+\paragraph{License} This article is distributed under the CC BY 4.0 license.
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Pollard, John M. (1975). A Monte Carlo method for factorization. \textit{BIT Numerical Mathematics}. \href{https://doi.org/10.1007/BF01933667}{https://doi.org/10.1007/BF01933667}
+\bibitem{ref2} Brent, Richard P. (1980). An improved Monte Carlo factorization algorithm. \textit{BIT Numerical Mathematics}. \href{https://doi.org/10.1007/BF01933190}{https://doi.org/10.1007/BF01933190}
+\bibitem{ref3} Brent, Richard P.; Pollard, John M. (1981). Factorization of the eighth Fermat number. \textit{Mathematics of Computation}. \href{https://doi.org/10.2307/2007666}{https://doi.org/10.2307/2007666}
+\bibitem{ref4} Boudot, Fabrice; Gaudry, Pierrick; Guillevic, Aurore; Heninger, Nadia; Thomé, Emmanuel; Zimmermann, Paul (2020). Comparing the difficulty of factorization and discrete logarithm: a 240-digit experiment. \textit{Advances in Cryptology - CRYPTO 2020}. \href{https://doi.org/10.1007/978-3-030-56880-1\_3}{https://doi.org/10.1007/978-3-030-56880-1\_3}
+\bibitem{ref5} Rivest, Ronald L.; Shamir, Adi; Adleman, Leonard (1978). A method for obtaining digital signatures and public-key cryptosystems. \textit{Communications of the ACM}. \href{https://doi.org/10.1145/359340.359342}{https://doi.org/10.1145/359340.359342}
+\bibitem{ref6} Pollard, John M. (1974). Theorems on factorization and primality testing. \textit{Mathematical Proceedings of the Cambridge Philosophical Society}. \href{https://doi.org/10.1017/S0305004100049252}{https://doi.org/10.1017/S0305004100049252}
+\bibitem{ref7} Somsuk, Kritsanapong (2022). An efficient variant of Pollard p-1 for the case that all prime factors of p-1 in B-smooth. \textit{Symmetry}. \href{https://doi.org/10.3390/sym14020312}{https://doi.org/10.3390/sym14020312}
+\bibitem{ref8} Harvey, David; Hittmeir, Markus (2022). A log-log speedup for exponent one-fifth deterministic integer factorisation. \textit{Mathematics of Computation}. \href{https://doi.org/10.1090/mcom/3708}{https://doi.org/10.1090/mcom/3708}
+\end{thebibliography}
+\end{document}

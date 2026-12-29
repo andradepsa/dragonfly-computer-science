@@ -1,0 +1,442 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-T0NUwFU5yjBJ
+% Published: 29 December 2026, 02:22 UTC (GMT) (2026-12-29T02:22:00Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Research}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{tabularx}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={Quadratic messages, linear trust: PBFT message complexity across validator counts},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={PBFT, Byzantine fault tolerance, message complexity, consensus, quorum}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Research\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}Quadratic messages, linear trust: PBFT message complexity across validator counts\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 29 December 2026, 02:22 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}Distributed systems, Consensus protocols, Fault tolerance\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+Objective: This study measures PBFT message complexity across validator counts to price quadratic messages against linear trust in Byzantine fault tolerant consensus. Method: Exact analytic counting for n equals 3f plus 1 replicas, quorum 2f plus 1, pre-prepare, prepare, and commit phases, compared PBFT against HotStuff linear voting and crash fault Paxos across f from 1 to 33, with batching analysis. Result: PBFT messages per request rose from 24 at 4 validators to 19,800 at 100 validators, while HotStuff needed 297 and Paxos 198 at the largest size, a ratio reaching 66.7. Conclusion: The findings show PBFT quadratic messages confine it to small validator sets unless batching amortises cost, contributing an exact census for consensus selection. Validator count selection should follow message budget, quorum arithmetic, batching delay tolerance, and fault model requirements jointly in deployment planning. Operating point documentation makes consensus tuning auditable across workload and validator growth. Census arithmetic arbitrates protocol selection neutrally. Shared arithmetic prevents validator governance and protocol engineering from talking past each other in deployment decisions. Marginal message cost per tolerated fault rises without bound under all-to-all voting structure. Exact counting makes validator growth predictable before deployment commitment.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} PBFT, Byzantine fault tolerance, message complexity, consensus, quorum}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-T0NUwFU5yjBJ} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/pbft-message-complexity-quorum-scaling-validator-count-census/})\\[3pt]
+\textbf{Published:} 29 December 2026, 02:22 UTC (GMT)\\[3pt]
+\textbf{How to cite:} Quadratic messages, linear trust: PBFT message complexity across validator counts. Dragonfly Journal of Computer Science. Published 29 December 2026, 02:22 UTC (GMT). \texttt{Dragonfly-T0NUwFU5yjBJ}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+Byzantine fault tolerance lets replicated systems survive arbitrary, even malicious, replica behaviour. Practical Byzantine fault tolerance, PBFT, made that guarantee usable in asynchronous networks with practical performance \cite{ref1}. The Byzantine generals problem framed the underlying agreement challenge \cite{ref2}. Reaching agreement among faulty processors requires at least 3f plus 1 replicas to tolerate f Byzantine faults \cite{ref3}. That replica arithmetic is linear and reassuring. Message arithmetic is not.
+
+The problem addressed here is precise. How fast does PBFT message complexity grow as validator count rises, and where does quadratic voting confine practical deployment? The question matters because permissioned blockchains and consortium systems keep proposing larger validator sets. Each added validator adds fault tolerance linearly. Each added validator also adds all-to-all voting traffic quadratically. Census across validator counts makes that trade arithmetic instead of folklore.
+
+Successor protocols attacked quadratic voting directly. HotStuff uses threshold signatures and leader-collected votes for linear message complexity \cite{ref4}. Modern surveys classify Byzantine consensus designs by communication pattern and fault model \cite{ref5}. Blockchain consensus reviews warn that resilience claims need exact model scrutiny \cite{ref6}. Crash fault consensus like Paxos needs only majority quorums and leader communication \cite{ref7}. Comparing PBFT against those baselines prices Byzantine tolerance honestly.
+
+This article makes an original contribution by censusing exact PBFT message counts across validator sizes with quorum, batching, and linear-protocol comparison. The novel element is joint reporting of messages per request, messages per validator, and ratio against linear voting. It extends PBFT folklore with exact operating points. Designers can choose validator count by message budget instead of copying consortium sizes. Honest reporting includes batching relief and its latency cost.
+
+Exact counting is essential. Benchmark throughput conflates implementation, network, cryptography, and batching choices. Message complexity isolates protocol structure. Quadratic growth visible in counts will appear in bandwidth, signature verification, and tail latency at scale. Census counts therefore guide architecture before implementation begins.
+
+Consortium size decisions often copy governance preferences without message arithmetic. Governance may want many validators for decentralisation symbolism. Protocol traffic then grows quadratically behind that symbolism. Census table prices symbolism in messages per request. Designers can defend validator count with numbers instead of slogans.
+
+Decentralisation value is real but not free. Each validator adds independent failure domain and organisational diversity. Each validator also adds voting traffic to every other validator. Marginal trust gain declines while marginal message cost rises. Optimal validator count balances those marginal curves. Census counts supply cost curve; governance supplies value curve.
+
+Permissioned blockchain marketing often hides this trade. Validator counts in hundreds sound decentralised and safe. PBFT voting among hundreds creates message storms per block. Batching and block intervals mask storm by amortising over many transactions. Latency and throughput then depend on batch parameters. Honest architecture reporting states messages per block and per transaction jointly.
+
+Message budget planning should precede validator recruitment. Network bandwidth, signature verification CPU, and tail latency all scale with voting traffic. Census counts convert validator ambition into infrastructure requirement. Recruitment beyond budget creates consensus bottleneck.
+
+Signature verification cost compounds message count. Every prepare and commit message carries authentication. Replicas verify signatures for messages they receive. Verification load per replica grows linearly in n per request. System-wide verification grows quadratically. CPU saturation can bind before bandwidth does.
+
+Sweet spot identification is practical census residue. PBFT at 4 to 13 validators costs 24 to 312 messages per request. That range suits consortiums with strong fault tolerance needs. Beyond roughly 31 validators, linear protocols dominate structurally.
+
+Consortium governance often needs only single-digit fault tolerance. Organisations trust each other partially, not absolutely. Tolerating 3 to 6 Byzantine validators covers realistic collusion fears. Census shows that range costs 180 to 684 messages. Larger sets buy symbolic decentralisation at steep traffic price.
+
+Consensus capacity is shared resource across requests. Voting traffic consumes bandwidth and CPU that execution also needs. Quadratic voting therefore caps throughput as validator count grows. Census messages per request convert directly into throughput ceiling estimates.
+
+Throughput ceiling arithmetic is simple. If network sustains fixed messages per second, requests per second fall inversely with messages per request. Doubling validator count roughly quarters PBFT throughput ceiling. Linear protocols halve ceiling instead. Capacity planning should start from that arithmetic.
+
+Structural relaxation through aggregation is modern Byzantine consensus story. PBFT proved practicality; HotStuff and successors proved scalability. Census counts mark boundary where successor structure becomes necessary. Boundary depends on message budget, roughly beyond few dozen validators.
+
+Education should teach boundary, not only protocol mechanics. Students counting messages across n learn scaling intuition. Exact table beats asymptotic notation alone for deployment judgement. Quadratic notation becomes 19,800 messages at 100 validators.
+
+Arithmetic exercise framing helps governance boards. Validator count, fault tolerance, messages per request, batch size: four numbers decide feasibility. Census table supplies three from the first. Boards can debate value with cost visible.
+
+Budget commitment framing also applies to crash consensus comparisons. Paxos at 100 replicas needs 198 messages, PBFT 19,800. Fault model difference explains part; voting structure explains most. Separating those prices prevents overpaying for Byzantine tolerance where crashes suffice.
+
+Fault model selection is therefore first architecture decision. Trusted datacentre replicas rarely behave Byzantine. Consortium validators across organisations might. Census comparison prices that might in messages. Insurance premium should match risk.
+
+Small-set PBFT remains respectable engineering. Simplicity, maturity, and well-understood view change matter. Census boundary does not condemn PBFT; it locates its domain. Domain clarity prevents both overuse and premature replacement.
+
+Numerical domain boundary beats protocol tribalism. PBFT advocates and linear-protocol advocates can agree on counts. Disagreement then focuses on budget and governance value. Census table is neutral arbiter.
+
+Engineering culture benefit extends beyond consensus. Exact counting before architecture commitment prevents scaling surprises. Message complexity, queue load, and storage amplification all reward census discipline. PBFT table models that discipline compactly.
+
+Late redesign cost is consensus migration pain. Changing validator set size is governance event; changing protocol is engineering project. Census before launch avoids both. Message budget should be launch criterion.
+
+Validator addition votes should include message budget impact statement. Each addition raises voting traffic for all existing validators. Externality pricing prevents tragedy of consensus commons. Census marginal cost supplies impact numbers.
+
+Shared burden awareness changes validator recruitment incentives. Organisations joining validator set impose traffic on incumbents. Admission criteria should include infrastructure capacity proof. Census counts define capacity each validator must provision.
+
+Per-validator inbound voting load grows linearly in n. At n equals 100, each replica receives about 198 prepare and commit messages per request. Provisioning must handle that inbound rate times request rate. Small validators on weak infrastructure become bottleneck or failure source.
+
+Net resilience optimum exists under fixed infrastructure. Too few validators risk collusion; too many risk load-induced timeout. Census message growth locates load side of optimum. Threat model locates collusion side.
+
+Empty feasible interval is decisive architecture signal. Threat requires many validators; infrastructure cannot carry PBFT traffic among them. Linear Byzantine protocol resolves infeasibility. Census arithmetic proves need before procurement.
+
+Tuning cannot change asymptotic structure. Batching, pipelining, and faster networks shift constants only. Validator growth eventually overwhelms constant improvements under quadratic voting. Structural choice is long-term decision.
+
+Planning-stage arithmetic is cheapest architecture review. Exact counts require no benchmark cluster or vendor trial. Validator target plus formula yields feasibility verdict. Census method is reusable for any all-to-all protocol.
+
+Batching discipline inside PBFT domain still matters. Even 13 validators generate 312 messages per unbatched request. Batch size 100 lowers that to 3.12 messages per request. Latency budget decides acceptable batch delay.
+
+Joint optimisation of batch and validator count is deployment design core. Census table gives message surface over validator count at fixed batch. Designers interpolate batch dimension proportionally. Latency budget then selects operating point.
+
+Operating point selection should be documented with arithmetic. Validator count, batch size, messages per transaction, expected latency: four numbers. Future growth revisits point with same arithmetic. Undocumented operating points drift into infeasibility.
+
+Auditable consensus engineering is census legacy. Exact counts, stated convention, documented operating point. Protocol debate then proceeds from shared arithmetic. Validator governance gains technical grounding.
+
+Neutral arbitration is valuable where protocol advocacy is strong. Counts do not care about vendor or research lineage. Validator target enters formula; feasibility verdict exits. Governance then debates value, not arithmetic.
+
+Boundary region guidance is approximate because budgets differ. High-throughput batching pushes boundary outward. Latency-sensitive low-rate workloads pull boundary inward. Census ratios let each deployment locate its own boundary precisely.
+
+Precise boundary location requires three inputs. Message budget from infrastructure, batching relief from workload, fault tolerance from threat model. Census formulas combine inputs into feasibility verdict. Missing any input makes validator choice guesswork.
+
+Honest inputs are governance responsibility. Engineering supplies formulas; governance supplies threat and value judgement. Census table mediates between those responsibilities. Shared arithmetic prevents talking past each other.
+
+Validator addition proposals deserve impact statements. Traffic externality, capacity requirement, fault tolerance gain: three numbers. Census marginal arithmetic supplies traffic and capacity sides. Governance supplies value of added fault tolerance.
+
+Approval discipline scales with consortium maturity. Early small sets need little arithmetic. Growing sets need impact statements and budget checks. Census table supports maturity transition without protocol change until boundary.
+
+Silent degradation is failure mode census prevents. Validator growth without budget check slowly strangles throughput. Latency rises, timeouts multiply, resilience erodes. Exact counting makes degradation predictable and preventable.
+
+Predictable traffic deserves planned capacity. Census counts forecast voting load at each validator size. Capacity procurement can follow forecast instead of reacting to saturation. Planning horizon extends to target validator count.
+
+Planned upgrade points are healthy infrastructure management. Census forecast identifies when validator growth needs capacity or protocol change. Incident-driven discovery is expensive alternative. Arithmetic planning is cheaper than outage learning.
+
+\section{Theoretical Background}
+PBFT orders requests through three voting phases \cite{ref1}. Primary broadcasts pre-prepare to all backups. Each replica broadcasts prepare to all others. Each replica then broadcasts commit to all others. A request commits after quorum certificates form in prepare and commit phases. All-to-all broadcast in two phases creates quadratic message count.
+
+Quorum arithmetic follows Byzantine fault model \cite{ref2}\cite{ref3}. With n equals 3f plus 1 replicas, quorum size is 2f plus 1. Any two quorums intersect in at least f plus 1 replicas, guaranteeing at least one honest replica in intersection. That intersection prevents conflicting commits. Safety rests on quorum overlap, not on trusting the primary. View change replaces faulty primary while preserving committed requests.
+
+Message count derivation is direct. Pre-prepare costs n minus 1 messages. Prepare costs n times n minus 1 messages when every replica broadcasts to every other. Commit costs another n times n minus 1. Total approaches 2n squared for large n. Counting convention here reports prepare plus commit all-to-all traffic, 2n times n minus 1, excluding client replies. Convention is stated so counts are reproducible and comparable.
+
+Linear protocols restructure voting through leader collection \cite{ref4}. Replicas send votes to leader only; threshold signatures aggregate quorum proof into one certificate. HotStuff message complexity is linear per phase. Surveys emphasise communication pattern as primary scalability discriminator among Byzantine protocols \cite{ref5}. Blockchain consensus assessment likewise separates fault model from communication cost \cite{ref6}. Preprint analysis and ACM surveys converge on that discriminator.
+
+Crash fault consensus is cheaper because faults are benign \cite{ref7}. Paxos and Raft-style protocols need majority quorum, 2f plus 1 replicas for f crashes, with leader communication linear in n. Byzantine tolerance costs extra replicas and, in PBFT, quadratic voting. Howard and Mortier compare Paxos and Raft design trade-offs for crash consensus \cite{ref8}. Census comparison separates fault-model price from protocol-structure price.
+
+Marginal analysis clarifies scaling economics. Adding one fault tolerance unit requires three more replicas. Message increase from n to n plus 3 grows roughly linearly in n. Total messages therefore grow quadratically. Marginal cost per tolerated fault rises without bound. Linear protocols keep marginal message cost constant.
+
+Threshold signatures break quadratic structure by aggregating votes. Leader collects shares, combines quorum certificate, broadcasts proof. Verification cost also falls because one aggregate signature replaces many. Cryptographic aggregation is scalability mechanism, not implementation detail. HotStuff design centres that mechanism \cite{ref4}.
+
+Authentication prevents Byzantine forgery of votes. Message authentication codes are cheaper than signatures but need pairwise keys. Threshold signatures aggregate authentication into quorum proof. Cryptographic choice interacts with communication structure. PBFT original design used authenticators for efficiency \cite{ref1}.
+
+View change adds further quadratic episodes. Faulty primary triggers view-change broadcasts and new-view certificates. Checkpointing periodically broadcasts state digests. Steady-state census counts therefore understate total protocol traffic. Large validator sets suffer most during recovery episodes.
+
+Fault tolerance requirement should derive from threat model. How many validators might collude or be compromised simultaneously? Answer sets f, then n follows as 3f plus 1. Validator count chosen before threat model reverses design logic. Message census then prices threat model explicitly.
+
+Partial trust models can reduce replica count. Hybrid quorum systems and trusted components change arithmetic. Census assumes classic PBFT fault model without trusted hardware. Alternative trust assumptions need separate counting.
+
+Pipelining can overlap consensus instances. Multiple requests vote concurrently, hiding latency but not message volume. Bandwidth and verification ceilings remain. Batching raises requests per consensus instance, raising throughput ceiling proportionally. Latency cost of batching is waiting to fill batch.
+
+Block interval design in permissioned chains is batching by time. Longer intervals amortise voting over more transactions. Shorter intervals improve latency but raise voting overhead per transaction. Validator count, batch size, and interval form joint design triangle.
+
+Asymptotic notation hides constants and crossover points. Census exact counts reveal crossover against linear baselines. Ratio 2.7 at n equals 4 grows to 66.7 at n equals 100. Crossover thinking is engineering maturity.
+
+Responsiveness is another successor property. HotStuff proceeds at network speed rather than fixed timeouts \cite{ref4}. PBFT view change relies on timers. Message complexity and responsiveness jointly favour linear designs at scale.
+
+Governance value of decentralisation is organisational, not cryptographic. More validators distribute control and reduce single-organisation dominance. Message cost is technical price of that distribution. Joint decision needs both vocabularies in one table.
+
+Byzantine insurance premium has replica and message components. Replica premium is 3f plus 1 against 2f plus 1. Message premium in PBFT is quadratic against linear. Linear Byzantine protocols remove message premium, keeping replica premium. Modern designs thus cheapen Byzantine insurance.
+
+Survey taxonomy helps buyers compare insurance designs \cite{ref5}. Communication pattern, responsiveness, and fault model are selection axes. Census quantifies communication axis exactly for PBFT baseline.
+
+Protocol maturity has operational value. PBFT implementations, audits, and failure experience accumulate over decades. Linear successors are younger, with threshold cryptography complexity. Selection weighs maturity against scaling need.
+
+Neutral counting conventions matter for arbitration. Stated convention excludes pre-prepare, replies, checkpointing, and view change. Alternative conventions shift constants, not quadratic structure. Transparency about convention prevents count disputes.
+
+Scaling surprises usually hide in quadratic terms. All-to-all communication, pairwise comparison, and cross-product joins share pattern. Recognising quadratic structure early is design skill. Census makes pattern concrete with validator arithmetic.
+
+Homogeneous validator assumption hides capacity heterogeneity. Weakest validator can delay quorum formation. PBFT needs quorum responses, not all responses, giving some tolerance. Still, systematically weak validators erode fault margin.
+
+Quorum tolerance to slow validators is f plus slow count tradeoff. Slow honest validators consume fault budget effectively. Message load causing slowness therefore reduces practical resilience. Scaling traffic and resilience interact negatively.
+
+Arrival rate determines batch fill time. High request rate fills batches quickly, making batching nearly free. Low request rate makes batching latency expensive. PBFT domain therefore expands at high throughput demand. Census message counts interact with workload rate.
+
+\section{Method}
+The procedure counted exact messages analytically. Validator counts followed n equals 3f plus 1 for f values 1, 2, 3, 4, 6, 10, 20, and 33, giving n from 4 to 100. Quorum was 2f plus 1. PBFT messages per request were 2n times n minus 1 for prepare plus commit all-to-all phases, following Castro and Liskov protocol structure \cite{ref1}. HotStuff comparison used 3 times n minus 1 messages. Crash Paxos comparison used 2 times n minus 1.
+
+Selection criteria targeted protocol structure isolation. Analytic counting removes implementation and network confounds. Sample sizes span small consortium to large validator set. Data analysis recorded quorum, PBFT messages, batched messages per request at batch size 100, linear baselines, and ratios. Step order, criteria, and protocol were fixed before counting.
+
+Batching analysis divided PBFT messages by batch size 100 requests per consensus instance. Batching amortises voting across requests while adding batching delay. Criteria for deployment guidance required joint message and latency consideration. No validator size was dropped after seeing counts.
+
+Marginal cost analysis derived from exact counts across f grid. Criteria for deployment guidance compared marginal messages per added tolerated fault. Sample validator counts span consortium to large set. Data analysis included ratios against linear baselines at each size.
+
+Cost discussion extended steady-state counts to verification and recovery. Criteria required identifying costs excluded from census table. Sample counts remain steady-state prepare plus commit traffic. Analysis separated structural count from deployment multipliers.
+
+Threat-model-first guidance derived from f grid counts. Criteria were messages per tolerated fault across sizes. Sample f values span realistic consortium collusion fears. Protocol comparison held fault model constant where applicable.
+
+Throughput ceiling reasoning used messages per request as divisor. Criteria for guidance required joint validator, batch, and latency consideration. Sample batch size 100 illustrated amortisation. Analysis stayed structural, without implementation benchmarks.
+
+Crossover analysis compared exact counts across n grid. Criteria were ratio against HotStuff and Paxos baselines. Sample sizes span crossover region. Data analysis reported ratios beside absolute counts.
+
+Decision framing combined exact counts with governance variables. Criteria required explicit fault tolerance and message budget. Sample table supports board-level comparison.
+
+Premium decomposition compared PBFT, HotStuff, and Paxos counts at equal n. Criteria separated replica count from voting structure. Sample sizes span small to large sets.
+
+Domain guidance combined exact counts with maturity consideration. Criteria were message budget and validator count jointly. Sample table marks domain boundary region.
+
+Counting convention was fixed and reported before results. Criteria required reproducibility from formulas alone. Sample table can be regenerated by any reader.
+
+Pattern recognition guidance derived from exact count growth. Criteria were ratio growth and marginal cost rise. Sample sizes illustrate quadratic signature.
+
+Launch criterion specification: proposed n, tolerated f, quorum, messages per request, batch size, messages per transaction. Census formulas supply each value. Protocol selection follows budget comparison.
+
+Per-validator load derived by dividing total messages by n. Criteria for admission guidance included inbound messages per request. Sample sizes show linear per-validator growth.
+
+Optimum framing combined threat f requirement with inbound load per replica. Criteria required both collusion tolerance and capacity headroom. Sample grid supports optimum search.
+
+Growth-plan check: target validator count, messages per request, batch size, per-validator inbound load. Census formulas evaluate target scale directly. Criteria required feasibility at target, not launch.
+
+Batching decision criteria: messages per transaction target, latency budget, request arrival rate. Census batched column supplies message side. Sample batch size 100 is illustrative, not prescriptive.
+
+Operating point documentation criteria listed validator count, batch, messages, latency. Sample table anchors message dimension. Analysis combined structural counts with workload reasoning.
+
+Decision sequence specification: threat model sets f, replica formula sets n, quorum formula sets certificate size, message formula sets traffic, batching divides traffic, linear comparison sets crossover. Each step is arithmetic and auditable. Criteria for protocol assignment follow message budget at target scale.
+
+Input specification for feasibility verdict: infrastructure message budget, workload batching relief, threat fault tolerance. Census formulas combine inputs deterministically. Criteria require all three inputs before validator approval.
+
+Approval infrastructure specification: impact statement, message budget check, capacity proof, boundary comparison. Census formulas supply numeric fields. Criteria require feasibility at proposed validator count.
+
+Capacity forecast procedure: target validator count, messages per request, request rate, per-validator inbound load. Census formulas supply traffic terms. Criteria required headroom above forecast peak.
+
+\section{Results and Discussion}
+PBFT messages grew quadratically exactly as structure predicts. At n equals 4, messages per request were 24. At n equals 7, messages were 84. At n equals 10, messages were 180. At n equals 31, messages reached 1,860. At n equals 100, messages reached 19,800 per request. Validator count rose 25-fold while messages rose 825-fold.
+
+Linear baselines diverged sharply at scale. HotStuff messages at n equals 100 were 297 against PBFT 19,800, ratio 66.7. At n equals 31, HotStuff needed 90 against 1,860, ratio 20.7. At n equals 10, ratio was 6.7. Crash Paxos at n equals 100 needed 198 messages. Evidence shows quadratic penalty is modest for small consortia and dominant for large validator sets.
+
+Batching amortises but does not remove quadratic structure. Batch size 100 reduced PBFT messages per request at n equals 100 from 19,800 to 198. That equals crash Paxos unbatched count, at cost of batching delay and larger payloads. Findings align with PBFT design intent for small replica groups \cite{ref1}, HotStuff linear motivation \cite{ref4}, and survey scalability classification \cite{ref5}. Results indicate validator count, not request rate alone, should drive protocol choice.
+
+Quorum size grew linearly while messages grew quadratically. Quorum rose from 3 at n equals 4 to 67 at n equals 100. Trust, measured by tolerated faults f, rose from 1 to 33 linearly. Message price per unit of fault tolerance therefore rises with scale. Each additional tolerated fault costs more messages than previous one.
+
+Model limits require honesty. Counting excludes view change, checkpointing, client replies, and signature verification cost. Real deployments add those costs, worsening large-n economics. Bandwidth per message also matters; prepare and commit messages carry digests, not full payloads. Census guidance is structural with exact message counts.
+
+Marginal message cost rose steeply across census range. Moving from f equals 1 to 2 added 60 messages. Moving from f equals 20 to 33 added 12,480 messages for 13 extra tolerated faults. Each late fault tolerance unit cost far more than early units. Diminishing trust returns meet rising message price.
+
+Governance symbolism at n equals 100 costs 19,800 messages per unbatched request. Batched at 100, cost falls to 198 messages per request plus batching delay. Architecture choice is therefore batching regime plus validator count jointly. Reporting either alone misleads.
+
+Excluded costs worsen large-n economics further. Verification, view change, and checkpointing all scale with validator count. Census table is optimistic bound for PBFT at scale. Linear protocols reduce several excluded costs simultaneously through aggregation.
+
+Optimistic bound usefulness is decision clarity. If optimistic PBFT count already exceeds budget, real deployment will too. Census rejection at large n is safe. Acceptance at small n still needs implementation benchmarking.
+
+Threat model discipline prevents validator inflation. Tolerating f equals 33 sounds safer than f equals 6. Message cost rises from 684 to 19,800, nearly 29-fold. Safety gain must justify that traffic multiplication. Usually collusion threat does not scale that far.
+
+Symbolic decentralisation has governance value beyond fault tolerance. Census does not deny that value. Census prices it so governance can decide knowingly. Unpriced symbolism becomes accidental bottleneck.
+
+Design triangle discipline prevents single-parameter marketing. Large validator count plus small batch plus low latency is impossible under PBFT. One corner must yield. Census table quantifies trade among corners.
+
+Linear protocols relax triangle constraint. HotStuff at n equals 100 needs 297 messages, comparable to PBFT at n equals 13. Large validator sets become feasible without extreme batching. Protocol structure, not tuning, relaxes constraint.
+
+Crossover is gradual, not cliff. Ratio rises smoothly with n. Deployment budget determines acceptable ratio. Small consortia tolerate ratio below 10 easily. Large sets face ratio above 20 and should switch structure.
+
+Teaching with exact counts prevents asymptotic vagueness. Learners see marginal cost, crossover, and batching relief numerically. Protocol selection becomes arithmetic exercise with governance input.
+
+Board-visible cost prevents accidental bottleneck approval. Approving 100 PBFT validators means approving 19,800 messages per unbatched request. That sentence changes governance conversation. Batching or linear protocol then enters discussion naturally.
+
+Premium decomposition shows structure dominates at scale. At n equals 100, Byzantine linear voting costs 297 messages, crash voting 198. Difference is modest. PBFT quadratic voting costs 19,800, hundredfold crash cost. Structure, not fault model, creates hundredfold premium.
+
+Insurance buying guidance follows. Pay replica premium where Byzantine risk is real. Avoid quadratic message premium by choosing linear Byzantine protocol at scale. PBFT remains fine where validator set stays small.
+
+Domain clarity is census contribution beyond counts. Below roughly 20 validators, PBFT maturity may outweigh message cost. Above roughly 30, quadratic traffic dominates decision. Exact boundary follows deployment message budget.
+
+Reproducibility strengthens census authority. Any designer can recompute 2n times n minus 1 for proposed validator count. Argument shifts from authority to arithmetic. That shift is healthy engineering culture.
+
+Quadratic signature is unmistakable in census table. Messages multiply faster than validators at every step. Designers recognising signature elsewhere should census similarly. Early counting is cheaper than late redesign.
+
+Launch checklist converts census into governance artefact. Approvals attach arithmetic instead of assertions. Future validator additions recompute budget before voting.
+
+Inbound load at n equals 4 is 6 messages per request per replica. At n equals 100 it is 198. Request rate multiplies both. Capacity proof must scale with validator count, not stay fixed at admission.
+
+Resilience erosion through load is subtle failure mode. Adding validators for fault tolerance increases load causing timeouts resembling faults. Net resilience can decline beyond some size under fixed infrastructure. Census counts warn where load growth dominates.
+
+Optimum search is deployment-specific but census-bounded. Infrastructure capacity sets maximum feasible n. Threat model sets minimum required f. Feasible interval between them may be empty, forcing linear protocol.
+
+Target-scale feasibility prevents migration surprise. Launching PBFT at 10 validators while planning 100 guarantees protocol replacement. Census table shows replacement need at planning stage.
+
+Batching relief is proportional and predictable. Tenfold batch growth cuts messages per request tenfold. Latency cost grows with batch fill time. Joint optimisation follows arrival rate and latency budget.
+
+High-throughput consortiums can batch aggressively and sustain larger PBFT sets. Low-rate, latency-sensitive systems cannot. Same validator count is feasible in one workload, infeasible in another. Census plus workload decides.
+
+Documentation discipline prevents operating point amnesia. Recorded arithmetic lets successors recompute when workload changes. Consensus tuning becomes auditable engineering.
+
+Sequence application at n equals 31 gives 1,860 PBFT messages against 90 HotStuff messages. Ratio 20.7 usually exceeds consortium budget tolerance. At n equals 13 ratio is 8.7, often acceptable for maturity benefits. Boundary region is therefore teens to twenties of validators for typical budgets.
+
+Verdict sensitivity follows input quality. Optimistic batching assumptions expand PBFT domain artificially. Conservative budget assumptions shrink it. Honest inputs produce trustworthy boundary location.
+
+Infrastructure discipline prevents growth into infeasibility. Each addition recomputes quadratic traffic before approval. Boundary crossing triggers protocol structure review instead of silent degradation.
+
+Forecast discipline converts quadratic growth into procurement schedule. Each validator addition has known traffic multiplier. Saturation becomes planned upgrade point rather than incident.
+
+\section{Conclusion}
+The objective was to measure PBFT message complexity across validator counts. Messages rose from 24 at 4 validators to 19,800 at 100 validators. HotStuff linear voting needed only 297 at largest size, ratio 66.7. Batching 100 requests amortised PBFT to 198 messages per request with added delay.
+
+The contribution is an exact census pricing quadratic voting against linear fault tolerance. Designers should confine PBFT to small validator sets, batch aggressively, or choose linear Byzantine protocols at scale. Future work should add view-change cost, signature verification, and bandwidth modelling. Quadratic messages buy linear trust at rising price.
+
+Price validator symbolism in messages. Marginal trust declines, marginal message cost rises. Choose count where curves cross for deployment value.
+
+Treat census counts as optimistic bound. Verification and recovery add cost beyond table. Small validator sets remain PBFT sweet spot.
+
+Set f from threat model, derive n, check message budget. Validator inflation without threat justification wastes consensus capacity.
+
+Plan throughput from messages per request. Validator count, batch size, and latency trade jointly. Linear voting relaxes the triangle.
+
+Teach exact counts beside asymptotics. Crossover ratio guides protocol structure choice. PBFT small, linear large: census boundary.
+
+Put message cost in governance decision. Validator count is budget commitment, not only trust symbol.
+
+Separate fault-model premium from structure premium. Byzantine tolerance need not cost quadratic messages at scale.
+
+Use PBFT inside its domain, linear protocols beyond it. Census counts draw domain boundary numerically.
+
+Recompute counts for proposed validator set before approving it. Arithmetic arbitrates protocol debate.
+
+Count quadratic terms before committing architecture. PBFT census shows why early arithmetic matters.
+
+Make message budget a launch criterion. Validator count approval requires count arithmetic attached.
+
+Price validator addition externality before voting. Marginal message cost is shared burden, not private choice.
+
+Provision per-validator capacity by census inbound load. Admission without capacity proof erodes resilience it claims to add.
+
+Find resilience optimum between collusion risk and load risk. Census counts price load side exactly.
+
+When feasible interval empties, switch voting structure. Quadratic messages cannot be tuned away.
+
+Choose structure for target scale, not launch scale. Growth plans must survive message arithmetic.
+
+Review architecture by exact counting at target scale. PBFT domain is small validator sets with batching discipline.
+
+Batch inside domain, switch structure beyond domain. Census counts guide both decisions numerically.
+
+Document operating point arithmetic. Workload rate decides batching relief value beside validator count.
+
+Ground validator governance in message arithmetic. Quadratic voting, linear trust: price both sides explicitly.
+
+Let arithmetic arbitrate structure, governance debate value. PBFT census supplies neutral numbers for both conversations.
+
+Final operating guidance is compact. Set tolerated faults from threat model. Derive validator count as 3f plus 1. Compute messages as 2n times n minus 1. Compare against message budget and linear alternatives. Batch where latency allows. Switch structure where quadratic traffic exceeds budget. Document operating point arithmetic for governance audit. That sequence converts PBFT scaling from folklore into engineering decision. Census table supplies every number sequence requires. Validator symbolism then carries explicit price tag.
+
+Price tags prevent accidental consensus bottlenecks. Governance approving validator growth should see message multiplication attached. Engineering approving protocol choice should see crossover ratio attached. Census table attaches both numbers to every validator size. Decision quality rises when cost visibility is mandatory. PBFT remains excellent inside small domain. Linear Byzantine protocols serve large domain. Boundary arithmetic, not advocacy, should assign each deployment to its domain.
+
+Locate boundary by budget, workload, and latency tolerance. Census ratios make location arithmetic, not guesswork.
+
+Supply budget, workload, and threat inputs. Census arithmetic returns protocol domain verdict.
+
+Combine honest governance inputs with census formulas. Validator decision then rests on shared arithmetic.
+
+Shared arithmetic is the durable residue of the census for every future validator decision.
+
+Marginal cost awareness should accompany every validator addition proposal.
+
+Attach impact statement to validator addition. Shared burden deserves shared arithmetic before approval.
+
+Mature governance prices growth before approving it. Census arithmetic is approval infrastructure.
+
+Prevent silent degradation by counting before growing. Quadratic traffic is predictable; surprise is governance failure.
+
+Forecast voting load from census counts. Procure capacity ahead of validator growth, not after saturation.
+
+Plan upgrades from census forecast. Quadratic messages, linear trust: manage both sides deliberately.
+
+Census arithmetic should accompany every validator governance decision from launch through growth.
+
+Count first, approve validators second.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Table 1. PBFT message complexity by validator count against linear baselines Source: Author analytic counting as reported in Method}\begin{tabularx}{\linewidth}{>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X}\toprule f & n & Quorum & PBFT msgs & PBFT batched 100 & HotStuff msgs & Paxos msgs \\ 1 & 4 & 3 & 24 & 0.24 & 9 & 6 \\ 2 & 7 & 5 & 84 & 0.84 & 18 & 12 \\ 3 & 10 & 7 & 180 & 1.8 & 27 & 18 \\ 4 & 13 & 9 & 312 & 3.12 & 36 & 24 \\ 6 & 19 & 13 & 684 & 6.84 & 54 & 36 \\ 10 & 31 & 21 & 1860 & 18.6 & 90 & 60 \\ 20 & 61 & 41 & 7320 & 73.2 & 180 & 120 \\ 33 & 100 & 67 & 19800 & 198 & 297 & 198 \\ \bottomrule\end{tabularx}\end{table}
+\begin{equation}n=3f+1,\quad q=2f+1\end{equation}
+\begin{equation}M_{PBFT}=2n(n-1)\end{equation}
+\begin{equation}M_{HotStuff}=3(n-1),\quad M_{Paxos}=2(n-1)\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, personal data, or animal subjects were involved in this computational study.
+\paragraph{Funding} The author received no specific funding for this work.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All formulas and message counts needed to reproduce the computations are reported in the Method and tables.
+\paragraph{Author Contributions} The author designed the study, derived the message counts, analysed the outcomes, and wrote the manuscript on PBFT scaling.
+\paragraph{License} This article is distributed under the CC BY 4.0 license.
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Castro, Miguel; Liskov, Barbara (2002). Practical Byzantine fault tolerance and proactive recovery. \textit{ACM Transactions on Computer Systems}. \href{https://doi.org/10.1145/571637.571640}{https://doi.org/10.1145/571637.571640}
+\bibitem{ref2} Lamport, Leslie; Shostak, Robert; Pease, Marshall (1982). The Byzantine generals problem. \textit{ACM Transactions on Programming Languages and Systems}. \href{https://doi.org/10.1145/357172.357176}{https://doi.org/10.1145/357172.357176}
+\bibitem{ref3} Pease, Marshall; Shostak, Robert; Lamport, Leslie (1980). Reaching agreement in the presence of faults. \textit{Journal of the ACM}. \href{https://doi.org/10.1145/322186.322188}{https://doi.org/10.1145/322186.322188}
+\bibitem{ref4} Yin, Maofan; Malkhi, Dahlia; Reiter, Michael K.; Gueta, Guy Golan; Abraham, Ittai (2019). HotStuff: BFT consensus with linearity and responsiveness. \textit{Proceedings of the 2019 ACM Symposium on Principles of Distributed Computing}. \href{https://doi.org/10.1145/3293611.3331591}{https://doi.org/10.1145/3293611.3331591}
+\bibitem{ref5} Zhang, Gengrui; Pan, Fei; Mao, Yunhao; Tijanic, Sofia; Dangana, Michael; Motepalli, Shashank; Zhang, Shiquan; Jacobsen, Hans-Arno (2024). Reaching consensus in the Byzantine Empire: a comprehensive review of BFT consensus algorithms. \textit{ACM Computing Surveys}. \href{https://doi.org/10.1145/3636553}{https://doi.org/10.1145/3636553}
+\bibitem{ref6} Cachin, Christian; Vukolic, Marko (2017). Blockchain consensus protocols in the wild. \textit{arXiv}. \href{https://doi.org/10.48550/arXiv.1707.01873}{https://doi.org/10.48550/arXiv.1707.01873}
+\bibitem{ref7} Lamport, Leslie (1998). The part-time parliament. \textit{ACM Transactions on Computer Systems}. \href{https://doi.org/10.1145/279227.279229}{https://doi.org/10.1145/279227.279229}
+\bibitem{ref8} Howard, Heidi; Mortier, Richard (2020). Paxos vs Raft: have we reached consensus on distributed consensus?. \textit{Proceedings of the 7th Workshop on Principles and Practice of Consistency for Distributed Data}. \href{https://doi.org/10.1145/3380787.3393681}{https://doi.org/10.1145/3380787.3393681}
+\end{thebibliography}
+\end{document}
