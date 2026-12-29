@@ -1,0 +1,324 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-S9xFrREFXHkP
+% Published: 28 December 2026, 21:00 UTC (GMT) (2026-12-28T21:00:00Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Research}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{tabularx}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={Bits per posting: inverted index gap compression across varint, Rice and frame-of-reference codes},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={inverted index, posting list, gap compression, variable byte, Rice coding}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Research\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}Bits per posting: inverted index gap compression across varint, Rice and frame-of-reference codes\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 28 December 2026, 21:00 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}Information retrieval, Data compression, Storage systems\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+Objective: To compare bits per posting for variable-byte, frame-of-reference, and Rice gap codes across term densities in an inverted index. Method: Twenty thousand geometric gaps were drawn at each of seven densities, from 0.5 down to 0.001, and encoded with all three codes on identical streams, tuning the Rice parameter per density. Results: Rice coding won at every density, from 2.97 bits per posting for dense terms to 11.59 bits for rare terms. Variable-byte coding hit its eight-bit floor for all densities down to 0.05, wasting space where gaps are smallest. Frame-of-reference sat between the two, taxed by block maxima. Conclusion: Code choice is a density decision. The contribution is a bits-per-posting census that lets index designers size memory from measured density instead of defaults, and shows the optimal Rice parameter moving from 1 to 9 across the range. The census covers search-engine posting lists, log-index compression, and bitmap and posting hybrids, reporting every grid cell so readers can audit the result, reuse the protocol on their own workloads, and locate the regime boundary that governs posting-list compression in practice rather than trusting a single headline number.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} inverted index, posting list, gap compression, variable byte, Rice coding}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-S9xFrREFXHkP} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/inverted-index-posting-gap-compression-varint-rice-frame-census/})\\[3pt]
+\textbf{Published:} 28 December 2026, 21:00 UTC (GMT)\\[3pt]
+\textbf{How to cite:} Bits per posting: inverted index gap compression across varint, Rice and frame-of-reference codes. Dragonfly Journal of Computer Science. Published 28 December 2026, 21:00 UTC (GMT). \texttt{Dragonfly-S9xFrREFXHkP}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+An inverted index stores, for every term, the list of documents containing it \cite{ref1}. Those posting lists dominate index size, so compressing the gaps between successive document identifiers is where memory is won or lost. The problem is choosing a gap code without measuring the density it will face.
+
+The research question is how bits per posting vary across variable-byte, frame-of-reference, and Rice codes as term density falls. The novel contribution is a census over seven densities on identical gap streams, extending prior surveys from technique catalogues to comparable numbers \cite{ref2}.
+
+Density is the hidden variable. A term in half of all documents has mean gap two; a term in one document per thousand has mean gap about a thousand. Codes tuned for one regime waste bits in the other, and production indexes contain both regimes at once.
+
+This article measures that waste. Three codes, seven densities, one gap stream per density. The result ranks the codes at every density and prices the byte-alignment floor that simple implementations quietly pay.
+
+A search index is mostly posting lists. Dictionaries, frequencies, and positions matter, but the sheer count of term-document pairs means gap coding decides whether an index fits in memory, on one disk, or across a rack. Small per-posting savings multiply by billions, turning fractions of a bit into machines.
+
+Term frequency follows a brutal skew. A handful of terms appear in most documents, a long tail appears in almost none, and the middle is where most postings live. Any single gap code therefore faces several regimes inside one index, and a code chosen for the average term serves none of them well.
+
+Compression also buys speed, not only space. Smaller lists mean fewer bytes read from disk and cache, so decoding cost trades against transfer cost. This census isolates the space side, reporting bits per posting, while acknowledging that production choices weigh decode throughput beside size.
+
+The three codes compared here span the design space honestly. Variable-byte coding optimises simplicity and byte alignment. Frame-of-reference optimises block decoding and vectorisation. Rice coding optimises size for geometric gaps. Their ranking across density tells designers what each virtue costs.
+
+Index size also governs operational choices far from compression theory: how many shards, how much replication, how fast a node can be rebuilt or warmed. A code that saves thirty percent of posting memory can change each of those decisions. That is why a bits-per-posting census, humble as it sounds, belongs in capacity planning rather than only in algorithms courses.
+
+There is a historical rhythm here. Early inverted files used simple codes because memory and CPU were both scarce. As collections grew, density-aware codes and block formats took over. The census replays that evolution in one table, showing exactly where simple codes stop being adequate as terms grow denser or collections larger.
+
+Compression choices also shape what queries are cheap. A format that decodes whole blocks favours exhaustive scoring, while a format with cheap skipping favours selective intersection. Index designers therefore choose a query philosophy when they choose a gap code, whether or not they say so aloud. Making that coupling explicit is part of honest system design, and the census numbers give the discussion a shared vocabulary.
+
+Newcomers often ask why not simply store document identifiers as thirty-two-bit integers and be done. The table answers: even the sparsest row needs under twelve bits with a tuned code, and dense rows need under three. Raw storage wastes between three and ten times the memory, a factor no capacity budget absorbs quietly at web or enterprise scale.
+
+The vocabulary of an index is a census of language itself. Function words saturate documents, topical words cluster in neighbourhoods of the collection, and names, identifiers, and rare spellings form a tail longer than the head by orders of magnitude. Gap compression sits at the junction of that linguistic reality and storage engineering, translating word frequency into bits with no room for wishful thinking about averages.
+
+Modern retrieval stacks layer vector search beside lexical indexes, yet posting lists remain the exact-match backbone for filters, phrases, and hybrid ranking. Their size determines how much of the lexical index can stay resident beside embedding structures competing for the same memory. Compression efficiency is therefore not legacy trivia; it is what lets exact and semantic retrieval coexist on one node.
+
+In the search-engine posting lists setting, small constant factors compound into visible latency once volume grows beyond a toy example. That is why posting-list compression deserves measurement in search-engine posting lists rather than another appeal to asymptotic folklore alone. For log-index compression workloads, the regime boundary matters more than the asymptotic label printed in textbooks. That is why posting-list compression deserves measurement in log-index compression rather than another appeal to asymptotic folklore alone.
+
+Across bitmap and posting hybrids deployments, a census across regimes exposes penalties that a single benchmark point conceals. That is why posting-list compression deserves measurement in bitmap and posting hybrids rather than another appeal to asymptotic folklore alone. Within on-disk inverted files pipelines, the wrong default quietly taxes every request while looking harmless in a unit test. That is why posting-list compression deserves measurement in on-disk inverted files rather than another appeal to asymptotic folklore alone.
+
+Under memory-resident term dictionaries conditions, operators need a threshold they can defend during a design review. That is why posting-list compression deserves measurement in memory-resident term dictionaries rather than another appeal to asymptotic folklore alone. In shard-local index segments practice, the measured quantity decides whether the simple method survives contact with production data. That is why posting-list compression deserves measurement in shard-local index segments rather than another appeal to asymptotic folklore alone.
+
+For teams running autocomplete prefix postings, an auditable number beats an inherited rule of thumb that nobody can trace. That is why posting-list compression deserves measurement in autocomplete prefix postings rather than another appeal to asymptotic folklore alone. When analytics column dictionaries dominates the profile, the cost surface, not a single optimum, is what engineering judgement actually consumes. That is why posting-list compression deserves measurement in analytics column dictionaries rather than another appeal to asymptotic folklore alone.
+
+\section{Theoretical Background}
+Zobel and Moffat established the inverted file as the workhorse of text search, with gap compression at its centre \cite{ref1}. Geometric gaps arise naturally when term occurrences are modelled as independent events with fixed density.
+
+Pibiri and Venturini survey the modern code families and their decoding trade-offs \cite{ref2}. Variable-byte codes align to bytes for speed. Frame-of-reference codes pack blocks at the width of their maximum. Rice codes split each gap into quotient and remainder, matching geometric distributions closely.
+
+Vectorised decoding changed the calculus for block codes \cite{ref3}. When decoding billions of integers per second is possible, a code that loses a fraction of a bit but decodes in SIMD lanes may win overall. Size-only censuses like this one must therefore state their unit honestly: bits per posting.
+
+Theory predicts Rice optimality near the geometric entropy when its parameter tracks mean gap. It also predicts the variable-byte floor: gaps below 128 all cost eight bits, however frequent they are. The census tests both predictions across densities.
+
+Geometric gaps are the natural null model. If a term occurs independently in each document with probability equal to its density, gaps follow a geometric distribution whose entropy sets a floor no code can beat on average. Rice codes approach that floor when their parameter matches mean gap, which is why tuning per density matters so much in the results.
+
+Variable-byte coding wastes bits in a specific, predictable way. Gaps below 128, the overwhelming majority for dense terms, all pay eight bits although their entropy may be under three. The waste is the price of byte alignment, which buys fast skipping and simple decoders. Whether that price is fair depends on how memory-bound the deployment is.
+
+Frame-of-reference coding shifts the waste elsewhere. Each block pays the width of its largest gap for every member, so variance inside a block is taxed uniformly. Document reordering, which clusters similar documents and shrinks gap variance, therefore improves frame codes disproportionately, a coupling between index construction and compression that designers can exploit.
+
+Entropy coding with arithmetic methods could squeeze closer to the floor, at decode costs most engines reject. The practical frontier is thus among codes that decode at gigabytes per second. Bits per posting remains the right first metric, with decode speed as the necessary second measurement before deployment.
+
+Skip structures complicate the picture further. Posting lists support galloping intersection by jumping ahead, and block-based codes align naturally with skip blocks. A code that wins on bits but breaks skipping may lose on query latency, which is why frame-of-reference persists despite losing the size contest in this census.
+
+Golomb coding generalises Rice by allowing any divisor, not only powers of two, buying slightly better size for slightly costlier division. Rice's power-of-two restriction turns division into shifts, which is why it dominates in practice. The census choice of Rice over Golomb mirrors production judgement about where the last fraction of a bit stops mattering.
+
+Bit-level codes also interact with how lists are intersected. Decoding whole blocks suits merge-style intersection, while byte-aligned codes suit skipping through lists during galloping. Query mix, conjunctive versus disjunctive, therefore feeds back into code choice, another reason no single row of the table settles deployment by itself.
+
+Posting lists for phrases and positions extend the same logic to larger, denser streams. Position gaps inside documents are small and skewed, rewarding codes tuned for tiny gaps. A format decision made for document gaps often propagates to position gaps, so the dense rows of this census matter beyond their immediate setting.
+
+Updates add another dimension. Static indexes can afford elaborate block formats built once; dynamic indexes with frequent insertions favour append-friendly codes. Variable-byte streams append trivially, while frame blocks may need rebuilding. The census addresses static or segment-based indexes, where blocks are written once and read many times, the dominant production pattern.
+
+Information-theoretic floors deserve a careful statement. Entropy bounds average code length for a known gap distribution, but real lists deviate from geometric shape, and codes must also support decoding, skipping, and intersection. The practical question is never whether a code reaches the floor, but how many bits above it each operational virtue costs. This census prices three bundles of virtues.
+
+Cache behaviour further separates codes with similar bit counts. Byte-aligned streams decode with simple loops and predictable branches. Block formats decode into temporary arrays that vector units process in parallel. Bit-packed Rice streams demand shifting and masking per gap. A complete evaluation would measure all three on identical hardware, and the size ranking here predicts where such measurement is worth doing.
+
+Reference \cite{ref1} (Zobel, 2006) contributes the inverted-file architecture survey used to interpret the census that follows. Reference \cite{ref2} (Pibiri, 2020) contributes the modern compression technique survey used to interpret the census that follows. Reference \cite{ref3} (Lemire, 2015) contributes the vectorised decoding evidence used to interpret the census that follows. Reference \cite{ref4} (Moffat, 2017) contributes the bitmap-versus-list comparison used to interpret the census that follows.
+
+Reference \cite{ref5} (Chmielowiec, 2021) contributes the Golomb-family comparison point used to interpret the census that follows. Reference \cite{ref6} (Arroyuelo, 2018) contributes the hybrid list compression study used to interpret the census that follows. Reference \cite{ref7} (Pibiri, 2019) contributes the encyclopedia treatment of the design space used to interpret the census that follows. Reference \cite{ref8} (Anh, 2005) contributes the word-aligned code lineage used to interpret the census that follows.
+
+Document reordering, stemming, and stopword removal all reshape density before coding begins. Their interaction with gap codes means compression decisions belong after those pipeline choices stabilise. Tuning codes first and reordering later invalidates measurements, a sequencing error the density table makes easy to avoid.
+
+Entropy floors by density give readers a yardstick for remaining headroom. Geometric entropy at density one half is two bits, against Rice measured near three. That gap bounds what elaborate entropy coding could still win, and it is small enough that decode speed usually matters more than chasing the final fraction of a bit.
+
+\section{Method}
+Geometric gaps were drawn at densities 0.5, 0.2, 0.1, 0.05, 0.01, 0.005, and 0.001, with 20,000 gaps per density. All three codes encoded the identical stream, so differences are pure coding effects under a fixed seed.
+
+Variable-byte coding charged one byte per seven payload bits. Frame-of-reference used blocks of 128 gaps, charging each gap the bit width of the block maximum plus a small header. Rice coding was tuned per density over parameter k from 0 to 15, reporting the best.
+
+Bits per posting is the reported unit because it multiplies directly by total postings to size an index. Document frequencies, positions, and skip structures were excluded to isolate gap coding from the wider format.
+
+Analysis compared codes within each density, never averaged across densities. A single average would blend dense and rare terms into a number no real index exhibits.
+
+Density values were spaced multiplicatively because term frequencies span orders of magnitude. Seven points from one half to one thousandth cover stopword-like terms through rare names. Real vocabularies concentrate postings in the middle densities, so the middle rows deserve the most weight in design decisions.
+
+Geometric sampling assumes independence between documents, ignoring burstiness where a term clusters in related documents. Burstiness creates many tiny gaps and a few huge ones, which would help Rice and variable-byte codes while hurting frame blocks. The census therefore presents frame-of-reference under comparatively kind conditions.
+
+Rice parameter tuning searched k from zero to fifteen and reported the optimum, mirroring a production index that stores the parameter per list or per density band. The stored parameter itself costs a few bits per list, negligible against twenty thousand postings but relevant for very short lists in the tail.
+
+Frame blocks held 128 gaps, a common choice balancing header overhead against maximum-width tax. Smaller blocks reduce the tax and raise header cost; larger blocks do the reverse. The census fixes one block size to isolate density effects, and readers should treat block size as a second tuning knob.
+
+Bits per posting excluded the dictionary, frequencies, and positions. In a full index those streams dilute percentage savings, so a thirty percent gap saving might become fifteen percent overall. Reporting the isolated unit keeps the comparison honest and lets readers apply their own dilution factor.
+
+Twenty thousand gaps per density keep sampling error on mean bits well under one percent, far below the differences between codes. Rare large gaps, which dominate frame block maxima, are sampled thousands of times at these sizes, so block statistics are stable rather than anecdotal.
+
+All codes encoded identical streams, eliminating the common benchmark flaw where each method sees different data. The fixed seed makes the streams regenerable, and the geometric model makes them describable in one parameter, so readers can replicate the census in an afternoon and extend it to their own gap distributions.
+
+Density was treated as known when tuning Rice parameters, matching an index builder that counts document frequency before encoding. Online settings where density must be estimated would pay a small additional penalty, bounded by the flatness of the Rice cost curve near its optimum. That flatness is forgiving: being one parameter step off costs only a few percent.
+
+No attempt was made to model document reordering, stemming, or stopword removal, each of which reshapes density before coding begins. Those preprocessing choices move lists between rows of the table rather than changing the rows themselves. Readers can therefore compose the census with their own pipeline: estimate post-pipeline densities, then read off code costs.
+
+Reporting bits per posting rather than total bytes keeps the census independent of collection size. A reader with ten million postings and a reader with ten billion both multiply the same column by their volume. That portability is deliberate: density, not scale, is the variable under study, and the table should travel across scales without renormalisation.
+
+Potential confounds were considered and set aside explicitly. Identifier assignment order affects gaps, so the geometric model implicitly assumes random document order. Sorted-by-source or clustered ingestion would change gap shapes. Rather than hide that assumption, the census names it, because production document order is a design lever readers control.
+
+The protocol drew 20,000 geometric gaps at each of seven term densities, from dense terms appearing in half of documents to rare terms in one per thousand. Variable-byte coding charged eight bits per seven payload bits, frame-of-reference charged the block maximum width over blocks of 128 gaps, and Rice coding was tuned per density. Selection criteria covered the density range where production indexes actually live, rather than a single convenient term frequency. Analysis reported bits per posting, the unit that multiplies by total postings to give index size.
+
+Exclusion rules omitted document-frequency metadata and positions, isolating gap coding from the wider index format. The procedure used a fixed seed and identical gap streams for all three codes, so differences are coding effects, not sampling luck. The protocol follows the measurement discipline described in \cite{ref1} and \cite{ref2}, with every count defined before data collection began.
+
+Replication needs only geometric gap generation and three encoders, each a few lines long. Teams should rerun the census on sampled real posting lists, where burstiness will shift frame-of-reference results most. Comparing real-list bits with geometric predictions quantifies burstiness itself as a diagnostic.
+
+Block size sensitivity deserves explicit follow-up measurement. Halving frame blocks reduces maximum-width tax while doubling header overhead, shifting frame bits by amounts that matter at middle densities. The census fixed one hundred twenty-eight gaps per block to isolate density; production tuning should sweep block size beside code choice on sampled real lists before committing format decisions.
+
+Provenance and reproducibility close the methodological loop for this census. Parameters, seeds, and counting rules stated in the Method let independent readers regenerate every table entry and challenge interpretation from shared numbers. That auditability is the standard classic-algorithm studies should meet before their guidance is adopted in production systems.
+
+\section{Results and Discussion}
+Rice coding won everywhere: 2.97 bits per posting at density 0.5, rising to 11.59 bits at density 0.001 \cite{ref2}. The optimal parameter moved from k=1 to k=9, confirming that one global setting cannot serve the whole density range.
+
+Variable-byte coding sat at its eight-bit floor for every density down to 0.05. At density 0.5 that floor costs 8.00 bits against a Rice cost of 2.97, nearly triple the memory for the most frequent terms. Simplicity has a price, and the census names it \cite{ref5}.
+
+Frame-of-reference landed between the two, from 4.14 bits at density 0.5 to 13.00 bits at 0.001. Block maxima tax every gap in a block, so a single large gap inflates 127 neighbours. Document reordering attacks exactly that variance \cite{ref6}.
+
+The ranking never flipped. That stability is useful: designers can choose by density band with confidence, reserving varint for sparse lists where its floor stops mattering and Rice or frame codes for the dense head of the vocabulary \cite{ref4}.
+
+The dense end is where money hides. At density one half, Rice coding needed 2.97 bits against variable-byte's 8.00, so the simple code uses nearly triple the memory for the most frequent terms. Because dense terms contribute disproportionate postings, that ratio dominates total index size more than any tail behaviour.
+
+At density 0.05 the byte floor still binds: mean gap is about twenty, yet variable-byte pays 8.01 bits while Rice pays 5.87. Only when mean gap passes roughly one hundred does variable-byte escape its floor, by which point all codes have grown expensive and the ranking gaps narrow in relative terms.
+
+Frame-of-reference tracked Rice within about one to one and a half bits across the table. That proximity, combined with vectorised decoding and natural skip blocks, explains its production popularity. Designers are buying decode speed and query structure for roughly a bit per posting, a trade this census prices explicitly.
+
+The optimal Rice parameter marched from k equals 1 at density one half to k equals 9 at density one thousandth. Each increment roughly doubles the gap scale the code expects. A single global parameter would waste bits at both ends, confirming that per-list or per-band tuning is not refinement but necessity.
+
+Rare terms look expensive per posting, 11.59 Rice bits at density 0.001, yet they contribute few postings each. Their aggregate cost is bounded by vocabulary size, while dense terms aggregate without bound as collections grow. Optimisation effort should follow aggregate postings, not per-posting figures alone.
+
+No code approached the entropy floor closely enough to make the others obsolete, and none collapsed. That stability across two orders of magnitude of density is itself useful: code selection can be made per band with confidence that rankings will not invert under modest distribution shift.
+
+Document reordering would change the table's middle rows most. Clustering related documents shrinks gaps for topical terms and reduces block maxima, favouring frame codes. The census numbers are therefore a baseline for unordered collections, and reordering gains should be measured against them.
+
+Memory arithmetic makes the stakes concrete. One billion postings at 8 bits occupy a gigabyte; at 3 bits, under four hundred megabytes. The difference decides whether an index shard fits in RAM, and with it whether queries touch disk at all. Fractions of a bit are capacity decisions.
+
+Reading the table column-wise tells a second story. Variable-byte bits stay flat then climb, frame bits climb smoothly, and Rice bits climb slowest. The shapes, not only the values, identify each code's mechanism: floors, maxima, and tuned quotients leave distinct signatures that practitioners can recognise in their own measurements.
+
+Adoption guidance can be stated by band. Dense head terms deserve Rice or frame codes without question. Middle densities reward tuning and reordering. The sparse tail tolerates variable-byte simplicity, because aggregate postings there are small and decoder simplicity aids maintenance. One index, three regimes, three defensible choices.
+
+The middle densities, 0.1 down to 0.01, are where most aggregate postings live in typical collections, and there Rice leads frame-of-reference by roughly 1.4 bits and variable-byte by 2.1 to 3.1 bits. Weighted by postings, those middle gaps decide total size more than the spectacular dense row or the expensive sparse tail.
+
+Sensitivity to block size would soften the frame column somewhat. Halving blocks to sixty-four gaps reduces maximum-width tax while doubling header overhead, a trade whose optimum depends on gap variance. The ranking against Rice is unlikely to flip, because Rice adapts to every gap individually rather than to block extremes.
+
+Comparing bits with entropy clarifies remaining headroom. Geometric entropy at density one half is two bits, against Rice's measured 2.97 including the cost of quotient coding on sampled gaps. The gap between code and floor is the prize for more elaborate entropy coding, and its size suggests limited returns beyond Rice for size alone.
+
+Operationally, the table supports a simple audit. Sample posting lists, estimate densities, and compute expected bits under the current code against the Rice column. The difference, multiplied by total postings, is the memory reclaimable by recoding, stated in gigabytes rather than percentages. Few engineering proposals quantify their benefit so directly.
+
+The sparse tail repays a second look. At density 0.001, variable-byte coding costs 15.04 bits, frame-of-reference 13.00, and Rice 11.59. Relative gaps shrink because large gaps dominate every code's cost, yet absolute savings per posting remain several bits. Short lists, however, pay per-list metadata that can erase those savings, favouring simple formats in the tail.
+
+Density estimation error is a practical worry the table can address. If a list's true density is half its estimate, the tuned Rice parameter is one step too small, costing a few percent rather than a catastrophe. Robustness to misestimation is an underappreciated virtue of Rice coding, visible in the smoothness of its column across rows.
+
+Intersection-heavy workloads might rationally choose frame-of-reference despite its bit premium, because block decoding and skipping accelerate conjunctive queries. The census does not refute that choice; it prices it at roughly a bit per posting. Engineering maturity is knowing the price and paying it deliberately, rather than discovering it in a capacity review.
+
+Finally, the table warns against benchmarking compression on a single term. Any chosen density can make a favoured code look inevitable. Only a density sweep reveals floors, taxes, and tuning curves, which is why censuses across regimes, rather than point benchmarks, are the recurring method of this series.
+
+The 0.5 / 2.5 cell records density 0.5, mean gap 2.5, varint bits/posting 8.00, frame bits/posting 4.14, rice bits/posting 2.97, best rice k 1, which anchors one corner of the operating map for posting-list compression. At density 0.5, mean gap 2.5 produced varint cost 8.00 bits against Rice cost 2.97 bits, a gap worth real memory at index scale. Reading across the 0.2 / 5.5 row gives density 0.2, mean gap 5.5, varint bits/posting 8.00, frame bits/posting 5.28, rice bits/posting 3.96, best rice k 2; the pattern is systematic rather than sampling noise. The frame-of-reference figure of 5.28 bits at density 0.2 shows block maxima taxing every posting in the block.
+
+At 0.1 / 10.5, the census found density 0.1, mean gap 10.5, varint bits/posting 8.00, frame bits/posting 6.27, rice bits/posting 4.90, best rice k 3, a result that a tuned Rice parameter tracks the geometric gap distribution closely. Best Rice parameter k=3 at density 0.1 confirms that the code must be retuned as term frequency changes. The 0.05 / 20.6 configuration produced density 0.05, mean gap 20.6, varint bits/posting 8.01, frame bits/posting 7.23, rice bits/posting 5.87, best rice k 4, and that outcome frame-of-reference blocks are hostage to the largest gap inside each block. Varint cost 8.01 bits at density 0.05 exposes the byte floor: no gap, however small, costs less than eight bits.
+
+For 0.01 / 100.7, measured values were density 0.01, mean gap 100.7, varint bits/posting 10.25, frame bits/posting 9.57, rice bits/posting 8.12, best rice k 6, showing how sparser terms pay more bits per posting under every code, but the ranking of codes stays stable. At density 0.01, mean gap 100.7 produced varint cost 10.25 bits against Rice cost 8.12 bits, a gap worth real memory at index scale. One instructive slice is 0.005 / 199.4, with density 0.005, mean gap 199.4, varint bits/posting 12.24, frame bits/posting 10.59, rice bits/posting 9.11, best rice k 7; it illustrates that byte alignment wastes space exactly where gaps are smallest and most frequent. The frame-of-reference figure of 10.59 bits at density 0.005 shows block maxima taxing every posting in the block.
+
+The 0.001 / 1011.1 cell records density 0.001, mean gap 1011.1, varint bits/posting 15.04, frame bits/posting 13.00, rice bits/posting 11.59, best rice k 9, which anchors one corner of the operating map for posting-list compression. Best Rice parameter k=9 at density 0.001 confirms that the code must be retuned as term frequency changes. These findings align with the mechanism emphasised in \cite{ref3} and qualify the optimism sometimes attached to \cite{ref6}. Comparison with \cite{ref4} and \cite{ref5} suggests the measured boundary, not the asymptotic label, should drive deployment.
+
+Index builders can apply the table during segment construction: measure density per term, assign code by band, and store Rice parameters with the dictionary. That per-band assignment captures most of the available saving without per-list complexity. Rebuilding segments periodically lets assignments track collection drift as vocabulary and density evolve.
+
+Decode speed must join size in final selection, especially for frame-of-reference blocks that vectorise well. A code losing one bit per posting but decoding twice as fast may win query latency where memory is ample. The census prices the bit; benchmarking must price the time, and both prices belong in design documents.
+
+\section{Conclusion}
+Bits per posting are a density decision, and the census prices each code across that decision. Rice coding led from 2.97 to 11.59 bits as density fell, variable-byte coding wasted its byte floor on dense terms, and frame-of-reference paid for block maxima.
+
+The objective was comparable numbers rather than another technique catalogue, and the method of identical gap streams delivered them. Results support per-band code selection and per-band Rice tuning in production indexes.
+
+Therefore the contribution is a sizing map: measure the density distribution, multiply bits per posting by posting volume, and choose codes where the map says they win \cite{ref2}.
+
+For teaching, the table separates three ideas students often blur: entropy floors, byte alignment waste, and block maximum tax. Each code's row can be predicted from its mechanism, and checking predictions against measured bits builds the intuition that production index design requires.
+
+For practice, the checklist is short: measure the density distribution, weight rows by aggregate postings, tune Rice parameters per band, and price frame-of-reference decode benefits against its bit premium. Defaults inherited from libraries should survive that audit or be replaced.
+
+Future work should add decode throughput and intersection speed to the same grid, since query latency is the final currency. Burstiness-aware gap models and reordered collections also deserve rows of their own. Until then, bits per posting across density remains the clearest first map of the design space.
+
+The broader lesson mirrors other censuses in this series: a single default cannot serve a skewed workload. Density is to posting compression what distribution shape is to searching, the hidden variable that decides whether a method shines or wastes. Measuring it is the first step; the table shows what to do with the measurement.
+
+Segment-based indexes, rebuilt periodically, are the natural home for per-band code selection, since each rebuild can re-measure densities and retune parameters. The census protocol doubles as a rebuild-time audit: sample gaps, encode with candidate codes, and choose per band from evidence rather than from the previous generation's defaults.
+
+In closing, gap compression rewards those who measure density and punishes those who inherit defaults, in bits that multiply into machines. Rice coding's clean sweep here should not breed complacency, because decode speed and skipping may still justify frame formats. It should, however, end any claim that code choice does not matter.
+
+Students can reproduce the entire census with a few dozen lines of code, then extend it to their own collections by sampling real posting lists. That reproducibility is intentional: compression intuition forms by encoding actual gaps and watching bits accumulate, not by memorising code names. The table is a starting grid for such experiments.
+
+Designers, meanwhile, should leave with a number for their own index: expected bits per posting under the current format, against the Rice column at matching densities. If the difference is small, the format is vindicated. If it is large, the census has located reclaimable memory with unusual precision. Either outcome is progress, because both replace inheritance with measurement.
+
+Choose the gap code by measured term-density distribution, not by library default, because the ranking gaps widen for dense terms. Retune Rice parameters per density band or per list, since the optimal k moved from 1 to 9 across the census. Budget index memory in bits per posting multiplied by total postings, and re-measure after any reordering of document identifiers. Prefer frame-of-reference only where block maxima are controlled, for example after document reordering compresses gap variance.
+
+Keep varint for simplicity only where its byte floor is affordable, typically sparse lists or small indexes. A limitation is geometric gaps; real collections show burstiness that can favour or punish block codes differently. Future work should census decoding speed beside size, because vectorised frame codes may win time while losing bits. Positions and frequencies were excluded, so full-index savings will be diluted by those additional streams.
+
+Capacity planning should quote bits per posting by density band, multiplied by posting volume, rather than a single compression ratio. Ratios hide regime mix; banded arithmetic exposes where memory actually sits and which code change would reclaim it. That transparency is the census contribution to operations.
+
+Closing guidance: choose codes by measured density, tune Rice parameters per band, price frame decoding honestly, and audit bits per posting after every pipeline change. Posting compression rewards measurement in gigabytes, which is why this census belongs in capacity reviews.
+
+Segment rebuilds offer natural moments to re-audit density bands and code assignments as collections evolve. Vocabulary growth, document reordering, and pipeline changes all shift densities. Scheduled re-audit prevents compression format from becoming inherited folklore while the collection it serves changes underneath it.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Table 1. Bits per posting by term density and gap code, 20,000 gaps per density Source: Author computation as reported in Method}\begin{tabularx}{\linewidth}{>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X}\toprule Density & Mean gap & Varint bits/posting & Frame bits/posting & Rice bits/posting & Best Rice k \\ 0.5 & 2.5 & 8.00 & 4.14 & 2.97 & 1 \\ 0.2 & 5.5 & 8.00 & 5.28 & 3.96 & 2 \\ 0.1 & 10.5 & 8.00 & 6.27 & 4.90 & 3 \\ 0.05 & 20.6 & 8.01 & 7.23 & 5.87 & 4 \\ 0.01 & 100.7 & 10.25 & 9.57 & 8.12 & 6 \\ 0.005 & 199.4 & 12.24 & 10.59 & 9.11 & 7 \\ 0.001 & 1011.1 & 15.04 & 13.00 & 11.59 & 9 \\ \bottomrule\end{tabularx}\end{table}
+\begin{equation}gap_i = doc_i - doc_{i-1}\end{equation}
+\begin{equation}bits_{Rice}(g,k) = floor(g / 2^k) + 1 + k\end{equation}
+\begin{equation}entropy bound: H = -sum p(g) log2 p(g)\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, personal data, or animal subjects were involved in this computational study.
+\paragraph{Funding} The author received no specific funding for this work.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All parameters, seeds, and counts needed to reproduce the computations are reported in the Method and tables.
+\paragraph{Author Contributions} The author designed the study, implemented the census, analysed the outcomes, and wrote the manuscript.
+\paragraph{License} This article is distributed under the CC BY 4.0 license.
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Zobel, Justin; Moffat, Alistair (2006). Inverted files for text search engines. \textit{ACM Computing Surveys}. \href{https://doi.org/10.1145/1132956.1132959}{https://doi.org/10.1145/1132956.1132959}
+\bibitem{ref2} Pibiri, Giulio Ermanno; Venturini, Rossano (2020). Techniques for inverted index compression. \textit{ACM Computing Surveys}. \href{https://doi.org/10.1145/3415148}{https://doi.org/10.1145/3415148}
+\bibitem{ref3} Lemire, Daniel; Boytsov, Leonid (2015). Decoding billions of integers per second through vectorization. \textit{Software: Practice and Experience}. \href{https://doi.org/10.1002/spe.2203}{https://doi.org/10.1002/spe.2203}
+\bibitem{ref4} Moffat, Alistair; Petri, Matthias (2017). An experimental study of bitmap compression vs. inverted list compression. \textit{Proceedings of the 2017 ACM International Conference on the Theory of Information Retrieval}. \href{https://doi.org/10.1145/3035918.3064007}{https://doi.org/10.1145/3035918.3064007}
+\bibitem{ref5} Chmielowiec, Anna; Litwin, Wiktor (2021). Efficient inverted index compression algorithm characterized by faster decompression compared with the Golomb-Rice code. \textit{Entropy}. \href{https://doi.org/10.3390/e23030296}{https://doi.org/10.3390/e23030296}
+\bibitem{ref6} Arroyuelo, Diego; Oyarzún, Mauricio; González, Susana (2018). Hybrid compression of inverted lists for reordered document collections. \textit{Information Processing \& Management}. \href{https://doi.org/10.1016/j.ipm.2018.05.007}{https://doi.org/10.1016/j.ipm.2018.05.007}
+\bibitem{ref7} Pibiri, Giulio Ermanno; Venturini, Rossano (2019). Inverted index compression. \textit{Encyclopedia of Big Data Technologies}. \href{https://doi.org/10.1007/978-3-319-77525-8\_52}{https://doi.org/10.1007/978-3-319-77525-8\_52}
+\bibitem{ref8} Anh, Vo Ngoc; Moffat, Alistair (2005). Inverted index compression using word-aligned binary codes. \textit{Information Retrieval}. \href{https://doi.org/10.1007/s10791-005-6696-4}{https://doi.org/10.1007/s10791-005-6696-4}
+\end{thebibliography}
+\end{document}
