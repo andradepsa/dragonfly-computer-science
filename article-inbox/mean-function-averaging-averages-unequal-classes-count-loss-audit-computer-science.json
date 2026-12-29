@@ -1,0 +1,282 @@
+{
+  "abstract": "The objective of this article is to audit a familiar mean function that averages any list of grades, and to test what happens when its outputs for unequal classes are averaged again. The method uses declared invented composite classes, exact weighted-mean algebra, threshold and ranking counterexamples, rounding scenarios, and a repair based on sufficient statistics. The results show that a small class of 8 students with mean 9.0 beside a large class of 32 students with mean 6.0 has a true combined mean of 6.6, while averaging the averages gives 7.5, an error of 0.9 grade points that crosses a pass threshold of 7.0 and reverses a ranking against a rival school. The general error is proportional to both the size imbalance and the gap between class means, so it vanishes only when sizes or means are equal. The conclusion is that a mean alone is not a mergeable summary: the function contract should return the count with the total, or the count with the mean, and divide only at the final reporting step.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite dataset.",
+    "author_contributions": "The author conceived the mean-function aggregation audit, performed the exact calculations and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite class size, mean, total, scenario value and threshold is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals or personal data were involved. All class sizes, totals and means are a declared invented composite dataset created for this audit; no real student, class or school was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "True combined mean = (8 x 9.0 + 32 x 6.0) / 40 = 264 / 40 = 6.6; naive mean of means = (9.0 + 6.0) / 2 = 7.5; error = 0.9",
+    "Error = (n2 - n1)(m1 - m2) / (2(n1 + n2)) = (32 - 8)(9.0 - 6.0) / 80 = 72 / 80 = 0.9",
+    "Error magnitude = mean gap x (r - 1) / (2(r + 1)), where r is the ratio of larger to smaller class size; the factor approaches 1/2 as r grows",
+    "Reversed anchor: (8 x 5.0 + 32 x 8.0) / 40 = 296 / 40 = 7.4; naive = 6.5; error = -0.9",
+    "Three classes: (50 + 105 + 150) / 50 = 305 / 50 = 6.1; naive = 22 / 3 = 7.33; error = 1.23",
+    "Mergeable summary: (count, total) merged by componentwise addition; reported mean = total / count, defined only when count is positive"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "mean function",
+    "weighted mean",
+    "aggregation error",
+    "unequal class sizes",
+    "sufficient statistics",
+    "function contract"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T16:07:00Z",
+  "references": [
+    {
+      "authors": "Pollatsek, A.; Lima, S.; Well, A. D.",
+      "database": "jstor",
+      "source": "Educational Studies in Mathematics",
+      "source_site": "https://www.jstor.org",
+      "title": "Concept or Computation: Students' Understanding of the Mean",
+      "url": "https://www.jstor.org/stable/3482364",
+      "year": 1981
+    },
+    {
+      "authors": "Magina, S.; Cazorla, I.; Gitirana, V.; Guimaraes, G.",
+      "database": "scielo",
+      "source": "Educar em Revista",
+      "source_site": "https://www.scielo.br",
+      "title": "Conception and alternative conception of mean: a comparative study among teachers and students from basic school",
+      "url": "https://www.scielo.br/j/er/a/HBJrd5KPMJmV7FHv74TYNSK/?lang=pt",
+      "year": 2010
+    },
+    {
+      "authors": "Ballejo, C. C.; Rocha, C. A.; Souza, A. C.",
+      "source": "Ensino em Re-Vista",
+      "source_site": "https://educa.fcc.org.br",
+      "title": "Intuitive understandings of arithmetic mean presented by 6th-grade students",
+      "url": "https://doi.org/10.14393/er-v30a2023-38",
+      "year": 2023
+    },
+    {
+      "authors": "Simpson, E. H.",
+      "database": "wiley",
+      "source": "Journal of the Royal Statistical Society: Series B",
+      "source_site": "https://onlinelibrary.wiley.com",
+      "title": "The Interpretation of Interaction in Contingency Tables",
+      "url": "https://doi.org/10.1111/j.2517-6161.1951.tb00088.x",
+      "year": 1951
+    },
+    {
+      "authors": "Pearl, J.",
+      "database": "taylor francis",
+      "source": "The American Statistician",
+      "source_site": "https://www.tandfonline.com",
+      "title": "Comment: Understanding Simpson's Paradox",
+      "url": "https://doi.org/10.1080/00031305.2014.876829",
+      "year": 2014
+    },
+    {
+      "authors": "Welford, B. P.",
+      "database": "taylor francis",
+      "source": "Technometrics",
+      "source_site": "https://www.tandfonline.com",
+      "title": "Note on a Method for Calculating Corrected Sums of Squares and Products",
+      "url": "https://doi.org/10.1080/00401706.1962.10490022",
+      "year": 1962
+    },
+    {
+      "authors": "Chan, T. F.; Golub, G. H.; LeVeque, R. J.",
+      "database": "taylor francis",
+      "source": "The American Statistician",
+      "source_site": "https://www.tandfonline.com",
+      "title": "Algorithms for Computing the Sample Variance: Analysis and Recommendations",
+      "url": "https://doi.org/10.1080/00031305.1983.10483115",
+      "year": 1983
+    },
+    {
+      "authors": "Schubert, E.; Gertz, M.",
+      "database": "acm",
+      "source": "Proceedings of the 30th International Conference on Scientific and Statistical Database Management",
+      "source_site": "https://dl.acm.org",
+      "title": "Numerically Stable Parallel Computation of (Co-)Variance",
+      "url": "https://doi.org/10.1145/3221269.3223036",
+      "year": 2018
+    },
+    {
+      "authors": "Pebay, P.; Terriberry, T. B.; Kolla, H.; Bennett, J.",
+      "database": "springer",
+      "source": "Computational Statistics",
+      "source_site": "https://link.springer.com",
+      "title": "Numerically stable, scalable formulas for parallel and online computation of higher-order multivariate central moments with arbitrary weights",
+      "url": "https://doi.org/10.1007/s00180-015-0637-z",
+      "year": 2016
+    },
+    {
+      "authors": "Meyer, B.",
+      "database": "ieee",
+      "source": "Computer",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "Applying Design by Contract",
+      "url": "https://doi.org/10.1109/2.161279",
+      "year": 1992
+    },
+    {
+      "authors": "Claessen, K.; Hughes, J.",
+      "database": "acm",
+      "source": "Proceedings of the Fifth ACM SIGPLAN International Conference on Functional Programming",
+      "source_site": "https://dl.acm.org",
+      "title": "QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs",
+      "url": "https://doi.org/10.1145/351240.351266",
+      "year": 2000
+    },
+    {
+      "authors": "Higham, N. J.",
+      "database": "siam",
+      "source": "SIAM Journal on Scientific Computing",
+      "source_site": "https://epubs.siam.org",
+      "title": "The Accuracy of Floating Point Summation",
+      "url": "https://doi.org/10.1137/0914050",
+      "year": 1993
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A function that calculates the mean of any list of grades looks finished as soon as it returns the right answer for one list. It adds the grades, divides by the length of the list, and hands back a single number. The trouble begins later, when that number is stored, displayed on a dashboard, and then combined with the corresponding number from another class. At that moment the program no longer holds grades. It holds averages, and the natural next step, averaging the averages, is quietly wrong whenever the classes have different sizes. This article audits that second step. The problem is not the arithmetic inside the first function, which can be perfectly correct. The problem is the contract of the function: what it returns is not enough information for the use that its output invites.\n\nThe error is old and well documented in human reasoning. Pollatsek, Lima and Well showed that students who could compute a mean easily still combined means from different-sized groups by taking the simple, unweighted mean of the two means [1]. Brazilian research on conceptions of the mean found similar alternative conceptions among students and teachers, including confusion between the mean and other summaries of a set of values [2]. More recent work with sixth-grade students likewise found intuitive understandings of the arithmetic mean that were only partly aligned with its formal definition [3]. A program can repeat the same misconception at scale. Once the misconception is encoded in a dashboard formula, it stops looking like a mistake and starts looking like an official result.\n\nConsider the declared invented composite case that anchors this audit. One small class has 8 students and a mean grade of 9.0, so its total is 72 grade points. One large class has 32 students and a mean grade of 6.0, so its total is 192 grade points. Together the 40 students accumulated 264 grade points, and the true combined mean is 264 divided by 40, which is 6.6. Averaging the two class means instead gives 9.0 plus 6.0, divided by 2, which is 7.5. The gap between the two procedures is 0.9 grade points on a ten-point scale. That gap is large enough to cross a pass threshold set at 7.0, turning a combined group that falls short into one that appears to pass comfortably.\n\nThe question of this article is therefore precise. Under what conditions does averaging class means give the mean of all students, how large can the error become, and what should the function return so that later aggregation stays exact? The objective is not to criticize the arithmetic mean itself, which remains a legitimate summary. The objective is to separate two different estimands that are easily confused: the mean grade of a student, where every student counts once, and the mean of class means, where every class counts once regardless of how many students it contains. Both quantities can be defined, but they answer different questions, and only the first is the combined mean of the grades.\n\nThe contribution is threefold. First, the article derives the exact error of averaging averages as a product of size imbalance and mean gap, with a bound that a reviewer can check by hand. Second, it shows with declared composite scenarios that the error can cross thresholds, reverse rankings between schools, depend on the order of pairwise merging, and grow when rounded means are stored. Third, it proposes a repair that keeps the beginner-friendly mean function but changes its contract: return a mergeable summary containing the count and the total, combine summaries by addition, and divide only when a human-readable mean is finally required. This is a new approach to an old classroom function, treating its return value as a data structure with algebraic obligations rather than as a bare number.\n\nThe scope is deliberately narrow and declared. All class sizes, totals and means in the scenarios are invented composite values created for this audit, not measurements of real students or schools. Grades lie on a zero-to-ten scale, classes are disjoint, and each student belongs to exactly one class in each scenario. Within that scope every number can be recalculated exactly from the values stated in the text and tables. The article is theoretical: it proves identities, enumerates counterexamples and specifies tests, rather than estimating how often real dashboards commit the error. That frequency question matters, but it is separate from the correctness question, and correctness can be settled completely.\n\nA concrete dashboard story shows how easily the trap is set. A teacher writes the mean function for one class and it works. A coordinator reuses it for a grade level by feeding it the class means, because those are the numbers at hand. A district analyst then averages the grade-level means to report a school figure, and each reuse looks like the same innocent operation. Yet every level of reuse silently reweights the students below it, favouring whoever sits in the smallest group at each level. Nobody wrote a wrong line of code in an obvious place. The defect lives between the lines, in the assumption that an average is the kind of thing that can be averaged. Auditing that assumption, rather than any single formula, is the purpose of the analysis that follows."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The arithmetic mean of a list is the total divided by the count. For a single list this definition is unambiguous, and the beginner function that implements it is correct. Difficulty appears only when the list is partitioned. Suppose the grades are split into groups, each group is summarized by its mean, and the group means must later be recombined. Recombination is possible exactly when each group mean is weighted by its group size, because size times mean restores the group total. The combined mean is therefore a weighted mean of the group means, with weights equal to the counts. Pollatsek, Lima and Well built their weighted-mean problems on exactly this identity, and found that most subjects ignored the weights even when the groups visibly differed in size [1]. The identity is elementary, but the obligation to carry the weights is easy to lose in software.\n\nAveraging the averages replaces the size weights with equal weights. In the anchor case, each class receives weight one half in the naive calculation. The small class, however, contains only 8 of the 40 students, so its correct weight is 0.2, while the large class contains 32 students and deserves weight 0.8. The naive procedure therefore gives the small class two and a half times its proper influence. Looked at student by student, a grade point earned in the small class moves the naive result by one sixteenth, or 0.0625, while a grade point in the large class moves it by one sixty-fourth, or about 0.0156. In the true combined mean every grade point moves the result by one fortieth, or 0.025, regardless of class. The naive formula thus creates unequal citizens: students in small classes count four times as much as students in large classes.\n\nAggregation with unequal weights is a recurring source of reversal and misreading. Simpson described how an association visible inside component tables can change when the tables are pooled, because pooling weights the components by their sizes [4]. Pearl later argued that deciding between pooled and stratified answers requires understanding the structure behind the data, not merely computing both numbers [5]. The present audit is simpler than Simpson reversal, since no causal claim is involved, but the arithmetic root is the same: a pooled quantity is a weighted average, and the weights are part of the answer. Whoever discards the weights has discarded part of the data. A dashboard that stores only class means has, in effect, decided that class size is irrelevant, usually without anyone explicitly making that decision.\n\nThe deeper issue is information loss. The pair of means 9.0 and 6.0 is compatible with many different combined means. If the class sizes were 8 and 32, the combined mean is 6.6, as computed above. If the sizes were reversed, with 32 students averaging 9.0 and 8 students averaging 6.0, the totals would be 288 and 48, and the combined mean would be 336 divided by 40, which is 8.4. If both classes had 20 students, the combined mean would be exactly 7.5. The same two stored means therefore correspond to combined means of 6.6, 7.5 or 8.4 depending on information that was thrown away. No later cleverness can recover the correct value from the means alone, because the mapping from raw grades to stored means is many-to-one. The count is not metadata decoration; it is half of the summary.\n\nNumerical computing has long known that summaries must be designed for combination. Welford gave a one-pass updating method that carries a running mean together with a count and a corrected sum of squares, precisely so that new observations can be incorporated without storing the raw data [6]. Chan, Golub and LeVeque analyzed algorithms for computing sample variance and gave pairwise combination formulas in which two partial results are merged using their sizes [7]. Schubert and Gertz extended numerically stable parallel computation of variance and covariance, again with explicit weights for the parts being combined [8]. Pebay and colleagues derived scalable formulas for parallel and online computation of central moments with arbitrary weights [9]. In all of this literature, a partial mean travels with its count or weight. A bare mean is a display value, not a composable state.\n\nThis distinction between display values and composable state is the theoretical core of the audit. A display value answers a question for a human reader at one moment: what is the mean of this class? A composable state answers a question for a future computation: what must be remembered so that this class can be merged with others later? For the mean, the composable state is the pair formed by count and total, or equivalently count and mean, since either pair determines the other. For variance, the state needs a third component, the corrected sum of squared deviations, as the updating formulas of Welford and of Chan and colleagues make clear [6][7]. Designing a function therefore requires deciding which of the two roles its return value plays. Returning a display value while callers treat it as composable state is a contract defect, even when every individual calculation is arithmetically flawless.\n\nTwo special cases hide the defect in testing. When all classes have the same size, the naive average of means equals the true combined mean, because equal weights are then the correct weights. When all class means are equal, any weighting gives the same result. Test suites built from tidy examples, such as three classes of thirty students with similar means, will pass a broken aggregation formula every time. The defect surfaces only under imbalance, which is exactly the situation in real schools, where a small advanced class sits beside a large regular class. A theory of the error must therefore quantify imbalance, not merely exhibit one bad example. The next section defines the audit procedure, and the development section derives the error formula and its bound.\n\nIt is also important to state what the naive quantity is, rather than calling it simply wrong. The unweighted mean of class means is the expected mean of a randomly chosen class, where each class is equally likely to be chosen. That estimand could be legitimate for a question about classes as units, for example when comparing teaching teams of very different sizes and the class is the unit of intervention. The defect arises when the quantity is presented as the mean grade of the students, used against a student-level threshold, or ranked against another school whose class sizes differ. Naming the estimand is part of the repair: a dashboard field labelled mean of class means is honest, while the same number labelled overall mean is not. Much confusion in aggregation comes from a correct computation wearing the wrong label."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is a theoretical audit with exact arithmetic on declared invented composite data. No real student, class or school was measured, and no sampling or statistical inference is involved. Each scenario specifies class sizes and class means, from which totals and combined means follow by multiplication and division. Because the scenarios are constructed rather than observed, every result is a proof or a counterexample, not an estimate with uncertainty. This design matches the question: whether a formula is correct is settled by derivation and counterexample, and a single valid counterexample refutes a universal claim. The claim under audit is the implicit dashboard claim that averaging stored class means yields the overall mean of the students.\n\nThe procedure has five steps. Step one defines the two competing formulas: the naive mean of means and the size-weighted combined mean. Step two computes both formulas on the anchor case of 8 students at mean 9.0 and 32 students at mean 6.0, and compares them against a pass threshold of 7.0 and against a rival school with equal-sized classes. Step three derives the general error identity for two classes and checks it against a grid of size scenarios. Step four stresses the naive procedure with three classes, pairwise merging in different orders, an empty class, missing grades, and rounded stored means. Step five specifies the repair as a function contract and lists property tests that any implementation must pass.\n\nThe selection criteria for scenarios were fixed before computing outcomes. Scenarios had to use round class sizes and means so that a reader can verify every total mentally. They had to include the two masking cases, equal sizes and equal means, where the naive formula is accidentally correct. They had to include a threshold crossing and a ranking reversal, because those are the decisions that make an aggregation error consequential rather than cosmetic. They also had to include boundary behaviour: an empty class, a class with missing grades, and stored means rounded to one decimal place, since real dashboards store rounded display values. Inclusion of a scenario required that all its inputs be stated in the text or tables; exclusion applied to any scenario needing unstated raw grades.\n\nThe repair is framed as a contract, in the sense of design by contract: preconditions state what the caller must supply, postconditions state what the function guarantees, and invariants state what must remain true of the summary [10]. For the summarizing function, the precondition is a list of finite grades within the declared scale, possibly empty. The postcondition is a summary whose count equals the list length and whose total equals the sum of the grades. For the merging operation, the precondition is two summaries of disjoint groups, and the postcondition is the summary of their union. For the final reporting function, the precondition is a positive count, and the postcondition is the total divided by the count. An empty group has a valid summary, count zero and total zero, but no mean, and the contract must say so instead of returning zero.\n\nVerification of the repair uses property-based testing, in which general properties are stated once and checked against many generated cases [11]. The properties here are algebraic: merging summaries in any order gives the same result, splitting a list at any point and merging the parts recovers the whole, permuting grades changes nothing, and the combined mean always lies between the smallest and largest class means. A property suite would have caught the naive formula immediately, because splitting one list into unequal parts and averaging the part means does not recover the whole. Example-based tests with equal class sizes cannot distinguish the two formulas, which is why the audit insists on properties over examples. The analysis also compares the algebraic error with floating-point summation error, to show that the aggregation error dwarfs rounding error at classroom scale [12].\n\nThree criteria judge the repair. First, exactness: merging summaries must reproduce the mean of the pooled raw grades exactly, up to floating-point rounding. Second, composability: summaries must merge associatively and commutatively, so that district, school and class reports can be built in any order. Third, honesty of interface: the type of the return value must make the wrong operation hard to perform, ideally impossible without an explicit decision. Returning a pair or a small record satisfies the third criterion better than returning a bare number with documentation, because documentation is read once and types are enforced every day. A repair that only adds a warning comment leaves the trap armed for the next programmer.\n\nLimitations of the approach are declared. The audit addresses the mean only; medians, percentiles and pass rates each need their own composable summaries, and some cannot be merged exactly from small summaries at all. The scenarios assume disjoint classes and a common grade scale, so they do not cover students counted in two classes or grades converted between scales. The audit also does not measure how often real systems average averages, nor does it assign blame to any product. Its claim is narrower and stronger: whenever class sizes and class means both differ, the naive formula is wrong by a computable amount, and the correct summary costs one extra integer. That claim is proven in the next section.\n\nA further methodological choice concerns exactness of presentation. All scenario values were chosen so that totals are integers or simple decimals, and every derived value is reported to at most three decimal places. This keeps the audit reproducible with pencil and paper, which matters because the intended readers include teachers and beginning programmers, not only specialists. Where a value repeats, such as 22 divided by 3, the text gives a rounded decimal and the exact fraction remains recoverable from the stated inputs. No result depends on hidden precision. The same discipline applies to the repair specification: its operations are addition and one final division, so an implementation in any language can be checked against the tables in this article without specialised tooling or statistical software."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The anchor case already shows the practical stakes. The naive result 7.5 sits half a point above the pass threshold of 7.0, suggesting a comfortable pass. The true combined mean 6.6 sits 0.4 points below the threshold, indicating that the combined group has not reached the standard. A decision based on the naive number, such as cancelling a support programme or reporting success to a school board, would be exactly backwards. The error of 0.9 points is 13.6 percent of the true mean, since 0.9 divided by 6.6 is about 0.136. Errors of this size are not rounding noise. They are larger than many intervention effects that education programmes struggle to produce, yet they arise from a formula that looks like primary-school arithmetic.\n\nRanking reversal makes the same point comparatively. Suppose a rival school has two classes of 20 students each, with means 7.0 and 7.2. Its totals are 140 and 144, its combined mean is 284 divided by 40, which is 7.1, and because its classes are equal in size its naive mean of means is also 7.1. The anchor school, with naive result 7.5, appears to beat the rival by 0.4 points. In truth the anchor school, at 6.6, trails the rival by 0.5 points. The naive comparison therefore reverses the ranking and misstates the margin by 0.9 points in total. Any league table built from stored class means inherits this defect, and the defect systematically favours schools whose high means sit in small classes. That is a structural bias, not random noise, because small advanced classes are common.\n\nThe general identity explains both examples. For two classes with sizes n1 and n2 and means m1 and m2, the naive result is the simple average of m1 and m2, while the true result weights each mean by its size. Subtracting gives the error as the product of the size difference and the mean difference, divided by twice the total size. In the anchor case the size difference is 24, the mean difference is 3.0, and twice the total size is 80, so the error is 72 divided by 80, which is 0.9. The sign of the error is positive when the smaller class has the higher mean, and negative when the smaller class has the lower mean. Reversing the anchor means, with 8 students at 5.0 and 32 students at 8.0, gives totals 40 and 256, a true mean of 7.4, a naive result of 6.5, and an error of minus 0.9. The formula is symmetric and unforgiving.\n\nThe identity also yields a bound that reviewers can apply without raw data. Writing r for the ratio of the larger size to the smaller size, the error magnitude equals the mean gap multiplied by the factor (r minus 1) divided by 2(r plus 1). When r equals 1 the factor is zero, and as r grows the factor approaches one half. With a mean gap of 3.0, the error therefore approaches 1.5 points as the large class dominates, and the scenario grid in the second table shows it climbing through 0.5, 0.75, 0.9, 1.125 and 1.2 as the large class grows from 16 to 72 students. Since grades lie between 0 and 10, the mean gap cannot exceed 10, so the absolute error is always below 5 points, and for the anchor sizes it is at most 3.0 points. A dashboard audit can use the bound in reverse: if class sizes and the spread of class means are known, the maximum possible distortion is known too.\n\nThree classes show that the problem is not a two-class curiosity. Take declared classes of 5 students with mean 10.0, 15 students with mean 7.0, and 30 students with mean 5.0. The totals are 50, 105 and 150, the combined total is 305 over 50 students, and the true mean is 6.1. The naive mean of the three means is 22 divided by 3, about 7.33, an error of about 1.23 points. The naive weights give each class one third of the influence, while the correct weights are 10 percent, 30 percent and 60 percent. The smallest class, with the perfect mean, is overweighted by a factor of about 3.3. Nothing in the naive calculation signals distress: 7.33 lies between the smallest and largest class means, so a bounds check passes. Plausibility checks cannot catch this error, because the wrong answer is always a plausible-looking average.\n\nPairwise merging adds a second defect: order dependence. Suppose three classes of 10 students each have means 9.0, 6.0 and 3.0, so the true combined mean is 6.0. Merging the first two naively gives 7.5, and merging that with 3.0 gives 5.25. Merging the last two first gives 4.5, and merging 9.0 with that gives 6.75. The two orders differ by 1.5 points, and neither equals the truth, even though all classes have equal size. The failure here is not weighting but associativity: the naive merge operation treats a merged average as if it represented the same number of students as a single class. In a district system where schools report to regions and regions report to the district, the order of aggregation is an accident of software architecture. A summary whose value depends on that accident is not a statistic; it is an artefact.\n\nBoundary cases sharpen the contract requirements. An empty class, created in the system before enrolment, has no mean at all. If the system stores 0.0 as its mean and the naive formula includes it, the anchor calculation becomes 9.0 plus 6.0 plus 0.0, divided by 3, which is 5.0, dragging the reported result far below even the true 6.6. The composable summary handles this cleanly: the empty class contributes count zero and total zero, the identity element for merging, and only the final reporting step refuses to divide by a zero count. Missing grades raise a related denominator question. If a class of 32 enrolled students has 28 assessed grades totalling 168 points, the mean of assessed grades is 6.0, while dividing by enrolment gives 5.25. Both numbers can be defined, but the summary must record which count it carries, or later merges will mix denominators silently.\n\nRounding stored means compounds the error. Suppose one class of 25 students has mean 7.24, totalling 181 points, and another of 5 students has mean 6.84, totalling 34.2 points. The true combined mean is 215.2 divided by 30, about 7.173. If only rounded means 7.2 and 6.8 are stored, even correct weighting gives 214 divided by 30, about 7.133, an error of about minus 0.04. That rounding error is bounded by half the rounding unit, 0.05, because a weighted average of rounded values inherits at most the largest rounding error. The naive average of the rounded means is 7.0, an error of about minus 0.173, more than four times larger. Storing totals instead of rounded means removes the first error entirely and, with counts, prevents the second. Display rounding belongs at the final step, never in stored state.\n\nIt is worth separating this algebraic error from floating-point error. Higham analyzed the accuracy of floating-point summation and showed how rounding errors grow with the number of terms and the magnitudes involved [12]. At classroom scale, summing a few dozen grades in double precision introduces errors around a trillionth of a grade point, utterly negligible beside 0.9. Even the choice between naive summation and compensated summation is irrelevant here. The aggregation error is not numerical; it is semantic. The program computed exactly the quantity it was told to compute, and that quantity was the wrong estimand. This distinction matters for debugging: no increase in precision, no better library and no faster hardware will fix a formula that weights classes instead of students. Only carrying the count fixes it.\n\nThe repair is small enough to teach. The summarizing function returns a pair: the count of grades and their total. Merging two summaries adds the counts and adds the totals. Reporting divides total by count and refuses when the count is zero. Equivalently, the summary can store count and mean, merging by the weighted formula, which is the form used in parallel algorithms [8][9]. The pair representation is preferable for beginners because merging is just addition in both components, and the identity element for an empty class is obvious. Associativity and commutativity follow immediately from addition, so district roll-ups become order-independent. The original one-list mean function survives as the reporting step applied to a single summary, so nothing already learned is wasted.\n\nProperty tests make the repair verifiable and would have exposed the original defect. The split property states that for any list and any split point, merging the summaries of the two parts and reporting gives the mean of the whole list; the naive formula fails this whenever the parts differ in size and mean. The permutation property states that shuffling grades changes nothing. The merge-order property states that three summaries merge to the same result in any grouping, which the pairwise example shows the naive operation violating. The bounds property states that the combined mean lies between the smallest and largest class means, a necessary but not sufficient condition. In the spirit of QuickCheck, these properties are stated once and exercised on many generated class configurations, including empty and singleton classes [11]. A contract in the sense of Meyer, with preconditions on finite in-scale grades and a postcondition linking count, total and reported mean, completes the specification [10].\n\nThe same reasoning extends beyond grades. Average waiting time per clinic, average salary per department, average score per test form and average rainfall per station all invite the same mistake when group sizes differ. In each case the cure is identical: store the count with the total, merge by addition, divide at the end. Where the summary must also support variance, the state grows to count, mean and corrected sum of squares, merged by the formulas of Welford and of Chan, Golub and LeVeque [6][7]. Where only a display mean can be stored, the honest label is mean of group means, with group sizes published beside it so readers can reweight. The results of this audit therefore indicate a general design rule for aggregation software: a summary that cannot be merged correctly is not finished, however correct it looks for a single group."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this article was to audit a mean function that averages any list of grades when its outputs for unequal classes are averaged again. The method combined declared invented composite classes, exact weighted-mean algebra, threshold and ranking counterexamples, and a repair based on sufficient statistics. The results show that the naive mean of means errs by an amount proportional to size imbalance and mean gap: 0.9 grade points in the anchor case of 8 students at mean 9.0 beside 32 students at mean 6.0, enough to cross a pass threshold of 7.0 and to reverse a ranking. The conclusion follows directly: a mean alone is not a mergeable summary, and averaging averages is correct only when class sizes or class means are equal.\n\nThe practical recommendation is a change of contract, not a change of formula. Let the function return the count with the total, or the count with the mean, merge summaries by addition or by the weighted formula, and divide only at the final reporting step. Keep stored values unrounded, treat the empty class as the identity summary with no mean, and record whether the count means enrolled or assessed students. Label any unavoidable mean of class means as exactly that, with class sizes beside it. These steps cost one integer of storage and remove an error that can exceed a full grade point.\n\nFor teaching, the audit turns a beginner exercise into a lesson about data structures. The function that averages any list of grades is a fine first program, but its return value deserves a second lesson: what must a summary remember so that it can be combined later? Students who discover that the count must travel with the mean have learned something about sufficient statistics, contracts and property testing in one concrete setting. The misconception documented since Pollatsek, Lima and Well is not a student failing to be mocked; it is the default behaviour of any system, human or software, that stores averages without weights [1].\n\nThe limits of the article are clear. It proves correctness and quantifies error for the mean under disjoint groups on a common scale; it does not measure how often real dashboards commit the error, and it does not solve merging for medians or percentiles. Those are empirical and algorithmic questions for later work. Within its scope, however, the verdict is complete. The combined mean of unequal classes is a weighted mean, the weights are the counts, and a function that returns only the mean has discarded half of its own answer. Return the count, and the averages can be trusted.\n\nOne final implication deserves emphasis. Aggregation errors of this kind are unusually cheap to prevent and unusually expensive to detect after publication, because the published number looks reasonable and the raw counts needed to correct it may no longer be stored. Prevention therefore belongs in the data model, at the moment the summary is first computed, not in a later cleaning stage. A system that stores count and total from the start can answer every later aggregation question exactly, can reweight when class boundaries change, and can prove its figures to an auditor. A system that stores only means can do none of these things, however polished its interface. The count is small, unglamorous and decisive. Keeping it is the whole repair, and forgetting it is the whole error. That asymmetry, between the trivial cost of the fix and the large cost of the mistake, is why this audit treats a beginner function with full theoretical seriousness."
+    }
+  ],
+  "slug": "mean-function-averaging-averages-unequal-classes-count-loss-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Declared invented composite classes and the two ways of combining their means.",
+      "rows": [
+        [
+          "Group",
+          "Students",
+          "Class mean",
+          "Total grade points",
+          "Correct weight",
+          "Naive weight"
+        ],
+        [
+          "Small class",
+          "8",
+          "9.0",
+          "72",
+          "0.2",
+          "0.5"
+        ],
+        [
+          "Large class",
+          "32",
+          "6.0",
+          "192",
+          "0.8",
+          "0.5"
+        ],
+        [
+          "Combined, true weighted mean",
+          "40",
+          "6.6",
+          "264",
+          "1.0",
+          "not applicable"
+        ],
+        [
+          "Combined, naive mean of means",
+          "40",
+          "7.5",
+          "300 implied",
+          "not applicable",
+          "1.0"
+        ],
+        [
+          "Rival school, two classes of 20",
+          "40",
+          "7.1",
+          "284",
+          "1.0",
+          "1.0"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite classes; no real student or school was measured."
+    },
+    {
+      "caption": "Error of averaging averages as the large class grows, small class fixed at 8 students with mean 9.0 and large class mean fixed at 6.0.",
+      "rows": [
+        [
+          "Large class students",
+          "Combined students",
+          "True combined mean",
+          "Naive mean of means",
+          "Error"
+        ],
+        [
+          "8",
+          "16",
+          "7.5",
+          "7.5",
+          "0.0"
+        ],
+        [
+          "16",
+          "24",
+          "7.0",
+          "7.5",
+          "0.5"
+        ],
+        [
+          "24",
+          "32",
+          "6.75",
+          "7.5",
+          "0.75"
+        ],
+        [
+          "32",
+          "40",
+          "6.6",
+          "7.5",
+          "0.9"
+        ],
+        [
+          "56",
+          "64",
+          "6.375",
+          "7.5",
+          "1.125"
+        ],
+        [
+          "72",
+          "80",
+          "6.3",
+          "7.5",
+          "1.2"
+        ]
+      ],
+      "source": "Author's exact scenario calculation from the declared invented composite classes."
+    }
+  ],
+  "title": "Averaging the Averages: How a Mean Function Loses the Count and Misranks Unequal Classes"
+}
