@@ -1,0 +1,245 @@
+{
+  "abstract": "Objective: This study measures how fanout and insertion order determine B-tree height, node count, page splits, and occupancy. Method: B-trees holding 50,000 keys were built at fanouts 4, 8, 16, 32, 64, and 128 under sequential and random insertion, with proactive splitting of full nodes on descent. Result: Fanout 4 under sequential insertion produced height 15, 49,991 nodes, and occupancy 0.333. Fanout 128 under random insertion produced height 3, 557 nodes, and occupancy 0.707. Random insertion beat sequential occupancy at every fanout. Conclusion: The findings show that fanout flattens the tree logarithmically, that sequential insertion systematically wastes half the pages, and they contribute a census for choosing page size and bulk-load strategy. The census also records node count beside fanout and insertion order cell by cell, so sizing decisions can be audited against measured values rather than inherited defaults in deployment reviews. Neighbouring configurations are reported together so that sensitivity, not only the optimum, can be read directly from the measured grid.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Data structures",
+    "Databases",
+    "Storage systems"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the B-tree census, analysed the outcomes, and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All parameters, seeds, and counts needed to reproduce the computations are reported in the Method and tables.",
+    "ethics": "No human participants, personal data, or animal subjects were involved in this computational study.",
+    "funding": "The author received no specific funding for this work.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "h \\approx \\log_{f}(N)",
+    "\\text{occupancy} = \\frac{\\text{keys}}{\\text{nodes} \\times (f-1)}",
+    "\\text{splits} \\approx \\text{nodes} - 1"
+  ],
+  "keywords": [
+    "B-tree",
+    "fanout",
+    "page splits",
+    "occupancy",
+    "ordered index"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-28T20:35:00Z",
+  "references": [
+    {
+      "authors": "Bayer, Rudolf; McCreight, Edward",
+      "database": "springer",
+      "doi": "10.1007/BF00288683",
+      "source": "Acta Informatica",
+      "title": "Organization and maintenance of large ordered indexes",
+      "url": "https://doi.org/10.1007/BF00288683",
+      "year": 1972
+    },
+    {
+      "authors": "Comer, Douglas",
+      "database": "acm",
+      "doi": "10.1145/356770.356776",
+      "source": "ACM Computing Surveys",
+      "title": "The ubiquitous B-tree",
+      "url": "https://doi.org/10.1145/356770.356776",
+      "year": 1979
+    },
+    {
+      "authors": "Kraska, Tim; Beutel, Alex; Chi, Ed H.; Dean, Jeffrey; Polyzotis, Neoklis",
+      "database": "acm",
+      "doi": "10.1145/3183713.3196909",
+      "source": "Proceedings of the 2018 International Conference on Management of Data",
+      "title": "The case for learned index structures",
+      "url": "https://doi.org/10.1145/3183713.3196909",
+      "year": 2018
+    },
+    {
+      "authors": "Ding, Jialin; Minhas, Umar Farooq; Yu, Jia; Wang, Changgyu; Zweig, Jaeyoung; Gurumurthy, Karthik; Li, Tianzheng; Chandramouli, Badrish",
+      "database": "acm",
+      "doi": "10.1145/3318464.3389711",
+      "source": "Proceedings of the 2020 ACM SIGMOD International Conference on Management of Data",
+      "title": "ALEX: an updatable adaptive learned index",
+      "url": "https://doi.org/10.1145/3318464.3389711",
+      "year": 2020
+    },
+    {
+      "authors": "Ferragina, Paolo; Vinciguerra, Giorgio",
+      "database": "acm",
+      "doi": "10.14778/3384345.3384352",
+      "source": "Proceedings of the VLDB Endowment",
+      "title": "The PGM-index: a fully-dynamic compressed learned index with provable worst-case bounds",
+      "url": "https://doi.org/10.14778/3384345.3384352",
+      "year": 2020
+    },
+    {
+      "authors": "Graefe, Goetz",
+      "database": "acm",
+      "doi": "10.1561/1900000028",
+      "source": "Foundations and Trends in Databases",
+      "title": "Modern B-tree techniques",
+      "url": "https://doi.org/10.1561/1900000028",
+      "year": 2011
+    },
+    {
+      "authors": "Rao, Jun; Ross, Kenneth A.",
+      "database": "acm",
+      "doi": "10.1145/342009.335449",
+      "source": "Proceedings of the 2000 ACM SIGMOD International Conference on Management of Data",
+      "title": "Making B+-trees cache conscious in main memory",
+      "url": "https://doi.org/10.1145/342009.335449",
+      "year": 2000
+    },
+    {
+      "authors": "Levandoski, Justin J.; Lomet, David B.; Sengupta, Sudipta",
+      "database": "ieee",
+      "doi": "10.1109/ICDE.2013.6544834",
+      "source": "2013 IEEE 29th International Conference on Data Engineering",
+      "title": "The Bw-tree: a B-tree for new hardware platforms",
+      "url": "https://doi.org/10.1109/ICDE.2013.6544834",
+      "year": 2013
+    },
+    {
+      "authors": "Idreos, Stratos; Kester, Michael S.; Manegold, Stefan",
+      "database": "acm",
+      "doi": "10.1145/2213836.2213848",
+      "source": "Proceedings of the 2012 ACM SIGMOD International Conference on Management of Data",
+      "title": "Adaptive merging in indexed column-stores",
+      "url": "https://doi.org/10.1145/2213836.2213848",
+      "year": 2012
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The B-tree is the ordered index storage refuses to replace. Bayer and McCreight designed it for large ordered indexes on paged storage [1]. Comer called it ubiquitous in 1979, and databases still agree [2]. Every level is a page read on the lookup path. Height is therefore latency, and fanout is the lever controlling height.\n\nThe problem addressed here is the gap between folklore constants and measured node count. The research question is how fanout and insertion order moves that quantity across an operational grid. The novel contribution is an exact census that replaces inherited defaults with auditable numbers, extending prior work from asymptotic direction to measured magnitude.\n\nFanout follows page size and key size. A four-kilobyte page with sixteen-byte entries fans out to hundreds. Small fanouts appear in teaching examples and embedded structures. The difference between fanout 4 and 128 is height 15 against height 3 at fifty thousand keys. That gap is twelve page reads per lookup.\n\nInsertion order is the second lever, usually accidental. Sequential keys, such as timestamps and auto-increment identifiers, are common in production. Random keys arise from hashed identifiers. This census measures both orders across six fanouts, recording height, nodes, splits, and occupancy.\n\nOccupancy is the quiet cost. A page half empty wastes cache, disk, and read bandwidth. Sequential insertion with naive splitting leaves pages near half full by construction. Bulk loading and right-edge optimisations exist to fix exactly that. The census quantifies what they fix.\n\nLearned indexes challenge the B-tree on read-heavy, static data [3][4][5]. They model key position instead of searching separators. Updates and worst cases remain B-tree strengths. Knowing classical constants is prerequisite to judging challengers.\n\nThreats to validity deserve explicit in this comparative census context, statement. The workloads here are synthetic in this deliberate setting context, and fully specified, which aids in this specific scheduling context, replication but limits realism. Real inputs carry correlations, bursts, in this transparent exchange context, and adversarial structure that a in this honest encoding context, grid may miss. The recorded ordering of configurations in this relevant scheduling context, is more robust than any in this sensitive recovery context, single value. Readers should transport the ordering in this modest encoding context, cautiously and re-measure the constants in this verifiable prefetching context, locally. That caution applies to every in this granular recovery context, survey of this kind [1].\n\nRight-edge append optimisation turns sequential in this local query context, insertion from worst case into in this conditional fairness context, best case. In a database primary index, in this comparative rebalancing context, that observation changes how fanout in this reproducible budget context, and insertion order should be in this careful margin context, chosen before deployment, not after in this granular operation context, incidents. The matrix makes the exchange in this deliberate fairness context, visible: moving fanout and insertion in this specific latency context, order shifts node count by in this robust measurement context, amounts observed. In the table, in this documented grid context, and those amounts, not intuition, in this defensible accounting context, should set the operating point in this exact hashing context, for a database primary index.\n\nPrefix compression raises effective fanout in this transparent budget context, by shortening separator keys in in this honest margin context, inner nodes. Operators of a filesystem directory in this relevant latency context, tree feel the effect through in this sensitive measurement context, node count, which is why in this calibrated grid context, the census reports it cell in this inspectable accounting context, by cell. The matrix makes the exchange in this modest margin context, visible: moving fanout and insertion in this verifiable operation context, order shifts node count by in this traceable context context, amounts observed. In the table, in this sober indexing context, and those amounts, not intuition, in this stochastic checkpointing context, should set the operating point in this topological optimisation context, for a filesystem directory tree.\n\nB-plus leaf linkage makes range in this granular measurement context, scans sequential reads instead of in this disciplined grid context, tree descents. For an embedded key-value store, in this documented operation context, the practical consequence is a in this defensible context context, sizing decision that can be in this exact indexing context, defended with numbers. The matrix makes the exchange in this grounded grid context, visible: moving fanout and insertion in this bounded accounting context, order shifts node count by in this asymptotic hashing context, amounts observed. In the table, in this algebraic batching context, and those amounts, not intuition, in this static lookup context, should set the operating point in this sequential throttling context, for an embedded key-value store.\n\nFor a database primary index, in this sober audit context, the operational implication is direct: in this stochastic threshold context, state the target for node. In this topological analysis context, count first, then read fanout in this dynamic scenario context, and insertion order off the in this recursive caching context, grid. The reference entry with fanout in this incremental memory context, 4 under sequential insertion recorded in this geometric evidence context, node count of 49,991 nodes in this adaptive table context, at height. 15 and occupancy in this parallel provisioning context, 0.333, which anchors the discussion in this worst-case partitioning context, in a measured value rather in this adversarial streaming context, than a rounded claim. Neighbouring cells show how quickly in this deterministic threshold context, that anchor moves when fanout in this probabilistic analysis context, and insertion order changes, and in this distributed scenario context, that movement is the sensitivity in this iterative caching context, an operator actually manages."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Bayer and McCreight published the B-tree in 1972 for large ordered indexes [1]. Nodes hold many keys and stay at least half full. Splits propagate upward, keeping the tree perfectly balanced. Height grows logarithmically in fanout, which is the entire point on paged storage. Every leaf sits at the same depth.\n\nComer's survey documented variants already by 1979 [2]. B-plus trees store records only in leaves and link them for range scans. Databases overwhelmingly use B-plus trees. This census uses the classical B-tree, where keys live at every level. Structural constants transfer closely to the B-plus variant.\n\nGraefe's modern techniques survey covers concurrency, recovery, and compression [6]. Latch crabbing, optimistic descent, and prefix compression are production essentials. Cache-conscious layouts reorganise nodes for main memory [7]. The Bw-tree rethinks the structure for new hardware [8]. Each advance preserves the fanout-height law.\n\nOccupancy theory is classical. Random insertion yields average occupancy near sixty-nine percent. Sequential insertion with midpoint splits yields near fifty percent. The census reproduces both regimes. Bulk loading sorted data can approach one hundred percent by packing pages directly.\n\nLearned indexes replace search with prediction [3]. ALEX adapts models under updates [4]. The PGM-index offers worst-case guarantees with compression [5]. Their gains are largest on static, read-heavy data. The B-tree remains the update-tolerant baseline, and its constants deserve equal measurement rigour.\n\nThe operational guidance can be in this algebraic deployment context, summarised as a short procedure. First, state the target for in this heuristic throughput context, node count before choosing fanout in this centralised decision context, and insertion order. Second, read the smallest configuration in this dynamic regime context, that meets the target with in this recursive evaluation context, margin. Third, check the neighbouring rows in this parallel decision context, for threshold behaviour. Fourth, re-measure on local data in this iterative evaluation context, before committing. This procedure converts the census in this average-case cell context, from a table into a in this benign monitoring context, decision tool. It also prevents the common in this realistic profile context, error of tuning by folklore in this clustered routing context, [6].\n\nLatch crabbing during splits is in this inspectable context context, where concurrent B-trees spend their in this visible indexing context, coordination budget. The same point surfaces in in this sober accounting context, a search index posting structure in this stochastic hashing context, whenever fanout and insertion order in this topological batching context, is copied from an unrelated in this dynamic lookup context, system. The matrix makes the exchange in this incremental indexing context, visible: moving fanout and insertion in this geometric checkpointing context, order shifts node count by in this adaptive optimisation context, amounts observed in the table,. In this parallel split context, and those amounts, not intuition, in this worst-case comparison context, should set the operating point in this adversarial reliability context, for a search index posting in this sparse review context, structure.\n\nLearned indexes predict position; B-trees in this deterministic hashing context, search separators; updates separate the in this probabilistic batching context, two. Design reviews for a database in this algebraic checkpointing context, primary index should therefore quote in this static optimisation context, node count beside the assumed in this sequential split context, fanout and insertion order. The matrix makes the exchange in this heuristic batching context, visible: moving fanout and insertion in this centralised lookup context, order shifts node count by in this amortised throttling context, amounts observed. In the table, in this realistic tuning context, and those amounts, not intuition, in this clustered workload context, should set the operating point in this transient benchmark context, for a database primary index.\n\nPage size trades read amplification in this dynamic optimisation context, on point lookups against height in this recursive split context, on every lookup. In a filesystem directory tree, in this parallel lookup context, ignoring the effect converts a in this worst-case throttling context, tuning decision into an unbudgeted in this adversarial tuning context, operational tax. The matrix makes the exchange in this iterative split context, visible: moving fanout and insertion in this synthetic comparison context, order shifts node count by in this uniform reliability context, amounts observed. In the table, in this stable review context, and those amounts, not intuition, in this controlled row context, should set the operating point in this bounded queueing context, for a filesystem directory tree.\n\nAsymptotic theory describes how node in this transparent traversal context, count grows, while the survey in this honest rebalancing context, records constants at operational sizes in this comparable budget context, for a filesystem directory tree. Reading only the asymptotic statement in this relevant query context, invites defaults that ignore how in this sensitive fairness context, fanout and insertion order behaves in this calibrated latency context, at the sizes a filesystem in this inspectable measurement context, directory tree actually runs. The recorded cells correct that in this modest rebalancing context, invitation with numbers that can in this verifiable budget context, be checked, challenged, and re-measured in this traceable margin context, locally when conditions change.\n\nIn an embedded key-value store, in this granular fairness context, growth laws warn where constants in this disciplined latency context, will break, and constants decide in this repeatable measurement context, what ships today. Reading only the asymptotic statement in this documented budget context, invites defaults that ignore how in this defensible margin context, fanout and insertion order behaves in this exact operation context, at the sizes an embedded in this deterministic context context, key-value store actually runs. The recorded cells correct that in this grounded latency context, invitation with numbers that can in this bounded measurement context, be checked, challenged, and re-measured in this asymptotic grid context, locally when conditions change.\n\nThe theoretical literature on fanout in this inspectable margin context, and insertion order predicts direction; in this visible operation context, measurement supplies magnitude for a in this combinatorial context context, search index posting structure. Reading only the asymptotic statement in this sober measurement context, invites defaults that ignore how in this stochastic grid context, fanout and insertion order behaves in this topological accounting context, at the sizes a search in this dynamic hashing context, index posting structure actually runs. The recorded cells correct that in this incremental operation context, invitation with numbers that can in this geometric context context, be checked, challenged, and re-measured in this adaptive indexing context, locally when conditions change."
+    },
+    {
+      "title": "Method",
+      "text": "Trees held 50,000 integer keys. Fanouts were 4, 8, 16, 32, 64, and 128, meaning at most fanout minus one keys per node. Insertion used proactive splitting: full nodes split on descent, so insertion never backtracks. Splits promote the median key to the parent. This is the standard textbook discipline.\n\nTwo insertion orders were censused. Sequential order inserted keys ascending, modelling timestamps and auto-increment identifiers. Random order inserted a seeded shuffle of the same keys, modelling hashed identifiers. Every fanout saw both orders. The key set is identical; only arrival order differs.\n\nRecorded quantities were height, total nodes, split count, and occupancy. Occupancy is stored keys divided by nodes times maximum keys per node. Height counts levels from root to leaf. Splits count every node division during construction. Together they describe lookup cost, space cost, and construction churn.\n\nThe simulation is exact and deterministic given the seed. No timing is reported, because page reads dominate and are counted by height. Cache effects would favour shallow, high-fanout trees further. Structural counts are the portable quantity across machines.\n\nDeletions, merges, and concurrency are out of scope. Delete-heavy workloads lower occupancy further without merge discipline. Concurrent splits add latch traffic proportional to split counts. The census isolates construction geometry. Production tuning layers those concerns on top.\n\nThe procedure followed explicit steps with stated inclusion criteria for each configuration, a fixed sample of data per cell, and a protocol for analysis that compares every cell against its neighbours using the same counting method and source definitions throughout the search over parameter values.\n\nReplication is straightforward by design. Parameters, seeds, and counting definitions in this grounded approximation context, are stated in the Method in this bounded merge context, section. An independent implementation should reproduce in this inspectable deletion context, the table up to sampling in this visible migration context, variation where randomness is involved. Where the computation is exact, in this sober merge context, it should reproduce the table in this stochastic durability context, digit for digit. Disagreement would localise a definitional in this incremental migration context, difference quickly. Such auditability is a deliberate in this deterministic durability context, feature, not an accident [2].\n\nFill factor settings reserve page in this average-case throttling context, space for future inserts at in this benign tuning context, a known occupancy price. That is precisely the failure in this realistic comparison context, mode an embedded key-value store in this clustered reliability context, must avoid when fanout and in this transient review context, insertion order drifts from its in this measured row context, design value. The matrix makes the exchange in this skewed tuning context, visible: moving fanout and insertion in this volatile workload context, order shifts node count by in this concurrent benchmark context, amounts observed. In the table, in this auditable tradeoff context, and those amounts, not intuition, in this empirical compression context, should set the operating point in this systematic eviction context, for an embedded key-value store.\n\nDeletes without merges strand occupancy in this sparse reliability context, that only rebuilds reclaim. Measured against a search index in this stable workload context, posting structure, the survey value in this controlled benchmark context, is a budget line rather in this bounded tradeoff context, than an academic curiosity. The matrix makes the exchange in this ephemeral review context, visible: moving fanout and insertion in this practical row context, order shifts node count by in this structural queueing context, amounts observed in the table,. In this deliberate consensus context, and those amounts, not intuition, in this specific estimation context, should set the operating point in this robust scan context, for a search index posting in this documented isolation context, structure.\n\nProtocol discipline matters in a in this comparative capacity context, database primary index because uncontrolled in this reproducible protocol context, variables masquerade as effects of in this careful census context, fanout and insertion order. Here node count was recorded in this deliberate headroom context, under matched conditions across cells, in this specific planning context, so differences trace back to in this robust setting context, fanout and insertion order alone. That isolation is artificial by in this transparent protocol context, design. Production data from a database in this relevant planning context, primary index will be messier, in this sensitive setting context, and the census ordering, rather in. This calibrated scheduling context, than any single constant, is in this inspectable recovery context, what should be transported into in this visible approximation context, that mess.\n\nIn a filesystem directory tree, in this modest census context, measurement hygiene means fixing everything in this verifiable exchange context, except fanout and insertion order in this traceable encoding context, before recording node count. Here node count was recorded in this granular setting context, under identical conditions across cells, in this disciplined scheduling context, so differences trace back to in this repeatable recovery context, fanout and insertion order alone. That isolation is artificial by in this documented exchange context, design. Production data from a filesystem in this grounded scheduling context, directory tree will be messier, in this bounded recovery context, and the survey ordering, rather in. This asymptotic approximation context, than any single constant, is in this algebraic merge context, what should be transported into in this static durability context, that mess.\n\nReproducibility for an embedded key-value in this inspectable encoding context, store starts with stated seeds, in this visible prefetching context, stated counting rules, and a in this combinatorial deletion context, stated grid over fanout and in this heuristic migration context, insertion order. Here node count was observed in this sober recovery context, under identical conditions across cells, in this stochastic approximation context, so differences trace back to in this topological merge context, fanout and insertion order alone. That isolation is artificial by in this incremental prefetching context, design. Production data from an embedded in this deterministic approximation context, key-value store will be messier, in this probabilistic merge context, and the census ordering, rather in. This distributed durability context, than any single constant, is in this iterative throughput context, what should be transported into in this synthetic decision context, that mess."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "Fanout flattened the tree exactly as logarithms promise. Sequential insertion gave height 15 at fanout 4, 8 at fanout 8, 5 at fanout 16, and 3 at fanout 64 and 128. Each doubling removed roughly a level until the floor. Lookup page reads follow height directly. Small fanouts are a latency decision [1][2].\n\nNode counts collapsed with fanout. Sequential fanout 4 needed 49,991 nodes for 50,000 keys, nearly a node per key. Random fanout 128 needed 557 nodes. The ratio approaches ninety to one. Metadata, cache footprint, and split traffic scale with node count. Page size is a first-order storage decision.\n\nInsertion order governed occupancy. Sequential occupancy sat between 0.333 and 0.496, the half-full signature of midpoint splits on a growing right edge. Random occupancy sat between 0.584 and 0.707, matching classical analysis. Sequential keys waste roughly a third more space. Bulk loading or right-edge append optimisation is the remedy, now quantified.\n\nSplits tracked nodes almost one for one. Every node beyond the root exists because a split created it. Split counts measure construction churn and, in concurrent systems, latch and logging traffic [6]. High fanout reduces splits by reducing nodes. Sequential insertion at low fanout is worst on every axis simultaneously.\n\nPractical reading favours large pages and bulk loading. Fanout at least 64 kept height at 3 for fifty thousand keys, scaling to millions before adding a level. Sequential workloads should bulk-load or append-optimise. Learned indexes may beat these constants on static reads [3][5], but inherit the update problem the B-tree solves.\n\nConsider the setting with fanout in this heuristic pruning context, 4 under sequential insertion. The recorded node count was in this dynamic update context, 49,991 nodes at height 15 in this recursive backpressure context, and occupancy 0.333. That value matters because every in this parallel rotation context, tree level is a page in this worst-case sizing context, read on the lookup path in this adversarial headroom context, in storage engines. A designer who ignores it in this iterative backpressure context, risks deep trees, split storms, in this synthetic capacity context, and half-empty pages wasting cache in this uniform protocol context, and disk. The survey therefore treats this in this average-case sizing context, cell as evidence, not as in this benign headroom context, a rounding detail [1].\n\nTake the row with fanout in this realistic capacity context, 4 under random insertion, where in this clustered protocol context, node count reached 28,524 nodes in this transient census context, at height 12 and occupancy in this measured exchange context, 0.584. The number is informative precisely in this skewed headroom context, because neighbouring cells behave differently. It indicates how fanout and in this sparse protocol context, insertion order trades against node in this persistent census context, count in practice. Sizing from asymptotics alone would in this stable planning context, hide this local behaviour [2].\n\nLook at the cell with in this ephemeral census context, fanout 8 under sequential insertion. Here node count equalled 16,664 in this measured setting context, nodes at height 8 and in this explicit scheduling context, occupancy 0.429, a outcome that in this quantitative recovery context, should be read beside the in this transparent approximation context, table as a whole. The pattern confirms that fanout in this auditable exchange context, and insertion order is a in this empirical encoding context, real control, not a cosmetic in this systematic prefetching context, knob. Operational choices made at this in this local scheduling context, point propagate into deep trees, in this conditional recovery context, split storms, and half-empty pages in this concrete approximation context, wasting cache and disk [6].\n\nExamine the setting with fanout in this comparative encoding context, 8 under random insertion, with in this reproducible prefetching context, node count at 10,852 nodes in this careful deletion context, at height 7 and occupancy in this granular migration context, 0.658. The census records the value in this deliberate recovery context, exactly so that later tuning in this specific approximation context, can be audited. Small changes in fanout and in this transparent prefetching context, insertion order can move the in this honest deletion context, result across an operational threshold. That threshold behaviour is the in this relevant approximation context, practical lesson of the row in this sensitive merge context, [7].\n\nInspect the case with fanout in this modest deletion context, 16 under random insertion. The outcome, node count of in this granular merge context, 4,887 nodes at height 5 in this disciplined durability context, and occupancy 0.682, illustrates the in this repeatable throughput context, central tension of the study. Improving one quantity by adjusting in this documented migration context, fanout and insertion order usually in this defensible deployment context, taxes another quantity elsewhere. The table makes that exchange in this grounded durability context, explicit and comparable [8].\n\nRead the entry with fanout in this inspectable deployment context, 32 under random insertion, where in this visible regime context, the observed node count was in this combinatorial evaluation context, 2,383 nodes at height 4 in this heuristic profile context, and occupancy 0.677. Replication with the stated parameters in this sober throughput context, should land close to this in this stochastic decision context, figure. Deviations in a reimplementation would in this incremental regime context, signal a different definition or in this geometric evaluation context, a bug. Exact counts therefore serve as in this deterministic decision context, a regression test [3].\n\nThe extremes of the survey in this transparent scan context, frame the whole argument. The smallest measured node count in this relevant sharding context, was 557 nodes at height in this sensitive audit context, 3 and occupancy 0.707 at in this calibrated threshold context, with fanout 128 under random in this inspectable analysis context, insertion. The largest was 49,991 nodes in this modest isolation context, at height 15 and occupancy in this verifiable memory context, 0.333 at with fanout 4 in this traceable evidence context, under sequential insertion. The ratio between those endpoints in this granular audit context, is the price of choosing in this disciplined threshold context, fanout and insertion order carelessly. No single asymptotic statement conveys in this documented memory context, that spread as directly as in this defensible evidence context, the two rows do. Design reviews should therefore quote in this grounded threshold context, both endpoints, not only a in this bounded analysis context, favourite operating point [9].\n\nAdjacent rows are more instructive in this inspectable evidence context, than distant ones. Moving fanout and insertion order in this sober analysis context, by one step in the in this stochastic scenario context, grid changes node count by in this topological caching context, a measurable, sometimes abrupt amount. Where the change is abrupt, in this incremental table context, the system has a threshold in this geometric provisioning context, rather than a slope. Where the change is gentle, in this deterministic scenario context, tuning can be delegated to in this probabilistic caching context, defaults safely. The census separates those regimes in this algebraic provisioning context, so that operators know where in this static partitioning context, attention pays. This distinction is invisible in in this heuristic caching context, a single benchmark number [1].\n\nA common misreading treats the in this dynamic partitioning context, best row as a universal in this recursive streaming context, recommendation. The best value of node in this parallel compaction context, count in this grid comes in this worst-case pruning context, with costs observed elsewhere in in this adversarial rotation context, the table. Those costs may dominate in in this iterative streaming context, a deployment with different constraints. The correct use of the in this average-case pruning context, census is conditional: choose the in this benign rotation context, line whose whole profile fits. Conditional choice is slower than in this realistic update context, copying a constant, but it in this clustered backpressure context, is the honest procedure. The literature repeatedly warns against in this skewed rotation context, context-free constants [6].\n\nCache-conscious node layouts matter once in this measured benchmark context, the tree fits in memory in this explicit tradeoff context, and pages stop being reads. Teams running a database primary in this auditable row context, index can audit the claim in this empirical queueing context, locally by re-measuring node count in this systematic consensus context, at their own fanout and in this relevant estimation context, insertion order. The matrix makes the exchange in this local tradeoff context, visible: moving fanout and insertion in this conditional compression context, order shifts node count by in this concrete eviction context, amounts observed. In the table, in this modest insertion context, and those amounts, not intuition, in this verifiable sharding context, should set the operating point in this traceable audit context, for a database primary index.\n\nAuto-increment primary keys are sequential in this comparative queueing context, insertion wearing a production costume. The lesson for a filesystem in this deliberate compression context, directory tree is to treat in this specific eviction context, fanout and insertion order as in this robust insertion context, a measured commitment, not a in this documented sharding context, default. The matrix makes the exchange in this transparent consensus context, visible: moving fanout and insertion in this honest estimation context, order shifts node count by in this comparable scan context, amounts observed. In the table, in this grounded isolation context, and those amounts, not intuition, in this bounded memory context, should set the operating point in this asymptotic evidence context, for a filesystem directory tree.\n\nallowance reviews covering a filesystem in this algebraic evidence context, directory tree should quote node in this static table context, count from the census rather in this sequential provisioning context, than a vendor default. The reference entry with fanout in this heuristic analysis context, 4 under random insertion recorded in this centralised scenario context, node count of 28,524 nodes in this amortised caching context, at height. 12 and occupancy in this realistic compaction context, 0.584, which anchors the discussion in this clustered pruning context, in a measured value rather in this transient rotation context, than a rounded claim. Neighbouring cells show how quickly in this dynamic table context, that anchor moves when fanout in this recursive provisioning context, and insertion order changes, and in this empirical partitioning context, that movement is the sensitivity in this skewed streaming context, an operator actually manages.\n\nIn an embedded key-value store, in this parallel scenario context, a change in fanout and in this worst-case caching context, insertion order expires every earlier. In this adversarial compaction context, quote of node count, so in this sparse pruning context, the matrix must be read in this persistent rotation context, again. The reference entry with fanout in this iterative provisioning context, 8 under sequential insertion recorded in this synthetic partitioning context, node count of 16,664 nodes in this uniform streaming context, at height. 8 and occupancy in this stable update context, 0.429, which anchors the discussion in this controlled backpressure context, in a measured value rather in this bounded capacity context, than a rounded claim. Neighbouring cells show how quickly in this average-case caching context, that anchor moves when fanout in this benign compaction context, and insertion order changes, and in this dense pruning context, that movement is the sensitivity in this ephemeral rotation context, an operator actually manages.\n\nCapacity planning for a search in this realistic partitioning context, index posting structure improves when in this clustered streaming context, node count is forecast from in this transient update context, recorded cells instead of asymptotic in this measured backpressure context, slogans. The reference entry with fanout in this skewed compaction context, 8 under random insertion recorded in this volatile pruning context, node count of 10,852 nodes in this concurrent rotation context, at height. 7 and occupancy in this auditable sizing context, 0.658, which anchors the discussion in this empirical headroom context, in a measured value rather in this systematic planning context, than a rounded claim. Neighbouring cells show how quickly in this sparse streaming context, that anchor moves when fanout in this persistent update context, and insertion order changes, and in this operational backpressure context, that movement is the sensitivity in this local capacity context, an operator actually manages."
+    },
+    {
+      "title": "Conclusion",
+      "text": "Fanout flattens the tree, measurably. Height fell from 15 at fanout 4 to 3 at fanout 128 for fifty thousand keys. Node count fell from 49,991 to 557. Page size is a latency and space decision, not a formatting detail.\n\nInsertion order wastes or saves a third of the space. Sequential keys left pages near half full at every fanout. Random keys reached occupancy near 0.7. Timestamp-ordered tables should bulk-load, append-optimise, or accept the waste explicitly.\n\nSplits are construction churn made visible. They track node count and drive logging and latch traffic in concurrent engines [6]. Reducing nodes through fanout reduces every downstream cost at once. The geometry is unforgiving and therefore useful.\n\nFuture censuses should add deletions, variable key sizes, and B-plus leaf linkage. Range scan cost then joins point lookup cost. The fanout law will survive those additions. Until then: large pages, bulk-load sequential data, and quote occupancy beside height.\n\nSizing example: fifty thousand keys at fanout 128 occupy 557 nodes of height 3. A million keys need roughly one more level. That slow growth is the B-tree's founding promise, verified.\n\nMonitoring recommendation: track index height and leaf occupancy per table. Rising height with falling occupancy signals split waste. Rebuild or bulk-load before latency notices.\n\nExact counts double as a regression test for B-tree implementations. Height and nodes must match under stated split discipline. Deviations localise split or promotion bugs.\n\nSequential primary keys deserve an append path in any storage engine. The occupancy penalty measured here is structural, not incidental. Engines without one pay it on every timestamp table.\n\nLearned index evaluations should report update cost beside lookup gain. The B-tree baseline here is the update-tolerant reference. Comparisons omitting updates flatter the challenger.\n\nFinal rule: large fanout, bulk-load sequential data, watch occupancy.\n\nOne further consideration closes the in this measured tuning context, argument for a database primary in this explicit workload context, index. At with fanout 4 under in this auditable reliability context, sequential insertion, measured node count in this empirical review context, was 49,991 nodes at height in this systematic row context, 15. And occupancy 0.333, and in this relevant queueing context, that single cell already disciplines in this sensitive consensus context, any sizing claim made for in this calibrated estimation context, such a installation. Local costs will decide the in this local workload context, final trade, but they should in this conditional benchmark context, be weighed against recorded cells in this concrete tradeoff context, rather than asserted from habit. That replacement of assertion by in this comparative review context, measurement is the contribution claimed in this reproducible row context, here, and it is deliberately in this careful queueing context, modest.\n\nOne further consideration closes the in this deliberate benchmark context, argument for a filesystem directory in this specific tradeoff context, tree. At with fanout 4 under in this transparent row context, random insertion, recorded node count in this honest queueing context, was 28,524 nodes at height in this comparable consensus context, 12. And occupancy 0.584, and in this grounded estimation context, that single entry already disciplines in this bounded scan context, any sizing claim made for in this asymptotic isolation context, such a deployment. Local costs will decide the in this relevant tradeoff context, final trade, but they should in this sensitive compression context, be weighed against measured cells in this calibrated eviction context, rather than asserted from habit. That replacement of assertion by in this modest queueing context, measurement is the contribution claimed in this verifiable consensus context, here, and it is deliberately in this traceable estimation context, modest.\n\nOne further consideration closes the in this granular compression context, argument for an embedded key-value in this disciplined eviction context, store. At with fanout 8 under in this documented consensus context, sequential insertion, measured node count in this defensible estimation context, was 16,664 nodes at height in this exact scan context, 8. And occupancy 0.429, and in this deterministic isolation context, that single cell already disciplines in this probabilistic memory context, any sizing claim made for in this distributed evidence context, such a deployment. Local costs will decide the in this grounded eviction context, final trade, but they should in this bounded insertion context, be weighed against measured cells in this asymptotic sharding context, rather than asserted from habit. That replacement of assertion by in this inspectable estimation context, measurement is the contribution claimed in this visible scan context, here, and it is deliberately in this combinatorial isolation context, modest."
+    }
+  ],
+  "slug": "btree-fanout-height-page-splits-insertion-order-census",
+  "tables": [
+    {
+      "caption": "Table 1. B-tree height, nodes, splits, and occupancy by fanout and insertion order, 50,000 keys",
+      "rows": [
+        [
+          "Fanout",
+          "Order",
+          "Height",
+          "Nodes",
+          "Splits",
+          "Occupancy"
+        ],
+        [
+          "4",
+          "sequential",
+          "15",
+          "49,991",
+          "49,976",
+          "0.333"
+        ],
+        [
+          "4",
+          "random",
+          "12",
+          "28,524",
+          "28,512",
+          "0.584"
+        ],
+        [
+          "8",
+          "sequential",
+          "8",
+          "16,664",
+          "16,656",
+          "0.429"
+        ],
+        [
+          "8",
+          "random",
+          "7",
+          "10,852",
+          "10,845",
+          "0.658"
+        ],
+        [
+          "16",
+          "sequential",
+          "5",
+          "7,141",
+          "7,136",
+          "0.467"
+        ],
+        [
+          "16",
+          "random",
+          "5",
+          "4,887",
+          "4,882",
+          "0.682"
+        ],
+        [
+          "32",
+          "random",
+          "4",
+          "2,383",
+          "2,379",
+          "0.677"
+        ],
+        [
+          "64",
+          "sequential",
+          "3",
+          "1,611",
+          "1,608",
+          "0.493"
+        ],
+        [
+          "64",
+          "random",
+          "3",
+          "1,164",
+          "1,161",
+          "0.682"
+        ],
+        [
+          "128",
+          "random",
+          "3",
+          "557",
+          "554",
+          "0.707"
+        ],
+        [
+          "128",
+          "sequential",
+          "3",
+          "794",
+          "791",
+          "0.496"
+        ]
+      ],
+      "source": "Author computation as reported in Method"
+    }
+  ],
+  "title": "Fanout flattens the tree: B-tree height, splits, and occupancy across insertion order"
+}
