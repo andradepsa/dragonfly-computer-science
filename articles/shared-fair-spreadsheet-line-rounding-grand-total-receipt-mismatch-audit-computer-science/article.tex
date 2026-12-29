@@ -1,0 +1,245 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-BxkXalKGb4oZ
+% Published: 29 December 2026, 16:02 UTC (GMT) (2026-12-29T16:02:32Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Theoretical}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{tabularx}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={When Printed Lines Refuse to Add Up: Auditing Line Rounding in a Shared Fair Spreadsheet Receipt},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={shared spreadsheet, line rounding, receipt total, floating-point arithmetic, spreadsheet errors, end-user software}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Theoretical\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}When Printed Lines Refuse to Add Up: Auditing Line Rounding in a Shared Fair Spreadsheet Receipt\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 29 December 2026, 16:02 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}Computer Science\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+The objective of this article is to audit line rounding in a shared fair spreadsheet whose printed receipt lines refuse to add up. The method uses a declared invented composite basket of twelve weighed items, exact decimal recomputation, error bounds, policy comparisons and a largest-remainder allocation test. Each stall updates its own price per kilogram in the shared spreadsheet, while quantities in grams create exact line amounts with fractions of a cent. The results show an exact total of 76.042 currency units, a rounded grand total of 76.04 and printed rounded lines summing to 76.08. The four-cent receipt mismatch is therefore correct arithmetic under two different rounding locations, not a typing error by any stall holder. A general bound limits such a mismatch to six cents for twelve lines, and splitting one line can change the charged total without changing the goods. Half-even rounding reduces this basket mismatch to one cent, whereas display formatting alone hides the stored fractions that drive the disagreement. The conclusion recommends one declared rounding point, integer micro-unit storage and largest-remainder receipt lines that sum exactly to the grand total. A cumulative residual ledger can then rotate unavoidable half-cent losses fairly among stalls across repeated market days.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} shared spreadsheet, line rounding, receipt total, floating-point arithmetic, spreadsheet errors, end-user software}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-BxkXalKGb4oZ} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/shared-fair-spreadsheet-line-rounding-grand-total-receipt-mismatch-audit-computer-science/})\\[3pt]
+\textbf{Published:} 29 December 2026, 16:02 UTC (GMT)\\[3pt]
+\textbf{How to cite:} When Printed Lines Refuse to Add Up: Auditing Line Rounding in a Shared Fair Spreadsheet Receipt. Dragonfly Journal of Computer Science. Published 29 December 2026, 16:02 UTC (GMT). \texttt{Dragonfly-BxkXalKGb4oZ}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+A shared fair spreadsheet looks deceptively simple at first sight. Each stall holder types a price per kilogram into one row. A buyer chooses quantities, and formulas multiply price by weight. The receipt then prints one amount per item and one grand total. Trouble begins when the printed lines refuse to add up. The customer adds twelve visible amounts with a phone calculator. The result exceeds the printed grand total by four cents. Nobody typed a wrong price, and no formula is broken. The problem is that two rounding decisions hide inside one receipt. This article asks where rounding should happen, who gains from each choice, and how a fair spreadsheet can prove its total.
+
+Spreadsheet errors deserve this level of suspicion. Classic reviews show that spreadsheet mistakes are common, varied and often undetected by their authors \cite{ref1}. Operational spreadsheets can carry errors into real decisions, even when experienced staff maintain them \cite{ref2}. Formula smells, such as duplicated logic and inconsistent ranges, signal places where quiet defects accumulate \cite{ref3}. Large collections of real spreadsheets also reveal how formulas, values and messages travel together through an organisation \cite{ref4}. A fair spreadsheet is smaller than a corporate model, yet its social stakes are immediate. A four-cent gap can look like dishonesty at a market stall. The audit must therefore separate arithmetic truth from presentation policy.
+
+The shared setting sharpens the question further. Awareness of other people's activity helps collaborators coordinate around a common artefact \cite{ref5}. Groupware research has long warned that shared tools create social as well as technical coordination problems \cite{ref6}. Local-first software promises that people can keep working with their own data despite network failures \cite{ref7}. Conflict-free replicated data types show how replicas can converge deterministically after concurrent edits \cite{ref8}. Those ideas matter when twelve stall holders update prices before opening time. Yet convergence alone does not settle what a receipt should charge. Every replica can agree perfectly on a total that customers cannot reproduce from printed lines.
+
+Numerical representation adds a second layer of caution. Floating-point arithmetic rounds most decimal fractions to nearby binary values \cite{ref9}. Software implementations must respect those rounding rules rather than pretend decimal values are stored exactly \cite{ref10}. Error analysis distinguishes a stable computation from one that amplifies small perturbations \cite{ref11}. End-user software engineering studies how non-specialists build dependable tools with limited testing support \cite{ref12}. A market spreadsheet sits exactly at that intersection. Its authors are stall holders, not numerical analysts. Its formulas are short enough to inspect, but its rounding policy is rarely written down. The contribution of this audit is a complete, checkable account of that policy.
+
+The catalogue theme behind this study is collective production with digital tools. A shared fair spreadsheet, updated by every stall, is a small collaborative system. Its rows encode prices, quantities, formulas and trust relationships at once. The novel angle examined here is the location of rounding. Most users debate whether a price is correct. Fewer ask whether each line should be rounded before summation. That apparently minor choice changes the amount charged. It also changes whether splitting a purchase into two receipts changes the price. An original audit framework is therefore needed, combining exact arithmetic, bounds, fairness and interface wording.
+
+Three questions organise the investigation that follows. First, how large can a receipt mismatch become for a given number of lines? Second, which rounding policy keeps printed lines additive without distorting any line badly? Third, how should unavoidable fractions be shared fairly among stalls over time? The answers use a declared invented composite basket, never measurements from a real fair. Every quantity, price and remainder is stated in full. Any reader can recompute each cent with pencil, calculator or code. That transparency is deliberate, because the disputed object is itself a calculation.
+
+Consider the scene from the customer's side of the counter. She has watched each item weighed and each price typed. She trusts the scale, because its display moved as goods landed. She trusts the prices, because the shared sheet shows them openly. Then the receipt contradicts her own addition by four cents. Four cents will not ruin her week, yet the contradiction matters. It suggests that a hidden rule overrides visible arithmetic. Once that suspicion forms, every future receipt looks questionable. A collaborative tool that breeds suspicion has failed socially, however elegant its formulas. Repairing that trust is a design task, not a public-relations task.
+
+The stall holders face a mirror-image problem. Each one entered a correct price into a shared row. None of them chose the rounding location consciously. The spreadsheet software chose defaults on their behalf. Display formatting made every amount look settled to the cent. The sum formula quietly used unrounded stored values instead. When the customer complains, no single stall owns the discrepancy. Collective production without a collective rounding rule creates unowned errors. That gap between shared authorship and shared responsibility is the heart of this audit. The remedy must assign the rule to the group, visibly and in advance.
+
+\section{Theoretical Background}
+Rounding is a mapping from a rich set of exact amounts to a poorer set of payable amounts. Cash and card receipts normally settle in whole cents. Weighed goods, however, generate fractions of a cent quite naturally. A price per kilogram multiplied by a weight in grams rarely lands on a cent. The exact line amount may contain tenths or hundredths of a cent. Somewhere between weighing and payment, those fractions must disappear. They can vanish line by line, only at the grand total, or through an allocation rule. Each option is defensible in isolation. Mixing options silently is what produces an apparently impossible receipt.
+
+Spreadsheet research explains why such silent mixtures persist. Panko's review found that spreadsheet errors arise from human limits, weak testing and overconfidence in familiar models \cite{ref1}. Powell, Baker and Lawson showed that errors in operational spreadsheets can affect decisions before anyone notices them \cite{ref2}. Hermans, Pinzger and van Deursen identified formula smells that make spreadsheet logic harder to audit \cite{ref3}. The Enron spreadsheet corpus demonstrated that real workbooks embed formulas inside messy organisational communication \cite{ref4}. A fair workbook has fewer cells, but the same failure mode applies. A display format can look like a rounding rule while changing nothing underneath.
+
+Display formatting deserves special attention in this audit. Formatting a cell to two decimal places changes only what the screen shows. The stored value keeps its extra digits, and a sum uses the stored value. A customer, by contrast, can only add the displayed values. The spreadsheet and the customer are therefore summing different numbers. Neither sum is arithmetically wrong. They answer different questions about when fractions should be discarded. Explicit rounding functions make the choice visible inside the formula. Formatting hides the choice behind a tidy screen. For a receipt, that distinction is the whole dispute.
+
+Collaborative editing theory frames who may change which assumption. Awareness mechanisms help people see concurrent activity and avoid stepping on each other's work \cite{ref5}. Early groupware analysis stressed that coordination protocols are social agreements, not merely software features \cite{ref6}. Local-first design keeps a usable copy with each participant and synchronises later \cite{ref7}. Conflict-free replicated data types guarantee convergence when replicas receive the same updates \cite{ref8}. A shared price sheet benefits from all four ideas. Still, convergence on cell values does not imply agreement on charging policy. The rounding rule must be part of the shared agreement, visible beside the prices.
+
+Floating-point arithmetic explains why exact decimal reasoning needs care. Goldberg's classic account shows that binary fractions cannot represent most decimal fractions exactly \cite{ref9}. The familiar value 2.675 is stored slightly below the decimal tie in binary double precision. A naive binary rounding can therefore send it down to 2.67. Decimal arithmetic, by contrast, sees an exact half-cent tie. Muller and colleagues describe how software implementations must implement specified rounding faithfully \cite{ref10}. Higham's error analysis separates representation error from algorithmic instability \cite{ref11}. For money, integer minor units avoid most of this fragility. Prices in cents per kilogram times grams give exact integer micro-units.
+
+End-user programming research adds the human constraint on any remedy. Ko and colleagues describe how end users create software without professional development processes \cite{ref12}. A remedy requiring macros, hidden sheets or statistical training will fail at a market stall. The rule must fit in one sentence on the receipt. It must also survive a price edit by a tired stall holder. Simplicity is therefore a correctness requirement, not a cosmetic preference. The best policy is one that a customer can verify from printed numbers alone. That criterion eliminates several mathematically elegant but opaque options.
+
+Fairness theory for indivisible cents resembles apportionment. A total number of whole cents must be distributed among lines with fractional claims. Largest-remainder allocation gives each line its floor, then awards remaining cents to the largest fractions. Every line ends within one cent of its exact amount. The allocated lines sum exactly to the rounded grand total. No customer needs to trust a hidden stored value. The cost is that a line above a half cent may still round down. Lemons in the composite basket illustrate that cost precisely. Their remainder is 0.510 cents, yet six larger remainders claim the available cents first.
+
+Repeated market days transform a one-off allocation into a fairness problem. A stall repeatedly denied its half cent loses real money over a season. A cumulative residual ledger can record each stall's signed allocation error. Future ties and near ties can favour the stall with the largest accumulated loss. The ledger changes who receives a cent, never how many cents exist. Additivity survives because the same number of cents is distributed. This extends the audit from one receipt to a season of receipts. It also mirrors the collaborative setting, where the same stalls meet every week.
+
+Apportionment theory also clarifies why largest remainders feel fair. Each line presents a fractional claim on one extra cent. The largest claim has the strongest arithmetic case for payment. Paying smaller claims first would distort those lines more. Largest-remainder allocation minimises the maximum distortion among additive rules of this simple form. It also respects a monotonicity intuition that stall holders understand. A bigger remainder should never lose to a smaller remainder on the same receipt. The cumulative ledger relaxes that intuition across days, deliberately and transparently. Within one receipt, however, remainder order remains the governing principle.
+
+Concurrency theory contributes a warning about when prices freeze. A receipt must reference one agreed version of every price. If a stall updates a price mid-transaction, two totals become defensible. Version stamps beside each row can prevent that ambiguity. The receipt can print the price version used for every line. Such stamps complement the rounding rule rather than replacing it. Convergence guarantees that replicas eventually agree on values \cite{ref8}. A transaction, though, needs agreement at one moment in time. Freezing prices at weighing time gives the audit a fixed object. Without that freeze, rounding analysis would chase moving inputs.
+
+Money representation choices carry institutional meaning as well. Integer micro-units make every intermediate value exact and inspectable. Decimal types achieve similar exactness with explicit scale. Binary floating point, by contrast, optimises speed and range over decimal fidelity \cite{ref9}\cite{ref10}. None of these representations is morally superior in isolation. The question is which one matches the promises printed on a receipt. A receipt promises decimal cents, so decimal-exact storage fits the promise. Choosing representation to match the interface is a recurring software lesson. It is also cheap here, because amounts stay far below integer overflow limits.
+
+\section{Approach}
+The method is an exact audit of a declared invented composite basket. Twelve items represent twelve stalls at a hypothetical fair. Each row gives a quantity in grams and a price per kilogram. Quantities range from 130 grams of coffee beans to 1,445 grams of chicken. Prices range from 4.79 to 42.90 currency units per kilogram. The basket was deliberately chosen to be remainder-heavy. Ten of twelve exact lines carry a fractional part of at least half a cent. That design stresses the rounding policy instead of flattering it. No real stall, customer or transaction was measured.
+
+Exact line amounts were computed with decimal arithmetic, never binary approximation. The formula divides grams by one thousand, then multiplies by price per kilogram. Tomatoes give 0.345 times 7.99, which equals 2.75655 currency units. Cheese gives 0.250 times 42.90, which equals exactly 10.725. Coffee beans give 0.130 times 38.50, which equals exactly 5.005. Three lines therefore sit exactly on a half-cent tie. Those ties expose the difference between half-up and half-even rules. All twelve exact amounts are reported in the first table. Any reader can verify them from the stated quantities and prices.
+
+Five policies were compared against the same exact basket. The first policy rounds each line half-up and charges the sum of rounded lines. The second rounds only the grand total and prints rounded lines for display. The third uses display formatting without explicit rounding anywhere. The fourth rounds each line half-even, sending ties to the even cent. The fifth allocates the rounded grand total by largest remainders. Each policy was scored on additivity, maximum line distortion and explainability. A policy passes additivity only when printed lines sum to the charged total. Distortion is measured in cents against the exact line amount.
+
+Error terms make the comparison exact rather than impressionistic. For each line, the rounding error is the rounded amount minus the exact amount. Half-up errors lie between minus half a cent and plus half a cent. The grand-total rounding error obeys the same interval. The receipt mismatch equals the sum of line errors minus the total error. That identity yields a sharp bound depending only on the number of lines. It also explains why mismatches grow with basket size. More lines mean more chances for errors to align in one direction. The bound is a worst case, not a typical value.
+
+A simple probability model supplies the typical scale. If fractional cents were independent and uniform, each error would have variance one twelfth of a squared cent. Twelve such errors would have a standard deviation of exactly one cent. The composite basket produces a summed line error of 3.8 cents. That is far in the tail of the uniform model. The discrepancy confirms that the basket is a stress case, not a random sample. Reporting both numbers prevents two opposite mistakes. Readers should neither panic about four cents nor dismiss the mechanism as negligible.
+
+Counterfactual tests probe whether policy choices change real charges. The basket was split into two receipts of six lines each. Quantities were doubled, tripled and multiplied by ten. A single exact line of 101 cents was split into halves and quarters. Each counterfactual keeps the goods and prices fixed. Only the grouping or rounding rule changes. Any charge difference is therefore caused by policy alone. These tests matter because customers and stalls can choose grouping strategically. A rule that rewards splitting invites gaming at the till.
+
+Integer storage was tested as an implementation remedy. Prices were converted to cents per kilogram, so tomatoes cost 799 cents per kilogram. Multiplying by 345 grams gives 275,655 integer micro-units. One micro-unit is one millionth of a currency unit here. Summing all twelve integer products gives 7,604,200 micro-units. That sum equals exactly 76.042 currency units. No binary fraction ever enters the calculation. Rounding then happens once, explicitly, at a declared point. The spreadsheet formulas remain short enough for stall holders to inspect.
+
+Selection criteria were fixed before judging the policies. Additivity was treated as non-negotiable for a printed receipt. Maximum line distortion had to stay below one cent. The rule had to be explainable in one sentence. Fairness across repeated days required a ledger, not luck. Implementation had to use ordinary spreadsheet functions only. These criteria reflect the collaborative catalogue theme directly. A tool produced collectively must remain understandable collectively. A technically correct total that nobody can reproduce fails that test.
+
+Audit steps were ordered to mirror a real dispute investigation. First, the exact basket was recomputed independently from quantities and prices. Second, each printed policy total was reproduced from the exact amounts. Third, the mismatch was compared against the theoretical bound. Fourth, counterfactual groupings tested whether policy alone moved money. Fifth, allocation and integer storage were checked for additivity and distortion. This ordering prevents premature blame during an actual complaint. Spreadsheet error studies recommend structured checking over casual inspection \cite{ref1}\cite{ref2}. Formula inspection followed the same spirit, looking for smells before trusting totals \cite{ref3}.
+
+Replication requires only the numbers printed in this article. A reader needs the twelve quantities, twelve prices and five policy definitions. Decimal arithmetic on paper suffices for every line amount. A basic spreadsheet can reproduce the policy totals in minutes. The corpus lesson from real workbooks is that context travels with formulas \cite{ref4}. Accordingly, each table states that the basket is invented and composite. That declaration prevents readers from mistaking stress-case numbers for field measurements. Transparency about provenance is part of the method, not a footnote. It also lets other fairs substitute their own baskets into the same audit.
+
+Fairness criteria were translated into measurable quantities before judging. Additivity was measured as printed lines minus charged total, in cents. Distortion was measured per line against its exact amount. Long-run fairness was measured as cumulative signed error per stall. Explainability was judged by whether one receipt sentence could state the rule. Implementation cost was judged by counting spreadsheet functions required. These operational definitions keep the verdict contestable on evidence. A reader who values different criteria can reweight the same numbers. The arithmetic facts, however, remain fixed for every reader.
+
+A one-page audit checklist can carry this method to any fair. Freeze prices, recompute exact lines, compare the mismatch with its bound, then allocate cents by largest remainders. Record each stall's residual before the next market day begins. That short routine turns an argument about trust into arithmetic everyone present can repeat together.
+
+\section{Development and Discussion}
+The exact basket total is 76.042 currency units. Rounding that total half-up gives a grand total of 76.04. Rounding each line half-up instead gives printed lines summing to 76.08. The mismatch is exactly four cents. Table 1 shows why the errors align so strongly. Potatoes carry a remainder of 0.960 cents above their floor. Apples carry 0.790 cents, tomatoes 0.655 cents and herbs 0.600 cents. Onions, chicken and lemons also exceed half a cent. Only bananas and honey round down or stay exact. Ten lines round up, so the printed sum drifts upward together.
+
+The error identity accounts for every fraction of the gap. Summed line rounding errors equal plus 3.8 cents. The grand-total rounding error equals minus 0.2 cents. Subtracting the second from the first gives the four-cent mismatch. Nothing is left unexplained, and no hidden fee exists. This finding reframes the customer's complaint completely. The receipt is not evidence of theft or a broken formula. It is evidence of two inconsistent rounding locations. Naming that cause is the first step toward a remedy customers can accept.
+
+The general bound shows how bad such receipts can become. With twelve lines, summed line errors cannot exceed six cents in magnitude. The total error can add at most half a cent more. Because the mismatch is a whole number of cents, it cannot exceed six cents. The composite basket reaches four of those six possible cents. A basket with one hundred lines could mismatch by up to fifty cents. Large shared orders therefore need the policy most, not least. The bound also gives auditors a quick sanity check. A mismatch beyond the bound signals a genuine error elsewhere.
+
+Display formatting turns out to be the most misleading policy. Formatted cells show two decimals while storing full precision. The sum formula uses stored values and returns 76.042, displayed as 76.04. Printed lines appear rounded, yet their stored sum was never rounded line by line. Customers reasonably add what they see and obtain 76.08. The spreadsheet author may believe rounding has been handled. In fact, only the screen has been tidied. Spreadsheet error research warns against exactly this kind of false confidence \cite{ref1}\cite{ref2}. Explicit rounding functions, or integer storage, remove the ambiguity.
+
+Half-even rounding improves this basket but solves a different problem. Carrots, cheese and coffee beans sit exactly on half-cent ties. Half-up sends all three ties upward, adding 1.5 cents of error. Half-even sends each tie to the even cent, which is downward here. The sum of half-even lines is 76.05, only one cent above the grand total. That improvement is partly luck, because even cents happened to lie below the ties. Half-even remains statistically attractive over many ties. It still does not guarantee that printed lines add to the total. Additivity requires allocation, not merely a better tie rule.
+
+Splitting the basket changes the charge under line rounding. The first six lines have an exact total of 27.94535 units. Their rounded lines sum to 27.96, against a rounded subtotal of 27.95. The last six lines total exactly 48.09665 units. Their rounded lines sum to 48.12, against a rounded subtotal of 48.10. Two receipts therefore mismatch by one and two cents respectively. Together they mismatch by three cents, not the original four. Grouping alone moved one cent. A customer who splits a purchase should not change its price by accident.
+
+Scaling quantities shows the same policy sensitivity. Doubling every quantity gives an exact total of 152.084 units. Rounded lines and the rounded grand total both equal 152.08. The mismatch vanishes because doubled remainders align differently. Tripling gives an exact total of 228.126 units. Rounded lines sum to 228.15, while the grand total rounds to 228.13. The mismatch returns at two cents. Multiplying by ten gives 760.42 exactly at the total level. Rounded lines nevertheless sum to 760.44. Bigger baskets do not wash the problem away.
+
+Line splitting creates a direct gaming incentive. Consider one exact line of 101 cents, which rounds to 101. Split it into two exact halves of 50.5 cents each. Half-up rounding turns each half into 51 cents, totalling 102. The seller gains one cent by printing two lines instead of one. Split the same line into four quarters of 25.25 cents. Each quarter rounds down to 25, totalling only 100 cents. Now the buyer gains from splitting. The goods never changed in either case. Only the granularity of printed lines changed the charge.
+
+Largest-remainder allocation removes the mismatch by construction. Flooring every line gives a sum of 75.98 units. The rounded grand total is 76.04, leaving six cents to distribute. Those cents go to potatoes, apples, tomatoes, herbs, onions and chicken. Their remainders are the six largest in the basket. Allocated lines then sum to exactly 76.04. Every allocated line stays within 0.51 cents of its exact amount. Lemons absorb the largest distortion, at minus 0.51 cents. No line moves by a full cent, and the receipt finally adds up.
+
+The allocation cost is visible and must be explained honestly. Lemons have a remainder above half a cent, yet round down. Carrots, cheese and coffee beans sit on ties and also round down. A stall holder comparing only their own line may feel cheated. The receipt sentence must therefore state the rule plainly. One honest wording is that cents are allocated so lines sum to the total. That sentence converts suspicion into a checkable procedure. Collaborative tools need such wording as much as correct formulas \cite{ref5}\cite{ref6}. Awareness of the rule is part of the shared artefact.
+
+A cumulative ledger softens the allocation cost over time. Each stall records its signed error after every market day. Lemons would carry a credit of 0.51 cents after this basket. Cheese and coffee beans would each carry 0.50 cents of credit. On a later day, near ties can favour stalls with larger credits. The number of distributed cents never changes. Only the recipients rotate toward long-run fairness. Over a season, each stall's average error can be driven toward zero. The ledger is one extra column in the shared spreadsheet.
+
+Integer micro-unit storage makes the whole policy robust. Each price becomes an integer number of cents per kilogram. Each quantity stays an integer number of grams. Their product is an exact integer number of micro-units. Summation is exact, with no binary representation error. This sidesteps the floating-point pitfalls Goldberg described \cite{ref9}. It also matches implementation guidance on faithful rounding \cite{ref10}. Error analysis becomes trivial because no approximation occurs before allocation \cite{ref11}. Stall holders only need multiplication, addition and one allocation step. End-user tools succeed when the dependable path is also the easy path \cite{ref12}.
+
+Table 2 summarises the policy comparison for the composite basket. Line rounding charges 76.08 and matches its own printed lines. Grand-total rounding charges 76.04 but contradicts printed lines by four cents. Display formatting behaves like grand-total rounding while pretending otherwise. Half-even line rounding charges 76.05, still contradicting the exact total. Largest-remainder allocation charges 76.04 with additive printed lines. Its maximum line distortion is 0.51 cents. That is the only policy satisfying every selection criterion. The evidence therefore favours allocation over both simple rounding locations.
+
+Several limitations bound these findings honestly. The basket is invented and deliberately remainder-heavy. Real fairs may see smaller mismatches on most days. Prices per kilogram and weighed quantities were assumed throughout. Fixed-price items, discounts and taxes would add further rounding points. Card fees and cash rounding to five cents were excluded. The uniform probability model is an approximation, not a measurement. None of these limits weakens the bound or the allocation proof. They do warn against treating four cents as a typical daily loss.
+
+Alternative explanations for receipt gaps remain possible elsewhere. A stale price from a concurrent edit can also change a total. Collaborative systems must still handle version conflicts and awareness \cite{ref7}\cite{ref8}. Formula smells can hide a wrong range or duplicated row \cite{ref3}. Corpus studies show real spreadsheets carry such defects into use \cite{ref4}. The audit order therefore matters in practice. First check the mismatch against the theoretical bound. Then inspect prices, ranges and edit history. Only after those checks should anyone accuse a stall holder.
+
+Worked remainder ordering shows the allocation decision in full. Potatoes claim first with 0.960 cents above their floor. Apples follow at 0.790 cents, then tomatoes at 0.655 cents. Herbs claim 0.600 cents and onions 0.575 cents. Chicken takes the sixth and final cent at 0.555 cents. Lemons miss out at 0.510 cents, painfully close to chicken. The three half-cent ties and bananas receive nothing. Honey needs nothing, because its amount is already exact. This ordering is deterministic and reproducible from Table 1 alone. Any customer with the exact amounts can verify the recipients.
+
+The near miss for lemons deserves a fairness comment. Their remainder exceeds half a cent, so ordinary rounding would pay it. Allocation denies it because six stronger claims exhaust the cents. The resulting distortion is 0.51 cents, barely above the half-cent ideal. In exchange, the receipt becomes additive for every participant. That trade is the central bargain of the recommended policy. A tiny, bounded, rotating distortion buys exact public arithmetic. The ledger ensures lemons are first in line on a future day. Without rotation, the same stall could lose repeatedly by small margins.
+
+Implementation in an ordinary spreadsheet needs four columns. One column stores price in cents per kilogram as an integer. Another stores quantity in grams as an integer. A third multiplies them into exact micro-units. A fourth computes each floor in cents and each remainder. Ranking remainders identifies which lines receive an extra cent. A sum check then proves allocated lines equal the grand total. No macros or external services are required for any step. Stall holders can inspect every intermediate value on screen. That inspectability aligns with end-user software guidance \cite{ref12}.
+
+Receipt wording should carry the policy into the customer's hands. A suitable sentence states that line cents are allocated so they sum to the total. Another line can show the exact total before rounding, 76.042 units. Showing the exact total invites verification instead of demanding trust. Customers who add allocated lines will reach 76.04 every time. Customers who question a denied half cent can see the remainder order. Awareness of process, not just values, supports coordination \cite{ref5}\cite{ref6}. The receipt becomes a small audit document rather than a mere demand for payment.
+
+\section{Conclusion}
+The objective of this audit was to explain why printed lines in a shared fair spreadsheet refuse to add up. The method combined a declared invented composite basket, exact decimal recomputation, error bounds and policy comparisons. Exact recomputation gives 76.042 units before rounding and 76.04 after rounding the grand total. Printed lines rounded half-up sum to 76.08, creating a four-cent receipt mismatch. That mismatch is correct arithmetic under two different rounding locations. It is not a typing error, a hidden fee or evidence of dishonesty.
+
+The general bound limits a twelve-line mismatch to six cents. Splitting one line can change the charged total without changing the goods. Half-even rounding reduces this basket mismatch to one cent. Display formatting alone hides stored fractions and misleads customers. Largest-remainder allocation distributes six cents to the largest fractional claims. Allocated receipt lines then sum exactly to the grand total. Every line stays within 0.51 cents of its exact amount in this basket.
+
+The conclusion recommends one declared rounding point for every shared fair spreadsheet. Integer micro-unit storage keeps prices, quantities and sums exact before allocation. Largest-remainder receipt lines preserve additivity that customers can verify. A cumulative residual ledger rotates unavoidable half-cent losses fairly among stalls. One plain sentence on the receipt should state the allocation rule. Collective digital production deserves arithmetic that every participant can reproduce. When printed lines add up, trust no longer depends on hidden stored digits.
+
+For stall holders, the practical change is modest but consequential. Prices and quantities stay exactly as they are today. Only the final cent allocation becomes explicit and shared. The group must agree the rule before opening, not during a dispute. That agreement belongs beside the prices in the shared spreadsheet. New stall holders should learn it alongside weighing and pricing. Customers should read it on every receipt they receive. A rule known in advance rarely feels like a trick. A rule discovered during an argument almost always does.
+
+For spreadsheet designers, the lesson generalises beyond market fairs. Any interface that prints rounded parts beside a rounded total faces this trap. Invoices, payslips, utility bills and shared expense sheets all qualify. The safe pattern is consistent: store exact values, round once, allocate parts. Display formatting must never masquerade as a rounding policy. Bounds like the six-cent limit give auditors an immediate plausibility check. Counterfactual splitting tests reveal gaming incentives before users find them. These checks cost little and prevent disproportionate disputes.
+
+Future work could test the ledger across a simulated season. Repeated baskets would show how quickly cumulative errors approach zero. Different tie-breaking rules could be compared for perceived fairness. Cash rounding to five cents would add a second allocation layer. Taxes and discounts would introduce further rounding points to declare. Each extension should preserve the same public additivity guarantee. The composite basket here supplies a baseline for those studies. Its four-cent mismatch, six-cent bound and six allocated cents are fully checkable. That checkability, ultimately, is the contribution this audit offers every shared spreadsheet.
+
+The shared fair spreadsheet therefore needs no new platform and no professional programmer. It needs one agreed sentence, integer storage and an allocation column that every stall can inspect. Those modest changes convert a recurring four-cent argument into a verifiable public calculation. Customers gain a receipt whose printed lines finally match its grand total. Stall holders gain protection against accusations that hidden digits were manipulated. The group gains a rounding rule owned collectively, like the prices themselves. That collective ownership is precisely what collaborative digital production should deliver.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Exact, rounded and allocated amounts for the declared invented composite basket of twelve weighed items. Source: Author's exact decimal calculation from the declared invented composite basket; no real fair, stall or customer was measured.}\begin{tabularx}{\linewidth}{>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X}\toprule Item & Grams & Price per kg & Exact & Rounded line & Allocated line \\ Tomatoes & 345 & 7.99 & 2.75655 & 2.76 & 2.76 \\ Onions & 675 & 5.49 & 3.70575 & 3.71 & 3.71 \\ Potatoes & 1240 & 4.79 & 5.93960 & 5.94 & 5.94 \\ Carrots & 500 & 6.29 & 3.14500 & 3.15 & 3.14 \\ Bananas & 945 & 5.99 & 5.66055 & 5.66 & 5.66 \\ Apples & 710 & 9.49 & 6.73790 & 6.74 & 6.74 \\ Cheese & 250 & 42.90 & 10.72500 & 10.73 & 10.72 \\ Coffee beans & 130 & 38.50 & 5.00500 & 5.01 & 5.00 \\ Honey & 300 & 29.90 & 8.97000 & 8.97 & 8.97 \\ Chicken & 1445 & 11.99 & 17.32555 & 17.33 & 17.33 \\ Herbs & 140 & 18.90 & 2.64600 & 2.65 & 2.65 \\ Lemons & 490 & 6.99 & 3.42510 & 3.43 & 3.42 \\ Total & - & - & 76.04200 & 76.08 & 76.04 \\ \bottomrule\end{tabularx}\end{table}
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Rounding policies compared on the same declared invented composite basket. Source: Author's exact decimal calculation from the declared invented composite basket; no real fair, stall or customer was measured.}\begin{tabularx}{\linewidth}{>{\hsize=1.039\hsize\raggedright\arraybackslash}X>{\hsize=0.807\hsize\raggedright\arraybackslash}X>{\hsize=0.807\hsize\raggedright\arraybackslash}X>{\hsize=1.334\hsize\raggedright\arraybackslash}X>{\hsize=1.013\hsize\raggedright\arraybackslash}X}\toprule Policy & Charged total & Printed lines sum & Mismatch (cents) & Max line distortion (cents) \\ Round each line half-up & 76.08 & 76.08 & 0 against itself, +4 against exact total & 0.50 \\ Round grand total only & 76.04 & 76.08 & 4 & 0.50 \\ Display formatting only & 76.04 shown & 76.08 & 4 & 0.50 \\ Round each line half-even & 76.05 & 76.05 & 1 against rounded exact total & 0.50 \\ Largest-remainder allocation & 76.04 & 76.04 & 0 & 0.51 \\ \bottomrule\end{tabularx}\end{table}
+\begin{equation}Exact line amount = grams / 1000 x price per kilogram; tomatoes: 345 / 1000 x 7.99 = 2.75655 units\end{equation}
+\begin{equation}Receipt mismatch D = sum of line rounding errors - grand-total rounding error = 3.8 - (-0.2) = 4.0 cents\end{equation}
+\begin{equation}Bound for n lines: |D| <= floor((n + 1) / 2) cents; for n = 12, |D| <= 6 cents\end{equation}
+\begin{equation}Uniform-error model: standard deviation = sqrt(n / 12) cents; for n = 12, sqrt(1) = 1 cent\end{equation}
+\begin{equation}Largest-remainder cents to distribute R = 7604 - 7598 = 6 cents, awarded to the six largest remainders\end{equation}
+\begin{equation}Split-line effect: 101 cents rounds to 101, but 50.5 + 50.5 rounds half-up to 51 + 51 = 102 cents\end{equation}
+\begin{equation}Integer storage: 799 cents per kg x 345 g = 275655 micro-units; basket sum = 7604200 micro-units = 76.042 units\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, animals or personal data were involved. The twelve-item basket is a declared invented composite dataset created for this audit; no real fair, stall, customer or receipt was measured.
+\paragraph{Funding} This work received no external funding.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All data are contained in the article: every composite quantity, price, exact amount, remainder, policy total and bound is stated in full and can be recalculated exactly.
+\paragraph{Author Contributions} The author conceived the shared spreadsheet rounding audit, performed the exact calculations and wrote the article.
+\paragraph{License} This article is distributed under the CC BY 4.0 license.
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Panko, R. R. (1998). What We Know About Spreadsheet Errors. \textit{Journal of Organizational and End User Computing}. \url{https://doi.org/10.4018/joeuc.1998040102}
+\bibitem{ref2} Powell, S. G.; Baker, K. R.; Lawson, B. (2009). Impact of errors in operational spreadsheets. \textit{Decision Support Systems}. \url{https://doi.org/10.1016/j.dss.2009.02.002}
+\bibitem{ref3} Hermans, F.; Pinzger, M.; van Deursen, A. (2014). Detecting and refactoring code smells in spreadsheet formulas. \textit{Empirical Software Engineering}. \url{https://doi.org/10.1007/s10664-013-9296-2}
+\bibitem{ref4} Hermans, F.; Murphy-Hill, E. (2015). Enron's Spreadsheets and Related Emails: A Dataset and Analysis. \textit{2015 IEEE/ACM 37th IEEE International Conference on Software Engineering}. \url{https://doi.org/10.1109/icse.2015.129}
+\bibitem{ref5} Dourish, P.; Bellotti, V. (1992). Awareness and coordination in shared workspaces. \textit{Proceedings of the 1992 ACM Conference on Computer-Supported Cooperative Work}. \url{https://doi.org/10.1145/143457.143468}
+\bibitem{ref6} Ellis, C. A.; Gibbs, S. J.; Rein, G. (1991). Groupware: some issues and experiences. \textit{Communications of the ACM}. \url{https://doi.org/10.1145/99977.99987}
+\bibitem{ref7} Kleppmann, M.; Wiggins, A.; van Hardenberg, P.; McGranaghan, M. (2019). Local-first software: you own your data, in spite of the cloud. \textit{Proceedings of the 2019 ACM SIGPLAN International Symposium on New Ideas, New Paradigms, and Reflections on Programming and Software}. \url{https://doi.org/10.1145/3359591.3359737}
+\bibitem{ref8} Preguiça, N.; Baquero, C.; Shapiro, M. (2018). Conflict-free Replicated Data Types (CRDTs). \textit{arXiv}. \url{https://arxiv.org/abs/1805.06358}
+\bibitem{ref9} Goldberg, D. (1991). What every computer scientist should know about floating-point arithmetic. \textit{ACM Computing Surveys}. \url{https://doi.org/10.1145/103162.103163}
+\bibitem{ref10} Muller, J.-M.; Brunie, N.; de Dinechin, F.; Jeannerod, C.-P.; Joldes, M.; Lefèvre, V.; Melquiond, G.; Revol, N.; Torres, S. (2018). Software Implementation of Floating-Point Arithmetic. \textit{Handbook of Floating-Point Arithmetic}. \url{https://doi.org/10.1007/978-3-319-76526-6_9}
+\bibitem{ref11} Higham, N. J. (2002). Accuracy and Stability of Numerical Algorithms. \textit{Society for Industrial and Applied Mathematics}. \url{https://doi.org/10.1137/1.9780898718027}
+\bibitem{ref12} Ko, A. J.; Abraham, R.; Burnett, M. M.; Myers, B. A. (2009). Guest Editors' Introduction: End-User Software Engineering. \textit{IEEE Software}. \url{https://doi.org/10.1109/ms.2009.129}
+\end{thebibliography}
+\end{document}
