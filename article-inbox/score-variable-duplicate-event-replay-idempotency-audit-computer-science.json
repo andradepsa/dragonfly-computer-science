@@ -1,0 +1,298 @@
+{
+  "abstract": "The objective of this article is to audit a game score variable when duplicate event delivery and event replay can apply one award twice. The method uses a declared invented composite match with 120 logical scoring events, 147 deliveries, and 27 duplicate deliveries carrying stable event identifiers. Seven receiving designs are compared by exact calculation: naive increment, payload fingerprinting, marking before applying, applying before marking, an atomic idempotent receiver, bounded deduplication windows, and a replicated counter. The results show a true score of 2000 points becoming 2480 under naive increment, an inflation of 480 points or 24.0 percent. Payload fingerprinting still leaves 2260 points, while crash ordering produces 1910 or 2130 points in the stated scenarios. A ten minute deduplication window leaves 2070 points because three late duplicates survive it. Only atomic recording of the event identifier together with the score change preserves 2000 points under every duplicate delivery in the composite. The conclusion is that exactly once scoring is an effect property, not a delivery promise. The contribution is a three ledger audit linking deliveries, applied events, and the score projection, with residual error bounded by duplicate points arriving after the retention window.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite dataset.",
+    "author_contributions": "The author conceived the score variable audit, performed the exact calculations, and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite event count, point value, duplicate delay, scenario input, and design outcome is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals, or personal data were involved. The match, events, duplicates, delays, and crashes are a declared invented composite created for this audit; no real player, game, server, or telemetry record was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "True score = 70 x 10 + 35 x 20 + 15 x 40 = 700 + 700 + 600 = 2000 points",
+    "Naive score = 2000 + (14 x 10 + 9 x 20 + 4 x 40) = 2000 + 480 = 2480 points; inflation = 480 / 2000 = 24.0 percent",
+    "Fingerprint score = 2000 + 400 duplicate points kept - 140 legitimate points rejected = 2260 points",
+    "Residual error after a retention window = sum of duplicate points arriving after the window; ten minutes gives 40 + 20 + 10 = 70 points",
+    "Expected duplicate points at duplicate probability p = p x 2000; at p = 0.05 the expectation is 100 points and the standard deviation is about 46.2 points",
+    "Bloom filter false positive rate is approximately 0.618 raised to bits per identifier; 10 bits gives about 0.8 percent",
+    "Identifier storage = events x 48 bytes; 2000000 events per day gives 96 megabytes per day and 2.88 gigabytes per 30 days",
+    "Snapshot replay without retained identifiers = 1320 + 250 overlap points + 680 remaining points = 2250 points"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "score variable",
+    "duplicate event delivery",
+    "idempotent receiver",
+    "event replay",
+    "distributed consistency",
+    "replicated counter"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T13:01:09Z",
+  "references": [
+    {
+      "authors": "Hohpe, G.; Woolf, B.",
+      "source": "Enterprise Integration Patterns, Addison-Wesley Professional",
+      "title": "Idempotent Receiver",
+      "url": "https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html",
+      "year": 2003
+    },
+    {
+      "authors": "Fielding, R.; Nottingham, M.; Reschke, J.",
+      "source": "RFC 9110, RFC Editor",
+      "title": "HTTP Semantics",
+      "url": "https://doi.org/10.17487/RFC9110",
+      "year": 2022
+    },
+    {
+      "authors": "Saltzer, J. H.; Reed, D. P.; Clark, D. D.",
+      "database": "acm digital library",
+      "source": "ACM Transactions on Computer Systems",
+      "source_site": "https://dl.acm.org",
+      "title": "End-to-End Arguments in System Design",
+      "url": "https://doi.org/10.1145/357401.357402",
+      "year": 1984
+    },
+    {
+      "authors": "Lamport, L.",
+      "database": "acm digital library",
+      "source": "Communications of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+      "url": "https://doi.org/10.1145/359545.359563",
+      "year": 1978
+    },
+    {
+      "authors": "Herlihy, M. P.; Wing, J. M.",
+      "database": "acm digital library",
+      "source": "ACM Transactions on Programming Languages and Systems",
+      "source_site": "https://dl.acm.org",
+      "title": "Linearizability: A Correctness Condition for Concurrent Objects",
+      "url": "https://doi.org/10.1145/78969.78972",
+      "year": 1990
+    },
+    {
+      "authors": "Gilbert, S.; Lynch, N.",
+      "database": "acm digital library",
+      "source": "ACM SIGACT News",
+      "source_site": "https://dl.acm.org",
+      "title": "Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services",
+      "url": "https://doi.org/10.1145/564585.564601",
+      "year": 2002
+    },
+    {
+      "authors": "Vogels, W.",
+      "database": "acm digital library",
+      "source": "Communications of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "Eventually Consistent",
+      "url": "https://doi.org/10.1145/1435417.1435432",
+      "year": 2009
+    },
+    {
+      "authors": "Bailis, P.; Ghodsi, A.",
+      "database": "acm digital library",
+      "source": "Communications of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "Eventual Consistency Today: Limitations, Extensions, and Beyond",
+      "url": "https://doi.org/10.1145/2447976.2447992",
+      "year": 2013
+    },
+    {
+      "authors": "Fowler, M.",
+      "source": "martinfowler.com",
+      "title": "Event Sourcing",
+      "url": "https://www.martinfowler.com/eaaDev/EventSourcing.html",
+      "year": 2005
+    },
+    {
+      "authors": "Dean, J.; Ghemawat, S.",
+      "database": "acm digital library",
+      "source": "Communications of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "MapReduce: Simplified Data Processing on Large Clusters",
+      "url": "https://doi.org/10.1145/1327452.1327492",
+      "year": 2008
+    },
+    {
+      "authors": "Preguica, N.; Baquero, C.; Shapiro, M.",
+      "database": "arxiv",
+      "source": "arXiv",
+      "source_site": "https://arxiv.org",
+      "title": "Conflict-free Replicated Data Types (CRDTs)",
+      "url": "https://doi.org/10.48550/arXiv.1805.06358",
+      "year": 2018
+    },
+    {
+      "authors": "Kleppmann, M.; Wiggins, A.; van Hardenberg, P.; McGranaghan, M.",
+      "database": "acm digital library",
+      "source": "Proceedings of Onward! 2019, ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "Local-First Software: You Own Your Data, in Spite of the Cloud",
+      "url": "https://doi.org/10.1145/3359591.3359737",
+      "year": 2019
+    },
+    {
+      "authors": "Akidau, T.; Chernyak, S.; Lax, R.",
+      "source": "O'Reilly Media",
+      "title": "Streaming Systems: The What, Where, When, and How of Large-Scale Data Processing",
+      "url": "https://www.oreilly.com/library/view/streaming-systems/9781491983867",
+      "year": 2018
+    },
+    {
+      "authors": "Kleppmann, M.",
+      "source": "O'Reilly Media",
+      "title": "Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems",
+      "url": "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/",
+      "year": 2017
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A score variable looks like the simplest state in a game program. It starts at zero, each award adds points, and the display reads the current total. That simplicity hides an assumption about delivery. The increment operation silently presumes that every scoring event arrives once, in order, and without a crash between applying and acknowledging it. Real clients retry after timeouts, queues redeliver unacknowledged messages, and operators replay logs during recovery. Each mechanism is reasonable in isolation. Together they can turn one earned award into two additions.\n\nThe problem examined here is therefore not addition itself. Addition is exact, cheap, and easy to test in a single process. The problem is identity: how does the receiver know whether an incoming award is new, or merely another copy of an award already counted? A duplicate message receiver needs a design that can receive the same message repeatedly without repeating its effect [1]. HTTP semantics draw the same distinction for requests, because an idempotent method may be repeated while a non-idempotent submission needs extra protection before automatic retry is safe [2]. A score increment resembles that unsafe submission. Repeating it changes the state again.\n\nThis distinction matters because the sender often cannot know what happened. Suppose a client sends an award, the server commits it, and the acknowledgement is lost. From the client side, two histories look identical: the award never arrived, or it arrived and only the reply vanished. Retrying protects against the first history and creates a duplicate in the second. Refusing to retry protects against duplication and risks losing a legitimate award. No amount of careful wording in the client removes that ambiguity. The receiver must absorb it.\n\nThe research question is concrete. How large can the score error become under duplicate delivery, which receiving designs remove it, and what residual error remains when memory, retention time, or crash atomicity is limited? The question also asks what an auditor should inspect after the match. A final score alone cannot reveal whether points were earned, duplicated, lost during a crash, or collapsed because two legitimate awards looked alike. Evidence must separate deliveries from applied events.\n\nThe contribution is a new approach called a three ledger audit for score variables. One ledger records every delivery attempt, including copies. A second ledger records each logical event applied to the score, keyed by a stable identifier. The third object is the score projection itself, rebuilt by summing applied events. Reconciling the three exposes duplicate inflation, lost awards, fingerprint collisions, and replay overlap as distinct quantities rather than one unexplained discrepancy. The approach also gives a residual bound: after a deduplication window closes, only duplicate points arriving later than that window can still inflate the score.\n\nA declared invented composite match supplies the numbers. It contains 120 logical scoring events worth 2000 points in total. Seventy events award 10 points, thirty-five award 20 points, and fifteen award 40 points. The delivery stream contains 147 attempts because 27 events arrive one extra time. Those duplicates carry 480 points. No real player, match, server, or telemetry record was measured. Every count is stated so that each result can be recalculated exactly.\n\nThe stakes are visible at a threshold. Imagine that 2200 points qualify a player for a final, while a rival holds 2350 points. The true score of 2000 falls short by 200 points. A naive receiver reports 2480 points, crosses the threshold, and also passes the rival. The error is not cosmetic rounding. It reverses two decisions. Even smaller errors matter when prizes, rankings, unlocks, or matchmaking depend on exact totals.\n\nThree cautions frame the audit. First, duplicate delivery is not cheating by itself; retries are a normal response to uncertainty. Second, a repeated payload is not automatically a duplicate event, because a player can legitimately earn the same award twice. Third, exactly once delivery is the wrong promise to demand from an unreliable channel. The attainable goal is an exactly once effect at the receiver, supported by identity, atomic recording, and a retention period matched to retry behaviour.\n\nScope boundaries keep the audit honest. The score belongs to one player in one match, awards are positive deltas, and identifiers are assumed unforgeable for the main comparison. Team scores, negative penalties, seasonal resets, and cross-match rankings raise related questions, but each adds a variable that would blur the duplicate effect. Where those extensions matter, they are flagged as limits rather than silently folded into the totals. A narrow instrument that measures one mechanism cleanly is more useful than a broad story that measures nothing exactly.\n\nThe article proceeds from theory to measurement. The theoretical background separates delivery, ordering, consistency, and replay. The approach defines the composite ledger and seven receiving designs. The development section computes each outcome, stresses crash points and retention windows, and derives storage and probability bounds. The conclusion states the design rule and its limits."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The idempotent receiver pattern begins with an uncomfortable observation about messaging. Even when a sender transmits once, the receiver may observe the message more than once because acknowledgements, failovers, and retries intervene [1]. Two broad remedies follow. The receiver can explicitly remove duplicates by remembering processed identifiers. Alternatively, the message semantics can be defined so that repetition has no additional effect, as when a message sets an absolute value instead of adding a delta. A score award usually carries a delta, so the first remedy is the natural fit.\n\nHTTP gives a precise vocabulary for the same idea. An idempotent request method has the same intended effect whether it is applied once or several times, which makes automatic repetition after a communication failure acceptable [2]. A plain increment endpoint does not have that property. Adding an idempotency key changes the contract: the key names the logical operation, the server stores its outcome, and a repeated key returns the stored outcome without applying the operation again. The key must identify the award, not the transport attempt, otherwise every retry invents a fresh identity and defeats the protection.\n\nEnd-to-end reasoning explains why the protection belongs at the score receiver. Functions placed inside a communication subsystem cannot fully substitute for knowledge held by the application endpoints [3]. A queue may suppress some copies, and a network may deliver most messages once. Neither layer knows that two payloads represent the same earned award, nor whether the score transaction committed. Only the receiving application can bind event identity to the score change. Lower layers can reduce duplicates; they cannot prove the scoring effect happened once.\n\nOrdering is a separate concern from duplication. Lamport showed that events in a distributed system can be ordered by causal relations without trusting physical clocks [4]. A score sum is unusually forgiving here because addition commutes: applying 10 points before 40 points yields the same total as the reverse order. That forgiveness disappears when rules involve caps, floors, streaks, multipliers, or expiry. A penalty floored at zero illustrates the point. Starting from 10 points, subtracting 30 with a floor gives 0, then adding 50 gives 50. Adding first gives 60, then subtracting 30 gives 30. Order changes the result once nonlinear rules enter.\n\nConcurrency adds another layer. Linearizability requires each operation on a shared object to appear to take effect at one instant between invocation and response [5]. For a score variable, that model supports a clean audit story: each logical award either takes effect once at its linearization point or not at all. Duplicate deliveries must not create a second linearization point for the same award. Without that discipline, two concurrent copies can both read the old total, both add, and both write, producing either a lost update or a double count depending on the storage mechanism.\n\nAvailability pressures push in the opposite direction. Gilbert and Lynch proved that a distributed service cannot simultaneously guarantee atomic consistency, availability, and tolerance of message loss in an asynchronous model [6]. A game server that must keep accepting awards during a partition may therefore accept events on separate replicas and reconcile later. Reconciliation then needs event identity even more, because the same award may reach two replicas through different paths. Partition tolerance does not excuse double counting; it changes where deduplication must happen.\n\nEventual consistency describes replicas converging after updates stop, but it does not say that every intermediate value is correct [7]. A leaderboard read during convergence may show a score that later falls when duplicates are removed, or rises when delayed awards arrive. Bailis and Ghodsi emphasize that eventual consistency alone gives weak guarantees and that applications need additional structure to program safely on top of it [8]. For scoring, that structure is the applied event ledger. Convergence of a bare integer is insufficient if the integer converged to the wrong sum.\n\nEvent sourcing supplies the ledger viewpoint. Capturing every state change as an event allows current state to be rebuilt by replaying the sequence [9]. Replay is powerful for audit and recovery, yet it is also a duplicate generator. Replaying deliveries into a naive increment reproduces every duplicate. Replaying applied events into a fresh projection reproduces the true score. The difference lies in what the log records: attempts, or accepted logical facts. An audit must never confuse those two logs.\n\nBatch re-execution offers a useful contrast. MapReduce tolerates worker failure by re-running tasks, relying on deterministic computation and controlled output commit to keep results correct [10]. The lesson transfers directly. Re-execution is safe when the output side effect is committed atomically and repeated attempts cannot publish twice. A score receiver needs the same pairing: recompute or redeliver freely, but commit the effect once. Idempotence is the small-scale version of that commit discipline.\n\nReplicated counters solve a neighbouring problem. Conflict-free replicated data types let replicas accept updates without coordination and still converge deterministically when they exchange state [11]. A grow-only counter merges by taking the maximum of each replica component, so merging the same state twice is harmless. That property protects the merge step. It does not protect the increment step: if one replica applies a duplicate award to its own component, the inflated component merges faithfully everywhere. Convergence guarantees agreement, not correctness of the agreed number.\n\nLocal-first software sharpens the identity requirement. When devices work offline and synchronize later, each change needs a durable identity that survives storage, restart, and exchange with peers [12]. A score event created on a phone during a tunnel ride may sync minutes later, then sync again after a crash. The identifier must be minted once, stored with the pending award, and reused on every attempt. Regenerating the identifier during retry turns one logical award into two apparently distinct events that no receiver can safely merge.\n\nStreaming systems state the general principle plainly: exactly once processing is built from replayable sources, checkpointed state, and sinks that make repeated writes harmless [13]. No single ingredient suffices. A replayable source without an idempotent sink duplicates effects. An idempotent sink without durable identity cannot recognize copies. A checkpoint that stores the score but forgets processed identifiers reopens the duplicate window after recovery. The score variable, though small, needs the same three ingredients in miniature.\n\nData-intensive design practice adds the operational warning that retries, timeouts, and partial failures are normal rather than exceptional [14]. The audit therefore treats duplicate delivery as a load case to be measured, not as a rare embarrassment. The theoretical claim can now be stated sharply. A delta score is correct under at-least-once delivery only if the receiver records logical event identity atomically with the delta, retains that identity beyond the latest possible retry, and rebuilds projections from applied events rather than deliveries."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is an exact audit of a declared invented composite, not a field measurement. The composite match contains 120 logical scoring events. Seventy events are worth 10 points each, thirty-five are worth 20 points each, and fifteen are worth 40 points each. The true score is therefore 700 plus 700 plus 600, which equals 2000 points. Each logical event carries a stable identifier, a player scope, a reason code, and a point value. Identifiers are unique per logical award and are reused by every retry of that award.\n\nThe delivery stream contains 147 attempts. Twenty-seven logical events are delivered twice and ninety-three are delivered once, giving 27 plus 93 plus 27, or 147 attempts in total. The duplicated events comprise fourteen awards of 10 points, nine awards of 20 points, and four awards of 40 points. Their point sum is 140 plus 180 plus 160, which equals 480 points. Duplicate attempts thus form 18.4 percent of deliveries, while duplicate points equal 24.0 percent of the true score. The point share exceeds the attempt share because larger awards are slightly overrepresented among duplicates.\n\nComposite causes are assigned to the 27 duplicates for realism, although the arithmetic does not depend on them. Twelve copies follow acknowledgement timeouts after the server committed the award. Six follow client restarts that resend an unconfirmed outbox entry. Five are queue redeliveries after a consumer stopped before acknowledging. Four come from an operator replaying a log segment during recovery. These causes cover the four classic sources: ambiguous replies, durable client retry, broker redelivery, and deliberate replay.\n\nDuplicate delays are also specified, because retention windows can only be judged against arrival times. Nineteen copies arrive within 60 seconds of the first delivery. Five arrive between one minute and ten minutes. Two arrive between ten minutes and one hour. One arrives after 26 hours, when a phone reconnects and flushes its outbox. The three copies arriving after ten minutes carry 40, 20, and 10 points respectively. The single copy arriving after one hour carries 40 points. Those values determine the residual error of bounded deduplication windows.\n\nSeven receiving designs are compared against the same delivery stream. The first design increments the score on every delivery. The second deduplicates by a payload fingerprint built from player, points, reason, and timestamp second. The third records the event identifier before applying the points, with a crash scenario interrupting three events. The fourth applies points before recording the identifier, with a crash scenario exposing five events to reapplication. The fifth is the atomic idempotent receiver: identifier insertion and score increment commit in one transaction, or neither does. The sixth keeps identifiers only for a bounded window of ten minutes, one hour, or forty-eight hours. The seventh uses a grow-only replicated counter across three replicas.\n\nSelection criteria are stated before results are read. A design passes only if the final score equals 2000 points under the full delivery stream. A design also fails the audit if it reaches 2000 by cancelling errors, such as losing legitimate awards while counting duplicates. Error direction is reported separately: inflation, deflation, or a mixture. Storage cost, retention requirement, and behaviour during replay are recorded as secondary criteria. These criteria prevent a lucky total from masquerading as correctness.\n\nThree ledgers organize the evidence, extending the event ledger viewpoint into an explicit reconciliation procedure [9]. The delivery ledger counts 147 attempts and their arrival delays. The applied ledger counts distinct logical events accepted into the score, with a target of 120. The score projection sums points over the applied ledger, with a target of 2000. Reconciliation checks three identities: deliveries equal applied events plus rejected duplicates, applied points equal the projection, and every applied identifier appears exactly once. Any design that cannot produce these counts cannot be audited after the fact.\n\nStress scenarios extend the main stream without changing its totals. A snapshot scenario stores the score after 80 logical events, then replays an overlapping segment. A conflict scenario presents an existing identifier with a different point value. A probability scenario asks how often duplicates would appear if each event independently had a five percent chance of one extra delivery. A scale scenario prices identifier storage at two million events per day. Each scenario is labelled hypothetical and uses only the stated inputs.\n\nAudit procedure follows a fixed sequence so another analyst can repeat it. First, freeze the delivery ledger and count attempts by identifier. Second, build the applied ledger from distinct identifiers in first-arrival order. Third, sum applied points and compare that projection with the stored score. Fourth, classify every non-applied delivery as duplicate, conflict, or expired-window admission. Fifth, replay the applied ledger into an empty projection and confirm that the rebuilt total matches. Any mismatch stops the audit at the step where the ledgers diverge, which localizes the fault before explanations multiply.\n\nThe analysis compares designs by exact arithmetic rather than simulation. Counts are small enough that every result can be verified by hand from the tables. Where a formula generalizes beyond the composite, the formula is given with its variables defined. No statistical inference about real games is claimed. The composite is a measuring instrument: it reveals which mechanisms can possibly be correct, and how large the error grows when they are absent."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The naive receiver fails immediately and measurably. It adds points on all 147 deliveries, so its score is the true 2000 points plus 480 duplicate points, giving 2480. The inflation is 24.0 percent of the true score. Against the illustrative qualification threshold of 2200 points, the naive score passes by 280 points while the true score fails by 200 points. Against a rival at 2350 points, the naive score wins by 130 points while the true score loses by 350 points. One mechanism error reverses both comparisons, which shows that duplicate handling is a correctness requirement rather than polish.\n\nPayload fingerprinting performs better and still fails in an instructive way. The fingerprint combines player, points, reason, and timestamp second, but carries no event identity. Four duplicate copies arrive within the same second as their originals and are caught, removing 80 duplicate points. The remaining 23 duplicates arrive in later seconds, look like fresh awards, and add 400 points. Meanwhile nine legitimate awards share a second, point value, and reason with an earlier distinct award. Those collisions are wrongly rejected, losing six awards of 10 points, two of 20 points, and one of 40 points, or 140 points in total. The fingerprint score is 2000 plus 400 minus 140, which equals 2260.\n\nThat mixed error is worse than its size suggests. A score of 2260 is only 13.0 percent above the truth, yet it contains two opposite faults. Duplicate inflation contributes 400 points and collision deflation removes 140 points. Tuning the fingerprint cannot fix both directions at once. Removing the timestamp makes collisions catastrophic, because every repeated reason and value collapses into one award. Adding finer timestamps lets more duplicates escape. The root defect is conceptual: resemblance is not identity, and only identity separates a copy from a second legitimate success [1].\n\nCrash ordering exposes a second family of failures. In the mark-before-apply design, the receiver records the identifier, then adds points as a separate step. The stress scenario crashes after marking but before applying for three events worth 40, 40, and 10 points. Their retries are rejected as duplicates even though the points never landed. The final score is 2000 minus 90, which equals 1910, a deflation of 4.5 percent. The design converts duplicate risk into loss risk. It is safe against double counting and unsafe against disappearance.\n\nThe apply-before-mark design makes the opposite trade. Points land first, and the identifier is recorded afterwards. A crash between those steps leaves no memory of the award, so the retry applies it again. In the stress scenario five events are reapplied, worth 40, 40, 20, 20, and 10 points. The extra sum is 130 points and the final score is 2130, an inflation of 6.5 percent. Neither ordering is a minor implementation detail. The gap between the two writes is exactly where correctness leaks, which is why the idempotent receiver must bind both writes together [1][13].\n\nThe atomic idempotent receiver passes the composite exactly. Inserting the identifier into an applied-event table and incrementing the score commit in one transaction, protected by a uniqueness constraint on the identifier. The first delivery of each logical event applies its points. Each of the 27 copies violates the uniqueness constraint, is recognized as a duplicate, and returns the stored outcome without changing the score. The applied ledger holds 120 events, the projection sums to 2000 points, and deliveries reconcile as 120 applied plus 27 rejected. Crash timing no longer matters, because a crash either commits both writes or neither.\n\nBounded retention windows trade storage for a calculable residual error. With a ten minute window, 24 duplicates arrive while their identifiers are still remembered and are rejected. Three late copies carrying 70 points arrive after their identifiers expire and are applied again. The score becomes 2070, an inflation of 3.5 percent. Extending the window to one hour rejects 26 duplicates and admits only the 40 point copy arriving after 26 hours, giving 2040 points. A forty-eight hour window covers every duplicate in the composite and returns exactly 2000 points. The residual bound is simply the sum of duplicate points arriving after the window closes.\n\nThat bound is the practical design tool. A team that cannot retain identifiers forever can still choose a window from measured retry delays and state the worst residual inflation it accepts. The composite delays show why a window chosen by habit is dangerous: a ten minute window sounds generous, yet it admits 70 points here. The long tail comes from offline devices and operator replay, not from ordinary network jitter [12]. Retention must cover the slowest legitimate retry path, including a phone that reconnects the next day.\n\nThe replicated counter result separates convergence from correctness. Three replicas hold components of 1200, 500, and 300 points, summing to the true 2000. Merging those components repeatedly changes nothing, because each merge takes the maximum per component [11]. But when one duplicate 40 point award is applied to the first replica, its component rises to 1240 and every later merge faithfully propagates 2040 as the total. The replicas agree perfectly on the wrong number. A counter data type therefore complements deduplication; it never replaces it.\n\nAbsolute assignment, the other classic remedy, fails under concurrency in this setting. Suppose two devices both read a score of 1000 points. One earns 40 points and writes 1040, while the other earns 20 points and writes 1020. Whichever write lands last wins, so the stored score is 1020 or 1040 instead of the correct 1060. Repetition of either write is harmless, which is the idempotent property the pattern promises [1]. The loss comes from concurrent deltas overwriting each other. Absolute values suit settings where one writer owns the field; a multi-device score needs delta events with identity.\n\nSnapshot recovery repeats the same lesson at larger scale. After 80 logical events the composite score stands at 1320 points, leaving 680 points in the remaining 40 events. Recovery replays an overlapping segment containing the last 12 pre-snapshot events, worth five awards of 10 points, four of 20 points, and three of 40 points, or 250 points in total. If the snapshot kept the score but discarded processed identifiers, replay adds those 250 points again and the final score becomes 1320 plus 250 plus 680, which equals 2250. Retaining identifiers inside the checkpoint restores exactly 2000 points, matching the streaming requirement that state and progress be checkpointed together [13].\n\nIdentifier conflicts need an explicit rule. In the conflict scenario, an existing identifier returns carrying 400 points instead of its original 40 points. Treating the second arrival as a harmless duplicate would silently ignore a possible forgery or client bug. Applying it would add 400 points, or overwrite the award and add 360 points. The audit rule is to reject and quarantine the conflict, keep the score at 2000, and surface the mismatch for investigation. Same identity with different payload is not a duplicate; it is evidence that identity generation or authorization has failed.\n\nProbability clarifies how ordinary duplicates are. Suppose each of the 120 events independently has a five percent chance of one extra delivery. The expected number of duplicates is 6, and the expected duplicate points equal five percent of 2000, or 100 points. The variance of duplicate points is 0.05 times 0.95 times the sum of squared point values. That sum of squares is 45000, so the variance is 2137.5 and the standard deviation is about 46.2 points. The chance of at least one duplicate in the match is 1 minus 0.95 to the power 120, which is about 99.8 percent. Duplicates are not a tail event; they are nearly certain at match scale.\n\nStorage cost is modest beside that risk. An applied-event row carrying a 16 byte identifier, an 8 byte timestamp, and index overhead is budgeted here at 48 bytes. The composite match needs 120 rows, or 5760 bytes. At two million scoring events per day, one day of identifiers occupies 96 megabytes. Thirty days occupy 2.88 gigabytes before replication. Those figures buy exact duplicate rejection across a month of retries. Compared with the cost of disputed rankings or reversed prizes, identifier retention is cheap insurance.\n\nApproximate membership structures deserve a warning. A Bloom filter with 10 bits per identifier has a false positive rate near 0.8 percent, using the standard approximation 0.618 raised to the bits per item. Across 120 legitimate events, the expected number wrongly rejected as duplicates is about 0.98, roughly one award per match. Raising the budget to 20 bits per identifier drops the rate to about 0.0066 percent. Even then, a false positive deletes a real award silently. Approximate deduplication may suit analytics; a competitive score should use exact identity storage.\n\nTesting follows from the failure modes. Property tests should assert that applying any event twice leaves the score unchanged, that replaying the applied ledger rebuilds the projection, and that shuffling delivery order preserves the total for pure delta awards. Fault injection should crash the receiver between every pair of writes and verify that the score moves by the award value or not at all. Retry storms should deliver each event many times concurrently and check that exactly one copy applies. These tests target the invariants the three ledgers express, rather than a single happy path.\n\nAbuse resistance marks the boundary of deduplication. A player who resubmits a winning award under a fresh identifier has not created a duplicate; the receiver sees a new logical event. Preventing that requires server-authoritative award generation, signed award tokens, or validation against match state. Deduplication answers the question of whether this event was already counted. Authorization answers whether the event should exist at all. Confusing the two leaves a system that is exactly once and still cheatable.\n\nThe findings support a compact design rule. Mint one durable identifier per logical award, reuse it on every retry, insert it atomically with the score change, retain it beyond the slowest retry path, quarantine payload conflicts, and rebuild scores from applied events rather than deliveries. Under those conditions the composite score is exactly 2000 points despite 27 duplicate deliveries. Removing any one condition reintroduces a measured error: 480 points without deduplication, 260 points under fingerprinting, 90 points lost or 130 points gained under split writes, and 70 points under a ten minute window. The evidence shows each ingredient earning its place."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to audit a game score variable under duplicate event delivery and event replay, using a declared invented composite match with 120 logical scoring events and 147 deliveries. The method compared seven receiving designs by exact calculation against a true score of 2000 points. The results are unambiguous. Naive increment inflates the score to 2480 points, payload fingerprinting leaves 2260 points with mixed errors, and split crash ordering produces 1910 or 2130 points. A ten minute deduplication window leaves 2070 points because late duplicates survive it. Only the atomic idempotent receiver preserves exactly 2000 points under every duplicate delivery in the composite.\n\nThe verdict is that exactly once scoring describes an effect guarantee, never a promise about transport. Channels retry, queues redeliver, devices reconnect, and operators replay logs. The receiver must therefore record event identity atomically with the score change, retain that identity beyond the slowest retry path, and quarantine any identifier that returns with a different payload. The contribution is the three ledger audit linking deliveries, applied events, and the score projection, so inflation, loss, collision, and replay overlap are measured separately instead of cancelling inside one total.\n\nResidual error is bounded, not mysterious. When retention is bounded, only duplicate points arriving after the window closes can still inflate the score, and that sum can be estimated from retry delay records before a window is chosen. Storage for exact identifiers is small beside the cost of reversed rankings. Approximate membership filters and replicated counters help neighbouring problems, but neither replaces exact identity at the moment of increment.\n\nOperational monitoring should watch the same quantities after deployment. Duplicate rate per thousand deliveries, late duplicate points per day, conflict count, and the gap between stored score and applied-ledger projection each deserve an alert threshold. A rising duplicate rate usually signals a retry storm, a broken acknowledgement path, or a replay job running wider than intended. A nonzero projection gap signals that some write bypassed the atomic receiver entirely. Those signals turn the audit from a one-time investigation into a standing guard over ranking integrity.\n\nMigration from a naive receiver can be staged without freezing play. First, add identifiers to new awards and start writing the applied ledger beside the existing score. Second, backfill the ledger from historical deliveries where identity can be reconstructed, marking uncertain rows for review instead of guessing. Third, switch reads to the ledger projection for a shadow period and compare totals daily. Fourth, enforce the uniqueness constraint once shadow totals agree. Each stage is reversible, and the score players see changes only after evidence shows the new projection is trustworthy.\n\nThe limits are plain. The composite is invented, so its duplicate rate and delays illustrate mechanisms rather than estimate any real game. Nonlinear rules such as caps, floors, and multipliers add ordering sensitivity beyond the delta case audited here. Authorization against forged awards remains a separate duty. Within those limits, the design rule stands: one durable identifier per award, reused on every retry, committed atomically with its points, and audited through applied events rather than deliveries. A score earned once should be counted once, however many times the network, the queue, the device, or the recovery process chooses to mention it. That sentence is the whole audit in miniature, and every table in this article is arithmetic in its service. Teams that adopt the rule can explain any disputed total event by event, which is precisely what players, organizers, and auditors need when a ranking is challenged after the final whistle has already blown."
+    }
+  ],
+  "slug": "score-variable-duplicate-event-replay-idempotency-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Score outcomes for seven receiving designs under the declared invented composite of 120 logical events and 147 deliveries.",
+      "rows": [
+        [
+          "Receiving design",
+          "Final score",
+          "Error",
+          "Reading"
+        ],
+        [
+          "Naive increment on every delivery",
+          "2480 points",
+          "+480 points",
+          "All 27 duplicates applied again"
+        ],
+        [
+          "Payload fingerprint deduplication",
+          "2260 points",
+          "+260 points",
+          "400 duplicate points kept, 140 legitimate points rejected"
+        ],
+        [
+          "Mark identifier before applying, crash scenario",
+          "1910 points",
+          "-90 points",
+          "Three marked awards never landed"
+        ],
+        [
+          "Apply points before marking, crash scenario",
+          "2130 points",
+          "+130 points",
+          "Five awards reapplied after crashes"
+        ],
+        [
+          "Atomic idempotent receiver",
+          "2000 points",
+          "0 points",
+          "Identifier and increment commit together"
+        ],
+        [
+          "Ten minute deduplication window",
+          "2070 points",
+          "+70 points",
+          "Three late duplicates survived expiry"
+        ],
+        [
+          "Forty-eight hour deduplication window",
+          "2000 points",
+          "0 points",
+          "Window covers the slowest retry"
+        ],
+        [
+          "Grow-only replicated counter with one duplicate applied",
+          "2040 points",
+          "+40 points",
+          "Replicas converge on an inflated component"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite; no real player, match, or server was measured."
+    },
+    {
+      "caption": "Three ledger reconciliation for the atomic idempotent receiver and the residual error of bounded retention windows.",
+      "rows": [
+        [
+          "Ledger or window",
+          "Count",
+          "Points",
+          "Check"
+        ],
+        [
+          "Delivery ledger attempts",
+          "147 deliveries",
+          "2480 delivered points",
+          "120 first deliveries plus 27 copies"
+        ],
+        [
+          "Applied event ledger",
+          "120 events",
+          "2000 applied points",
+          "Each identifier applied exactly once"
+        ],
+        [
+          "Rejected duplicates",
+          "27 copies",
+          "480 rejected points",
+          "147 minus 120 equals 27"
+        ],
+        [
+          "Duplicates within 60 seconds",
+          "19 copies",
+          "Rejected while remembered",
+          "Ordinary retry and redelivery range"
+        ],
+        [
+          "Duplicates after ten minutes",
+          "3 copies",
+          "70 residual points",
+          "Score 2070 with a ten minute window"
+        ],
+        [
+          "Duplicates after one hour",
+          "1 copy",
+          "40 residual points",
+          "Score 2040 with a one hour window"
+        ],
+        [
+          "Duplicates after forty-eight hours",
+          "0 copies",
+          "0 residual points",
+          "Score stays at the true 2000"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite duplicate delays and point values."
+    }
+  ],
+  "title": "One Award, Two Deliveries: Auditing a Game Score Variable for Duplicate Event Replay"
+}
