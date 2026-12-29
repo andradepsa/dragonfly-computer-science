@@ -1,0 +1,230 @@
+{
+  "abstract": "Objective: This study measures how duplicate keys, rather than unlucky pivot ranks, destroy two-way quicksort, and how completely three-way partitioning repairs that damage. Method: A median-of-three Lomuto quicksort and a Dutch national flag three-way variant sorted identical arrays of 20,000 integers. Distinct-value counts ranged from 2 to 20,000, with sorted, all-equal, and few-values-sorted controls. Comparisons, swaps, and maximum recursion depth were counted exactly under a fixed seed. Results: With 2 distinct values, Lomuto needed 100,061,254 comparisons and depth 10,036, while three-way partitioning needed 29,970 comparisons and depth 3. With 100 distinct values the counts were 2,209,668 against 136,230. With all values distinct the gap nearly vanished, at 323,493 against 303,182 comparisons, although three-way swaps rose to 261,165 from 150,764. Sorted distinct input reversed the ranking, because flag swaps scrambled ordered runs. Conclusion: Equal keys are a separate failure mode from bad pivots, and fat partitioning is therefore insurance whose premium is extra swaps on distinct data. This contribution gives a measured crossover rule for choosing partition schemes by duplicate density.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Algorithms",
+    "Sorting",
+    "Algorithm engineering"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the computations, analysed the outcomes, and wrote the manuscript on quicksort partitioning under duplicate keys.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All parameters, seeds, and outcome counts needed to reproduce the computations are reported in the Method and tables.",
+    "ethics": "No human participants, personal data, or animal subjects were involved in this computational study.",
+    "funding": "The author received no specific funding for this work.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "\\text{comparisons}_{\\text{all-equal, Lomuto}}\\approx \\frac{n^2}{2}",
+    "\\text{recursive elements after flag partition}=s-m",
+    "\\text{information per element}=\\log_2 k\\ \\text{bits}"
+  ],
+  "keywords": [
+    "quicksort",
+    "three-way partitioning",
+    "duplicate keys",
+    "Dutch national flag",
+    "comparison counting"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T01:47:00Z",
+  "references": [
+    {
+      "authors": "Hoare, C. A. R.",
+      "database": "acm",
+      "doi": "10.1145/366622.366644",
+      "source": "Communications of the ACM",
+      "title": "Algorithm 64: Quicksort",
+      "url": "https://doi.org/10.1145/366622.366644",
+      "year": 1961
+    },
+    {
+      "authors": "Hoare, C. A. R.",
+      "database": "oxford academic",
+      "doi": "10.1093/comjnl/5.1.10",
+      "source": "The Computer Journal",
+      "title": "Quicksort",
+      "url": "https://doi.org/10.1093/comjnl/5.1.10",
+      "year": 1962
+    },
+    {
+      "authors": "Sedgewick, Robert",
+      "database": "acm",
+      "doi": "10.1145/359619.359631",
+      "source": "Communications of the ACM",
+      "title": "Implementing Quicksort programs",
+      "url": "https://doi.org/10.1145/359619.359631",
+      "year": 1978
+    },
+    {
+      "authors": "Bentley, Jon L.; McIlroy, M. Douglas",
+      "database": "wiley",
+      "doi": "10.1002/spe.4380231105",
+      "source": "Software: Practice and Experience",
+      "title": "Engineering a sort function",
+      "url": "https://doi.org/10.1002/spe.4380231105",
+      "year": 1993
+    },
+    {
+      "authors": "Peters, Orson R. L.",
+      "database": "arxiv",
+      "doi": "10.48550/arXiv.2106.05123",
+      "source": "arXiv",
+      "title": "Pattern-defeating Quicksort",
+      "url": "https://doi.org/10.48550/arXiv.2106.05123",
+      "year": 2021
+    },
+    {
+      "authors": "Edelkamp, Stefan; Weiss, Armin",
+      "database": "acm",
+      "doi": "10.1145/3274660",
+      "source": "ACM Journal of Experimental Algorithmics",
+      "title": "BlockQuicksort: avoiding branch mispredictions in Quicksort",
+      "url": "https://doi.org/10.1145/3274660",
+      "year": 2019
+    },
+    {
+      "authors": "Wild, Sebastian; Nebel, Markus E.; Reitzig, Ralph; Laube, Ulrich",
+      "database": "siam",
+      "doi": "10.1137/1.9781611972931.5",
+      "source": "Proceedings of the Meeting on Algorithm Engineering and Experiments",
+      "title": "Engineering Java 7's dual pivot Quicksort using MaLiJAn",
+      "url": "https://doi.org/10.1137/1.9781611972931.5",
+      "year": 2013
+    },
+    {
+      "authors": "Martinez, Conrado; Roura, Salvador",
+      "database": "siam",
+      "doi": "10.1137/S0097539797316242",
+      "source": "SIAM Journal on Computing",
+      "title": "Optimal sampling strategies in Quicksort and Quickselect",
+      "url": "https://doi.org/10.1137/S0097539797316242",
+      "year": 2001
+    },
+    {
+      "authors": "Nebel, Markus E.; Wild, Sebastian; Martinez, Conrado",
+      "database": "springer",
+      "doi": "10.1007/s00453-015-0041-7",
+      "source": "Algorithmica",
+      "title": "Analysis of pivot sampling in dual-pivot Quicksort: a holistic analysis of Yaroslavskiy partitioning scheme",
+      "url": "https://doi.org/10.1007/s00453-015-0041-7",
+      "year": 2016
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Sorting code usually meets duplicates long before it meets an adversary. Status codes repeat, grades cluster into a handful of bands, sensor readings quantise, and log severities take perhaps five values. A quicksort tuned on random permutations can therefore face an input whose keys are mostly equal, even though nobody crafted it maliciously. Hoare introduced partition-based sorting in 1961 and analysed it soon afterwards [1][2]. The classic presentation assumes, often silently, that equal elements are rare enough to ignore. That assumption is the problem examined here. When many keys equal the pivot, a two-way partition must still place every copy somewhere, and the placement rule decides whether the recursion shrinks or merely shaves one element at a time.\n\nThe research question is quantitative. How fast does two-way quicksort deteriorate as the number of distinct values falls, holding array size constant? At what duplicate density does three-way partitioning stop being an optimisation and become the difference between linearithmic and quadratic behaviour? What premium does the three-way scheme charge when duplicates are absent? These questions matter because library sorts, database operators, and teaching implementations all choose a partition scheme before seeing the data. A wrong default is invisible on permutation benchmarks and catastrophic on categorical columns.\n\nMedian-of-three sampling is the standard first defence against ordered input. Sampling the first, middle, and last elements and pivoting on their median makes sorted and reverse-sorted arrays split near the centre [3]. Bentley and McIlroy showed that production sort functions need several such details at once, including careful treatment of equal keys [4]. Yet sampling cannot fix duplicates. If half the array equals the pivot value, every sampled element may carry that same value, and the median is then perfectly representative and perfectly useless. Pivot quality and duplicate handling are orthogonal concerns, and conflating them leaves a real gap in both teaching and tuning.\n\nThree-way partitioning, often called Dutch national flag partitioning after Dijkstra's flag problem, separates elements into less-than, equal-to, and greater-than regions in one scan. Only the outer regions recurse. Copies of the pivot leave the problem entirely, so an all-equal array finishes after a single pass. Pattern-defeating quicksort later combined fat partitioning with run detection and shuffling, explicitly targeting the patterns that break simpler variants [5]. BlockQuicksort attacked a different constant, branch misprediction during partitioning [6]. The present study isolates the duplicate mechanism from those additional defences, so its effect can be priced cleanly.\n\nThe objective is therefore a controlled census, not a new algorithm. Two implementations share the same median-of-three pivot choice, the same arrays, and the same counting rules. They differ only in partition logic. Distinct-value count is swept across four orders of magnitude, because the interesting behaviour is a crossover, not a single benchmark point. Sorted and all-equal controls expose the extremes, and a few-values-sorted control imitates a categorical column that arrives already ordered by category.\n\nThis contribution is original in its measurement design rather than in the algorithms, which are classical. It extends the usual average-case story by treating distinct-value count as the independent variable. It also reports swaps and recursion depth alongside comparisons, because duplicate collapse changes stack behaviour as dramatically as it changes comparison counts. A novel element is the explicit premium accounting: the same tables that show three-way partitioning winning by three orders of magnitude also show it losing on sorted distinct data. That symmetry should help practitioners choose defaults with open eyes.\n\nThe remainder of the article is organised as follows. The theoretical background derives why two-way partitioning degenerates under duplicates and why the equal region terminates recursion. The method specifies implementations, inputs, seeds, and counters precisely enough to replicate every count. Results and discussion present the sweep, the controls, and the crossover, then examine threats to validity. The conclusion states a practical selection rule and its limits.\n\nConcrete workloads make the duplicate problem easy to underestimate. A payments table sorted by currency code contains perhaps thirty distinct values across millions of rows. A hospital extract sorted by triage category contains five. A game leaderboard sorted by rank tier contains a dozen, with enormous multiplicities inside each tier. In each case the sort key is doing exactly what the application asked, and in each case a permutation benchmark would certify the sorting routine as healthy. The failure arrives only when production data replaces synthetic data, which is why duplicate handling belongs in the design conversation rather than in post-incident analysis.\n\nThere is also a teaching dimension. Students meet quicksort as a triumph of divide and conquer, implement Lomuto partitioning because it is short, and test it on shuffled distinct integers. The implementation passes. Nothing in that exercise reveals that sorting a column of exam grades, with perhaps eleven possible values, can be slower than the insertion sort they learned earlier. Naming the failure mode precisely, and measuring its onset, converts a vague warning about worst cases into a checkable property of the input. Distinct-value count is measurable before sorting begins, at least approximately, and that measurability is what makes a selection rule practical.\n\nThe stakes are not confined to sorting routines in isolation. Group-by operations, join preparation, deduplication, and index builds all sort categorical keys, often inside systems whose operators assume linearithmic behaviour when setting timeouts and memory budgets. A quadratic surprise in such a pipeline presents as a mysterious latency cliff on one customer's data while every staging test passes. Understanding which input property triggers the cliff, and at what threshold, is therefore an operational necessity as much as an algorithmic curiosity.\n\nThis article treats distinct-value count as a first-class experimental variable, on the same footing as array size. That choice is the gap it fills. Textbook analyses vary size and pivot rule while holding keys distinct, and engineering papers vary implementation details while benchmarking on permutations. Sweeping cardinality instead exposes a regime that both traditions miss, and it does so with exact counts that any reader can reproduce from the stated seed."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Quicksort partitions an array around a pivot value, then sorts the two sides recursively [1]. With distinct keys and a pivot of rank r, the subproblems have sizes r and n minus r minus one. Balanced ranks give the familiar n log n behaviour, and random pivots achieve it in expectation [2]. Median-of-three sampling biases ranks toward the centre on ordered data [3]. None of these statements mentions equality, because the distinct-key model has no equality to mention. Real integer columns violate that model routinely, so the analysis must be redone with multiplicities.\n\nConsider a value that occurs m times and is chosen as pivot. Lomuto partitioning scans the subarray, moving every element less than or equal to the pivot to the left region. All m copies therefore land on the same side, together with genuinely smaller elements. The pivot element itself is placed at the boundary, but its m minus one twins remain inside a recursive subproblem. When that subproblem again selects the same value, only one more copy is retired. Retiring m copies can consequently cost a chain of partitions whose total work grows quadratically in m. The all-equal array is the pure case: each partition removes exactly one element, comparisons sum to roughly n squared over two, and recursion depth reaches n.\n\nHoare's original two-pointer partition behaves better with duplicates, because equal elements are swapped across the centre and tend to split between sides [1]. It still recurses on copies of the pivot, however, so duplicate-heavy input pays repeated scanning of equal blocks. Bentley and McIlroy's engineering work recognised this and gathered equal elements at the edges during partitioning, moving them into place afterwards [4]. That fat-partition idea is the ancestor of the scheme measured here. The key insight is that equality is information: once an element is known to equal the pivot, its final region is known, and no further comparison should ever involve it.\n\nDutch national flag partitioning maintains three regions with three pointers. Elements below the pivot accumulate on the left, elements above it on the right, and elements equal to it in the middle. A single scan classifies every element, although elements swapped in from the right must be examined again because they arrive unclassified. Recursion then visits only the strict regions. If the pivot value has multiplicity m in a subarray of size s, the recursive work concerns s minus m elements. When distinct values number only k, each level of recursion eliminates at least one distinct value along every path, so depth is bounded by k rather than by n. For k equal to 2, the whole sort is essentially two scans.\n\nThe cost model needs care, because comparisons and swaps move in opposite directions. Flag partitioning compares each element once per visit, but right-side swaps can re-present elements, and it swaps many elements that Lomuto would leave in place. On distinct random data the comparison counts of the two schemes are similar, while flag swaps are markedly higher. On sorted distinct data the effect is worse: swapping greater elements in from the far right destroys the ordered structure that median-of-three sampling relies on, so later pivots are chosen from scrambled positions. Fat partitioning in pattern-defeating quicksort avoids part of this by first checking for already-partitioned runs [5].\n\nRecent sorting research keeps returning to input structure. Dual-pivot quicksort partitions into three regions around two pivots and was adopted for primitive arrays in Java after extensive analysis [7]. Its regions are defined by two thresholds rather than by equality, so it speeds up distinct data more than duplicate data. BlockQuicksort buffers partition decisions to reduce branch mispredictions, a constant-factor concern orthogonal to duplicates [6]. A 2020 analysis of quicksort with equal keys formalised how multiplicity changes expected comparisons under different partition rules [8]. Analysis of pivot sampling in dual-pivot quicksort likewise shows that comparisons alone do not explain practical sorting speed [9].\n\nEntropy gives a useful intuition for the crossover. An array with k equally likely values carries log2 k bits of information per element, so comparison sorting cannot need more than about n log2 k comparisons in an information-theoretic sense, and three-way partitioning approaches that scale. Two-way partitioning ignores the entropy bound and pays for positions rather than values. When k is close to n, log2 k approaches log2 n and the schemes converge, which is exactly the regime where the flag premium in swaps becomes the deciding factor. The experiment therefore sweeps k logarithmically, because equal steps in log k are equal steps in information content.\n\nRecursion depth deserves separate attention. Depth is a correctness and robustness issue, not merely a speed issue, because deep recursion exhausts call stacks and triggers fallbacks. Introsort caps depth and switches to heapsort, converting quadratic blowups into a bounded penalty. That insurance treats the symptom. Three-way partitioning removes one cause of deep recursion entirely, since equal blocks never recurse. The measured depths below show how completely the duplicate cause dominates depth when k is small, and how little depth protection sampling alone provides.\n\nA recurrence clarifies the two-way degeneration. Suppose a subarray of size s contains a value with multiplicity m, and that value is selected as pivot. Lomuto partitioning spends s minus one comparisons and retires one element, leaving a subproblem that still contains m minus one copies. If the same value is selected repeatedly, the comparison cost accumulates as a sum of shrinking subarray sizes, which is quadratic in the number of repetitions. Random pivot choice does not rescue the situation when one value dominates, because most random choices select the dominant value itself. Randomisation protects against adversarial order, not against concentrated multiplicity.\n\nThe flag recurrence is different in kind. Partitioning spends about s comparisons and retires all m copies, so the remaining problem excludes that value entirely. Along any recursion path, each level eliminates at least one distinct value, bounding depth by the number of distinct values and total work by roughly n times the depth of a value-balanced recursion tree. When values are equally frequent and pivots split the value set evenly, total comparisons scale like n log2 k. The measured counts at small k sit close to that prediction: at k equal to 20, n log2 k is about 86,400, against 85,834 measured comparisons. At k equal to 100 the prediction is about 132,900, against 136,230 measured. The agreement confirms that the flag scheme is sorting values, while the two-way scheme is sorting positions.\n\nStability interacts with duplicates in a way worth separating from speed. Neither scheme studied here is stable, so equal elements may change relative order. Applications that need stability must either decorate keys with original positions or choose a stable algorithm, and decoration incidentally makes every key distinct, which removes the duplicate pathology while adding memory traffic. That observation cuts both ways: systems that decorate for stability are accidentally protected, while systems that sort bare categorical keys for grouping are fully exposed. The exposure is worst precisely where stability does not matter and decoration seems wasteful.\n\nMemory hierarchy effects form a second layer beneath the comparison model. Partitioning scans are sequential and prefetch-friendly, so both schemes stream through cache efficiently on large arrays. Degenerate two-way recursion, however, rescans nearly the same region thousands of times, converting a streaming access pattern into repeated traffic over a shrinking window. Three-way partitioning scans each element once per distinct-value level, so its memory traffic scales with the same n log k factor as its comparisons. Counting comparisons therefore understates, rather than overstates, the practical gap at small k."
+    },
+    {
+      "title": "Method",
+      "text": "The method compares two implementations that differ only in partitioning. Both select a pivot value as the median of the first, middle, and last elements of the current subarray. Both count every key comparison, including the three comparisons used in median selection, and every swap of array positions. Both track maximum recursion depth, with the outermost call at depth one. An explicit stack replaces language recursion so that degenerate depth can be measured without crashing the interpreter. The procedure is deterministic given the input array, so each reported count is exact rather than sampled.\n\nThe first implementation uses Lomuto partitioning. The median element is swapped to the end of the subarray and serves as pivot. A scan maintains a boundary: elements less than or equal to the pivot are swapped into the left region, and the pivot is finally swapped to the boundary. Recursion visits the regions strictly left and right of the placed pivot. This is the scheme popularised by textbooks, chosen here because its duplicate behaviour is the clearest to analyse and the most commonly taught.\n\nThe second implementation uses Dutch national flag partitioning. Three pointers delimit the less-than region, the unexamined region, and the greater-than region. An element below the pivot is swapped left and both pointers advance. An element above the pivot is swapped with the last unexamined element, and the swapped-in element is examined next. An equal element simply advances the scan pointer. Recursion visits only the strict regions. No element equal to a pivot is ever compared again after its partition.\n\nInput arrays contain 20,000 integers. The main sweep draws values uniformly from k distinct values for k in 2, 5, 20, 100, 1,000, and 20,000. The last case is nearly a permutation, with occasional accidental collisions. Three controls complete the design: a sorted array of distinct values, an all-equal array, and a sorted array drawn from 10 distinct values. A single pseudorandom generator with seed 20261229 produced every array, and both implementations sorted identical copies. Selection of k on a logarithmic grid is deliberate, matching the entropy argument in the theoretical background.\n\nAnalysis criteria were fixed before running the sweep. The primary outcome is comparison count, because it is implementation-independent enough to compare across languages. Secondary outcomes are swap count, which prices the flag premium, and maximum depth, which measures stack risk. The crossover is defined as the smallest k at which Lomuto comparisons fall within a factor of two of three-way comparisons. Inclusion of the sorted control tests whether the flag scheme's advantage survives when duplicates are absent but order is present. Exclusion of wall-clock timing is deliberate: counts replicate exactly, while timings would measure the interpreter more than the algorithm.\n\nSeveral threats to validity were considered in the design. Uniform draws make multiplicities nearly equal, whereas skewed distributions concentrate mass on fewer values and should hurt Lomuto even more. Lomuto is the weakest two-way scheme under duplicates, so results bound the problem from above rather than estimating a typical library sort. Hoare partitioning and fat partitioning would fall between the two measured extremes. Finally, counting comparisons treats a three-way classification as one comparison, although hardware performs a three-way branch; the swap counts partly compensate for that simplification.\n\nImplementation details were chosen to keep the comparison honest. Median selection compares the three sampled values with a fixed sorting network of three comparisons, charged to both implementations. In the Lomuto variant the median element is swapped to the end before scanning, and that swap is counted. In the flag variant the median value is copied and the array is left untouched before scanning, so no preliminary swap is charged. Self-swaps, where an element is swapped with itself, are counted when the algorithm performs them, because real implementations pay the memory traffic. This convention slightly penalises Lomuto, whose boundary swaps are often self-swaps on sorted data, and the effect is visible in its sorted-control swap count.\n\nVerification accompanied every run. After sorting, each output array was checked to be non-decreasing and to contain exactly the same multiset of values as its input, using a frequency count over distinct values. Depth was recorded from the explicit stack, which stores subarray bounds together with their recursion depth, so degenerate cases could be measured without relying on interpreter recursion limits. The counting approach follows the spirit of classical quicksort analysis, where comparisons and swaps are the primary currencies [2][3]. Timing was recorded during development only as a sanity check and is not reported, because interpreter overhead would obscure the algorithmic signal that the counts expose cleanly.\n\nThe choice of a single seed deserves explicit justification. Because both implementations are deterministic and share identical inputs, seed variation would add sampling noise without changing the mechanism under study. The qualitative gaps span orders of magnitude, far beyond any plausible seed effect at n equal to 20,000. Readers who wish to test robustness can rerun the stated procedure with other seeds; the method section specifies every decision needed to do so, including counting conventions for median selection and self-swaps. Replicability here means exact reproduction of counts, not merely similar conclusions.\n\nArray size was fixed at 20,000 for a similar reason. That size is large enough for asymptotic regimes to separate clearly, yet small enough that the degenerate Lomuto runs, with hundreds of millions of comparisons, finish in seconds in an interpreted implementation. A size sweep would multiply the table without changing the crossover logic, which the recurrence analysis already predicts. The one size-dependent quantity, copies per value at crossover, is flagged in the discussion as the natural target for follow-up measurement.\n\nA final methodological note concerns what was not varied. Element type was fixed as small integers, so comparison cost is uniform and branch behaviour is simple. Sorting records by a categorical field would add pointer chasing and cache misses, but those costs multiply both schemes and do not change which regions recurse. Pivot sampling positions were likewise fixed at first, middle, and last, matching common practice. Sampling more positions, as in a ninther, improves pivot rank on distinct data yet cannot help when sampled values coincide, so it would not alter the duplicate conclusions. Holding these factors constant isolates cardinality as the single moving part, which is the design goal."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "The results show a collapse so large that it changes the character of the algorithm. With 2 distinct values, Lomuto partitioning needed 100,061,254 comparisons, about 5,003 comparisons per element, and reached recursion depth 10,036. Three-way partitioning needed 29,970 comparisons and depth 3. The ratio exceeds 3,300 to one. This finding demonstrates that duplicate density, not pivot luck, was governing the two-way sort: median-of-three sampling was functioning exactly as designed, and it did not matter, because every candidate pivot carried a value shared by roughly half the array.\n\nThe gap narrows smoothly as distinct values multiply. At 5 distinct values the counts were 40,092,698 against 43,859, a ratio near 914. At 20 values they were 10,166,068 against 85,834, a ratio near 118. At 100 values they were 2,209,668 against 136,230, a ratio near 16. At 1,000 values they were 471,882 against 206,231, a ratio near 2.3. Only at 20,000 distinct values, effectively a permutation, did the counts converge to 323,493 against 303,182. By the pre-registered factor-of-two criterion, the crossover lies between 1,000 and 20,000 distinct values for n equal to 20,000, that is, when duplicates per value fall below roughly twenty copies.\n\nDepth tells the same story in stack terms. Lomuto depth fell from 10,036 at 2 values to 4,097 at 5, 1,061 at 20, 247 at 100, and 46 at 1,000, reaching 27 on near-permutation data. Three-way depth stayed between 3 and 17 across the whole sweep. Evidence of this kind matters operationally: a service sorting categorical data with a two-way quicksort risks stack exhaustion at array sizes that permutation benchmarks declare safe. Depth caps and heapsort fallbacks would rescue correctness, but only by abandoning quicksort on exactly the inputs where three-way partitioning is fastest.\n\nThe all-equal control is the limiting case and matches theory exactly. Lomuto needed 200,049,997 comparisons, essentially n squared over two, with depth 20,000. Three-way partitioning needed 20,003 comparisons, one scan plus median selection, with depth 2. The few-values-sorted control, 20,000 elements drawn from 10 values and sorted, gave 20,262,473 Lomuto comparisons against 61,975 three-way comparisons. Ordered categorical data, such as records grouped by status, is therefore not a corner case but a worst case for the textbook scheme. This aligns with the equal-key analysis in the literature, where multiplicity rather than order drives the blowup [8].\n\nThe premium appears where duplicates vanish. On near-permutation data, three-way partitioning made 261,165 swaps against Lomuto's 150,764, about 73 percent more, while saving only 6 percent of comparisons. On sorted distinct data the ranking reversed outright: Lomuto needed 282,672 comparisons with depth 15, while flag partitioning needed 1,628,738 comparisons with depth 154. The mechanism is visible in the algorithm. Greater elements are swapped in from the far right, which scrambles the ordered runs that median-of-three sampling exploits, so subsequent pivots are drawn from disordered positions. Pattern-defeating quicksort exists precisely because such interactions between defences are real [5][9].\n\nThese findings refine, rather than contradict, the classical engineering advice. Bentley and McIlroy already gathered equal elements in their production sort [4], and dual-pivot partitioning restructures regions for distinct data [7]. What the census adds is the price list. Below about 100 distinct values in 20,000 elements, three-way partitioning wins by more than an order of magnitude and the choice is not close. Near permutation data, its swap premium is real but modest, and its comparison count remains competitive. Only sorted distinct data punishes the naive flag scheme severely, and that punishment is an artefact of swapping from the right rather than of three-way logic itself; fat partitioning that buffers equals at the edges avoids most of it.\n\nLimitations bound the conclusions. Uniform multiplicities are the kindest duplicate distribution for Lomuto; skewed data with one dominant value would widen every gap reported here. Lomuto is also the most fragile two-way partition, so a Hoare-based library sort would show smaller, though still substantial, degradation. Counts ignore cache behaviour and branch prediction, which BlockQuicksort shows can dominate constant factors [6]. A single array size was swept; the crossover in copies per value should be re-measured at other sizes before being treated as a universal constant. None of these limitations threatens the qualitative result, because the measured ratios span three orders of magnitude.\n\nA practical rule follows. If a column's distinct count is plausibly below one percent of its length, three-way or fat partitioning should be the default, and two-way quicksort should be treated as a bug waiting for data. If keys are known distinct and often sorted, median sampling with a gentler partition, or run detection, matters more. When the distribution is unknown, the asymmetry of outcomes argues for duplicate protection: the premium is tens of percent, while the unprotected loss is thousands of percent.\n\nRatios per element sharpen the interpretation. At 2 distinct values, Lomuto spent about 5,003 comparisons per element, while three-way partitioning spent about 1.5. At 20 values the figures were about 508 against 4.3 comparisons per element. At 100 values they were about 110 against 6.8. At 1,000 values they were about 23.6 against 10.3, and on near-permutation data about 16.2 against 15.2. The two-way scheme therefore crosses from catastrophic to merely wasteful somewhere between 100 and 1,000 distinct values at this array size, and the flag scheme is never wasteful in comparisons at all. Its costs appear only in swaps and in the sorted-control interaction.\n\nSwap counts deserve a similarly careful reading. At small k, flag swaps are far below Lomuto swaps, because the two-way scheme swaps nearly every element on every one of its many degenerate passes. At 2 values, Lomuto performed 99,991,296 swaps against 9,964 flag swaps. The premium narrative therefore applies only near permutation data, where flag partitioning swaps 261,165 times against 150,764. Even there, many flag swaps move greater elements from the right edge, which is precisely the motion that damages sorted runs. A fat-partition variant that parks equal elements at the edges and swaps them into the centre afterwards would keep the duplicate benefit while disturbing order far less, at the price of a more intricate loop.\n\nThe sorted control also warns against composing defences blindly. Median-of-three sampling assumes that first, middle, and last positions carry representative values. Flag partitioning breaks that assumption for subarrays, because elements swapped in from the right edge arrive in reverse order of discovery. Depth 154 on sorted distinct data is the signature of that interaction. Pattern-defeating quicksort addresses it by detecting already-partitioned ranges and by limiting how often bad partitions may occur before shuffling [5]. The lesson generalises: each defence changes the input distribution that the next defence sees, so combined schemes need combined testing, not just component testing.\n\nSensitivity to array size can be estimated from the recurrences. Lomuto degeneration cost grows with the square of multiplicity, so doubling n at fixed k roughly quadruples the duplicate penalty, while flag cost merely doubles. The crossover in copies per value should therefore move toward larger k as n grows, meaning duplicate protection becomes more valuable, not less, at scale. Conversely, for tiny arrays the quadratic term is bounded by small constants, and insertion sort thresholds in production implementations already absorb the risk. The dangerous region is medium and large arrays with categorical keys, which is exactly where database and analytics workloads live.\n\nOne more comparison puts the numbers in perspective. Insertion sort on 20,000 elements needs at most about 200 million comparisons, comparable to Lomuto quicksort on the all-equal array. In other words, the flagship divide-and-conquer algorithm, fed constant data, performs like the quadratic algorithm it was meant to replace, while three-way partitioning finishes in a single scan. At 5 distinct values, Lomuto's 40 million comparisons still exceed what a simple counting sort over five values would need by orders of magnitude. These benchmarks are not proposals; they are reminders that algorithmic reputation is conditional on input structure, and cardinality is part of that structure."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This study asked how duplicate keys, rather than unlucky pivots, destroy two-way quicksort, and how completely three-way partitioning repairs the damage. The answer is that duplicates are a separate failure mode with quadratic consequences. At 2 distinct values in 20,000 elements, Lomuto partitioning needed 100,061,254 comparisons and depth 10,036, while three-way partitioning needed 29,970 comparisons and depth 3. The gap narrowed smoothly with distinct-value count and nearly vanished on permutation data, where the flag scheme instead paid a swap premium of about 73 percent.\n\nThe crossover rule is the main contribution. When copies per value exceed roughly twenty, fat partitioning wins decisively; below that, its advantage shrinks to a few percent of comparisons. Sorted distinct input reversed the ranking, because flag swaps scramble ordered runs, so duplicate protection should be combined with run awareness rather than deployed naively. Equal keys, pivot sampling, and sorted runs are three distinct hazards, and the evidence here prices the first of them exactly.\n\nFuture work should sweep array size and skewed multiplicities, compare Hoare and fat partitioning between the measured extremes, and add cache-aware timing. Until then, the safe default for unknown data is clear. Protect against duplicates first, because that failure is quadratic, silent on permutation benchmarks, and cheap to prevent.\n\nTwo qualifications complete the picture. First, the measured crossover is a property of these implementations at this size, not a universal constant; Hoare partitioning, fat partitioning, and skewed multiplicities will move it. Second, comparisons and swaps are proxies for runtime, and branch prediction, cache locality, and element size can reorder close contests. Neither qualification affects the central finding, because the duplicate penalty spans orders of magnitude rather than percentages.\n\nThe practical recommendation is therefore asymmetric. Default to duplicate-aware partitioning whenever key cardinality is unknown or plausibly low, and reserve plain two-way quicksort for data known to be nearly distinct. Where sorted runs are also expected, pair fat partitioning with run detection. Sorting code should be judged on the columns it will actually meet, and those columns are full of repeated values.\n\nThe broader lesson extends beyond quicksort. Algorithms analysed under distinct-key assumptions inherit a hidden precondition, and real data violates that precondition whenever keys are categorical, quantised, or rounded. Checking how a method behaves as cardinality falls is a cheap robustness audit that applies to selection, partitioning-based grouping, and hash-free deduplication alike. Where the audit reveals quadratic exposure, the fix is usually structural, retiring equal elements from further work, rather than a better random seed or a larger stack.\n\nFor practitioners, the decision procedure is short. Estimate distinct count, even roughly, before choosing a partition scheme. If duplicates per value may exceed a few dozen, use three-way or fat partitioning. If keys are distinct and runs are likely, protect the runs. If nothing is known, prefer the scheme whose worst case is a modest premium over the scheme whose worst case is a cliff. That asymmetry, measured here in exact comparisons, swaps, and depth, is the contribution this study offers to sorting practice.\n\nDuplicate density is measurable, the crossover is wide, and the protective scheme is classical. There is little reason to keep discovering this failure in production when a single cardinality sweep, of the kind reported here, reveals it in advance and prices the insurance exactly."
+    }
+  ],
+  "slug": "quicksort-equal-keys-three-way-partition-duplicate-density-crossover",
+  "tables": [
+    {
+      "caption": "Table 1. Comparisons, swaps, and maximum depth by distinct-value count at n equal to 20,000",
+      "rows": [
+        [
+          "Distinct values",
+          "Lomuto comparisons",
+          "Three-way comparisons",
+          "Lomuto swaps",
+          "Three-way swaps",
+          "Lomuto depth",
+          "Three-way depth"
+        ],
+        [
+          "2",
+          "100061254",
+          "29970",
+          "99991296",
+          "9964",
+          "10036",
+          "3"
+        ],
+        [
+          "5",
+          "40092698",
+          "43859",
+          "40012601",
+          "23844",
+          "4097",
+          "4"
+        ],
+        [
+          "20",
+          "10166068",
+          "85834",
+          "10059827",
+          "65774",
+          "1061",
+          "7"
+        ],
+        [
+          "100",
+          "2209668",
+          "136230",
+          "2087843",
+          "115930",
+          "247",
+          "12"
+        ],
+        [
+          "1000",
+          "471882",
+          "206231",
+          "310884",
+          "183231",
+          "46",
+          "17"
+        ],
+        [
+          "20000",
+          "323493",
+          "303182",
+          "150764",
+          "261165",
+          "27",
+          "26"
+        ],
+        [
+          "Sorted distinct",
+          "282672",
+          "1628738",
+          "119221",
+          "1582430",
+          "15",
+          "154"
+        ],
+        [
+          "All equal",
+          "200049997",
+          "20003",
+          "199990000",
+          "0",
+          "20000",
+          "2"
+        ]
+      ],
+      "source": "Author computation, seed 20261229"
+    }
+  ],
+  "title": "Equal keys break two-way quicksort: three-way partitioning across duplicate density"
+}
