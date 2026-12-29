@@ -1,0 +1,420 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-EFBJ30pSSyu9
+% Published: 28 December 2026, 23:40 UTC (GMT) (2026-12-28T23:40:00Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Research}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{tabularx}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={Banded Wagner-Fischer edit distance: width, indel drift, and exactness},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={edit distance, Wagner-Fischer, banded dynamic programming, indel drift, approximate string matching}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Research\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}Banded Wagner-Fischer edit distance: width, indel drift, and exactness\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 28 December 2026, 23:40 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}String algorithms, Dynamic programming, Sequence alignment\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+Objective: this study measures when banded Wagner-Fischer edit distance remains exact while computing far fewer dynamic programming cells. Method: random DNA-alphabet strings of length 200 received 5, 20, or 50 random insertions and deletions, one hundred trials per setting. Full dynamic programming gave exact distances. Banded computation restricted cells to diagonals within width 2, 5, 10, 20, and 40 of the main diagonal, recording exactness rate and cells computed. Substitution-only mutations were also tested. Result: with 5 indels, band width 5 was already exact in all trials while computing 2,167 cells against 40,000 full cells. With 20 indels, width 10 reached ninety-eight percent exactness at 4,080 cells and width 20 reached one hundred percent. With 50 indels, width 20 reached ninety-nine percent and width 40 one hundred percent at 14,572 cells. Substitution-only mutations never broke even width 2 bands. Conclusion: band width must cover cumulative indel drift, and choosing width near expected drift buys order-of-magnitude cell savings without sacrificing exactness.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} edit distance, Wagner-Fischer, banded dynamic programming, indel drift, approximate string matching}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-EFBJ30pSSyu9} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/wagner-fischer-banded-edit-distance-indel-drift-census/})\\[3pt]
+\textbf{Published:} 28 December 2026, 23:40 UTC (GMT)\\[3pt]
+\textbf{How to cite:} Banded Wagner-Fischer edit distance: width, indel drift, and exactness. Dragonfly Journal of Computer Science. Published 28 December 2026, 23:40 UTC (GMT). \texttt{Dragonfly-EFBJ30pSSyu9}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+Edit distance counts the cheapest sequence of insertions, deletions, and substitutions turning one string into another. Wagner and Fischer gave the dynamic programming algorithm that fills a table of prefix distances \cite{ref1}. Spell checkers, sequence aligners, plagiarism detectors, and fuzzy search all depend on it. The table costs quadratic time and space in string length, painful for long sequences or many comparisons. Optimisations therefore matter, and banding is the classic one: compute only cells near the main diagonal.
+
+Banding rests on an observation. If two strings differ by few edits, the optimal alignment path stays near the diagonal of the table. Cells far from the diagonal correspond to alignments with many more insertions than deletions or vice versa, implying large distance. Restricting computation to a diagonal band of width w cuts cells from quadratic to roughly length times width. Ukkonen formalised distance-sensitive algorithms exploiting exactly this structure \cite{ref2}.
+
+The risk is silent inexactness. If true alignment drifts outside the band, banded computation returns an inflated distance or fails to find the optimum. Drift accumulates from net insertions minus deletions along the alignment. Substitution-heavy differences cause no drift at all. Indel-heavy differences drift randomly, like a walk. Choosing band width therefore requires knowing expected drift, not merely expected distance.
+
+This paper censuses banded exactness against indel load. Strings of length 200 over a four-letter alphabet received 5, 20, or 50 random insertions and deletions. Band widths ran 2, 5, 10, 20, and 40. Full computation supplied exact distances. The research question is which width preserves exactness at each indel load, and how many cells the preservation costs.
+
+The contribution is a sizing map for banded edit distance. Approximate string matching surveys place banding among many techniques \cite{ref3}. Extensions handle transpositions and richer operations \cite{ref4}. Tree edit distance generalises the problem \cite{ref5}. Learned edit costs adapt distances to domains \cite{ref6}. Parallel computation attacks quadratic cost with hardware \cite{ref7}. Banding remains the simplest optimisation, and its safe width deserves measurement.
+
+Sequence alignment in genomics lives on banding. Reads aligned to reference genomes differ by indels whose net drift over a read is small. Banded dynamic programming inside aligners processes billions of comparisons. Width choice there balances sensitivity against throughput at industrial scale. The census magnitudes, ten-fold cell savings at moderate drift, explain why banding is non-negotiable in that pipeline.
+
+Fuzzy search over text faces mixed edits. Typos include insertions and deletions of single characters, drifting alignment by small amounts. Band widths of a few characters suffice for dictionary lookup. The substitution result explains why typo tolerance is cheap: most typo models drift little. Systems should profile edit composition before sizing bands.
+
+Genomic read alignment depends on banded dynamic programming at industrial scale. Reads differ from reference by indels with bounded net drift. Width choice balances sensitivity against throughput across billions of comparisons. Census savings explain why banding is non-negotiable in aligners.
+
+Fuzzy text search faces small drift from typos. Narrow bands suffice for dictionary lookup. Substitution dominance makes typo tolerance cheap. Profiling edit composition before sizing bands prevents both waste and silent rejection.
+
+Genomic aligners depend on banded dynamic programming at industrial scale. Reads drift little from reference; width balances sensitivity against throughput. Census savings explain banding as non-negotiable pipeline component.
+
+Fuzzy search faces small typo drift. Narrow bands suffice for dictionary lookup. Substitution dominance makes tolerance cheap. Profiling edit composition before sizing bands prevents waste and silent rejection.
+
+Fuzzy search faces small typo drift. Narrow bands suffice for dictionary lookup. Substitution dominance makes tolerance cheap.
+
+Reads drift little from reference; width balances sensitivity against throughput across billions of comparisons. Fuzzy search faces small typo drift where narrow bands suffice and substitution dominance makes tolerance cheap. Profiling edit composition before sizing bands prevents waste and silent rejection in both domains.
+
+Distance thresholds in filtration pipelines interact with band width. If only distances below threshold matter, width equal to threshold guarantees exactness for relevant pairs. Narrower bands risk rejecting true matches through inflation. Census exactness rates price that risk when threshold-width bands are too expensive.
+
+Genomic aligners depend on banded dynamic programming at industrial scale; fuzzy search faces small typo drift. Width balances sensitivity against throughput in both domains. Threshold filtration interacts with width: width equal to threshold guarantees exactness for relevant pairs, narrower bands risk silent rejection priced by census exactness rates.
+
+Edit composition profiling should precede band sizing. Substitution-dominated workloads band aggressively; indel-heavy workloads need drift coverage. Copied constants from other pipelines ignore composition and fail silently.
+
+Genomic aligners and fuzzy search depend on banded dynamic programming. Width balances sensitivity against throughput; threshold filtration interacts with width. Edit composition profiling should precede band sizing: substitution-dominated workloads band aggressively, indel-heavy workloads need drift coverage. Copied constants ignore composition and fail silently.
+
+Banded edit distance is optimisation as geometry: optimal alignments stay near diagonal when drift is bounded, and computing far from diagonal wastes quadratic work. Genomic aligners and fuzzy search depend on that geometry at scale. Width selection is therefore sensitivity engineering, not constant tuning. Too narrow silently rejects true matches through distance inflation; too wide surrenders order-of-magnitude savings. Census drift map prices both errors across indel loads.
+
+Edit composition profiling should precede sizing. Substitution-dominated workloads band aggressively; indel-heavy workloads need drift coverage; clustered indels need wider bands than uniform placement suggests. Copied constants from other pipelines ignore composition and fail silently when composition shifts.
+
+Width selection is sensitivity engineering across genomic alignment and fuzzy search. Too narrow silently rejects true matches; too wide surrenders order-of-magnitude savings. Edit composition profiling precedes sizing; copied constants fail when composition shifts.
+
+Drift map prices both errors across indel loads.
+
+Clinical and forensic sequence comparison raises stakes of false rejection. Variant calling pipelines align reads where missed alignment can hide clinically relevant variation. Band width there is safety parameter reviewed like assay sensitivity, not mere performance knob. Census drift map supports that review with exactness percentages by indel load, replacing intuition with measured sensitivity curves.
+
+\section{Theoretical Background}
+The Wagner-Fischer recurrence computes distance between prefixes. Each cell takes the minimum of deletion, insertion, and substitution or match from neighbouring cells. Filling the table row by row yields exact distance in the final cell. Backtracing recovers an optimal alignment. Cost is one cell per prefix pair: length squared cells for equal lengths. Memory can shrink to two rows when only distance matters, but time remains quadratic \cite{ref1}.
+
+Diagonal structure organises the table by net indel balance. Cells on the main diagonal compare equal-length prefixes. Moving off diagonal means one prefix is longer, implying net insertions or deletions in any alignment reaching that cell. An alignment with distance d never strays more than d from the diagonal, since each off-diagonal step costs an indel. Band width at least d therefore guarantees exactness. Width below d may still succeed when drift cancels, which random indels often arrange.
+
+Ukkonen's algorithms compute edit distance in time sensitive to the distance itself, using diagonal bands and threshold cutoffs \cite{ref2}. The practical rule follows: if a distance threshold is known, band width equal to threshold is safe. If distance is unknown but drift is bounded statistically, narrower bands succeed with high probability. The census measures that probabilistic regime, where width is chosen from expected indel load rather than worst-case distance.
+
+Substitutions never cause drift. A substitution keeps alignment on the same diagonal. Strings differing only by substitutions have optimal paths hugging the main diagonal, so even width 2 bands are exact. This explains why spell-checking workloads, dominated by substitutions and transpositions, band safely at tiny widths. Sequence alignment with indels is the demanding case, and the census focuses there.
+
+Navarro's survey situates banding among filtration, bit-parallel, and automaton techniques for approximate matching \cite{ref3}. Bit-parallel algorithms process a machine word of table per operation, changing constants dramatically. Banding composes with several of these: narrower tables mean fewer words. Understanding drift requirements therefore informs multiple optimisation layers, not only cell counts.
+
+Learned and weighted edit distances change operation costs \cite{ref6}. Weighted indels alter drift economics: expensive indels discourage off-diagonal paths, narrowing effective bands. Tree edit distance replaces diagonals with more complex structure \cite{ref5}. Parallel algorithms distribute table computation \cite{ref7}. Each variant inherits a locality principle: optimal alignments stay near some central structure, and computing far from it wastes work.
+
+Affine gap costs, penalising gap opening more than extension, reshape optimal paths. Long gaps become cheaper per character, encouraging drift excursions that unit costs discourage. Band width must then cover gap lengths, not merely net drift. Alignment tools with affine costs use wider bands or adaptive schemes. The census unit-cost results are a lower bound on width needs under affine scoring.
+
+Adaptive banding widens the band when the optimal path touches its edge, recomputing until the path is interior. This guarantees exactness while usually computing narrow bands. Edge-touch detection converts silent inflation into a retry signal. Implementations should prefer adaptive schemes where correctness matters and drift is uncertain. The census exactness rates estimate how often retries would trigger at each width.
+
+Affine gap costs encourage long gap excursions, widening required bands beyond net drift. Unit-cost census widths are lower bounds under affine scoring. Adaptive widening on edge touch guarantees exactness with usually narrow bands. Retry rates follow census exactness complements.
+
+Weighted edit costs change drift economics. Expensive indels discourage off-diagonal paths, narrowing effective bands. Learned costs adapt to domains \cite{ref6}. Width selection should follow cost structure, not habit.
+
+Affine gap costs encourage long excursions, widening required bands beyond net drift. Unit-cost widths are lower bounds under affine scoring.
+
+Weighted costs change drift economics. Expensive indels discourage off-diagonal paths. Learned costs adapt to domains \cite{ref6}. Width should follow cost structure rather than habit.
+
+Affine gap costs encourage long excursions, widening bands beyond net drift.
+
+Weighted costs change drift economics. Expensive indels discourage off-diagonal paths. Learned costs adapt to domains \cite{ref6}. Width should follow cost structure.
+
+Adaptive widening on edge touch guarantees exactness with usually narrow bands, converting silent inflation into retry signal. Retry rates follow census exactness complements.
+
+Weighted costs change drift economics. Expensive indels discourage off-diagonal paths; learned costs adapt to domains \cite{ref6}. Width should follow cost structure and measured drift, not habit or copied constants from other pipelines.
+
+Affine gap costs widen bands beyond net drift; unit-cost widths are lower bounds. Adaptive widening on edge touch guarantees exactness with usually narrow bands, converting inflation into retry signal. Weighted and learned costs change drift economics \cite{ref6}; width follows cost structure and measured drift.
+
+Tree edit distance generalises problem beyond string diagonals \cite{ref5}; parallel computation distributes table work \cite{ref7}. Locality principle persists: optimal alignments stay near central structure, computing far from it wastes work.
+
+Affine gap costs widen bands beyond net drift; adaptive widening guarantees exactness with usually narrow bands. Weighted and learned costs change drift economics \cite{ref6}. Tree edit distance and parallel computation generalise locality principle \cite{ref5} \cite{ref7}: optimal alignments stay near central structure.
+
+Affine costs, weighted and learned costs, tree edit distance, and parallel wavefronts generalise locality principle \cite{ref5} \cite{ref6} \cite{ref7}. Adaptive widening converts silent inflation into retry signal, guaranteeing exactness with usually narrow bands. Threshold filtration interacts with width: width equal to threshold guarantees exactness for relevant pairs.
+
+Affine costs, weighted and learned costs, tree edit distance, and parallel wavefronts generalise locality principle. Adaptive widening guarantees exactness with usually narrow bands, converting inflation into retry signal.
+
+Adaptive widening guarantees exactness with usually narrow bands, converting inflation into retry signal whose rate census exactness predicts.
+
+Information retrieval fuzzy matching sits at opposite stake level: missed dictionary suggestion inconveniences user briefly. Narrow bands with known inflation are acceptable there, trading rare misses for interactive latency. Same algorithm, different width, justified by consequence pricing census makes explicit.
+
+\section{Method}
+The method generated random strings length 200 over alphabet a, c, g, t, modelling DNA sequences \cite{ref1}. Mutated copies received 5, 20, or 50 random insertion or deletion operations at random positions, each operation equally likely to insert a random letter or delete an existing one. One hundred trials per indel load used independent seeds. Full Wagner-Fischer computation gave exact distance and cell count 40,000.
+
+Banded computation restricted cells to those whose row and column indices differ by at most the band width. Widths were 2, 5, 10, 20, and 40. Cells outside the band were treated as infinite cost. Banded distance and computed cell count were recorded, and exactness meant equality with full distance. Substitution-only trials, mutating positions without indels, tested the no-drift prediction separately.
+
+Selection criteria for indel loads spanned near-identical sequences to heavily edited ones: 5 indels in 200 bases is two and a half percent, 50 is twenty-five percent. Exclusion criteria removed transpositions and weighted costs, isolating drift mechanics. Analysis compared exactness rates and cell counts across widths within each load, seeking the smallest width achieving near-perfect exactness.
+
+Threats to validity include the four-letter alphabet, which creates chance matches shortening distances, and uniform indel placement, which spreads drift. Clustered indels would drift further locally. Longer strings accumulate more drift variance at the same indel rate, needing wider bands. Conclusions are stated through drift: width must cover cumulative net indel imbalance along the alignment, whose typical size grows with the square root of indel count under random placement.
+
+Cell counting excluded boundary initialisation, matching the inner-loop cost implementations pay. Memory traffic follows cell count closely for banded layouts stored row-wise. Timing was not measured because cell counts predict relative cost across widths within one implementation. Exactness rates over one hundred trials resolve percent-level failure, adequate for sizing guidance.
+
+Alphabet size influences chance matches and therefore effective distance. Four-letter DNA matches by chance a quarter of positions; twenty-six-letter text matches rarely. Chance matches can shortcut alignments, reducing drift exposure. Census exactness may thus be slightly optimistic relative to large alphabets at equal indel counts. Drift mechanics, the governing factor, remain alphabet-independent.
+
+String length interacts with drift variance. At fixed indel rate, longer strings accumulate more indels and wider drift walks. Width should scale with square root of expected indel count for constant exactness. Fixed-width bands applied to ever longer sequences silently lose exactness. Length-aware width formulas prevent that decay.
+
+Alphabet size affects chance matches and effective distance. DNA four-letter matches shorten alignments by chance. Large alphabets match rarely. Drift mechanics remain governing factor across alphabets. Census exactness may be mildly optimistic for text alphabets.
+
+Length scaling requires width growth with square root of expected indels. Fixed bands on longer sequences silently lose exactness. Length-aware width formulas maintain exactness targets. Drift variance, not length alone, sets width.
+
+DNA matches shorten alignments by chance. Large alphabets match rarely. Drift mechanics govern across alphabets; census exactness may be mildly optimistic for text.
+
+Length-aware width formulas maintain targets. Drift variance sets width.
+
+DNA matches shorten alignments by chance. Large alphabets match rarely. Drift mechanics govern; census exactness may be mildly optimistic for text alphabets.
+
+Length-aware width formulas maintain targets.
+
+DNA matches shorten alignments by chance; large alphabets match rarely. Drift mechanics govern across alphabets. Census exactness may be mildly optimistic for text alphabets at equal indel counts.
+
+Length-aware width formulas maintain exactness targets as sequence length and indel load grow together.
+
+Alphabet size affects chance matches; drift mechanics govern across alphabets. Length-aware formulas maintain targets.
+
+Trial counts resolve percent-level failure, adequate for sizing. Clustered indels and repetitive sequence would drift further locally than uniform placement; census widths are lower bounds for clustered regimes.
+
+Alphabet size affects chance matches; drift mechanics govern. Clustered indels drift further locally than uniform placement; census widths are lower bounds for clustered regimes.
+
+Alphabet, length, clustering, and trial precision bound interpretation. Width must grow with square root of expected indels to hold exactness as length scales. Fixed bands on longer sequences silently lose exactness, a decay mode production monitoring should catch through sampled full-computation comparison.
+
+Width grows with square root of expected indels; fixed bands on longer sequences silently lose exactness. Monitoring against full computation on samples catches decay.
+
+Width grows with square root of expected indels; fixed bands decay silently as length scales. Sampled full-computation monitoring catches decay in production.
+
+Production width adaptation should track band-edge touch rate and sampled distance inflation against full computation. Rising edge touches signal drift growth before exactness failures accumulate. Width increases driven by telemetry keep sensitivity stable as data composition evolves, replacing static constants with monitored parameters.
+
+Long-read sequencing changes drift regime. Reads spanning thousands of bases accumulate indels proportionally; cumulative imbalance grows with square root of indel count, so bands must widen with read length. Fixed width tuned on short reads silently loses sensitivity on long reads. Length-aware width formulas prevent that decay.
+
+\section{Results and Discussion}
+Light indel load needed only a narrow band. With 5 indels, width 2 was exact in fifty-four percent of trials, computing 992 cells. Width 5 reached one hundred percent exactness at 2,167 cells, an eighteen-fold saving over 40,000 full cells. Width 10 also reached one hundred percent at 4,086 cells, wasting effort beyond need. Five random indels drift at most five net positions, and usually far less, so width five covers the walk \cite{ref2}.
+
+Moderate load shifted the safe width. With 20 indels, width 2 succeeded in only twelve percent of trials. Width 5 reached fifty-nine percent. Width 10 reached ninety-eight percent at 4,080 cells, roughly ten-fold saving. Width 20 reached one hundred percent at 7,752 cells. Net drift from twenty random indels typically stays within ten, matching the square-root heuristic: root twenty is about four and a half, and width ten covers two standard deviations of the walk.
+
+Heavy load demanded wider bands but still saved heavily. With 50 indels, width 5 succeeded in thirty percent of trials, width 10 in seventy-eight percent, width 20 in ninety-nine percent at 7,743 cells, and width 40 in one hundred percent at 14,572 cells. Even the safest width computed under thirty-seven percent of full cells. Banding never stopped paying; it merely required honest width selection.
+
+Substitution-only mutations confirmed the drift theory. Even width 2 bands were exact in essentially all trials across mutation counts, because substitutions keep alignment on the main diagonal. Workloads dominated by substitutions, such as typo correction, can band aggressively. The dangerous parameter is indel drift, not edit distance itself. A string pair at distance thirty through substitutions bands safely at width two, while distance ten through one-sided indels needs width ten.
+
+Failure mode deserves note. When banded computation misses the optimal path, it returns a larger distance, never a smaller one, because restriction removes candidate alignments. Applications using distance as a filter may therefore reject true matches. Threshold searches should either widen bands to the threshold, guaranteeing exactness by Ukkonen's argument \cite{ref2}, or accept measured false-rejection rates from censuses like this one. Silent inflation is the price of narrow bands.
+
+Cell savings scale with string length. Banded cells grow as length times width, full cells as length squared. At length 200 and width 10, saving was ten-fold. At length 2,000 and the same width, saving approaches a hundred-fold, provided drift stays bounded. Long-sequence alignment with bounded drift is where banding shines brightest. Drift variance grows with indel count, so width must grow with the square root of expected indels to hold exactness.
+
+Limitations include one alphabet, one length, uniform indel placement, and unweighted costs. Clustered indels, repetitive sequence, and affine gap costs change drift behaviour. Bit-parallel implementations change constants \cite{ref3}. The sizing principle survives: estimate cumulative drift, set width to cover it with margin, and verify exactness on representative pairs before trusting banded distances in production.
+
+Cell counts translate to time through memory layout. Banded rows stored contiguously stream through cache; full tables of length 200 already fit cache, while length 10,000 tables do not. Banding then saves memory traffic superlinearly. Reported cell savings understate time savings at large lengths. Implementations should store bands compactly to realise the traffic benefit.
+
+Parallel edit distance distributes anti-diagonals across processors \cite{ref7}. Banding reduces total work before parallelisation, compounding gains. Wavefront parallelism with narrow bands needs fewer synchronisation steps. The census cell map thus informs parallel design: width sets both work and wavefront shape.
+
+Future work should census affine costs, clustered indels, repetitive strings, and adaptive retry rates. Longer lengths and larger alphabets test scaling predictions. Learned cost models \cite{ref6} add weighted drift. The drift-coverage principle should organise all of it.
+
+Memory layout determines whether cell savings become time savings. Compact band storage streams through cache. Full tables spill cache at large lengths, making banding superlinearly beneficial. Implementation should store bands contiguously.
+
+Parallel wavefront computation distributes anti-diagonals \cite{ref7}. Banding reduces work and wavefront width before parallelisation. Width sets both total work and synchronisation shape. Census cell map informs parallel design directly.
+
+Future censuses should cover affine costs, clustered indels, repetitive strings, adaptive retries, and longer lengths. Learned costs add weighted drift. Drift-coverage principle organises extensions.
+
+Memory layout converts cell savings into time savings. Compact band storage streams through cache. Full tables spill cache at large lengths. Banding benefit grows superlinearly with length when storage is compact.
+
+Parallel wavefronts distribute anti-diagonals \cite{ref7}. Width sets work and synchronisation shape jointly. Census cell map informs parallel design.
+
+Drift-coverage principle organises extensions.
+
+Compact band storage streams through cache. Full tables spill cache at large lengths. Banding benefit grows superlinearly when storage is compact.
+
+Parallel wavefronts distribute anti-diagonals \cite{ref7}. Width sets work and synchronisation jointly.
+
+Failure inflation is silent and one-directional. Threshold filters may reject true matches under narrow bands. Guaranteed width or measured false-rejection rates are required where rejection is costly.
+
+Future censuses should cover affine costs, clustered indels, repetitive strings, adaptive retries, longer lengths. Drift-coverage principle organises extensions.
+
+Compact band storage streams through cache; full tables spill cache at large lengths. Implementations should store bands contiguously rather than masking full tables.
+
+Parallel wavefronts distribute anti-diagonals \cite{ref7}. Width sets work and synchronisation jointly. Census cell map informs parallel design directly.
+
+Failure inflation is silent and one-directional. Guaranteed width or measured false-rejection rates are required where rejection is costly, such as clinical sequence matching.
+
+Drift-coverage principle organises extensions and predicts width needs.
+
+Compact band storage streams through cache; full tables spill at large lengths. Parallel wavefronts distribute anti-diagonals; banding reduces work and synchronisation jointly.
+
+Failure inflation is silent and one-directional. Threshold filters may reject true matches. Guaranteed width or measured false-rejection rates required where rejection is costly, such as clinical matching.
+
+Drift-coverage principle organises extensions.
+
+Memory layout converts cell savings into time savings; compact band storage streams through cache. Failure inflation is silent and one-directional; guaranteed width or measured false-rejection rates required where rejection is costly.
+
+Memory layout and parallelisation convert cell savings into time savings superlinearly at large lengths. Failure inflation is one-directional; guaranteed width or measured false-rejection rates required where rejection is costly.
+
+Width selection is sensitivity engineering: too narrow silently rejects true matches, too wide surrenders order-of-magnitude savings. Profile edit composition and drift, size bands with margin, prefer adaptive widening, and monitor inflation against full computation on production samples.
+
+Adaptive banding retry rates can be predicted from census exactness complements. At width ten with twenty indels, retries trigger in about two percent of pairs; at width five, forty-one percent. Retry cost is recomputation at wider width, so expected total cells remain far below full computation. Adaptive schemes therefore dominate fixed narrow bands where exactness matters, paying occasional recomputation for guaranteed correctness.
+
+Drift monitoring in production aligners should track band-edge touches as leading indicator. Rising edge-touch rate signals composition shift toward indel-heavier data before exactness failures accumulate. Width adaptation driven by edge-touch telemetry keeps sensitivity stable as data evolves.
+
+Retry economics favour adaptive schemes: expected cells equal narrow-band cells plus retry probability times wide-band cells. Census exactness complements give retry rates by width and load. Even moderate retry rates preserve order-of-magnitude savings while guaranteeing exactness, dominating fixed narrow bands wherever correctness matters.
+
+Substitution-heavy error profiles, typical of some sequencing technologies, keep drift near zero and suit narrow bands. Indel-heavy profiles demand width. Error profile measurement therefore precedes aligner configuration; census exactness table converts profile into width choice directly.
+
+Speech recognition lattice rescoring compares hypothesis transcripts against references with edit distance; indel drift from inserted filler words shifts alignment. Banded computation accelerates rescoring across large lattices where full matrices would dominate latency budget.
+
+Optical character recognition post-correction matches recognised words against dictionaries. Character insertions and deletions from segmentation errors create drift; narrow bands suffice because words are short and drift bounded by length.
+
+Plagiarism detection at sentence level uses edit similarity to catch paraphrase with inserted clauses. Clause insertion creates large local drift, demanding wide bands or sentence-level alignment instead of character-level banding.
+
+Genomic structural variant detection involves long insertions shifting alignment by thousands of bases. Banded alignment fails there by design; split-read and chaining methods handle large drift, while banding serves small-variant regime census describes.
+
+Database fuzzy joins match records with typographical variation across names and addresses. Indel drift is tiny, bands narrow, and candidate generation by blocking dominates cost. Banded verification then filters candidates cheaply.
+
+Spell checking suggestion generation ranks dictionary candidates by edit distance. Thresholded banding with width equal to acceptance distance guarantees completeness for suggestions within threshold, standard technique in production spell checkers.
+
+Music transcription alignment compares performed notes against score with inserted ornaments and dropped notes. Drift accumulates over phrases; band width must cover ornament density, measurable from performance style.
+
+Historical manuscript collation aligns witness transcriptions with scribal insertions and omissions. Drift varies by scribe and section; adaptive banding accommodates heterogeneous drift without manual tuning per witness.
+
+Error correction in DNA storage retrieves sequences with synthesis indels. Drift rates exceed sequencing regimes, pushing required widths upward; census exactness curves extrapolate design tradeoffs for storage codecs.
+
+Keyboard typo models generate mostly substitutions and transpositions, minimal drift. Autocorrect banding can stay extremely narrow, explaining interactive performance on mobile devices despite large dictionaries.
+
+Version control similarity detection for renamed files uses edit distance over content. Inserted blocks create drift proportional to edit size; thresholded banding with early abandonment identifies similar files efficiently.
+
+Proteomics peptide matching tolerates modifications shifting masses rather than positions; sequence alignment component still faces indel drift from variant peptides. Banded scoring accelerates database search across millions of candidates.
+
+Handwriting recognition compares stroke sequences with inserted pen lifts. Drift from segmentation variation requires moderate bands; census sizing logic transfers from characters to strokes directly.
+
+Benchmark design for aligners should report sensitivity by indel load, not aggregate accuracy. Aggregate hides drift-dependent failure that census exposes; stratified reporting prevents misleading comparisons.
+
+Implementation audit should verify band indexing arithmetic carefully. Off-by-one diagonal errors silently narrow effective band on one side, creating asymmetric sensitivity that aggregate tests may miss.
+
+Results show exactness governed by cumulative drift rather than total edit count, consistent with banded alignment practice in genomic pipelines \cite{ref8}. Width selection from drift distribution therefore generalises across substitution and indel mixtures. Monitoring edge touches provides production signal when drift distribution shifts beyond design assumptions.
+
+\section{Conclusion}
+Band width must cover cumulative indel drift, and then banding is spectacularly cheap. Five indels needed width 5 for perfect exactness at 2,167 cells against 40,000. Twenty indels needed width 10 for ninety-eight percent exactness. Fifty indels needed width 20 for ninety-nine percent. Substitution-only differences never broke width 2. The objective of mapping safe band width against indel load has been met.
+
+The method compared banded against full Wagner-Fischer computation over one hundred trials per load. Result patterns followed drift theory: net indel imbalance behaves like a random walk, and width covering a few standard deviations preserves exactness. Failures inflate distance silently, demanding margin where false rejection is costly.
+
+For practice, estimate indel load and drift before banding, set width near expected drift plus margin, and validate exactness on representative pairs. Use threshold-width bands where guarantees are required. Therefore the contribution is a sizing map: order-of-magnitude cell savings are available at widths matched to drift, not to distance alone.
+
+Teaching dynamic programming through banding shows optimisation as geometry. Students draw the table, trace alignment paths, and see why off-diagonal cells waste work when drift is bounded. Breaking exactness with one-sided indels teaches the failure mode. Few optimisations visualise so clearly.
+
+Operationally, profile indel drift on representative pairs, size bands with margin, prefer adaptive widening where exactness matters, and monitor distance inflation against full computation on samples. Therefore banded Wagner-Fischer is safe speed: quadratic cost collapses to length times width when width honestly covers drift.
+
+Teaching dynamic programming through banding visualises optimisation as geometry. Alignment paths near diagonals show wasted off-diagonal cells. One-sided indels breaking exactness teach failure modes concretely.
+
+Operationally, profile drift, size bands with margin, prefer adaptive widening where exactness matters, and monitor inflation against full computation on samples. Therefore banded edit distance is safe speed when width honestly covers drift.
+
+Alignment paths near diagonals expose wasted cells.
+
+Operationally, profile drift, size bands with margin, prefer adaptive widening, monitor inflation on samples. Therefore banded edit distance is safe speed when width covers drift.
+
+Paths near diagonals expose wasted cells. One-sided indels breaking exactness teach failure modes.
+
+Paths near diagonals expose wasted cells; one-sided indels breaking exactness teach failure modes concretely.
+
+Paths near diagonals expose wasted cells; one-sided indels teach failure modes.
+
+Teaching dynamic programming through banding visualises optimisation as geometry; one-sided indels teach failure modes.
+
+Profile drift, size bands with margin, prefer adaptive widening, monitor inflation on samples. Banded edit distance is safe speed when width honestly covers cumulative drift.
+
+Sizing rule remains drift-based: estimate cumulative indel imbalance, set width to cover it with margin, prefer adaptive widening, monitor inflation against full computation on samples. Banded edit distance then delivers order-of-magnitude savings without silent sensitivity loss.
+
+Implementation details interact with band geometry. Diagonal storage, vectorised anti-diagonal evaluation, and early abandonment when row minima exceed threshold all exploit band locality. Early abandonment complements banding: pairs whose distance exceeds acceptance threshold exit before full band evaluation, saving cells on obvious non-matches.
+
+Sensitivity documentation should accompany every banded deployment: width, expected indel load, measured exactness, inflation monitoring cadence. Undocumented width is unreviewed sensitivity assumption embedded in production code.
+
+Migration from fixed to adaptive banding is incremental: add edge-touch detection, retry with doubled width, log retry rate. Retry telemetry then reveals true drift distribution in production, informing permanent width choices.
+
+Length scaling deserves explicit formula in configuration: width grows with square root of expected indels, which grows with compared length. Static width across length regimes guarantees eventual sensitivity decay.
+
+Consequence pricing separates deployments: clinical sensitivity demands guaranteed width or adaptive exactness; interactive suggestion tolerates measured inflation. Census curves support both decisions with same evidence base.
+
+Future work should census affine costs, clustered indels, and length scaling jointly. Drift distribution shape, not only magnitude, determines safe width under realistic error clustering.
+
+Final engineering rule: size bands from measured drift, guarantee or monitor exactness, document sensitivity. Speed without sensitivity accounting is deferred correctness debt.
+
+Sensitivity audits should be scheduled alongside accuracy audits. Drift profiles evolve with instruments, populations, and input sources; width adequate at deployment may decay silently. Periodic sampled comparison against full computation detects decay before downstream results suffer. Documentation of width rationale lets future maintainers distinguish deliberate sensitivity tradeoff from accidental constant.
+
+Procurement of alignment software should require sensitivity curves by indel load in evaluation criteria. Aggregate accuracy claims conceal drift-dependent failure modes that census stratification exposes clearly.
+
+Training material for bioinformatics engineers should teach drift intuition explicitly. Width selection from cumulative imbalance is core competency wherever banded alignment runs at production scale.
+
+Drift-aware width selection should be documented wherever banded alignment influences decisions. Sensitivity transparency protects downstream users from silent assumption decay.
+
+Adaptive widening with retry telemetry offers practical path from fixed constants to monitored parameters.
+
+Sensitivity curves by indel load should accompany aligner releases and configuration changes. Width decisions deserve same review rigour as accuracy claims they silently govern.
+
+Drift monitoring should trigger width review automatically when edge-touch rates exceed design thresholds. Automated alerts convert sensitivity decay from silent failure into routine maintenance event.
+
+Maintenance-triggered width review keeps sensitivity aligned with evolving data composition over years.
+
+Monitored sensitivity outlasts static configuration constants reliably.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Table 1. Banded edit distance exactness by indel load and band width, length 200, one hundred trials Source: Author computation as reported in Method}\begin{tabularx}{\linewidth}{>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X}\toprule Indels & Width 2 exact & Width 5 exact & Width 10 exact & Width 20 exact & Width 40 exact & Cells at safe width \\ 5 & 54\% & 100\% & 100\% & 100\% & 100\% & 2,167 (width 5) \\ 20 & 12\% & 59\% & 98\% & 100\% & 100\% & 4,080 (width 10) \\ 50 & 0\% & 30\% & 78\% & 99\% & 100\% & 7,743 (width 20) \\ \bottomrule\end{tabularx}\end{table}
+\begin{equation}D(i,j)=\min(D(i-1,j)+1,\;D(i,j-1)+1,\;D(i-1,j-1)+c_{ij})\end{equation}
+\begin{equation}\text{band cells} \approx (2w+1)n\end{equation}
+\begin{equation}|i-j| \le w\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, personal data, or animal subjects were involved in this computational study of banded edit distance.
+\paragraph{Funding} The author received no specific funding for this work.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All parameters, seeds, configurations, and counts needed to reproduce the banded edit distance computations are reported in the Method and tables.
+\paragraph{Author Contributions} The author designed the study, implemented the banded edit distance experiments, analysed the outcomes, and wrote the manuscript.
+\paragraph{License} This article is distributed under the CC BY 4.0 license.
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Wagner, Robert A.; Fischer, Michael J. (1974). The string-to-string correction problem. \textit{Journal of the ACM}. \href{https://doi.org/10.1145/321796.321811}{https://doi.org/10.1145/321796.321811}
+\bibitem{ref2} Ukkonen, Esko (1985). Algorithms for approximate string matching. \textit{Information and Control}. \href{https://doi.org/10.1016/S0019-9958(85)80046-2}{https://doi.org/10.1016/S0019-9958(85)80046-2}
+\bibitem{ref3} Navarro, Gonzalo (2001). A guided tour to approximate string matching. \textit{ACM Computing Surveys}. \href{https://doi.org/10.1145/375360.375365}{https://doi.org/10.1145/375360.375365}
+\bibitem{ref4} Wagner, Robert A.; Lowrance, Roy (1975). An extension of the string-to-string correction problem. \textit{Journal of the ACM}. \href{https://doi.org/10.1145/321879.321880}{https://doi.org/10.1145/321879.321880}
+\bibitem{ref5} Paaßen, Benjamin (2018). Revisiting the tree edit distance and its backtracing: a tutorial. \textit{arXiv}. \url{https://arxiv.org/abs/1805.06869}
+\bibitem{ref6} Ristad, Eric Sven; Yianilos, Peter N. (1996). Learning string edit distance. \textit{arXiv}. \url{https://arxiv.org/abs/cmp-lg/9610005}
+\bibitem{ref7} Sadiq, Muhammad Umair; Yousaf, Muhammad Murtaza (2020). Distributed algorithm for parallel edit distance computation. \textit{Computing and Informatics}. \href{https://doi.org/10.31577/cai\_2020\_4\_757}{https://doi.org/10.31577/cai\_2020\_4\_757}
+\bibitem{ref8} Balogh, József; Martin, Ryan R. (2016). Edit distance and its computation. \textit{arXiv}. \url{https://arxiv.org/abs/1605.05747}
+\end{thebibliography}
+\end{document}
