@@ -1,0 +1,347 @@
+{
+  "abstract": "The objective of this article is to audit duplicate detection in a beginner shopping-list program that accepts new items without erasing old ones. The method applies five declared text-normalization policies to an invented composite list of twenty-four typed entries representing eleven intended items. The policies progress from exact string equality through trimming, case folding, accent removal, naive final-letter plural stripping, and a small language-aware plural rule. The results show that exact matching finds none of the seventeen same-item pairs and warns about none of the thirteen redundant entries. Trimming and case folding recover six pairs, accent removal recovers twelve, naive plural stripping recovers fifteen, and the language-aware rule recovers all seventeen in this composite. No policy falsely merges distinct intended items here, although accent removal can collapse genuinely different words in a wider vocabulary. The conclusion is that a shopping-list program should store a normalized key separately from the display text, warn rather than silently delete, and treat plural handling as language knowledge rather than as a universal string trick. The audit also shows why condensed milk and decaffeinated coffee must remain separate from milk and coffee.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite dataset.",
+    "author_contributions": "The author conceived the shopping-list duplicate-detection audit, performed the exact calculations and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite entry, intended grouping, policy definition, threshold and count is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals or personal data were involved. The twenty-four shopping-list entries are a declared invented composite dataset created for this audit; no real household, shopper or shopping list was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Intended same-item pairs = 4 x C(3,2) + 5 x C(2,2) = 4 x 3 + 5 x 1 = 17 pairs",
+    "Redundant entries = 24 entries - 11 intended items = 13 duplicate warnings under a perfect policy",
+    "Duplicate warnings for a policy = 24 - distinct keys; P1 gives 24 - 19 = 5 and P4 gives 24 - 11 = 13",
+    "Pair recall: P1 = 6/17 = 35.3 percent; P2 = 12/17 = 70.6 percent; P3 = 15/17 = 88.2 percent; P4 = 17/17 = 100.0 percent",
+    "Key pipeline: key(entry) = plural_rule(strip_accents(casefold(trim(NFC(entry))))) with stages added policy by policy",
+    "Naive plural failure: strip_accents(bread plural) ends in aes; deleting final s leaves ae, which is not the singular ending ao",
+    "Accent-collision risk: accent removal maps the accented apple spelling and an unaccented different word to the same key maca"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "shopping list program",
+    "duplicate detection",
+    "text normalization",
+    "Unicode normalization",
+    "case folding",
+    "record linkage"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T13:45:12Z",
+  "references": [
+    {
+      "authors": "Elmagarmid, A. K.; Ipeirotis, P. G.; Verykios, V. S.",
+      "database": "ieee",
+      "source": "IEEE Transactions on Knowledge and Data Engineering",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "Duplicate Record Detection: A Survey",
+      "url": "https://doi.org/10.1109/TKDE.2007.250581",
+      "year": 2007
+    },
+    {
+      "authors": "Christen, P.",
+      "database": "springer",
+      "source": "Springer",
+      "source_site": "https://link.springer.com",
+      "title": "Data Matching: Concepts and Techniques for Record Linkage, Entity Resolution, and Duplicate Detection",
+      "url": "https://doi.org/10.1007/978-3-642-31164-2",
+      "year": 2012
+    },
+    {
+      "authors": "Unicode Consortium",
+      "database": "unicode consortium",
+      "source": "Unicode Consortium",
+      "source_site": "https://www.unicode.org",
+      "title": "The Unicode Standard, Version 15.1.0",
+      "url": "https://www.unicode.org/versions/Unicode15.1.0/",
+      "year": 2023
+    },
+    {
+      "authors": "Manning, C. D.; Raghavan, P.; Schütze, H.",
+      "database": "cambridge university press",
+      "source": "Cambridge University Press",
+      "source_site": "https://www.cambridge.org",
+      "title": "Introduction to Information Retrieval",
+      "url": "https://doi.org/10.1017/CBO9780511809071",
+      "year": 2008
+    },
+    {
+      "authors": "Navarro, G.",
+      "database": "acm",
+      "source": "ACM Computing Surveys",
+      "source_site": "https://dl.acm.org",
+      "title": "A Guided Tour to Approximate String Matching",
+      "url": "https://doi.org/10.1145/375360.375365",
+      "year": 2001
+    },
+    {
+      "authors": "Fellegi, I. P.; Sunter, A. B.",
+      "database": "taylor francis",
+      "source": "Journal of the American Statistical Association",
+      "source_site": "https://www.tandfonline.com",
+      "title": "A Theory for Record Linkage",
+      "url": "https://doi.org/10.1080/01621459.1969.10501049",
+      "year": 1969
+    },
+    {
+      "authors": "Christen, P.",
+      "database": "ieee",
+      "source": "IEEE Transactions on Knowledge and Data Engineering",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "A Survey of Indexing Techniques for Scalable Record Linkage and Deduplication",
+      "url": "https://doi.org/10.1109/TKDE.2011.127",
+      "year": 2012
+    },
+    {
+      "authors": "Bilenko, M.; Mooney, R. J.",
+      "database": "acm",
+      "source": "Proceedings of the Ninth ACM SIGKDD International Conference on Knowledge Discovery and Data Mining",
+      "source_site": "https://dl.acm.org",
+      "title": "Adaptive Duplicate Detection Using Learnable String Similarity Measures",
+      "url": "https://doi.org/10.1145/956750.956759",
+      "year": 2003
+    },
+    {
+      "authors": "Python Software Foundation",
+      "database": "python documentation",
+      "source": "Python 3.13 Documentation",
+      "source_site": "https://docs.python.org",
+      "title": "unicodedata: Unicode Database",
+      "url": "https://docs.python.org/3/library/unicodedata.html",
+      "year": 2024
+    },
+    {
+      "authors": "Papadakis, G.; Skoutas, D.; Thanos, E.; Palpanas, T.",
+      "database": "acm",
+      "source": "ACM Computing Surveys",
+      "source_site": "https://dl.acm.org",
+      "title": "Blocking and Filtering Techniques for Entity Resolution: A Survey",
+      "url": "https://doi.org/10.1145/3377455",
+      "year": 2020
+    },
+    {
+      "authors": "Christophides, V.; Efthymiou, V.; Palpanas, T.; Papadakis, G.; Stefanidis, K.",
+      "database": "acm",
+      "source": "ACM Computing Surveys",
+      "source_site": "https://dl.acm.org",
+      "title": "An Overview of End-to-End Entity Resolution for Big Data",
+      "url": "https://doi.org/10.1145/3418896",
+      "year": 2021
+    },
+    {
+      "authors": "Porter, M. F.",
+      "database": "emerald",
+      "source": "Program",
+      "source_site": "https://www.emerald.com",
+      "title": "An Algorithm for Suffix Stripping",
+      "url": "https://doi.org/10.1108/eb046814",
+      "year": 1980
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A shopping-list program looks like one of the smallest programs a beginner can write. It stores items, accepts new items, and shows the list again without erasing what was already there. That modest description hides a decision that returns in almost every information system. When a user types an item that is already present, should the program add a second line, increase a quantity, warn the user, or silently refuse the entry? Each answer depends on a prior question that the interface rarely states. The program must first decide whether two typed strings name the same item at all.\n\nThat decision is easy when the strings are identical character by character. It becomes less easy when a household member types the same food with capital letters, stray spaces, a missing accent, or a plural ending. Human readers usually resolve those differences without noticing them. A program comparing raw strings resolves none of them unless a programmer has deliberately taught it how. The gap between human reading and string equality is therefore the real subject of this audit. Duplicate detection in data management has long been treated as a matching problem rather than as a simple equality test [1]. Record linkage research likewise separates the stored representation of an entity from the evidence used to decide that two records refer to it [2].\n\nThe catalogue theme behind this article is a programming exercise about a shopping list that accepts new items without deleting old ones. The exercise belongs to an introductory programming context, where lists, variables, conditionals, and repetition are the visible learning goals. The audit angle taken here is narrower and more consequential than the exercise statement. It asks what the program believes an item is. If item identity is defined by the exact typed string, then three spellings of milk become three items. If identity is defined by an aggressively normalized key, then genuinely different products can be folded into one line. Both failures are quiet, and both can send a shopper home with the wrong basket.\n\nText representation adds a further layer that beginners seldom see. The same visible accented letter can be stored as one composed code point or as a base letter followed by a combining mark. Unicode defines normalization forms precisely so that such equivalent sequences can be recognized as equivalent [3]. A list copied between phones, browsers, and spreadsheets can therefore contain entries that look identical on screen while differing in storage. Exact matching would call them different items even though no human reader could see why. This is not a typing error by the user. It is a representation difference created by software, and software should absorb it.\n\nThe problem studied here can be stated in one sentence. Which normalization policy should a small shopping-list program use to warn about duplicate items, and what does each candidate policy miss or risk merging? The contribution of this article is a new approach to a beginner exercise, namely a fully checkable audit answer for one declared composite list. Every entry is stated, every intended item is stated, and every count can be recomputed by hand or by a short program. The audit compares five policies on the same twenty-four entries, so differences in outcome come only from the matching rule. It reports distinct keys, duplicate warnings, same-item pairs recovered, and false merges for each policy.\n\nThree distinctions organize the whole analysis. The first is between display text and matching key. Display text is what the user typed and expects to recognize later. A matching key is an internal value computed for comparison, and it need not be shown. The second distinction is between warning and deleting. A warning preserves the user's authority when the program is unsure, while silent deletion destroys information. The third distinction is between orthographic variation and product variation. Capitalization and stray spaces are orthographic, but an added qualifier such as condensed or decaffeinated changes the product. A good policy removes the first kind of variation and respects the second.\n\nThose distinctions matter because a shopping list is a shared household object, not a private database table. Different people type at different speeds, on different keyboards, with different habits about accents and plurals. One person writes the singular because the list names kinds of food. Another writes the plural because the basket will contain several units. A third copies an item from a message, bringing invisible spaces with it. The program that punishes those habits with duplicate lines has not failed to store data. It has failed to understand what its stored strings mean. Conversely, the program that merges every similar string may erase a distinction that somebody deliberately typed.\n\nThis article proceeds as a theoretical audit rather than as a user study. No household was observed, and no real shopping list was collected. The composite entries are invented, declared, and designed to expose specific mechanisms one at a time. That design is a strength for checking arithmetic and a limit for estimating real frequencies. It can prove that a policy misses a defined class of duplicates. It cannot prove how often that class occurs in any population of shoppers. Keeping those two claims apart is essential to the honesty of the results that follow."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Duplicate detection begins with a simple observation from the database literature. The same real-world entity can appear in several records whose stored values differ, and detecting those records is a matching task with its own methods and failure modes [1]. A shopping list is a tiny database in which each line is a record and each food is an entity. The scale is trivial, but the logical structure is the same. Two lines can denote one entity, and one line can be mistaken for another entity. The program therefore needs an explicit identity rule, even if the rule fits in three lines of code.\n\nRecord linkage theory formalizes that rule as a decision based on agreement patterns between fields [2]. In large systems the fields may include names, addresses, dates, and codes, each contributing evidence. In a shopping list there is usually only one field, the item name, sometimes joined by a quantity. With one field, the decision collapses to a comparison of two strings under some transformation. That collapse makes the choice of transformation unusually powerful. There is no second field to rescue a bad decision, and no identifier issued by an authority to settle disputes. The typed name must carry the whole burden of identity.\n\nInformation retrieval offers a useful vocabulary for that transformation. Text processing pipelines routinely normalize documents and queries in the same way before matching, because a difference introduced by processing on only one side becomes a false mismatch [4]. Case folding is the standard example, since capitalization rarely changes the topic of a document. Tokenization and stemming extend the same idea to word boundaries and word endings. A shopping-list program can borrow the pipeline idea without borrowing its scale. It computes a key for each stored item and the same key for each new entry, then compares keys instead of raw strings.\n\nUnicode normalization is the first stage that such a pipeline should contain. Unicode normalization forms define canonical equivalence, so a composed accented letter and its decomposed sequence receive the same normalized representation [3]. This stage changes nothing that a reader can see, which is exactly why it is safe. It removes variation created by encodings and input methods, not variation chosen by the user. Skipping it means that two visually identical entries can fail to match for reasons nobody can inspect on screen. Including it costs one library call and has no plausible downside for a shopping list.\n\nCase folding is nearly as safe, although it deserves one caution. Folding maps uppercase and lowercase forms to a common representation, so three capitalizations of the same word share one key [4]. In a shopping list, capitalization almost never distinguishes two products. A brand name written in capitals and the same brand written in lowercase still name the same purchase. The caution concerns languages in which case folding is not a purely mechanical lowercase operation. Turkish dotted and dotless letters are the classic example in text processing. A program serving one language community can still fold case, but it should use a proper case-folding operation rather than an ad hoc alphabet table.\n\nTrimming surrounding whitespace belongs to the same low-risk family. Spaces at the edges of an entry usually arrive from copying, autocomplete, or a thumb resting on a phone keyboard. They carry no product meaning, and users cannot see them in the displayed list. Internal whitespace is different, because it separates words and can distinguish a qualified product from a plain one. Collapsing repeated internal spaces to one space is still safe for item names. Deleting internal spaces altogether would be a stronger step, since it can join words that were meant to stay apart. The policies audited here trim edges and fold case, while preserving internal word structure.\n\nAccent removal is where the risk profile changes. Many users type without accents because their keyboard makes accents slow, because they are in a hurry, or because the word is understood anyway. For those users, an unaccented spelling and an accented spelling clearly name the same food. Removing diacritical marks before comparison therefore recovers many genuine duplicates. Yet accents are not decoration in Portuguese, the language of the composite entries used here. They distinguish words, mark stress, and form part of correct spelling. A key that strips them can collapse different words into one key, even when no such collision appears in a small test list. Accent removal is thus a recall device with a known precision hazard.\n\nApproximate string matching addresses a neighboring problem, namely strings that differ by small edits such as insertions, deletions, and substitutions [5]. Edit distance would recognize a one-letter typing slip as similar to a stored item. That power is attractive, but it introduces a threshold that somebody must choose and defend. A threshold loose enough to catch slips can also merge short distinct words. Short food names are especially vulnerable, because one edit is a large fraction of a three-letter word. The present audit deliberately excludes edit distance, so that each tested policy remains deterministic and explainable to a beginner. Similarity scores return later as a possible warning mechanism rather than as an automatic merge rule.\n\nThe classical linkage framework distinguishes false matches from missed matches and treats both as errors with costs [6]. That distinction maps directly onto shopping outcomes. A missed duplicate produces two lines for one food, which can lead to buying twice or to confusion about quantity. A false merge produces one line for two foods, which can lead to buying only one of them. The costs are not symmetric in every household. Buying extra milk is usually a minor waste, while missing a required ingredient can spoil a planned meal. A conservative program should therefore prefer warning about possible duplicates over silently merging uncertain ones. The warning transfers the final decision to the person who knows what dinner requires.\n\nScalable deduplication research adds indexing and blocking, because comparing every pair of records becomes expensive as collections grow [7]. A household list never reaches that scale, so exhaustive comparison is free. The relevant lesson is not computational but conceptual. Blocking groups records by a key and compares only within groups, which is exactly what a normalized item key does. If the key is too strict, true duplicates fall into different blocks and are never compared. If the key is too loose, distinct items share a block and may be merged. Key design is therefore the whole game at shopping-list scale.\n\nLearnable similarity measures show that matching rules can be adapted from examples instead of being fixed by a programmer [8]. A mature shopping application could learn that a particular household treats two spellings as the same item. It could also learn the opposite, that two similar names are deliberately kept apart. Such learning needs feedback, storage of user decisions, and care about privacy. None of that belongs in a first programming exercise. The beginner version should implement a transparent rule and expose its behavior through warnings. Transparency lets users correct the rule's mistakes and lets students explain why the program acted as it did.\n\nPlural handling sits between orthography and grammar. A list entry naming a kind of food can reasonably appear in singular or plural form. Eggs are the obvious case, since nobody buys one egg as a list concept in most households. Bananas behave similarly, while milk and rice are mass nouns without a normal plural in this use. Portuguese plural formation is not a single suffix rule. Some words add a final letter, some change their ending, and some remain unchanged. A naive rule that deletes a final s will handle regular cases and mangle invariant words. A language-aware rule needs a small set of ending transformations and an exception list. That requirement is the clearest sign that item identity is linguistic knowledge, not merely string surgery."
+    },
+    {
+      "title": "Approach",
+      "text": "The method uses a declared invented composite of twenty-four typed entries. The entries represent eleven intended items, and the intended grouping is fixed before any policy is applied. Four intended items appear three times each, five appear twice each, and two appear once each. That structure gives twenty-four entries in total, because four triples contribute twelve entries and five pairs contribute ten. The two singletons are deliberately qualified products, namely decaffeinated coffee and condensed milk. They test whether a policy respects qualifiers instead of merging by a shared first word. Every other entry varies by capitalization, surrounding spaces, accents, or plural form.\n\nThe eleven intended items are milk, sugar, bread, egg, rice, beans, coffee, decaffeinated coffee, condensed milk, apple, and banana. Their typed forms use Portuguese words, because the catalogue exercise comes from a Brazilian school context. Milk appears as Leite, as a lowercase form surrounded by spaces, and as LEITE in capitals. Sugar appears with its accent, without its accent, and in capitals with a trailing space. Bread appears in accented singular form, in unaccented singular form, and in accented plural form. Egg appears first in plural form and then twice in singular form, once with a trailing space. Rice appears once capitalized and once in lowercase. Beans, coffee, and apple each appear once with accents and once without them. Banana appears in singular and plural forms. The two qualified singletons appear once each in correctly accented form.\n\nFive policies are applied to exactly the same entries in the same order. Policy P0 is exact string equality, with no transformation at all. Policy P1 applies Unicode normalization, trims surrounding whitespace, and folds case. Policy P2 adds removal of diacritical marks after decomposition. Policy P3 adds a naive plural step that deletes a final s from keys longer than three characters. Policy P4 replaces that naive step with a small language-aware ending rule. The language-aware rule maps the unaccented plural endings aes and oes back to ao before considering a final s. That single extra transformation is what reconnects the plural of bread with its singular form.\n\nImplementation details are stated so that the audit can be replicated exactly. Unicode normalization and decomposition follow the standard library model in which a string can be normalized to a chosen form and combining marks can be identified by category [9]. Accent removal is implemented by decomposing the key and discarding combining marks, which leaves base letters in place. Case folding uses a full case-fold operation rather than a simple lowercase mapping. Trimming removes whitespace at both edges and leaves internal spaces untouched. No policy removes internal spaces, reorders words, or compares only the first word. Those exclusions protect qualified products from being absorbed into plain ones.\n\nFour outcome measures are recorded for each policy. The first is the number of distinct keys, which equals the number of lines the program would show if it merged silently. The second is the number of duplicate warnings, defined as entries whose key has already been seen earlier in the sequence. The third is the number of same-item pairs recovered, out of the seventeen pairs that the intended grouping defines. The fourth is the number of false pairs, meaning pairs placed under one key although they belong to different intended items. Pair counting is standard in matching evaluation because it credits partial grouping instead of demanding a perfect partition [10]. A policy that groups two of three milk entries earns credit for that pair even if the third remains separate.\n\nThe intended pair total is computed from group sizes rather than asserted. Each triple of entries contains three same-item pairs, and there are four triples. Each pair of entries contains one same-item pair, and there are five such groups. The two singletons contribute no pairs. The total is therefore twelve plus five, which equals seventeen. The redundant-entry total is computed the same way. Twenty-four entries representing eleven intended items contain thirteen entries beyond the first occurrence of each item. A perfect warning system would flag exactly those thirteen entries as duplicates. A perfect silent-merge system would show exactly eleven lines.\n\nEntity resolution research warns that evaluation depends on the chosen unit, whether records, pairs, or clusters [11]. This audit reports all three units in a small way. Distinct keys describe clusters, warnings describe record-level events in arrival order, and pair recall describes grouping completeness. Reporting only distinct keys would hide how many warnings a user actually receives. Reporting only warnings would hide whether a triple was fully reunited. Reporting only pair recall would hide the visible length of the list. Together, the three measures show what the user sees, what the user is told, and how much of the intended structure the program recovered.\n\nTwo scope decisions should be made explicit before the results. First, quantities are not modeled, because the catalogue exercise concerns accepting items without erasing old ones. A production program would need to decide whether a duplicate warning offers to increase quantity. That decision interacts with units, since two entries might mean two units or might mean the same unit typed twice. Second, spelling errors beyond accent omission are not modeled. A transposed or missing letter would require approximate matching, which this audit excludes by design. The exclusion keeps every policy explainable as a deterministic key function. It also means the results are a floor for real-world messiness, not a ceiling.\n\nThe composite is adversarial in a controlled way. Almost every entry differs from its siblings by exactly one mechanism, so each policy stage has a visible effect. Real lists contain many exact repeats, which even the weakest policy handles. Real lists also contain abbreviations, brand names, and package sizes, which none of these policies handle. The composite should therefore be read as a mechanism test, comparable to a unit test suite for the matching rule. It proves which mechanisms each policy can and cannot absorb. It does not estimate the frequency of those mechanisms in any real household."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The exact-matching policy fails completely on this composite, and the completeness of the failure is instructive. Policy P0 produces twenty-four distinct keys from twenty-four entries. It issues no duplicate warnings, because no entry repeats an earlier string exactly. It recovers none of the seventeen same-item pairs. A student testing only with identical retyping would conclude that duplicate detection works. The composite shows that such a test proves almost nothing. Real variation enters through keyboards, copying, and habits, and exact equality is blind to all of it. The program has stored every entry faithfully while understanding none of them, which is the classic missed-match failure in duplicate detection [1].\n\nPolicy P1 repairs the safest layer of variation and immediately changes the picture. Normalization, trimming, and case folding reduce twenty-four entries to nineteen distinct keys. Five entries are flagged as duplicates of earlier ones. Those five are the second and third milk entries, the capitalized sugar entry, the second singular egg entry, and the lowercase rice entry. Six of the seventeen same-item pairs are recovered, which is a pair recall of 35.3 percent. No false pairs are created. The gain comes entirely from variation that carries no product meaning, so this stage should be considered mandatory rather than optional.\n\nThe remaining misses under P1 are equally informative. Sugar still occupies two keys, because the unaccented spelling differs from the accented one. Bread occupies three keys, because accent and plural differences compound. Egg occupies two keys, because plural and singular forms remain apart. Beans, coffee, and apple each occupy two keys for accent reasons alone. Banana occupies two keys for plural reasons alone. In other words, P1 solves the representation problem and leaves the language problem untouched. A program stopping at P1 is correct about encoding and naive about how people actually type food names.\n\nPolicy P2 adds accent removal and produces the largest single improvement. Distinct keys fall from nineteen to fourteen, and duplicate warnings rise from five to ten. Recovered pairs double from six to twelve, giving a pair recall of 70.6 percent. Sugar becomes one key, and beans, coffee, and apple are each reunited. Bread improves from three keys to two, because its singular forms merge while its plural form remains separate. The two qualified singletons stay separate from their plain counterparts, because their extra words survive accent removal. That last point matters, since it shows that whole-string keys respect qualifiers without any special code.\n\nAccent removal nevertheless carries the hazard identified in the theoretical discussion. In this composite it creates no false pairs, but the mechanism can collapse genuinely different Portuguese words. The unaccented key for apple is identical to a different Portuguese word naming a stretcher, once accents are stripped. A shopping list is unlikely to contain a stretcher, so the practical risk there is small. Other collisions are closer to the kitchen, because accents distinguish verb forms, nouns, and stressed syllables across the vocabulary. The safe conclusion is not that accent removal is harmless. The safe conclusion is that accent-insensitive matching should warn and ask, rather than merge silently, when the folded key is the only evidence.\n\nPolicy P3 adds naive final-s deletion and reaches twelve distinct keys. Warnings rise to twelve, and recovered pairs rise to fifteen, for a pair recall of 88.2 percent. Egg becomes one key, because deleting the final s from its plural form yields the singular form. Banana becomes one key by the same mechanism. Bread, however, remains split, and the reason exposes the naivety of the rule. After accent removal, the plural of bread ends in aes, and deleting only the final s leaves a stem ending in ae. That stem does not equal the singular key ending in ao. The rule has produced a string that is neither the singular nor the plural, which is a warning sign in any stemming design.\n\nSuffix stripping has a long history in information retrieval, where aggressive stemming is accepted because retrieval tolerates some conflation errors [12]. A shopping list tolerates conflation far less well, because each line corresponds to a purchase decision. Deleting a final s from an invariant word corrupts its key and can block a correct match or create a wrong one. Portuguese contains invariant nouns whose plural equals the singular, including words for pencil and bus. A naive rule would mangle those keys every time, even when the user typed correctly. The composite contains no invariant noun, so P3 looks better here than it would in a wider vocabulary. That gap between test performance and vocabulary risk is exactly why mechanism audits must discuss words outside the test set.\n\nPolicy P4 replaces naive deletion with a small language-aware ending rule and completes the composite. Distinct keys fall to eleven, warnings rise to thirteen, and all seventeen pairs are recovered. Mapping the plural endings aes and oes back to ao reconnects the bread plural with its singular forms. Regular final-s deletion still handles egg and banana. No false pairs appear, and the qualified singletons remain separate. Within the declared composite, P4 is therefore a perfect policy. The perfection should not be overstated, because the rule was designed with knowledge of the test entries. A rule fitted to a test set proves that the mechanisms are separable, not that the rule generalizes to every food name.\n\nGeneralization is where a production program must become humble. Portuguese plural formation includes several ending patterns, irregular forms, and invariant words. A hand-written rule covering aes, oes, and regular final s will still miss other patterns. It may also overmerge words whose endings resemble plural markers but are part of the stem. The remedy is not a longer chain of string tricks written in hope. The remedy is a dictionary or a maintained exception list for common items, combined with user confirmation for uncertain cases. Beginners can implement the key pipeline and the warning, which already delivers most of the value. The dictionary can grow later, driven by real corrections instead of speculation.\n\nThe warning-versus-merge decision deserves separate emphasis, because the same key can drive either behavior. Under silent merging, P2 would show fourteen lines and quietly decide that accented and unaccented spellings are one item. Under warning, P2 would flag ten entries and let the user confirm each one. The warning costs one tap and preserves the possibility that a distinction was deliberate, keeping the false-match cost under user control [6]. It also creates a natural place to offer quantity increase, which silent merging cannot negotiate. For a household list, where the user is present and knows the intended meal, warning is clearly the better default. Silent merging belongs to batch deduplication of records whose owners cannot be asked.\n\nDisplay text should be preserved independently of the key, for both trust and learning reasons. If the program replaces a carefully accented entry with an unaccented key, users learn that correct spelling is punished. If it keeps the first display form and merely warns about later variants, the list remains readable and familiar. A thoughtful program might prefer the most complete display form, for example the accented spelling over the unaccented one. That preference must never destroy the original entry history. Keeping an audit trail of typed forms also lets a household undo a merge that turned out to be wrong. Undo is the practical counterpart of humility in matching design.\n\nQuantities interact with duplicate warnings in a way the composite deliberately brackets. Suppose milk is entered three times with quantities one, two, and one. Merging those entries into a quantity of four assumes that each entry added new demand. Warning without merging assumes that the entries might describe the same demand typed repeatedly. Neither assumption is universally right. A list used for planning a single shop should probably ask. A list used as a running tally by several people should probably add. The matching policy cannot settle that question, because it concerns intent rather than identity. Separating identity detection from quantity policy keeps both decisions visible and testable.\n\nSeveral limitations bound the claims of this audit. The composite contains twenty-four invented entries, so percentages describe mechanisms rather than populations. No abbreviations, brand names, package sizes, or spelling slips are included. Only Portuguese item names are tested, and plural rules differ sharply across languages. The intended grouping is stipulated by the author, whereas real households may disagree about whether two entries name the same purchase. Finally, no user interface was tested, so warning fatigue remains unmeasured. A policy that warns thirteen times on a twenty-four-entry list might annoy users if most warnings are obvious. Interface design could group warnings or remember confirmed equivalences to reduce that burden.\n\nThose limitations point to concrete next steps rather than to vague future work. A classroom version could collect anonymized item names typed by students and measure which variation mechanisms actually occur. A program version could remember each confirmed equivalence, so the same pair is never questioned twice. A language version could replace hand-written plural rules with a small dictionary of common foods and their variants. An evaluation version could add spelling slips and test whether edit-distance warnings help or merely add false alarms. Each step keeps the central architecture intact and can be evaluated with the same pair, warning, and cluster measures used here [11]. Compute a key, compare keys, warn on collision, preserve display text, and let the user decide.\n\nThe educational payoff is substantial for such a small program. Students meet lists and conditionals, as the catalogue exercise intends. They also meet representation, normalization, and the difference between a string and the thing it names. Those ideas recur in databases, search engines, spreadsheets, and every system that joins records from different sources. A shopping list makes the ideas concrete because everyone has typed the same food in two ways. The audit numbers give students a target to reproduce and then improve. Reproducing nineteen, fourteen, twelve, and eleven distinct keys across the policies is a checkable exercise in itself."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This audit set out to decide which normalization policy a beginner shopping-list program should use to warn about duplicate items. On a declared composite of twenty-four entries representing eleven intended items, exact matching recovered none of the seventeen same-item pairs. Trimming, Unicode normalization, and case folding recovered six pairs without any false merge. Accent removal recovered twelve pairs and produced the largest single gain. Naive plural stripping recovered fifteen pairs but left the bread plural stranded under a corrupted stem. A small language-aware plural rule recovered all seventeen pairs and reduced the list to the intended eleven lines.\n\nThe practical recommendation follows directly from those numbers. Every version of the program should normalize representation, trim edges, and fold case before comparing items. Accent-insensitive and plural-aware matching should be added as warning mechanisms, not as silent deletion rules. The normalized key should be stored separately from the display text that the user recognizes. Qualified products must remain distinct from plain ones, which whole-string keys achieve without special cases. Users should confirm uncertain matches, and the program should remember those confirmations.\n\nThe wider lesson is that item identity is a designed decision, not a property that strings carry by themselves. A program that compares raw strings has still made a decision, merely an unexamined one. Making the decision explicit turns a beginner exercise into an introduction to data quality. It also respects the people typing the list, whose accents, plurals, and capital letters are habits rather than errors. Good matching software absorbs harmless variation, questions uncertain variation, and preserves meaningful distinctions. That balance, demonstrated here on twenty-four entries, is the standard a shopping-list program should meet.\n\nFor teaching, the result sequence is as valuable as the final recommendation. Students can implement exact matching first and watch it fail on entries that any reader recognizes as duplicates. They can then add one pipeline stage at a time and predict the new distinct-key count before running the program. Prediction turns each stage into a small experiment with a checkable outcome. When the naive plural rule strands the bread plural, the failure is visible in the key itself rather than hidden in a score. That visibility teaches debugging of representations, which is a durable skill far beyond shopping lists.\n\nFor program design, the audit separates three decisions that are often collapsed into one line of code. Identity detection asks whether two entries name the same item. User interaction asks whether the program should warn, merge, or ask about quantity. Storage design asks which forms are preserved for display, history, and undo. Keeping those decisions apart makes each one easier to test and easier to change. A household that prefers silent merging can change the interaction without touching the key pipeline. A class that studies another language can change the plural rule without touching the warning logic.\n\nThe numbers also discipline intuition about where effort belongs. Representation fixes are cheap, safe, and immediately effective, so they should never be postponed. Accent handling delivers the largest gain in this composite, but it is also the first stage with a genuine collision hazard. Plural handling delivers the final gain, yet it depends on language knowledge that a generic string library cannot supply. Effort should therefore rise with risk, and user confirmation should appear exactly where the rule stops being mechanical. That ordering is the transferable design principle behind the specific counts reported here."
+    }
+  ],
+  "slug": "shopping-list-accent-case-plural-normalization-duplicate-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Outcomes of five duplicate-detection policies on the declared composite of twenty-four entries and eleven intended items.",
+      "rows": [
+        [
+          "Policy",
+          "Distinct keys",
+          "Duplicate warnings",
+          "Same-item pairs recovered",
+          "Pair recall",
+          "False pairs"
+        ],
+        [
+          "P0 exact string equality",
+          "24",
+          "0",
+          "0 of 17",
+          "0.0 percent",
+          "0"
+        ],
+        [
+          "P1 normalization, trimming, case folding",
+          "19",
+          "5",
+          "6 of 17",
+          "35.3 percent",
+          "0"
+        ],
+        [
+          "P2 P1 plus accent removal",
+          "14",
+          "10",
+          "12 of 17",
+          "70.6 percent",
+          "0"
+        ],
+        [
+          "P3 P2 plus naive final-s deletion",
+          "12",
+          "12",
+          "15 of 17",
+          "88.2 percent",
+          "0"
+        ],
+        [
+          "P4 P2 plus language-aware plural rule",
+          "11",
+          "13",
+          "17 of 17",
+          "100.0 percent",
+          "0"
+        ],
+        [
+          "Intended grouping",
+          "11",
+          "13",
+          "17 of 17",
+          "100.0 percent",
+          "0"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite list; no real household or shopping list was measured."
+    },
+    {
+      "caption": "Distinct keys per intended item under policies P1 to P4, showing where each mechanism is absorbed.",
+      "rows": [
+        [
+          "Intended item",
+          "Typed entries",
+          "P1 keys",
+          "P2 keys",
+          "P3 keys",
+          "P4 keys"
+        ],
+        [
+          "Milk",
+          "3",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "Sugar",
+          "3",
+          "2",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "Bread",
+          "3",
+          "3",
+          "2",
+          "2",
+          "1"
+        ],
+        [
+          "Egg",
+          "3",
+          "2",
+          "2",
+          "1",
+          "1"
+        ],
+        [
+          "Rice",
+          "2",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "Beans",
+          "2",
+          "2",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "Coffee",
+          "2",
+          "2",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "Decaffeinated coffee",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "Condensed milk",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "Apple",
+          "2",
+          "2",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "Banana",
+          "2",
+          "2",
+          "2",
+          "1",
+          "1"
+        ],
+        [
+          "Total",
+          "24",
+          "19",
+          "14",
+          "12",
+          "11"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite list."
+    }
+  ],
+  "title": "Leite, leite, LEITE: Auditing Duplicate Detection in a Shopping-List Program under Text Normalization"
+}
