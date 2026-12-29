@@ -1,0 +1,285 @@
+{
+  "abstract": "The objective of this article is to audit a shopping list program whose clear button removes checked items with a forward deletion loop. The method uses a declared invented composite list of twenty-four items, eighteen checked and six unchecked, exact run analysis, five arrangement scenarios, and exhaustive enumeration of all tick patterns for lists of length twelve. The results show that one press removes eleven checked items and leaves seven checked survivors, so thirteen entries remain where only six unchecked items belong. A run of L consecutive checked items keeps the floor of L divided by two survivors, because each removal shifts the next item into the examined slot and the advancing counter skips it. Alternating ticks clear perfectly, pairs keep half their checked items, and a solid block of twenty-four needs five presses to empty. Filtering the unchecked items satisfies the postcondition in one pass with no shifting, unlike the faulty loop and its 128 item shifts. The conclusion is that bulk item removal should be tested with adjacent checked items and implemented by building the keepers rather than deleting during a forward scan.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite list.",
+    "author_contributions": "The author conceived the shopping list removal audit, performed the exact calculations and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite item, tick pattern, scenario, equation and count is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals or personal data were involved. The shopping list is a declared invented composite dataset created for this audit; no real shopper, application or purchase history was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Survivors in a checked run of length L: S(L) = floor(L / 2); removals R(L) = ceil(L / 2)",
+    "Composite survivors = 1 + 1 + 1 + 1 + 1 + 1 + 1 = 7 of 18 checked items, or 38.9 percent",
+    "Composite removals = 2 + 1 + 2 + 1 + 2 + 1 + 2 = 11; remaining entries = 24 - 11 = 13",
+    "Index shift: removing position i moves the item from i + 1 to i, then the counter advances to i + 1 and skips it",
+    "Examined items = 14 of 24 (58.3 percent); never examined = 24 - 14 = 10 items",
+    "All-checked presses: 24 to 12 to 6 to 3 to 1 to 0, so 5 presses instead of 1",
+    "Enumeration at length 12: mean survivors 1.889 among mean 6 checked, about 31.5 percent surviving"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "shopping list program",
+    "checked item removal",
+    "index shift",
+    "list iteration",
+    "novice programming errors",
+    "software testing"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T16:24:19Z",
+  "references": [
+    {
+      "authors": "Robins, A.; Rountree, J.; Rountree, N.",
+      "database": "taylor francis",
+      "source": "Computer Science Education",
+      "source_site": "https://www.tandfonline.com",
+      "title": "Learning and Teaching Programming: A Review and Discussion",
+      "url": "https://doi.org/10.1076/csed.13.2.137.14200",
+      "year": 2003
+    },
+    {
+      "authors": "Ko, A. J.; Myers, B. A.",
+      "database": "acm",
+      "source": "Proceedings of the SIGCHI Conference on Human Factors in Computing Systems",
+      "source_site": "https://dl.acm.org",
+      "title": "Designing the Whyline: A Debugging Interface for Asking Questions about Program Behavior",
+      "url": "https://doi.org/10.1145/985692.985712",
+      "year": 2004
+    },
+    {
+      "authors": "Denny, P.; Prather, J.; Becker, B. A.; Mooney, C.; Homer, J.; Albrecht, Z. C.; Powell, G. B.",
+      "database": "acm",
+      "source": "Proceedings of the 2021 CHI Conference on Human Factors in Computing Systems",
+      "source_site": "https://dl.acm.org",
+      "title": "On Designing Programming Error Messages for Novices: Readability and Its Constituent Factors",
+      "url": "https://doi.org/10.1145/3411764.3445696",
+      "year": 2021
+    },
+    {
+      "authors": "Hoare, C. A. R.",
+      "database": "acm",
+      "source": "Communications of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "An Axiomatic Basis for Computer Programming",
+      "url": "https://doi.org/10.1145/363235.363259",
+      "year": 1969
+    },
+    {
+      "authors": "Dijkstra, E. W.",
+      "database": "acm",
+      "source": "Communications of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "Guarded Commands, Nondeterminacy and Formal Derivation of Programs",
+      "url": "https://doi.org/10.1145/360933.360975",
+      "year": 1975
+    },
+    {
+      "authors": "Claessen, K.; Hughes, J.",
+      "database": "acm",
+      "source": "Proceedings of the Fifth ACM SIGPLAN International Conference on Functional Programming",
+      "source_site": "https://dl.acm.org",
+      "title": "QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs",
+      "url": "https://doi.org/10.1145/351240.351266",
+      "year": 2000
+    },
+    {
+      "authors": "Pacheco, C.; Lahiri, S. K.; Ernst, M. D.; Ball, T.",
+      "database": "ieee",
+      "source": "Proceedings of the 29th International Conference on Software Engineering",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "Feedback-Directed Random Test Generation",
+      "url": "https://doi.org/10.1109/ICSE.2007.37",
+      "year": 2007
+    },
+    {
+      "authors": "Jones, J. A.; Harrold, M. J.; Stasko, J.",
+      "database": "ieee",
+      "source": "Proceedings of the 24th International Conference on Software Engineering",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "Visualization of Test Information to Assist Fault Localization",
+      "url": "https://doi.org/10.1109/ICSE.2002.1007991",
+      "year": 2002
+    },
+    {
+      "authors": "Prather, J.; Pettit, R.; Becker, B. A.; Denny, P.; Loksa, D.; Peters, A.; Albrecht, Z.; Masci, K.",
+      "database": "acm",
+      "source": "Proceedings of the 50th ACM Technical Symposium on Computer Science Education",
+      "source_site": "https://dl.acm.org",
+      "title": "First Things First: Providing Metacognitive Scaffolding for Interpreting Problem Prompts",
+      "url": "https://doi.org/10.1145/3287324.3287374",
+      "year": 2019
+    },
+    {
+      "authors": "Loksa, D.; Margulieux, L. E.; Becker, B. A.; Craig, M.; Denny, P.; Pettit, R. S.; Prather, J.",
+      "database": "acm",
+      "source": "ACM Transactions on Computing Education",
+      "source_site": "https://dl.acm.org",
+      "title": "Metacognition and Self-Regulation in Programming Education: Theories and Exemplars of Use",
+      "url": "https://doi.org/10.1145/3487050",
+      "year": 2022
+    },
+    {
+      "authors": "Castro, F.; Tedesco, P.",
+      "source": "Brazilian Journal of Computers in Education",
+      "source_site": "https://journals-sol.sbc.org.br",
+      "title": "Promoting Reflection on Error in Higher Education Introductory Programming Courses",
+      "url": "https://doi.org/10.5753/RBIE.2020.28.0.150",
+      "year": 2020
+    },
+    {
+      "authors": "de Souza, D. M.; Kölling, M.; Barbosa, E. F.",
+      "database": "ieee",
+      "source": "2017 IEEE Frontiers in Education Conference Proceedings",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "Most Common Fixes Students Use to Improve the Correctness of Their Programs",
+      "url": "https://kclpure.kcl.ac.uk/ws/files/86037020/FIE_deSouza_Kolling_Barbosa.pdf",
+      "year": 2017
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A shopping list program looks too small to hide a serious defect. It accepts new items without erasing the old ones, shows a checkbox beside each entry, and offers a button that clears every checked item. Adding rice, beans, and milk works exactly as a beginner expects. Ticking the items already bought also works. The surprise arrives only when the clear button runs: some checked items vanish, while their checked neighbours quietly stay on the screen. Nothing crashes, no warning appears, and the remaining list still looks plausible. That silence is what makes the fault instructive. The program has not failed to run; it has run a slightly different task from the one its user requested.\n\nThe problem studied here is therefore precise. When a forward loop removes checked items from the same list it is scanning, which items survive, how many survive, and what pattern decides their fate? The question matters beyond one household application. Introductory programming courses repeatedly meet lists, loops, conditionals, and deletion, and reviews of programming education show that novices struggle less with isolated syntax than with combining such pieces into a correct plan [1]. A deletion loop is a compact example of that combination. Its three ingredients are individually familiar, yet their interaction produces behaviour that many readers mispredict.\n\nThis article audits that interaction with a declared invented composite shopping list. The list has twenty-four items, eighteen of them checked and six unchecked. The checked items form runs of lengths three, two, three, two, three, two, and three, separated by single unchecked items. One press of the faulty clear button removes eleven checked items and leaves seven checked survivors among thirteen remaining entries. A correct clear operation would leave only the six unchecked items. The gap between thirteen and six is the whole defect, stated in numbers that any reader can recount by hand.\n\nThe mechanism is an index shift. Suppose the loop examines position i and removes the checked item stored there. Every later item slides one position toward the front, so the next item moves into position i. The loop then advances its counter to i plus one, stepping over the item that just slid into place. That skipped item is never examined during the pass, whatever its checkbox says. Debugging research has long shown that programmers ask why an expected event did not happen, not only why a wrong event did [2]. Here the missing event is an examination that the code appears to perform but never actually performs.\n\nA single unchecked item can hide the fault completely. If checked items are isolated between unchecked neighbours, each removal skips an unchecked item, and skipping it changes nothing visible. The button then seems to work perfectly in casual testing. Trouble needs adjacency: two or more checked items standing side by side. That dependence on arrangement explains why the bug survives demonstrations with tidy examples. It also explains why a user may report that clearing worked yesterday and failed today, although the code never changed. Only the pattern of ticks changed.\n\nError messages cannot rescue this situation, because there is no error to report. The loop terminates, the list remains well formed, and every removal it performs is a removal the user wanted. Research on programming error messages for novices concerns failures that announce themselves; silent logical faults offer no such announcement [3]. The only signal is a postcondition violation: after clearing, no checked item should remain, yet seven do. Naming that postcondition turns a vague feeling of wrongness into a testable claim.\n\nThe contribution of this audit is threefold. First, it derives an exact survivor rule: a run of L consecutive checked items keeps the floor of L divided by two survivors after one faulty pass. Second, it shows how arrangement, not merely the count of checked items, controls the damage, using scenarios with identical list lengths but different tick patterns. Third, it compares four repairs, namely filtering, reverse scanning, collecting before deleting, and write-pointer compaction, against the same postcondition and the same preservation requirement for unchecked items. Each repair is judged by what it guarantees, not by how short it looks.\n\nTwo boundaries keep the claim honest. The composite list is invented for analysis, so its percentages describe this constructed case and the stated scenarios, not real shoppers or real applications. Also, the faulty loop examined here is the common forward-index version; languages whose iterators forbid removal during traversal, or which raise an exception instead, behave differently and are discussed only as contrasts. Within those boundaries, the arithmetic is exact. A reader who doubts any count can replay the twenty-four items, apply the stated loop, and obtain the same eleven removals and seven survivors.\n\nThe same shape appears in many beginner applications beyond groceries. A to-do program clears completed tasks, a classroom program removes absent students from a roster, and a mailbox tool deletes read messages in bulk. Each interface promises that one command removes every marked entry. Each implementation may scan forward while deleting, inheriting the identical skip. Studying the shopping list version is therefore not a detour into trivia. It is a controlled specimen of a family of faults, small enough to count exactly and common enough to matter wherever marked entries are cleared in bulk."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Correctness reasoning begins by separating what a program should achieve from how it moves. Hoare's axiomatic basis for computer programming framed that separation with preconditions, program text, and postconditions [4]. For the clear button, the precondition is modest: a finite list whose items each carry a checked or unchecked mark. The postcondition has two clauses. No checked item remains, and the unchecked items survive in their original relative order. A third clause, that nothing new is invented, is usually left implicit. Stating all three clauses matters, because a repair could satisfy one clause while breaking another, for instance by clearing everything including the unchecked items.\n\nA loop invariant connects the postcondition to each step of the scan. In a correct forward scan, the natural invariant says that every position before the counter has been examined and settled. Settled means either removed because it was checked, or kept deliberately because it was unchecked. The faulty loop breaks exactly this invariant. After a removal at position i, the item that slides into position i has not been examined, yet the counter moves past it. The region before the counter therefore contains an unexamined item, contradicting the invariant while the code continues as if it held. The defect is not that the counter increments; incrementing is normal. The defect is incrementing after the ground has shifted beneath the counter.\n\nDijkstra's work on guarded commands and formal derivation treated program construction as reasoning about states and their transformations, rather than trial and error [5]. That viewpoint exposes the shift clearly. Removal is a state transformation that renumbers every later position. Any stored index, including the loop counter, changes its meaning after that transformation. Programmers often reason as if position i named a particular item, when in fact it names a slot whose occupant changes. Confusing slots with items is the conceptual root of the bug. Once the distinction is explicit, the repair options also become clearer: either stop storing fragile positions, traverse from the end where renumbering harms nobody, or build a fresh list whose positions are never disturbed.\n\nRun structure determines how much damage the confusion causes. Consider a maximal block of L consecutive checked items, bounded by unchecked items or by the ends of the list. The loop removes the first item of the block, skips the second, removes the third, skips the fourth, and so on. It therefore removes the items at odd places within the block and spares those at even places. The number removed is the ceiling of L divided by two, and the number spared is the floor of L divided by two. A block of length one loses its only item, which is why isolated checked items never reveal the fault. A block of length two keeps one survivor, a block of length three keeps one, and a block of length four keeps two.\n\nThis run rule also explains why totals alone mislead. Eighteen checked items arranged as isolated singles would all be removed in one pass. The same eighteen arranged as one solid block would keep nine survivors. Between those extremes, the survivor count equals the sum over blocks of the floor of each block length divided by two. Two lists with equal checked counts can thus produce very different outcomes. Any test suite that varies only how many items are checked, without varying their adjacency, can miss the fault entirely. Arrangement is a dimension of the input space, not a cosmetic detail.\n\nProperty-based testing speaks directly to that input-space problem. QuickCheck popularised the practice of stating a general property and letting a tool generate many cases against it [6]. The relevant property here is short: after clearing, the result contains exactly the previously unchecked items, in order. Generated lists with random tick patterns would produce adjacent checked items very quickly, and the faulty loop would fail the property almost immediately. The contrast with example-based testing is sharp. A human tester tends to tick a few scattered items, precisely the arrangement that hides the bug, whereas a generator has no such tidiness bias. Stating the postcondition once is worth more than dozens of hand-picked demonstrations.\n\nFeedback-directed random test generation extends the same lesson to object-oriented programs, building inputs incrementally and using execution feedback to guide further generation [7]. Although a shopping list needs no such machinery, the underlying principle transfers. Tests should explore combinations that the programmer did not imagine, because the programmer's imagination is exactly where the faulty assumption lives. The author of the deletion loop imagined each item being visited once. A generated case with two neighbouring checked items contradicts that imagination in the smallest possible way. Even a pair of adjacent ticks, in a list of two, is a complete counterexample: one item is removed, the other survives, and the postcondition fails.\n\nFault localisation research adds a diagnostic angle. Visualising which parts of a program were exercised by passing and failing tests helps narrow where a fault can hide [8]. Applied here, the telling observation is not which lines ran, since every line runs, but which items were examined. An instrumented trace listing examined items would show fourteen examinations for a twenty-four-item list, with ten items never visited. That trace converts suspicion into evidence. It also shows why line coverage is a weak guarantee for this defect: full line coverage coexists with nearly half the data never being inspected. Coverage of code and coverage of data are different notions, and deletion loops punish anyone who confuses them.\n\nThe theoretical picture is now complete enough to audit. A postcondition defines success, an invariant locates the break, the run rule predicts survivors exactly, and generated testing explains how the fault could have been caught before release. What remains is to fix the composite case, state the protocol, and count everything without appeal to intuition.\n\nA related distinction separates identity from position in user interfaces. The checkbox belongs to an item, such as beans or coffee, while the loop counter belongs to a slot that different items occupy over time. When the screen redraws after a removal, surviving items move up visually, and a user naturally reads the new arrangement as the same list with one entry gone. The program, however, has also moved its attention. Human readers track items through the rearrangement without effort, which makes the machine's loss of track feel paradoxical. Naming the two tracking systems, item identity for the user and slot index for the loop, dissolves the paradox and points to fixes that track identity or avoid slots altogether."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is a deterministic audit of a declared invented composite case, followed by exact scenario analysis. No real shopper, application, account, or purchase history was observed. The composite list contains twenty-four grocery and household items in a fixed order: rice, beans, milk, eggs, bread, coffee, sugar, salt, oil, flour, pasta, tomato, onion, garlic, cheese, butter, yogurt, apple, banana, orange, soap, shampoo, toothpaste, and paper. Eighteen items are checked and six are unchecked. The unchecked items are eggs, sugar, pasta, garlic, apple, and soap. This arrangement was chosen deliberately so that checked runs have lengths three, two, three, two, three, two, and three. Every run is long enough to produce a survivor, yet short enough to trace by hand.\n\nThe faulty procedure under audit is the forward-index deletion loop. A counter starts at zero and continues while it is below the current list length. At each step, the item at the counter position is examined. If that item is checked, it is removed from the list, and all later items shift one position toward the front. Whether or not a removal happened, the counter then increases by one. The loop ends when the counter reaches or passes the shrinking length. This protocol mirrors a pattern beginners write in many languages, because it resembles reading a list from left to right while tidying it. The resemblance is the trap: reading does not renumber the page, but deleting does.\n\nFour quantities are recorded for the composite case. The first is the set of removed items, in removal order. The second is the set of survivors, split into checked survivors that violate the postcondition and unchecked items that should remain. The third is the examination trace, meaning which items the loop actually inspected and which it skipped without inspection. The fourth is the shifting cost, counted as the number of item moves caused by removals, where removing an item from a list of length n at position i moves n minus i minus one items. These quantities separate the logical fault, which concerns survivors, from the efficiency question, which concerns moves.\n\nA correct reference procedure provides the oracle for comparison. Filtering builds a new list containing exactly the unchecked items, preserving their order, and then replaces the old list. For the composite case, the oracle result is eggs, sugar, pasta, garlic, apple, and soap. Any candidate repair must reproduce that result exactly, item for item and in that order. This oracle criterion is stricter than merely removing all checked items, since it also forbids losing, duplicating, or reordering unchecked items. It reflects what a user would accept from a clear button: the bought items disappear, and everything still to buy stays where it was relative to its neighbours.\n\nScenario analysis then varies arrangement while holding list length at twenty-four. Five patterns are examined: all items checked; checked and unchecked strictly alternating, starting with checked; repeating pairs of two checked items followed by one unchecked; repeating triples of three checked followed by one unchecked; and isolated checked items separated by two unchecked items. For each pattern, the audit counts checked items before the pass, removals during the pass, checked survivors after it, and total remaining length. Because the run rule predicts survivors from block lengths, each scenario doubles as a check on the theory. Agreement between prediction and direct simulation is required before any scenario number is reported.\n\nAn exhaustive enumeration complements the named scenarios. For lists of length twelve, all 4,096 possible checked and unchecked patterns are generated, the faulty loop is applied to each, and survivors are averaged. Enumeration removes sampling doubt for that length: the mean is exact for uniformly random tick patterns of twelve items, not an estimate. It answers a different question from the composite case. The composite case shows what happens in one realistic-looking arrangement, while enumeration shows how common survivors are across every arrangement of a smaller list. Together they prevent two opposite misreadings, namely that the fault is a freak accident or that it always destroys half the list.\n\nThe human side of the protocol concerns how such a fault is found and understood. Work on metacognitive scaffolding shows that asking novices to solve a concrete test case before coding improves their grasp of the problem prompt [9]. The analogue here is predicting the survivors of a two-item checked pair before running the loop. A wrong prediction, followed by the observed survivor, creates the productive surprise that a lecture statement rarely achieves. Similarly, research on metacognition and self-regulation in programming education emphasises monitoring one's own understanding during problem solving [10]. Tracing examined and skipped items is exactly such a monitoring act, made visible on paper instead of left as a feeling.\n\nInclusion and exclusion criteria are simple. Included are single-threaded list deletions where removal shifts later items toward the front, as in typical array-backed lists. Excluded are concurrent modification during traversal by another thread, iterator invalidation crashes in languages that detect them, and deletion from linked structures where positions are not renumbered. Those excluded cases are real, but they fail differently, often loudly. The silent survivor fault belongs specifically to index-based scanning over a shifting sequence. Keeping that scope explicit prevents the conclusions from being stretched over mechanisms they do not describe.\n\nFinally, every number in the audit is reproducible from the stated list and loop without specialised software. A spreadsheet, a short script, or patient hand simulation all give the same counts, because the procedure is deterministic and the input is fully declared. That reproducibility is a deliberate design choice for a theoretical audit. The claim does not rest on a hidden dataset or a statistical model. It rests on a mechanism, a rule derived from that mechanism, and counts that either match the rule or refute it.\n\nTwo worked micro-cases were fixed before the composite audit as sanity anchors. A list of two checked items must, under the faulty loop, remove the first and spare the second, giving one survivor. A list alternating checked and unchecked items must clear every checked item, giving no survivors. If the audit procedure failed either anchor, the procedure rather than the theory would be revised. These anchors also serve readers who want the essence before the full count: adjacency creates survivors, alternation hides the fault, and every larger result in this article is those two facts repeated across runs."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first result is the survivor count in the composite case. One press of the faulty clear button removes eleven of the eighteen checked items. The removed items, in order, are rice, milk, bread, salt, flour, tomato, cheese, yogurt, banana, shampoo, and paper. Seven checked items survive: beans, coffee, oil, onion, butter, orange, and toothpaste. Together with the six unchecked items, they leave thirteen entries on a list that should contain six. The postcondition therefore fails by seven items, which is 38.9 percent of the checked items and more than the entire correct result. A user glancing at the screen sees a shorter list and may reasonably believe that clearing worked.\n\nThe run rule predicts this outcome exactly. The checked runs have lengths three, two, three, two, three, two, and three. Their survivor counts are the floors of half those lengths, namely one from each run, giving seven survivors in total. Removals are the complementary ceilings, namely two, one, two, one, two, one, and two, summing to eleven. No simulation is needed once the runs are known, although simulation confirms it. This agreement matters because it converts the bug from a mysterious glitch into a deterministic function of arrangement. Given any tick pattern, a reader can now forecast the damage before pressing the button.\n\nThe examination trace shows how the survivors escaped. The loop examined only fourteen of the twenty-four items: rice, milk, bread, sugar, salt, flour, tomato, garlic, cheese, yogurt, banana, soap, shampoo, and paper. Ten items were never examined at all. Seven of those ten are the checked survivors, and the other three are the unchecked eggs, pasta, and apple, whose skipping caused no visible harm. In other words, the loop inspected 58.3 percent of the list while appearing to scan all of it. Every removal created one skip, and the eleven removals produced ten skips plus one final removal at the end of the list, where no following item existed to skip. That small bookkeeping identity, skips equal removals minus at most one, is a useful diagnostic signature.\n\nA second press of the button removes all seven survivors in this particular arrangement. After the first pass, the remaining sequence alternates checked and unchecked items, beginning and ending with checked ones, so no two checked items are adjacent and the fault has no adjacency to exploit. The list then reaches the correct six unchecked items. This accidental self-repair is dangerous for diagnosis. A user who presses clear twice sees success and concludes that the first press perhaps did not register. A tester who presses twice during verification may record a pass. Idempotence, the property that a second press changes nothing, is precisely what the faulty version lacks and what a correct version guarantees. Testing should therefore assert the state after exactly one press.\n\nThe all-checked scenario shows the worst rhythm of the fault. With twenty-four checked items and no unchecked separators, one press removes twelve and leaves twelve. Further presses leave six, then three, then one, then zero, so five presses are needed to empty a list that one press should clear. Each press roughly halves the survivors, because a solid block of length L keeps the floor of L divided by two. The halving pattern can look like gradual progress, which again disguises the defect. It also gives a clean classroom demonstration: a list of two checked items needs two presses, a list of four needs three, and the press count grows like the logarithm of the block length rather than staying at one.\n\nScenario comparison isolates arrangement as the controlling variable. Alternating checked and unchecked items, twelve of each, clears perfectly in one press, with twelve removals and no survivors. Repeating pairs, sixteen checked items in blocks of two separated by single unchecked items, leaves eight survivors, exactly half the checked items. Repeating triples, eighteen checked items in blocks of three, leaves six survivors, one per block. Isolated checked items separated by two unchecked neighbours, eight checked in total, clear completely. The composite case, with eighteen checked items in mixed runs, leaves seven survivors, sitting between the triples scenario and the pairs scenario as its run lengths suggest. Checked count alone would rank these scenarios wrongly; run structure ranks them correctly.\n\nExhaustive enumeration for length twelve quantifies how ordinary survivors are. Across all 4,096 tick patterns, the mean number of checked items is six, and the mean number of checked survivors after one faulty pass is about 1.889. Roughly 31.5 percent of checked items survive on average under uniformly random patterns of that length. Survivors are therefore not a corner case requiring a contrived arrangement. They are the typical outcome whenever adjacency occurs, and adjacency is typical in random patterns. Only patterns with no adjacent checked items clear perfectly, and such patterns become proportionally rarer as lists grow. A test designer who ticks items at random, rather than tidily, will meet this fault quickly [6].\n\nEfficiency tells a secondary but real story. The faulty loop causes 128 item shifts in the composite case, because each removal drags the tail of the list one position forward. Reverse scanning, which removes from the end toward the front, causes only 54 shifts on the same input, since removals near the end move few items. Filtering examines all twenty-four items once and writes the six survivors into a new list, with no shifting at all. Write-pointer compaction also examines twenty-four items and performs six writes within the original storage. The faulty version is thus not even a good bargain: it does more movement than the correct alternatives while delivering the wrong answer. Simplicity of code is its only advantage, and that advantage evaporates once the invariant is understood.\n\nFour repairs satisfy the oracle criterion, with different trade-offs. Filtering is the clearest: build the list of unchecked items and replace the old list, expressing the postcondition almost word for word. Its cost is a second list, trivial at shopping-list scale and usually acceptable far beyond it. Reverse scanning keeps one list and needs no extra storage, but readers must understand why going backward makes renumbering harmless, since removals only shift items already visited. Collecting checked items first and deleting them afterwards separates decision from mutation, at the price of storing the doomed items. Write-pointer compaction is the most economical in place, copying each unchecked item to the next free slot and truncating the tail, but it is the easiest to implement with a fresh off-by-one error.\n\nTwo tempting half-repairs deserve rejection. Decrementing the counter after each removal does fix the skip, because the shifted item is then examined on the next step. It remains fragile, however, since correctness depends on a subtle pairing of increment and decrement that a later editor can break. Repeating the faulty pass until nothing changes also reaches the correct final state, but it wastes presses, hides the defect from tests, and fails if new checked items arrive between passes. Both approaches treat the symptom while preserving the fragile reasoning. The better repairs remove the fragile reasoning itself, either by not mutating during traversal or by traversing in an order where mutation cannot hide unvisited items.\n\nThe educational reading of this outcome is encouraging. Reflection on error in introductory programming courses can turn mistakes into material for learning rather than evidence of inability [11]. This fault is ideal for that purpose because it is small, deterministic, and surprising, and because its explanation fits in one sentence about shifting slots. Studies of the fixes students apply to improve program correctness show that expression changes and code restructuring dominate, reflecting difficulties in logic and problem solving [12]. Replacing a forward deletion loop with a filter is exactly such a restructuring, and it can be taught as a named pattern: when deleting by condition, build the keepers. A named pattern travels to the next problem; a patched counter does not.\n\nLimits must accompany the enthusiasm. The composite percentages describe constructed arrangements, not measured user behaviour, and the enumeration mean assumes uniformly random tick patterns, which real shopping may not follow. People often tick items in aisle order as they walk, which could create longer checked runs than random ticking, potentially raising survivors. Conversely, people may clear the list only after buying everything, producing one solid checked block and the halving behaviour. Either way, the run rule still predicts the outcome for whatever pattern occurs. The mechanism generalises even where the specific percentages do not, and that distinction should be kept in every summary of the findings.\n\nOne further check concerns adding items after a faulty clear, since the catalogue promise is that new items arrive without erasing old ones. Suppose the user, seeing thirteen entries after one press, adds eggs again because the original eggs entry was skipped and overlooked among the survivors. The list can then contain duplicates that no single operation intended. Conversely, a survivor such as beans may be bought twice because it stayed visible after purchase. These downstream effects are not counted in the survivor arithmetic, yet they are the costs a household actually pays. A defect measured as seven extra entries becomes, in use, extra spending, duplicate stock, or a missing ingredient that was ticked, skipped, and trusted. Silent faults tax the future in ways that crash faults rarely do, because nobody is alerted to reconcile the state."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this audit was to determine what happens when a shopping list program clears checked items with a forward deletion loop. The method used a declared invented composite list of twenty-four items, eighteen checked and six unchecked, together with exact scenario analysis and exhaustive enumeration for lists of length twelve. The results show a silent, arrangement-dependent fault. One press removed eleven checked items and left seven checked survivors, so thirteen entries remained where six unchecked items belonged. The loop examined only fourteen items and skipped ten without inspection, which is the mechanical heart of the defect.\n\nThe central finding is the run rule. A block of L consecutive checked items keeps the floor of L divided by two survivors after one faulty pass, because removals and skips alternate inside the block. Isolated checked items always disappear, adjacent checked items partly survive, and a solid block of twenty-four needs five presses to empty. Scenario results confirmed that arrangement, not checked count alone, controls the damage: alternating ticks cleared perfectly, pairs kept half their checked items, and triples kept one survivor per block. Enumeration showed survivors are typical rather than freakish, averaging about 1.889 checked survivors among six checked items across all patterns of length twelve [6].\n\nThe explanation is an index shift that breaks the loop invariant. Removing the item at position i slides the next item into position i, and the advancing counter steps over it. Slots were confused with items, and the region supposedly settled still contained an unexamined entry. Hoare-style postconditions make the failure testable, since no checked item should remain and the unchecked items should keep their order [4]. A second press happened to repair the composite case, but that accident hides the fault and violates idempotence, so verification must inspect the state after exactly one press.\n\nThe recommended repair is filtering: build the list of unchecked items and replace the old list. It states the postcondition directly, examines every item once, preserves order, and caused no shifting in the composite case, against 128 shifts for the faulty loop. Reverse scanning, collecting before deleting, and write-pointer compaction also satisfy the oracle result, with different storage and readability trade-offs. Decrementing the counter or repeating the pass can reach the right state, yet both preserve fragile reasoning and are weaker choices. When deleting by condition, building the keepers is the pattern worth remembering.\n\nFor teaching, the fault offers a compact lesson with a memorable surprise. Predicting survivors for two adjacent checked items, tracing examined and skipped entries, and then restructuring the loop into a filter connect prediction, evidence, and repair in one exercise. That sequence supports the monitoring and reflection that programming education research recommends for novices [9][10][11]. The broader lesson extends beyond shopping lists to any index-based scan that mutates the sequence it traverses, from clearing completed tasks to purging expired records. Wherever removal renumbers the future, the counter must not pretend that the future stayed still.\n\nThe conclusion is therefore practical as well as theoretical. A clear button should be judged by its postcondition after one press, tested with adjacent checked items, and implemented by a method whose invariant survives its own mutations. The composite numbers will differ in other lists, but the run rule predicts each case exactly. Seven survivors among thirteen remaining entries turned a household annoyance into a precise result, and that precision is what makes the small program worth auditing.\n\nA final practical checklist follows from the audit. Test bulk deletion with adjacent marked items, never only with scattered ones. Assert the exact remaining sequence after one operation, including the order of unmarked entries. Prefer filtering or another mutation-safe traversal over counter adjustments. Treat a second press that changes the result as evidence of a fault, not as a remedy. Four habits, each cheap, would have prevented the seven survivors entirely, and they transfer unchanged to task lists, rosters, inboxes, and every other marked-entry interface a beginner is likely to build next."
+    }
+  ],
+  "slug": "shopping-list-checked-item-removal-index-shift-skip-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Outcome of one faulty clear press on the declared composite shopping list of twenty-four items.",
+      "rows": [
+        [
+          "Measure",
+          "Value",
+          "Reading"
+        ],
+        [
+          "Items before clearing",
+          "24",
+          "Eighteen checked and six unchecked"
+        ],
+        [
+          "Checked runs",
+          "3, 2, 3, 2, 3, 2, 3",
+          "Runs separated by single unchecked items"
+        ],
+        [
+          "Checked items removed",
+          "11",
+          "61.1 percent of checked items"
+        ],
+        [
+          "Checked survivors",
+          "7",
+          "38.9 percent of checked items; postcondition violated"
+        ],
+        [
+          "Entries remaining",
+          "13",
+          "Seven checked survivors plus six unchecked"
+        ],
+        [
+          "Correct remaining entries",
+          "6",
+          "Eggs, sugar, pasta, garlic, apple, soap"
+        ],
+        [
+          "Items examined by loop",
+          "14",
+          "58.3 percent of the list"
+        ],
+        [
+          "Items never examined",
+          "10",
+          "Seven checked survivors and three unchecked"
+        ],
+        [
+          "Item shifts caused",
+          "128",
+          "Tail movement from eleven removals"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite list; no real shopper or application was measured."
+    },
+    {
+      "caption": "Arrangement scenarios for twenty-four-item lists under one faulty clear press.",
+      "rows": [
+        [
+          "Tick pattern",
+          "Checked",
+          "Removed",
+          "Checked survivors",
+          "Remaining"
+        ],
+        [
+          "All checked",
+          "24",
+          "12",
+          "12",
+          "12"
+        ],
+        [
+          "Alternating checked and unchecked",
+          "12",
+          "12",
+          "0",
+          "12"
+        ],
+        [
+          "Pairs of checked, one unchecked",
+          "16",
+          "8",
+          "8",
+          "16"
+        ],
+        [
+          "Triples of checked, one unchecked",
+          "18",
+          "12",
+          "6",
+          "12"
+        ],
+        [
+          "Isolated checked, two unchecked",
+          "8",
+          "8",
+          "0",
+          "16"
+        ],
+        [
+          "Composite mixed runs",
+          "18",
+          "11",
+          "7",
+          "13"
+        ]
+      ],
+      "source": "Author's exact scenario calculation from the run rule and direct simulation of the stated patterns."
+    }
+  ],
+  "title": "Clearing the Checked Items: An Index-Shift Audit of Item Removal in a Shopping List Program"
+}
