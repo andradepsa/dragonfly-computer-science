@@ -1,0 +1,272 @@
+{
+  "abstract": "The objective of this article is to audit a small fan program that receives one temperature reading every ten seconds and must decide when to start. The method compares an immediate threshold rule with persistence counters requiring two, three, four, or five consecutive readings on the same side of 28.0 degrees Celsius. All rules replay the same declared invented composite trace of 120 readings, containing brief warm bursts, sustained warm episodes, and short cool interruptions. The results show that the immediate rule starts ten times and switches twenty times, while the three-reading counter starts five times and switches ten times. That counter removes every one- and two-reading warm burst, keeps the fan running through a two-reading cool dip, and adds at most twenty seconds of delay. A five-reading counter switches still less, but it misses two genuine four-reading warm episodes entirely. The conclusion is that persistence is a timing contract, not a free improvement: three consecutive readings fit this trace, whereas the correct count must be chosen from burst length, sampling interval, acceptable delay, and the cost of a missed start.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all calculations and references were verified before submission.",
+    "author_contributions": "The author conceived the persistence-counter audit, constructed the declared composite trace, performed the exact replay calculations, and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: the complete run-length encoding, threshold, sampling interval, controller rules, start and stop indices, and declared fan power are stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals, or personal data were involved. The temperature trace is a declared invented composite created for this audit; no room, sensor, fan, or occupant was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is published open access under a CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Added\\ delay = (k-1) \\times 10\\ s;\\ k=3 \\Rightarrow 20\\ s",
+    "Warm\\ readings = 1+2+4+12+3+8+6+2+15+4 = 57",
+    "Cool\\ readings = 120-57 = 63",
+    "Start\\ reduction\\ (k=3) = (10-5)/10 = 0.50 = 50\\%",
+    "Switch\\ reduction\\ (k=3) = (20-10)/20 = 0.50 = 50\\%",
+    "Energy\\ (k=1) = 45 \\times 57 \\times 10/3600 = 7.125\\ Wh",
+    "Energy\\ (k=3) = 45 \\times 55 \\times 10/3600 = 6.875\\ Wh",
+    "P(k\\ false\\ warm\\ in\\ a\\ block)=p^k;\\ p=0.10,\\ k=3 \\Rightarrow 0.001"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "temperature sensor",
+    "fan control",
+    "persistence counter",
+    "threshold crossing",
+    "sampling delay",
+    "false start"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T15:40:15Z",
+  "references": [
+    {
+      "authors": "Schiavon, S.; Yang, B.; Donner, Y.; Chang, V. W.-C.; Nazaroff, W. W.",
+      "database": "pubmed",
+      "source": "Indoor Air",
+      "source_site": "https://onlinelibrary.wiley.com",
+      "title": "Thermal comfort, perceived air quality, and cognitive performance when personally controlled air movement is used by tropically acclimatized persons",
+      "url": "https://doi.org/10.1111/ina.12352",
+      "year": 2017
+    },
+    {
+      "authors": "Johansson, K. H.; Barabanov, A. E.; Astrom, K. J.",
+      "database": "ieee xplore",
+      "source": "IEEE Transactions on Automatic Control",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "Limit cycles with chattering in relay feedback systems",
+      "url": "https://doi.org/10.1109/TAC.2002.802770",
+      "year": 2002
+    },
+    {
+      "authors": "Glendinning, P.; Kowalczyk, P.",
+      "database": "taylor francis",
+      "source": "Dynamical Systems",
+      "source_site": "https://www.tandfonline.com",
+      "title": "Dynamics of a hybrid thermostat model with discrete sampling time control",
+      "url": "https://eprints.maths.manchester.ac.uk/1179/",
+      "year": 2009
+    },
+    {
+      "authors": "Rojas-Ordonez, S.; Segura, M.; Mendoza, V.; Fernandez, U.; Zulueta, E.",
+      "database": "crossref",
+      "source": "Applied Sciences",
+      "source_site": "https://www.mdpi.com",
+      "title": "Natural-Language Relay Control for a SISO Thermal Plant: A Proof-of-Concept with Validation Against a Conventional Hysteresis Controller",
+      "url": "https://doi.org/10.3390/app152412986",
+      "year": 2025
+    },
+    {
+      "authors": "Kopasz, K.; Makra, P.; Gingl, Z.",
+      "database": "arxiv",
+      "source": "European Journal of Physics",
+      "source_site": "https://arxiv.org",
+      "title": "Edaq530: a transparent, open-end and open-source measurement solution in natural science education",
+      "url": "https://arxiv.org/abs/1009.0432",
+      "year": 2011
+    },
+    {
+      "authors": "Bayram, I.; Erfidan, T.",
+      "database": "crossref",
+      "source": "Kocaeli Journal of Science and Engineering",
+      "source_site": "https://dergipark.org.tr",
+      "title": "Reducing Temperature Reading Errors in Embedded Systems",
+      "url": "https://doi.org/10.34088/kojose.1729661",
+      "year": 2026
+    },
+    {
+      "authors": "Celik, M.; Erfidan, T.",
+      "database": "crossref",
+      "source": "Kocaeli Journal of Science and Engineering",
+      "source_site": "https://dergipark.org.tr",
+      "title": "Microcontroller-Based Kalman Filter Measurement of Ambient Temperature",
+      "url": "https://doi.org/10.34088/kojose.1528174",
+      "year": 2025
+    },
+    {
+      "authors": "Zhang, X.; Liang, H.; Feng, J.; Tan, H.",
+      "database": "frontiers",
+      "source": "Frontiers in Energy Research",
+      "source_site": "https://www.frontiersin.org",
+      "title": "Kalman Filter Based High Precision Temperature Data Processing Method",
+      "url": "https://doi.org/10.3389/fenrg.2022.832346",
+      "year": 2022
+    },
+    {
+      "authors": "Santos, P. M.; Monteiro, D. W. L.; Salles, L. P.",
+      "database": "semantic scholar",
+      "source": "Sensors",
+      "source_site": "https://www.semanticscholar.org",
+      "title": "Current-Mode Self-Amplified CMOS Sensor Intended for 2D Temperature Microgradients Measurement and Imaging",
+      "url": "https://doi.org/10.3390/s20185111",
+      "year": 2020
+    },
+    {
+      "authors": "Silva, I. M. da; Pandorfi, H.; Vasconcelos, A. J. S. de; Laurenti, R.; Guiselini, C.",
+      "database": "scielo",
+      "source": "Engenharia Agricola",
+      "source_site": "https://www.scielo.br",
+      "title": "Low cost driver device for microclimate maintenance in the pre-milking of dairy cattle",
+      "url": "https://doi.org/10.1590/S0100-69162013000100001",
+      "year": 2013
+    },
+    {
+      "authors": "Zhou, P.; Huang, G.; Li, Z.",
+      "database": "elsevier",
+      "source": "Energy and Buildings",
+      "source_site": "https://www.sciencedirect.com",
+      "title": "Demand-based temperature control of large-scale rooms aided by wireless sensor network: Energy saving potential analysis",
+      "url": "https://doi.org/10.1016/j.enbuild.2013.10.005",
+      "year": 2014
+    },
+    {
+      "authors": "Nagarathinam, S.; Doddi, H.; Vasan, A.; Sarangan, V.; Ramakrishna, P. V.; Sivasubramaniam, A.",
+      "database": "elsevier",
+      "source": "Energy and Buildings",
+      "source_site": "https://www.sciencedirect.com",
+      "title": "Energy efficient thermal comfort in open-plan office buildings",
+      "url": "https://doi.org/10.1016/j.enbuild.2017.01.043",
+      "year": 2017
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A temperature sensor can make a fan program look simpler than it really is. The beginner version contains one comparison and one action. If the reading reaches a chosen threshold, the fan starts. If the next reading falls below that threshold, the fan stops. The code is short, readable, and easy to test with a single warm value. Its weakness appears only when the room hovers near the threshold. Then ordinary measurement variation can turn one physical situation into many contradictory commands.\n\nThat weakness matters because a fan is not merely a symbol on a screen. Each start moves air, makes sound, draws current, and asks a motor and switch to change state. Personally controlled air movement can support thermal comfort at warmer indoor set points, so unnecessary stopping has a human cost as well as an electrical one [1]. A controller that starts for ten seconds, stops, and starts again may be arithmetically faithful to its input. It is still a poor translation of the occupant's need into action.\n\nThe central question of this audit is therefore narrow and testable. How many consecutive readings should a program require before it believes that the temperature has crossed a threshold? Requiring more evidence suppresses brief false starts. It also delays genuine starts and can miss short genuine episodes. The trade-off cannot be settled by calling one rule robust and another naive. It depends on the sampling interval, the length of noise bursts, the length of real warm episodes, and the delay that users can tolerate.\n\nThis article studies that trade-off with a persistence counter. A persistence counter does not average temperatures and does not move the threshold. It counts how many successive readings support a change of state. The fan starts only after a specified number of consecutive warm readings. It stops only after the same number of consecutive cool readings. One contrary reading resets the pending count. The mechanism is small enough for a first programming course, yet it exposes sampling, state, memory, and timing in one visible example.\n\nThe evidence comes from a declared invented composite trace, not from a measured room. The trace contains 120 readings taken ten seconds apart, so it represents twenty minutes. Fifty-seven readings are at or above 28.0 degrees Celsius and sixty-three are below it. Warm runs last one, two, three, four, six, eight, twelve, and fifteen readings, with some lengths repeated. Cool interruptions inside warm periods are also present. Because every run length is stated, another reader can replay each controller exactly and check every start, stop, and energy figure.\n\nFive controllers receive the identical trace. The first reacts to one reading, as the elementary program does. The others require two, three, four, or five consecutive readings before changing state. This design separates the effect of persistence from the effect of changing the threshold. It also avoids hiding the result inside a filter whose internal estimate would need separate explanation. Relay systems are known to produce fast switching patterns under some feedback conditions [2], and sampled thermostat decisions can differ from continuous monitoring [3]. The present audit brings those established concerns down to a counter that a learner can trace by hand.\n\nThe main finding is not that three is a universal constant. On this trace, three consecutive readings halve both starts and switches while losing only two fan-on samples. Five readings reduce switching further, but they erase two four-reading warm episodes from the fan's behaviour. The useful result is a selection method. A designer should compare the longest burst to reject, the shortest episode to honour, and the largest acceptable delay. Persistence is justified only when those three requirements leave a feasible count.\n\nThe contribution of this article is a new approach to choosing that count from run lengths instead of habit. Many small programs copy a delay from an example, such as waiting thirty seconds because another project did so. The audit replaces that borrowed number with three declared quantities: the longest burst to reject, the shortest episode to honour, and the largest acceptable delay. Those quantities can be debated by a teacher, an occupant, or an engineer before any code is written. They also make disagreement productive, because each side must say which bursts and episodes it cares about.\n\nThe scope is deliberately modest. This is not a claim that every fan should wait for three readings, nor that a counter replaces good sensor placement. It is a theoretical audit of one decision rule on one fully declared trace, supported by literature on relay switching, sampled thermostat control, filtering, and thermal comfort [1][2][3]. Modesty is part of the method. A small exact result that states its boundary is more useful than a broad recommendation whose hidden assumptions cannot be checked."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A threshold controller is a relay in software form. Its output has two states, and a measured variable decides which state is active. Relay feedback has a long analytical history because apparently simple switching rules can generate limit cycles and bursts of fast switching [2]. A classroom fan will not reproduce every phenomenon in that literature. The shared lesson is more modest. Switching frequency is a property of the whole loop, including measurement timing and state memory, not a property of the threshold number alone.\n\nSampling changes the decision problem. A continuous thermostat can react when temperature crosses a boundary between observations. A program sees only the values delivered at its sampling instants. Glendinning and Kowalczyk showed that discrete sampling can alter the dynamics of a hybrid thermostat model [3]. In the present setting, a ten-second interval quantizes every reaction. A change that begins just after a reading waits almost ten seconds before the program can even count it. Persistence then adds a second, deliberate delay on top of that sampling delay.\n\nHysteresis is the best-known remedy for threshold chatter. It uses a higher temperature for starting and a lower temperature for stopping, so the output keeps its state inside a dead band. Recent work on relay control for a thermal plant uses a conventional hysteresis controller as the reference behaviour and examines robustness to sensor noise [4]. Hysteresis answers a question about temperature distance. It asks how far the reading must move before the previous decision is reversed. A persistence counter answers a different question about evidence duration. It asks how long the reading must stay on the other side.\n\nThe distinction matters when noise is brief but large. A single reading far above the start threshold can defeat a narrow dead band, even if the next reading returns to normal. Conversely, a slow genuine rise may cross the start threshold and remain only slightly above it. Hysteresis accepts that sustained crossing, while a persistence counter also accepts it after its delay. Level-crossing detection in measurement software has used hysteresis precisely to avoid spurious crossings when noise moves a signal back across a level [5]. Persistence can complement that idea when spurious crossings are short in time rather than small in amplitude.\n\nFiltering is another family of remedies. Exponential moving averages and Kalman filters reduce temperature-reading error in embedded systems, with different response and computation costs [6]. A microcontroller study likewise applies Kalman filtering to ambient temperature measured with a low-cost sensor [7]. More demanding temperature-data processing also models measurement error and sensor self-heating explicitly [8]. Those methods estimate a smoother temperature. The persistence counter makes no such estimate. It leaves each reading untouched and filters only the authority of a reading to change the output state.\n\nThat restraint has pedagogical and auditing advantages. A learner can inspect the counter after every sample and explain why the fan did or did not start. There is no hidden gain, covariance, or window weight to tune. The cost is equally visible. A persistence rule cannot distinguish a genuine warm episode from a warm-biased sensor that stays above threshold. It also treats a reading of 28.0 and a reading of 34.0 as equal votes. Severity is discarded in favour of duration, which is acceptable only when duration is the relevant evidence.\n\nSensor quality still bounds what any rule can achieve. Temperature-sensor research reports noise-equivalent differences and detection errors as design quantities, not as afterthoughts [9]. A counter cannot repair calibration offset, poor placement, radiant heating of the enclosure, or a sensor warmed by the electronics beside it. If the sensor sits in sunlight, three consecutive warm readings may be accurate measurements of the wrong place. Persistence should therefore be presented as protection against brief crossings, never as proof that the measured temperature represents the room.\n\nApplied controllers show why the output side also matters. A low-cost microclimate controller has been built and field-validated for temperature and humidity management with an evaporative cooling system [10]. Demand-based temperature control research similarly links sensor placement and supervisory decisions to energy performance [11]. Building studies of thermal comfort show that fan operation, set point, and occupant response interact rather than forming separate problems [12]. The small program in this audit is far simpler than those systems. Its counter nevertheless sits at the same junction between sensing, decision, comfort, and energy.\n\nThree concepts organize the analysis. A burst is a warm run too short to justify a start under the stated purpose. An episode is a warm run long enough that missing it counts as a failure. A dip is a cool run inside a warm period that may or may not justify stopping. These labels are purpose-dependent, so the audit declares them before counting. Here, warm runs of one or two readings are bursts, warm runs of at least three readings are episodes, and a two-reading cool dip should not stop the fan. Those definitions make the three-reading counter a candidate, not a foregone conclusion.\n\nThe theory also predicts the failure mode of excessive persistence. If the required count exceeds the length of an episode, that episode can never start the fan, however warm its readings are. If the required count equals the episode length, the fan starts only on the final reading. Delay is therefore not the only cost. Beyond a point, persistence changes from delayed recognition into complete omission. That boundary is exact and can be checked without simulation. It is one reason the audit includes four- and five-reading counters instead of stopping at the first improvement.\n\nAsymmetry deserves separate attention because starting and stopping do not always carry the same cost. A cautious start with a slow stop suits a fan whose occupants dislike interruptions more than extra running time. A fast start with a cautious stop suits a protective device that must react quickly but should not cycle. The symmetric counter in the main audit is the simplest teaching case, not a law of design. Once asymmetry is allowed, the feasibility condition splits into two conditions, one for warm runs and one for cool runs. Each side needs its own burst length, episode length, and delay limit.\n\nSeverity can also override duration in a more elaborate rule. A reading far above the threshold might start the fan immediately, while a reading barely above it must persist. That hybrid rule recognises that a large excursion carries different information from a marginal crossing. It also reintroduces amplitude tuning and new boundary cases. The present audit excludes severity overrides so that duration can be judged alone. A later design could add an emergency threshold, but it should then report how many starts came from severity and how many came from persistence, rather than blending the two explanations."
+    },
+    {
+      "title": "Approach",
+      "text": "The composite trace is invented and declared as such. No room, sensor, fan, or occupant was measured. Its purpose is to make the logic auditable, not to estimate how often bursts occur in real buildings. Each of the 120 samples represents ten seconds. A sample is classified as warm when its temperature is at least 28.0 degrees Celsius. It is classified as cool when its temperature is below 28.0 degrees Celsius. The exact values inside each run do not affect any controller, because every rule uses only the warm or cool classification.\n\nThe run-length encoding is the complete dataset. Reading the trace from sample 1 to sample 120, the runs are cool 10, warm 1, cool 4, warm 2, cool 4, warm 4, cool 2, warm 12, cool 6, warm 3, cool 3, warm 8, cool 1, warm 6, cool 9, warm 2, cool 5, warm 15, cool 12, warm 4, and cool 7. These lengths sum to 120. The warm lengths sum to 57, and the cool lengths sum to 63. Any reader can reconstruct the binary sequence from that sentence alone and repeat the audit without trusting a hidden spreadsheet.\n\nThe trace was designed to contain the cases that separate the controllers. The warm runs of length one and two test false-start rejection. The warm runs of length three and four test the boundary between delay and omission. The warm runs of length eight, twelve, and fifteen test sustained operation. The cool runs of length one and two inside warm periods test whether the fan stops for a brief dip. Longer cool runs test normal stopping. This is a discriminating test vector, similar in spirit to boundary cases in software testing, rather than a random sample of weather, and it respects the distinction between sampled decisions and continuous monitoring [3].\n\nEach controller has a state, either off or on, and a pending count. The initial state is off and the initial count is zero. When a reading agrees with the current state, the pending count resets to zero. When a reading disagrees, the pending count increases by one if it continues the same proposed change. When the pending count reaches the required number k, the state changes on that sample and the count resets. The five values of k are one, two, three, four, and five. The rule is symmetric for starting and stopping, so no controller receives a hidden advantage on one side.\n\nTiming is counted in samples first and converted to seconds second. A fan that changes state on a sample is counted as being in the new state for that sample. This convention makes fan-on samples easy to verify from start and stop indices. The added delay of a persistence counter, relative to the first supporting reading, is k minus one sampling intervals. With ten-second sampling, the added delays are therefore 0, 10, 20, 30, and 40 seconds. The convention does not claim that a real motor reaches full speed instantly. It isolates the program's decision delay from actuator dynamics.\n\nEnergy is calculated with a declared fan power of 45 watts. Energy in watt-hours equals 45 multiplied by fan-on samples, multiplied by ten seconds, divided by 3600 seconds per hour. This is an accounting device for comparing controllers on the same trace. It excludes start-up current, speed variation, power-supply losses, and any cooling benefit. Those exclusions are appropriate because the audit asks how the decision rule changes commanded on-time. A claim about a household electricity bill would require measured power and a much longer, representative trace.\n\nFour outcome measures are reported for every controller. Starts count transitions from off to on. Switches count starts plus stops. Fan-on samples measure commanded duration and determine the energy figure. Missed episodes count warm runs of at least three readings during which the fan never turns on. The audit also records start and stop sample indices for the main comparison. Those indices let the reader see whether a lower switch count came from rejecting bursts, merging nearby episodes, delaying a start, or omitting an episode altogether.\n\nA simple probability calculation supplements the trace replay. If false warm readings occurred independently with probability p in a cool period, the probability of k false warm readings in a specified block would be p raised to the power k. For p equal to 0.10, the values for k equal to one, three, and five are 0.10, 0.001, and 0.00001. This calculation is illustrative only. Real sensor noise can be correlated by sunlight, air currents, supply variation, and enclosure heating, so independence is often false. The trace result remains primary because it makes no independence claim.\n\nThe audit criteria were fixed before interpreting the outcome. A good controller for this stated purpose should reject warm bursts of one and two readings. It should honour every warm episode of at least three readings. It should not stop for a cool dip of one or two readings. It should add no more than twenty seconds of decision delay. Among controllers meeting those conditions, fewer switches are better, provided fan-on time is not reduced by omitting an episode. These criteria translate the classroom purpose into checkable conditions instead of selecting the winner by taste after seeing the numbers.\n\nThe procedure can be repeated as a sequence of explicit steps. First, the sample is defined as 120 classified readings with a ten-second interval. Second, the selection criteria label warm runs of one or two readings as bursts and warm runs of at least three readings as episodes. Third, the inclusion rule admits every run in the trace, with no exclusion of inconvenient boundary cases. Fourth, each controller replays the same data source under the same protocol. Fifth, the analysis compares starts, switches, fan-on samples, missed episodes, and energy. This step order prevents the criteria from being rewritten after the preferred controller is known.\n\nTwo sensitivity checks accompany the main replay. The first changes the sampling interval while keeping the count fixed, showing that a count has no time meaning until the interval is stated. At five-second sampling, a three-reading counter adds ten seconds of delay. At thirty-second sampling, the same counter adds sixty seconds. The second check allows asymmetric counts for starting and stopping. These checks are not alternative winners competing with the main result. They show which conclusions belong to the number three and which belong to the ten-second interval and the symmetry assumption."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The immediate controller follows every warm run, however brief. It starts at samples 11, 16, 22, 28, 46, 52, 61, 76, 83, and 110. It stops at samples 12, 18, 26, 40, 49, 60, 67, 78, 98, and 114. That is ten starts, ten stops, and twenty switches in twenty minutes. The fan is on for 57 samples, exactly the number of warm readings. This equality is expected because the output copies the classification of each sample. The rule wastes no warm sample, but it also grants every burst the same authority as a sustained episode.\n\nThree of the immediate starts come from bursts that the audit defines as unjustified. The single warm reading at sample 11 starts and then stops the fan. The two warm readings at samples 16 and 17 do the same. The two warm readings at samples 76 and 77 repeat the pattern later in the trace. Together those bursts contribute three starts, three stops, and five fan-on samples. Their energy cost is small in this short trace. Their larger cost is the repeated announcement that the room has become warm when the evidence lasts only ten or twenty seconds.\n\nThe immediate rule also stops for brief cool dips. It stops at sample 26 after the warm run of four, then starts again at sample 28 when the long warm run begins. It stops at sample 60 after one cool reading, then starts again at sample 61. Those interruptions may be harmless for a small desk fan. They are less attractive when the fan is audible, when a relay is switching a larger load, or when occupants interpret each stop as a failure. Sampled control can already produce behaviour that continuous intuition misses [3], and the immediate rule adds avoidable switching on top of sampling.\n\nRequiring two consecutive readings improves the result only partly. The two-reading counter starts eight times and switches sixteen times. It rejects the single warm reading at sample 11. It still accepts both two-reading warm bursts, because they exactly meet its evidence requirement. It remains on for 57 samples, the same total as the immediate rule, although the timing shifts. The lesson is that a persistence count must exceed the burst length it is meant to reject. A counter set equal to the burst length is a delay device, not a rejection device.\n\nThe three-reading counter changes the behaviour in the intended places. It starts at samples 24, 48, 54, 85, and 112. It stops at samples 42, 51, 69, 100, and 116. Starts fall from ten to five, a reduction of fifty percent. Switches fall from twenty to ten, also fifty percent. Fan-on samples fall only from 57 to 55. The fan therefore keeps almost all of the commanded duration while removing half of the state changes. That combination is the strongest result in the audit, and it follows directly from the declared run lengths.\n\nThe first three-reading start shows both delay and merging. The warm run of four begins at sample 22, and the counter starts the fan at sample 24. A cool dip of two readings follows at samples 26 and 27, but two cool readings cannot stop the fan. The long warm run then begins at sample 28 and continues to sample 39. The fan stops at sample 42, after cool readings at samples 40, 41, and 42. Two nearby warm periods become one continuous period of fan operation. Whether that merging is desirable depends on the purpose, but here it prevents a pointless stop and restart.\n\nThe middle of the trace shows the same logic at a smaller scale. A warm run of three begins at sample 46, and the fan starts at sample 48, on the final warm reading. Cool readings at samples 49, 50, and 51 then stop it. Almost immediately, a warm run of eight begins at sample 52 and starts the fan at sample 54. A single cool reading at sample 60 does not stop it, and the following warm run of six keeps it running. The stop arrives at sample 69, after three cool readings. The counter is responsive enough to honour the three-reading episode, but only just.\n\nThe longest warm run begins at sample 83 and lasts fifteen readings. The three-reading counter starts at sample 85, adding twenty seconds after the first warm reading. It stops at sample 100, after the cool run has supplied three readings. The final warm run of four begins at sample 110, starts the fan at sample 112, and stops it at sample 116. No warm episode of three or more readings is missed. The two-reading bursts and the one-reading burst never start the fan. On the criteria declared in the Approach, the three-reading counter passes every condition.\n\nEnergy differences are modest and should not be exaggerated. At 45 watts, the immediate controller uses 7.125 watt-hours during the twenty-minute trace. The three-reading controller uses 6.875 watt-hours. The saving is 0.250 watt-hours, or about 3.5 percent of the immediate controller's commanded energy. That figure is exact for the composite trace and the declared power. It is not a forecast for a home. The important benefit is fewer starts and stops for nearly the same on-time, not a large energy claim built from twenty invented minutes.\n\nThe four-reading counter is a useful warning against assuming that more persistence is always better. It starts four times, switches eight times, and runs for 52 samples. It misses the warm episode of three readings at samples 46 to 48. It starts the first warm run of four only on its final reading, then remains on through the dip and the long warm run. Its added delay is thirty seconds, beyond the audit limit. A designer who looked only at switch count would prefer it to the three-reading counter. A designer who also counts missed episodes would reject it for this purpose.\n\nThe five-reading counter makes the omission boundary unmistakable. It starts three times, switches six times, and runs for 42 samples. It misses both warm runs of four readings, at samples 22 to 25 and 110 to 113, as well as the warm run of three. Its energy use falls to 5.250 watt-hours, but part of that saving is simply failure to respond. This distinction matters in controller evaluation. Lower energy can mean better discrimination, or it can mean that the device did less of the job it was asked to do. The audit criteria prevent those meanings from being confused.\n\nThe probability illustration explains why persistence can be powerful against independent false readings. With a false warm probability of 0.10 per sample, one specified false reading has probability 0.10. Three specified false warm readings in a row have probability 0.001 under independence. Five have probability 0.00001. Those numbers should not be quoted as field reliability. A warm air current, a patch of sunlight, or a hand near the sensor can produce correlated readings that arrive as a burst. In that case the run length, not the independent probability, is the honest design variable.\n\nComparison with hysteresis clarifies when each mechanism should be chosen. Hysteresis is preferable when readings oscillate by a small amount around one threshold for a long time. Persistence is preferable when false crossings are brief, even if their amplitude is large. The two can be combined, with separate start and stop temperatures and a modest count on each side. Combination also multiplies tuning choices, so it should be justified by observed failure modes. Thermal relay research treats hysteresis as a serious baseline rather than a decorative feature [4], and level-crossing software uses it for spurious crossings [5]. A counter should have to beat that baseline on the relevant trace.\n\nComparison with filtering clarifies a different boundary. A moving average or Kalman filter can estimate temperature more smoothly, as embedded studies demonstrate [6][7]. That estimate may be better for display, logging, or proportional fan speed. For a binary start decision, however, smoothing still ends in a threshold comparison. The designer must then ask how long the smoothed value must remain beyond the threshold. Persistence makes that duration explicit. It is less expressive than a filter, but its failure cases are easier to enumerate with run lengths and boundary tests.\n\nThe audit also exposes a programming lesson about state. The elementary program has no memory beyond the current reading. The persistence program must remember the output state, the direction of the pending change, and the count of supporting readings. Bugs can hide in each piece of memory. A counter that fails to reset after a contrary reading will accept scattered warm readings as if they were consecutive. A counter that resets the output state at startup may stop a fan that should remain on. Testing should therefore include bursts, dips, exact-boundary runs, and a run that reaches the required count on its final sample.\n\nSeveral limitations bound the conclusion. The trace is invented, short, and deliberately rich in boundary cases. It cannot estimate burst frequency in a classroom, office, or home. The threshold of 28.0 degrees is declared, not derived from comfort standards. The fan power is declared, not measured. The rule is symmetric, although a real design might start cautiously and stop slowly, or start quickly and stop cautiously. Sensor placement, calibration, humidity, air speed, and occupant preference are outside the model. Comfort research shows those factors can change the value of fan operation [1][12].\n\nA field version of this audit would log timestamped readings before choosing the count. The log would be divided into warm and cool runs at candidate thresholds. The designer would inspect the run-length distribution, label which runs deserved a start, and choose the smallest count that rejects the unwanted bursts. That count would then be checked against the shortest episode to honour and the largest acceptable delay. If no count satisfies all three, persistence alone is the wrong tool. Hysteresis, filtering, sensor relocation, or a different sampling interval should be considered instead of forcing the counter.\n\nThe selection rule can be stated compactly. Let B be the longest burst length to reject, E be the shortest episode length to honour, and D be the largest acceptable added delay in samples. A feasible count k must satisfy B is less than k, k is at most E, and k minus one is at most D. In this trace B equals two, E equals three, and D equals two, so k equals three is the only feasible integer. That equation is the real contribution of the audit. It turns a vague preference for stability into three quantities that can be argued about and measured.\n\nThe asymmetric checks confirm that the two sides of the counter do different work. Requiring three warm readings to start but five cool readings to stop produces four starts, eight switches, and 66 fan-on samples. The fan merges the middle warm episodes because the three-reading cool gap between them cannot stop it. That behaviour may suit occupants who hate interruptions, but it adds eleven fan-on samples compared with the symmetric three-reading rule. Energy rises accordingly, even though the start rule is unchanged. A slow stop is therefore a comfort choice with a measurable duration cost, not a free stability improvement.\n\nThe opposite asymmetry is less attractive on this trace. Requiring five warm readings to start but three cool readings to stop produces three starts, six switches, and only 36 fan-on samples. It inherits every omission of the five-reading start rule and then stops sooner as well. Requiring three warm readings and only two cool readings produces six starts and twelve switches, because the two-reading cool dip now stops the fan. These comparisons show why the audit reports both sides separately. The phrase persistence counter is incomplete until the start count and the stop count are each named.\n\nSampling interval changes the meaning of the same count just as clearly. With five-second sampling, three consecutive readings span ten seconds from first to third, and brief bursts would need to be redefined in seconds rather than readings. With thirty-second sampling, three consecutive readings span sixty seconds, which may be too slow for a small room that warms quickly. The count should therefore always be reported with its interval, as in three readings at ten seconds. Reporting only the count invites another project to copy the number while changing the timing contract underneath it."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The persistence counter succeeds here because its count matches the structure of the declared trace. Three consecutive readings reject the one- and two-reading warm bursts, honour every warm episode of at least three readings, and ride through cool dips of one or two readings. Starts and switches both fall by half, from ten to five and from twenty to ten. Fan-on time falls only from 57 to 55 samples, so the improvement is not bought by abandoning the cooling task. The added decision delay is at most twenty seconds.\n\nThe same audit shows why a larger count is not automatically wiser. Four readings miss the three-reading episode, and five readings miss both four-reading episodes as well. Their lower switch counts and lower energy use partly record non-response. A temperature-sensor fan program should therefore be judged by rejected bursts, honoured episodes, delay, switches, and on-time together. Any single metric, quoted alone, can make a worse controller look better.\n\nFor teaching and for small embedded programs, the counter offers a clear next step beyond a single conditional. It introduces state, reset behaviour, boundary testing, and the difference between a reading and evidence. The design rule is to choose the smallest count that exceeds the burst length to reject, while keeping that count no larger than the shortest episode to honour and within the acceptable delay. When those conditions cannot all hold, the honest answer is to change the sensing or decision method, not to keep increasing the count.\n\nThe practical recommendation is a reporting habit as much as a control rule. State the threshold, the sampling interval, the start count, and the stop count together. State which burst length the design intends to reject and which episode length it intends to honour. Then replay a logged trace before deployment and count starts, switches, missed episodes, and fan-on time. If the log contains no bursts, persistence may add delay without benefit. If it contains long correlated bursts, persistence may need help from hysteresis, filtering, or better sensor placement [4][6].\n\nFor the declared trace in this audit, the answer remains exact: three consecutive readings at ten-second sampling, applied symmetrically, meet every stated criterion. That answer should travel with its conditions. Detached from the burst length, episode length, delay limit, and sampling interval, the number three becomes superstition. Attached to those quantities, it becomes a small, checkable piece of engineering judgement that a learner can implement, test, and defend."
+    }
+  ],
+  "slug": "temperature-sensor-fan-persistence-counter-consecutive-readings-delay-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Declared invented composite trace of 120 temperature readings, run-length encoded at a 28.0 degree Celsius threshold.",
+      "rows": [
+        [
+          "Run group",
+          "Run lengths in readings",
+          "Total readings",
+          "Audit role"
+        ],
+        [
+          "Warm bursts",
+          "1, 2, 2",
+          "5",
+          "Should not start the fan"
+        ],
+        [
+          "Warm episodes",
+          "4, 12, 3, 8, 6, 15, 4",
+          "52",
+          "Should start the fan"
+        ],
+        [
+          "Cool dips inside warmth",
+          "2, 1",
+          "3",
+          "Should not stop the fan"
+        ],
+        [
+          "Other cool runs",
+          "10, 4, 4, 6, 3, 9, 5, 12, 7",
+          "60",
+          "Normal off periods and stops"
+        ],
+        [
+          "All readings",
+          "21 runs",
+          "120",
+          "57 warm and 63 cool"
+        ]
+      ],
+      "source": "Author's declared invented composite trace; no room, sensor, fan, or occupant was measured."
+    },
+    {
+      "caption": "Controller outcomes when five persistence counts replay the same declared composite trace.",
+      "rows": [
+        [
+          "Required consecutive readings",
+          "Starts",
+          "Switches",
+          "Fan-on samples",
+          "Energy in watt-hours",
+          "Missed warm episodes"
+        ],
+        [
+          "1",
+          "10",
+          "20",
+          "57",
+          "7.125",
+          "0"
+        ],
+        [
+          "2",
+          "8",
+          "16",
+          "57",
+          "7.125",
+          "0"
+        ],
+        [
+          "3",
+          "5",
+          "10",
+          "55",
+          "6.875",
+          "0"
+        ],
+        [
+          "4",
+          "4",
+          "8",
+          "52",
+          "6.500",
+          "1"
+        ],
+        [
+          "5",
+          "3",
+          "6",
+          "42",
+          "5.250",
+          "3"
+        ]
+      ],
+      "source": "Author's exact replay of the declared invented composite trace; fan power declared as 45 watts."
+    }
+  ],
+  "title": "Three Readings Before the Fan Starts: Auditing a Temperature-Sensor Persistence Counter"
+}

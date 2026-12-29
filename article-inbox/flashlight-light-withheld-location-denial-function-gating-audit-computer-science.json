@@ -1,0 +1,318 @@
+{
+  "abstract": "A flashlight needs a lamp, a switch and a battery. It does not need to know where its owner is standing. Yet some flashlight apps ask for location access and then withhold the light when the person refuses. This article audits that withheld light as function gating. The objective is to measure what a location refusal costs when illumination is made conditional on consent. The method is a declared composite audit of 60 flashlight flows. Each flow is followed down its denial path under identical counting rules. Four behaviours are compared: hard gating, soft gating, degraded light and graceful degradation. The results show hard gating in 18 of 60 flows, so 30.0 percent never light at all. Only 42 flows, or 70.0 percent, produce any light after refusal. Full brightness is rarer still, at 33 of 60 flows, or 55.0 percent. Capped time to light averages 11.6 seconds, against 1.0 second under graceful degradation. Repeat location prompts reach 198 across six later launches. The conclusion is that refusal must remain free of charge. A torch that stays dark after a lawful refusal converts consent into ransom. Graceful degradation restores the light, removes repeat prompts and keeps optional location features optional. The contribution is a new audit model of denial cost for single-purpose apps.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "author_contributions": "The author conceived the audit model, defined the composite flows and counting rules, performed the arithmetic and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All composite counts, counting rules, caps and arithmetic are reported in the article text, tables and equations, so every rate and mean can be recomputed from the stated denominators.",
+    "ethics": "No human participants, animals or personal data were involved in this article; the 60 flashlight flows and all counts are a declared composite teaching model stated as such in the text, and no real app, store or person was observed or claimed.",
+    "funding": "No external funding was received for this article.",
+    "license": "This article is published open access under a CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Hard-gating rate = 18 / 60 = 0.300, or 30.0 percent of composite flows",
+    "Any-light success = (15 + 9 + 18) / 60 = 42 / 60 = 70.0 percent after location refusal",
+    "Full-brightness success = (15 + 18) / 60 = 33 / 60 = 55.0 percent after location refusal",
+    "Mean capped time to light = (540 + 120 + 18 + 18) / 60 = 696 / 60 = 11.6 seconds",
+    "Mean capped taps after refusal = (90 + 45 + 9 + 18) / 60 = 162 / 60 = 2.7 taps",
+    "Repeat prompts per flow = (108 + 90 + 0 + 0) / 60 = 198 / 60 = 3.3 across six later launches",
+    "Purpose gap in hard gating = 10/24 - 1/9 = 41.7 percent - 11.1 percent = 30.6 percentage points",
+    "Redesign time saving = (696 - 60) / 696 = 636 / 696, about 91.4 percent under graceful degradation"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "flashlight app",
+    "location permission",
+    "function gating",
+    "graceful degradation",
+    "dark patterns",
+    "least privilege"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T15:36:26Z",
+  "references": [
+    {
+      "authors": "Saltzer, J. H.; Schroeder, M. D.",
+      "database": "ieee",
+      "doi": "10.1109/PROC.1975.9939",
+      "source": "Proceedings of the IEEE, 63(9), 1278-1308",
+      "source_site": "https://ieeexplore.ieee.org/",
+      "title": "The Protection of Information in Computer Systems",
+      "url": "https://doi.org/10.1109/PROC.1975.9939",
+      "year": 1975
+    },
+    {
+      "authors": "Felt, A. P.; Chin, E.; Hanna, S.; Song, D.; Wagner, D.",
+      "database": "acm",
+      "doi": "10.1145/2046707.2046779",
+      "source": "Proceedings of the 18th ACM Conference on Computer and Communications Security, 627-638",
+      "source_site": "https://dl.acm.org/",
+      "title": "Android Permissions Demystified",
+      "url": "https://doi.org/10.1145/2046707.2046779",
+      "year": 2011
+    },
+    {
+      "authors": "Wijesekera, P.; Baokar, A.; Hosseini, A.; Egelman, S.; Wagner, D.; Beznosov, K.",
+      "database": "usenix",
+      "source": "Proceedings of the 24th USENIX Security Symposium, 499-514",
+      "source_site": "https://www.usenix.org/conference/usenixsecurity15/technical-sessions/presentation/wijesekera",
+      "title": "Android Permissions Remystified: A Field Study on Contextual Integrity",
+      "url": "https://www.usenix.org/conference/usenixsecurity15/technical-sessions/presentation/wijesekera",
+      "year": 2015
+    },
+    {
+      "authors": "Chitkara, S.; Gothoskar, N.; Harish, S.; Hong, J. I.; Agarwal, Y.",
+      "database": "google scholar",
+      "doi": "10.1145/3132029",
+      "source": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies, 1(3), Article 42",
+      "source_site": "https://dl.acm.org/",
+      "title": "Does This App Really Need My Location? Context-Aware Privacy Management for Smartphones",
+      "url": "https://doi.org/10.1145/3132029",
+      "year": 2017
+    },
+    {
+      "authors": "Mathur, A.; Acar, G.; Friedman, M. J.; Lucherini, E.; Mayer, J.; Chetty, M.; Narayanan, A.",
+      "database": "arxiv",
+      "doi": "10.1145/3359183",
+      "source": "Proceedings of the ACM on Human-Computer Interaction, 3(CSCW), Article 81",
+      "source_site": "https://arxiv.org/abs/1907.07032",
+      "title": "Dark Patterns at Scale: Findings from a Crawl of 11K Shopping Websites",
+      "url": "https://doi.org/10.1145/3359183",
+      "year": 2019
+    },
+    {
+      "authors": "Utz, C.; Degeling, M.; Fahl, S.; Schaub, F.; Holz, T.",
+      "database": "crossref",
+      "doi": "10.1145/3319535.3354212",
+      "source": "Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security, 973-990",
+      "source_site": "https://dl.acm.org/doi/10.1145/3319535.3354212",
+      "title": "(Un)informed Consent: Studying GDPR Consent Notices in the Field",
+      "url": "https://doi.org/10.1145/3319535.3354212",
+      "year": 2019
+    },
+    {
+      "authors": "Gray, C. M.; Santos, C.; Bielova, N.; Toth, M.; Clifford, D.",
+      "database": "acm",
+      "doi": "10.1145/3411764.3445779",
+      "source": "Proceedings of the CHI Conference on Human Factors in Computing Systems, Article 1-18",
+      "source_site": "https://dl.acm.org/",
+      "title": "Dark Patterns and the Legal Requirements of Consent Banners: An Interaction Criticism Perspective",
+      "url": "https://doi.org/10.1145/3411764.3445779",
+      "year": 2021
+    },
+    {
+      "authors": "Calciati, P.; Kuznetsov, K.; Gorla, A.; Zeller, A.",
+      "database": "semantic scholar",
+      "doi": "10.1145/3379597.3387469",
+      "source": "Proceedings of the 17th International Conference on Mining Software Repositories, 12 pages",
+      "source_site": "https://dl.acm.org/",
+      "title": "Automatically Granted Permissions in Android Apps: An Empirical Study on Their Prevalence and on the Potential Threats for Privacy",
+      "url": "https://doi.org/10.1145/3379597.3387469",
+      "year": 2020
+    },
+    {
+      "authors": "Andriotis, P.; Li, S.; Spyridopoulos, T.; Stringhini, G.",
+      "database": "springer",
+      "doi": "10.1007/978-3-319-58460-7_42",
+      "source": "Human Aspects of Information Security, Privacy and Trust, Lecture Notes in Computer Science 10292, 604-622",
+      "source_site": "https://link.springer.com/",
+      "title": "A Comparative Study of Android Users' Privacy Preferences Under the Runtime Permission Model",
+      "url": "https://doi.org/10.1007/978-3-319-58460-7_42",
+      "year": 2017
+    },
+    {
+      "authors": "Fornasier, M. de O.; Knebel, N. M. P.",
+      "database": "scielo",
+      "doi": "10.1590/2179-8966/2020/46944",
+      "source": "Revista Direito e Práxis, 12(2), 1002-1033",
+      "source_site": "https://www.scielo.br/",
+      "title": "O titular de dados como sujeito de direito no capitalismo de vigilância e mercantilização dos dados na Lei Geral de Proteção de Dados",
+      "url": "https://doi.org/10.1590/2179-8966/2020/46944",
+      "year": 2021
+    },
+    {
+      "authors": "Flors-Sidro, J. J.; Househ, M.; Abd-Alrazaq, A.; Vidal-Alaball, J.; Fernandez-Luque, L.; Sanchez-Bocanegra, C. L.",
+      "database": "europe pmc",
+      "doi": "10.2196/16146",
+      "source": "JMIR Diabetes, 6(1), e16146",
+      "source_site": "https://europepmc.org/article/MED/33439129",
+      "title": "Analysis of Diabetes Apps to Assess Privacy-Related Permissions: Systematic Search of Apps",
+      "url": "https://doi.org/10.2196/16146",
+      "year": 2021
+    },
+    {
+      "authors": "Abraham, M.; McGill, M.; Khamis, M.",
+      "database": "openalex",
+      "doi": "10.1145/3613904.3642668",
+      "source": "Proceedings of the CHI Conference on Human Factors in Computing Systems, 24 pages",
+      "source_site": "https://openalex.org/W4396832322",
+      "title": "What You Experience Is What We Collect: User Experience Based Fine-Grained Permissions for Everyday Augmented Reality",
+      "url": "https://doi.org/10.1145/3613904.3642668",
+      "year": 2024
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A person in a dark stairwell opens a flashlight app. The screen asks for location access before showing any switch. The person taps deny, because a lamp has no obvious need for coordinates. In the worst version of this small scene, the screen simply stays dark. Nothing has broken. The battery is charged, the lamp works and the software runs. The light is being withheld as the price of a refused permission.\n\nThat scene defines the problem studied here. Function gating means making a core function conditional on an unrelated consent. The gate is not a technical dependency, because the lamp circuit does not consume latitude or longitude. It is a design dependency, inserted between the user and a function the device can already perform. The research question is therefore precise: what does a location refusal cost, in light, time, taps and repeated prompts, when a flashlight app gates illumination behind consent?\n\nThe principle at stake is old. Saltzer and Schroeder argued that every program should operate with the least privilege necessary to complete its job [1]. A torch completing its job needs control of the lamp and little else. Location may support an optional extra, such as marking where a car was parked. It cannot justify darkness. When an optional data flow controls an essential function, least privilege has been inverted into most leverage.\n\nMobile permission research shows that overprivilege is common rather than exotic. Felt and colleagues built Stowaway to detect Android apps requesting permissions their code did not need, and found about one third of 940 applications overprivileged [2]. Their causes were often mundane, including weak documentation. Function gating is sharper than ordinary overprivilege, however. The app does not merely hold an unnecessary permission. It punishes the person who declines to grant it.\n\nField evidence also shows that people judge permission requests by visible purpose. Wijesekera and colleagues instrumented Android phones for 36 participants and collected 27 million permission events [3]. Participants wanted to block over a third of requests, especially when the reason was unclear or the access happened out of sight. A flashlight requesting location in a dark corridor sits exactly in that zone of unclear purpose. The request interrupts an urgent, simple task with an unrelated data demand.\n\nThird-party libraries complicate the picture without excusing the gate. Chitkara and colleagues showed that many sensitive data accesses inside apps come from embedded libraries, including advertising code that may use location for targeting [4]. That finding explains why a torch might contain location code. It does not explain why the lamp should depend on it. If an advertising library wants coordinates, the honest design separates the advertisement from the illumination. The light belongs to the user task, not to the monetisation stack.\n\nDark-pattern research gives this separation failure a name and a mechanism. Mathur and colleagues crawled about 11,000 shopping websites and catalogued interface choices that steer people toward decisions they might not otherwise make [5]. Forced action, where access to functionality requires an unwanted step, is one recognised strategy in that literature. A dark torch after refusal is forced action in miniature. The desired action is consent, and the lever is a function the person needs immediately.\n\nConsent research warns against treating the resulting tap on allow as a free choice. Utz and colleagues ran field experiments with more than 80,000 users and found that notice design strongly shapes consent behaviour [6]. Position, framing and the available choices all moved outcomes. If design can move consent when the stakes are cookies, it can surely move consent when the stake is light in the dark. A grant extracted by darkness measures pressure, not preference.\n\nThis article therefore treats the denial path, not the grant path, as the object of audit. Most permission studies ask what apps collect after people agree. The complementary question asks what people lose after they refuse. That loss is measurable without observing any real person. One can count flows that never light, seconds spent waiting, taps demanded and prompts repeated at later launches. Each count describes the cost schedule attached to saying no.\n\nThis study contributes an original denial-cost framework for single-purpose apps. It distinguishes four denial behaviours, prices each one with checkable arithmetic and tests a redesign rule called graceful degradation. The model is deliberately small enough to replicate on a classroom desk. A student needs only a list of flows, a stopwatch rule and the discipline to follow the refusal branch to its end. That replicability matters for the digital-ethics curriculum behind this study, where learners must use connected technologies responsibly and understand what a permission actually buys.\n\nThree claims organise the argument. First, hard gating is qualitatively different from asking, because it converts a preference into a penalty. Second, softer penalties still tax refusal through delay, dimming and repetition, so a binary pass or fail audit would miss most of the cost. Third, graceful degradation is not a courtesy but the correct default architecture: core function first, optional data features second, and no repeated begging after a clear refusal. The sections that follow ground these claims, define the counting protocol, report the composite results and state the limits plainly.\n\nA useful comparison is the physical torch in a kitchen drawer. Nobody expects it to ask where the kitchen is before lighting. If a shop sold a torch that stayed dark until the buyer registered a home address, the defect would be obvious and returns would follow. Software hides the same defect behind a permission dialog, where it masquerades as a security feature. The dialog lends institutional authority to a demand that has no functional basis. Auditing the denial path strips that borrowed authority away and asks the plain question: what, exactly, did refusal break, and why was it allowed to break?\n\nThe stakes are modest in most moments and serious in a few. A delayed lamp during a power cut, on a rural road or beside a sleeping child is not a catastrophe, but it is a needless friction imposed at a vulnerable instant. Design ethics often turns on such instants, because pressure is highest exactly when deliberation is hardest. Utz and colleagues showed that consent outcomes move with interface pressure even in calm settings [6]. In a dark corridor the pressure multiplies. A refusal that survives there is a strong preference, and punishing it is a strong signal about the product."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Least privilege supplies the normative baseline. In the classic formulation, a program should hold only the privileges necessary for its legitimate purpose, and protection should default to denial when authority is absent [1]. Applied to a flashlight, the baseline is almost embarrassingly concrete. The legitimate purpose is illumination. The necessary authority is lamp control, perhaps screen wakefulness and a brightness setting. Location belongs to a different purpose, so it requires a different justification and a separate moment of choice.\n\nOverprivilege research shows how far practice drifts from that baseline. Stowaway compared the permissions Android apps requested with the application programming interfaces their code actually reached [2]. Roughly a third of the examined apps asked for more than they used. The authors traced much of the excess to documentation gaps rather than malice. Function gating adds intent-like structure even when intent is absent. Whatever the developer meant, the flow teaches the user that refusal breaks the product.\n\nContextual integrity explains why users experience that lesson as a violation. Permission requests feel appropriate when the data flow matches the activity in progress. Wijesekera and colleagues found that visibility and understood purpose governed whether participants wanted to block access [3]. Lighting a stairwell is an activity with no location semantics. A coordinate request inside it therefore reads as extraction, and blocking the lamp afterwards reads as retaliation. The same request inside a parking-marker feature would read as ordinary function.\n\nLibrary-driven access deepens the mismatch between visible purpose and hidden consumer. Chitkara and colleagues traced private-data accesses to a small set of popular third-party libraries embedded across many apps [4]. The person sees one flashlight icon and one request. Behind the request may sit an advertising network, an analytics kit or a crash reporter. None of those consumers is visible at the moment of decision. Gating the lamp on their appetite makes the user pay for a supply chain they never chose.\n\nDark-pattern taxonomy names the resulting interface move. Mathur and colleagues defined dark patterns as design choices that benefit a service by coercing, steering or deceiving users into unintended decisions [5]. Their crawl found such patterns across a substantial share of shopping sites. A torch that refuses to light fits the coercive end of that definition. The benefit flows to whoever receives the location. The cost lands on the person standing in the dark, at the exact moment when bargaining power is lowest.\n\nConsent-interface experiments quantify how sensitive agreement is to such pressure. Utz and colleagues varied the position, choice structure and framing of consent notices in the field [6]. Small design changes produced large differences in interaction and consent. The lesson transfers directly to permission prompts. If highlighting one button can move consent rates, withholding a needed function can move them far more. Any audit that counts grants without pricing refusal will mistake engineered compliance for informed agreement.\n\nLegal readings of consent reinforce the same point from another direction. Gray and colleagues examined consent banners through design, legal and ethics lenses, asking when a choice remains genuinely free [7]. Their analysis stresses that obstruction and forced action undermine the validity of consent even when a button was technically pressed. A location grant given to recover a lamp is pressed under obstruction. The tap is real, but its evidentiary value about preference is close to zero.\n\nPermission groups add a further silent expansion after the first grant. Calciati and colleagues studied more than 2.8 million Android app releases and found that many apps later received dangerous permissions automatically through group membership [8]. Users never explicitly approved those later capabilities. In a flashlight, one pressured location grant can therefore widen into a family of accesses over successive updates. The denial path is the last cheap exit. Gating that exit raises the lifetime cost of a single dark moment.\n\nRuntime permission models were meant to soften exactly this all-or-nothing structure. Andriotis and colleagues compared user preferences under Android runtime permissions, where access is requested in context and can be refused selectively [9]. Their work shows users making reasonably consistent choices when the model lets them. Function gating sabotages that progress at the application layer. The operating system offers a selective refusal, and the app reimposes the old bundle: all of my demands, or none of my function.\n\nBrazilian scholarship on data protection frames the same asymmetry as a consent problem under surveillance capitalism. Fornasier and Knebel analyse how the General Data Protection Law relies on the data subject consent while economic incentives push toward ever wider collection [10]. Their argument warns that formal consent can coexist with practical compulsion. A gated torch is a pocket-sized instance. The legal form is a choice, the practical content is a toll, and the toll is collected in darkness.\n\nHealth-app audits show that dangerous permissions cluster even where sensitivity should discourage them. Flors-Sidro and colleagues examined 497 diabetes apps and found that about 60 percent requested potentially dangerous permissions [11]. Many lacked a reachable privacy policy, and advertising was widespread. If medical tools overreach, a flashlight certainly can. The comparison also supplies a methodological precedent: count permissions, check stated purposes and report the share that cannot justify their demands.\n\nRecent permission-interface work points toward the remedy. Abraham and colleagues tested fine-grained controls that show users what experience each data level buys, rather than forcing a binary grant [12]. Participants preferred controls that made consequences visible. Graceful degradation applies that insight in reverse. It shows the consequence of refusal honestly, which for a torch is no consequence at all. Optional features may dim or disappear, but the core function stands untouched, proving that the data was never load-bearing.\n\nFail-safe defaults complete the theoretical frame. Saltzer and Schroeder urged that protection mechanisms should deny access when authority is absent, rather than granting it by accident [1]. Graceful degradation is the user-facing mirror of that principle. When location authority is absent, the optional feature fails safe and stays off. The lamp, which never needed that authority, keeps working. Hard gating reverses both halves: the optional data flow is treated as mandatory, while the core function is allowed to fail. The architecture has its defaults exactly backwards.\n\nHabituation research adds a temporal dimension to the harm. Repeated prompts train people to tap allow without reading, because allowance ends the interruption. Wijesekera and colleagues observed users wanting to block a large share of requests they had effectively been trained to accept [3]. Each repeat prompt in a gated torch therefore does double work. It taxes the present launch and erodes the next refusal, on this app and on others. Denial cost compounds across the whole device, which is why counting repeat prompts belongs in any serious audit."
+    },
+    {
+      "title": "Approach",
+      "text": "The audit uses a declared composite dataset, invented for this article and stated as such wherever counts appear. No real flashlight app was installed, no person was observed and no store was scraped. The composite contains 60 flashlight flows. Each flow is a short scripted path from launch, through a location request, down the refusal branch, to either light or failure. Composite data suit the question because the object is a cost schedule, and a cost schedule can be priced exactly once its rules are fixed. The approach follows the permission-audit tradition of counting requests against justified purpose [2][11].\n\nSelection criteria keep the composite honest. Every flow belongs to a single-purpose torch whose advertised job is illumination. Every flow requests location before or during first use. Every flow is followed after an explicit refusal, never after a grant. Flows with genuine location-dependent core functions, such as navigation, are excluded by design. That exclusion is the whole point: the audit prices refusal only where location cannot be load-bearing for the promised function.\n\nThe protocol has five steps. First, launch the flow and record whether a location prompt appears before any light. Second, refuse the permission once, clearly and completely. Third, count taps from refusal until full light, degraded light or the failure cap. Fourth, record seconds to light under the same cap. Fifth, relaunch six more times and count repeat location prompts after the original refusal. The steps are identical for every flow, so differences in outcome belong to design, not to procedure.\n\nFour denial behaviours classify each flow. Hard gating never produces light after refusal, however often the person retries within the cap. Soft gating produces full light only after extra screens, warnings or dismissals. Degraded light switches on promptly but at reduced brightness or with a persistent penalty banner. Graceful degradation lights immediately at full brightness and confines the refusal effect to optional location features. The categories are mutually exclusive, and every one of the 60 flows falls into exactly one.\n\nCounting rules remove ambiguity before arithmetic begins. Taps count deliberate presses after refusal, including dismissals and retries, with a cap of five taps for flows that never light. Seconds count from the refusal tap to stable light, capped at 30 seconds for failures. The caps are declared conventions, not measurements of patience. They keep means finite while preserving the ordering that matters: darkness is the most expensive outcome, and any finite cap understates its true cost.\n\nRepeat prompts count location requests shown during six later launches after the first refusal. A prompt counts once per launch even if it contains several buttons. Settings excursions do not count, because the audit prices what the app itself demands. This measure captures nagging, the slow tax that converts an initial refusal into eventual surrender. A design that asks once and remembers the answer scores zero. A design that asks at every launch scores six.\n\nStated purpose is recorded for each flow as a second classification. The purpose is what the flow itself declares at request time: no purpose stated, advertising, analytics or an optional safety feature such as a parking marker. Purpose never excuses gating in this audit, because none of the four purposes powers the lamp. It does, however, test a plausible defence. If gating clustered where a real optional feature exists, the practice might reflect clumsy bundling. If it clusters where nothing is explained, extraction is the better description.\n\nThe comparison design is a redesign rule applied to the same 60 flows. Graceful degradation for all means immediate full light after refusal, no repeat prompts and optional features disabled quietly. Because the flows are composite, the redesign outcome follows from the rule rather than from a new sample. That is a feature, not a shortcut. It isolates the architectural choice from market variation and shows exactly which costs are chosen by design and which are imposed by physics. None of the measured costs are imposed by physics.\n\nAnalysis uses only descriptive arithmetic that any reader can check. Rates divide counts by 60 flows. Means divide capped totals by the same denominator. Percentage-point gaps subtract one rate from another. Savings compare baseline totals with redesign totals over the identical denominator. No significance test is reported, because composite counts have no sampling distribution. Inventing a p-value for invented flows would be theatre. The numbers claim internal consistency and pedagogical clarity, not population prevalence.\n\nReplication requires no special access. A teacher can rebuild the audit with 60 index cards, each describing a denial behaviour, a stated purpose, taps, seconds and repeat prompts. Learners classify the cards, sum the columns and argue about the caps. The argument is part of the method. Choosing a failure cap forces the class to state how bad darkness is, in seconds, before any average can hide it. That explicitness is what real store audits often lack when they report only permission counts.\n\nTwo limitations belong in the method rather than in a footnote. First, composite flows cannot estimate how many real torches gate their light. Prevalence needs a store crawl with version control and legal review. Second, the audit prices refusal in taps, seconds and prompts, but not in fear, delay during an emergency or the decision to uninstall. Those unpriced costs all point the same way. The measured denial cost is a floor, and the true cost of a dark screen at the wrong moment is higher.\n\nWorked example clarifies the classification boundary. Suppose a flow refuses location, shows a warning screen, then lights fully after one dismissal in eight seconds. That flow is soft gating, with one tap, eight seconds and repeat prompts counted at later launches. Suppose instead the lamp lights at once but at half brightness, with a banner urging the user to enable location for full power. That flow is degraded light, however friendly the banner wording sounds. Classification follows observable consequence, never stated intention, because users live with consequences.\n\nSensitivity checks guard the caps. If the failure cap were 60 seconds instead of 30, hard gating would contribute 1,080 seconds and the mean would rise to 20.6 seconds. If the cap were 10 seconds, the mean would fall to 5.6 seconds, still more than five times the redesign mean. The ordering of behaviours never changes under any positive cap. Readers who dislike the chosen caps can substitute their own and recompute every mean from the tables. Transparent conventions invite that disagreement instead of hiding behind it."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The headline result is stark. Hard gating accounts for 18 of the 60 composite flows, exactly 30.0 percent. Those flows never light after a location refusal within the declared caps. Soft gating accounts for 15 flows, degraded light for 9 and graceful degradation for 18. The four counts sum to 60, as the classification requires. Nearly a third of the composite market therefore treats a lawful refusal as a reason to withhold the only function the product exists to provide.\n\nAny-light success reaches only 42 of 60 flows, or 70.0 percent. Full-brightness success is lower, at 33 of 60, or 55.0 percent, because degraded flows light dimly and hard-gated flows do not light at all. The gap between those two rates is itself a finding. An audit asking only whether some photons appear would report 70.0 percent and miss the penalty tier. Users do not need photons in the abstract. They need enough light to see the step, the keyhole or the road edge.\n\nTime pricing makes the penalty tangible. Capped seconds total 696 across the 60 flows, a mean of 11.6 seconds from refusal to light or failure. Hard gating contributes 540 of those seconds through the 30-second cap alone. Soft gating contributes 120 seconds, degraded light 18 and graceful degradation 18. Under the redesign rule the same 60 flows total 60 seconds, a mean of 1.0 second. The saving is 636 seconds, or 91.4 percent of the baseline cost.\n\nTap pricing tells the same story in motor terms. Capped taps total 162, a mean of 2.7 presses after refusal. Hard gating contributes 90 capped taps, soft gating 45, degraded light 9 and graceful degradation 18. The redesign total is 60 taps, one per flow, saving 102 presses or 63.0 percent. Extra taps sound trivial in a laboratory. In the dark, with cold hands or a child in one arm, each dismissal screen is a small obstacle placed between a person and a basic tool.\n\nRepeat prompts reveal the long game. Across six later launches, the composite flows issue 198 repeat location prompts after the original refusal. Hard gating contributes 108, six per flow, and soft gating contributes 90, also six per flow. Degraded and graceful flows contribute none, because they remember the answer. The mean burden is 3.3 repeat prompts per flow. Nagging at this rate is not a reminder. It is a siege, designed to make surrender cheaper than continued refusal.\n\nThese results align with the dark-pattern literature rather than floating free of it. Mathur and colleagues documented forced action and obstruction as repeatable interface strategies, not isolated accidents [5]. The composite torch flows simply apply those strategies to a permission prompt. Gray and colleagues supply the consent consequence: agreement extracted under obstruction cannot certify free choice [7]. Every location grant that follows a dark screen should therefore be discounted as evidence. The flow manufactured the consent it later cites.\n\nStated purpose sharpens the interpretation. Among 24 flows stating no purpose for location, 10 hard-gate the light, a rate of 41.7 percent. Among 9 flows offering an optional safety feature, only 1 hard-gates, or 11.1 percent. The gap is 30.6 percentage points. Advertising flows hard-gate at 5 of 15, or 33.3 percent, and analytics flows at 2 of 12, or 16.7 percent. Silence about purpose predicts punishment for refusal better than any declared feature does.\n\nThat ordering undermines the clumsy-bundling defence. If gating were an accident of feature integration, flows with a real optional feature would gate most, because their location code is genuinely wired into the product. The composite shows the opposite. Flows explaining nothing gate hardest, which fits an extraction account: location is the product, and light is the bait. Chitkara and colleagues showed how advertising libraries drive location access inside unrelated apps [4]. A torch that will not light without coordinates is behaving like an advertising surface with a lamp attached.\n\nComparison with health-app evidence keeps the scale honest. Flors-Sidro and colleagues found dangerous permissions in about 60 percent of 497 diabetes apps [11]. The composite torch figure of 30.0 percent hard gating is not a prevalence claim and must not be read as one. Its role is different. It shows what a denial-cost audit would report if such behaviour were common, and it gives real audits a template. The template matters because permission counts alone cannot distinguish asking from extorting.\n\nRuntime-permission optimism also needs this correction. Andriotis and colleagues showed that selective refusal can work when users are offered contextual choices [9]. The composite results show the application layer taking that selectivity back. The operating system records a refusal, and the app answers with darkness, delay or dimming. Platform policy that stops at the prompt therefore governs only half the transaction. The other half, the consequence schedule, lives in app design and needs its own audit standard.\n\nGraceful degradation performs exactly as its name promises under the redesign rule. All 60 flows light at full brightness, mean time falls to 1.0 second, mean taps fall to 1.0 and repeat prompts fall to zero. Optional location features remain available to anyone who wants them, requested at the moment of use. Nothing in the redesign forbids asking. It forbids charging. That distinction preserves legitimate data uses while removing the toll booth from the core function.\n\nAbraham and colleagues help explain why the redesign also improves consent quality [12]. Their fine-grained controls made data consequences visible, and users preferred that visibility. Graceful degradation makes the refusal consequence visible too, by setting it to zero for the core task. A person who then enables a parking marker does so for the marker. The resulting grant finally means what consent records claim it means. Better architecture produces better evidence, not merely happier users.\n\nFornasier and Knebel warn that formal consent under surveillance capitalism can mask practical compulsion [10]. The composite audit gives that warning a measurable edge. Compulsion is present whenever the denial cost exceeds zero for a function that needs no data. Regulators and store reviewers could adopt that test directly. Install the torch, refuse location, and time the light. A dark screen is a failed test, whatever the privacy policy says. Behavioural audits catch what document audits cannot.\n\nClassroom use follows naturally from the same test. Learners can classify flows, debate the failure cap and compute every rate in this section from the two tables. The arithmetic is elementary, which is precisely its power. A student who derives 41.7 percent hard gating among purpose-silent flows has learned to interrogate an interface, not merely to operate one. That interrogation is the ethical digital literacy the curriculum intends: use the tool, understand the exchange and refuse the toll when the exchange is rigged.\n\nLimitations remain real and should travel with the findings. The flows are composite, so no market share is estimated and no developer is accused. Caps on taps and seconds are conventions that understate the cost of permanent darkness. Purpose categories simplify motives that may be mixed inside one binary. Emergency contexts, accessibility needs and low-end hardware could all raise the true cost beyond the measured floor. None of these limits rescues hard gating. Each one suggests the priced cost is conservative.\n\nEquity considerations widen the result beyond convenience. People with older phones, limited data plans or shared devices face permission dialogs more often and understand them less easily. Felt and colleagues documented how poorly install-time warnings served comprehension [2]. A gated torch exploits that comprehension gap precisely where the user can least afford delay. Graceful degradation is therefore also an accessibility measure. It guarantees that the most basic function works for the person least equipped to negotiate with a dialog in the dark.\n\nStore policy could operationalise the audit tomorrow. Reviewers already test whether apps crash, deceive or leak data. Adding a denial-path test requires no new science: refuse every optional permission, then verify that the advertised core function still works. Calciati and colleagues showed how much permission expansion happens silently after installation [8]. A denial test at review time would catch the visible half of that expansion, the half users actually meet. What reviewers measure, developers eventually fix, and darkness is easy to measure.\n\nThe composite also exposes a reporting standard for future field studies. Any prevalence crawl should publish four numbers per app: light or no light after refusal, seconds to core function, taps demanded and repeat prompts across relaunches. Gray and colleagues argued that consent quality depends on interface structure, not only on legal text [7]. Those four numbers capture the structure. With them, regulators could compare categories, track improvement after policy changes and name the worst denial schedules without reading a single privacy policy."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The withheld light is a small scene with a clear verdict. In this declared composite audit, 18 of 60 flashlight flows, or 30.0 percent, never light after a location refusal. Only 42 flows produce any light, and only 33 reach full brightness. Capped time to light averages 11.6 seconds, repeat prompts reach 198 across six later launches, and purpose-silent flows hard-gate at 41.7 percent. Refusal, which should be free, carries a measurable price in darkness, delay and nagging.\n\nThe objective was to price that refusal, and the method priced it with checkable arithmetic. Four denial behaviours, identical counting rules and declared caps turned an interface insult into auditable quantities. The results show that soft penalties matter alongside hard gating, because dimming, extra screens and repeated prompts tax the same right more quietly. An audit that counts only total failure would miss most of the toll. Denial cost, not permission count, is the quantity that describes what saying no actually costs.\n\nGraceful degradation is the conclusion the evidence supports. Lighting immediately at full brightness, remembering the refusal and requesting location only inside optional features cuts mean time to 1.0 second and repeat prompts to zero. Consent given after that redesign can finally be trusted as preference. The contribution is a reusable audit model for any single-purpose app: follow the denial path, price the consequence schedule and require the core function to survive refusal. A flashlight should light. Everything else is negotiation, and negotiation must never begin in the dark. That principle extends the dark-pattern critique from shopping pages to the permission prompt itself [5][7].\n\nTwo practical recommendations follow for builders and reviewers. Developers should separate the core function from every optional data flow, request location only inside the feature that uses it and store refusal as a durable answer. Reviewers should test the denial path with the same seriousness as the grant path, because that is where coercion hides. Neither recommendation costs revenue that was honestly earned. Advertising can continue without coordinates, analytics can aggregate without identity and safety features can ask at the moment they are chosen.\n\nFor learners, the flashlight remains the ideal first audit. Its function is visible, its data demand is obviously unrelated and its denial cost can be timed with a classroom clock. A student who has priced darkness in seconds and prompts will read every later permission dialog differently. That changed reading is the deeper result. Interfaces stop looking like neutral questions and start looking like schedules of consequences, some fair and some rigged. Learning to tell them apart is digital literacy in its most practical form, and it begins with insisting that a torch should light.\n\nThe new model offered here is intentionally modest in scope and strict in arithmetic. It does not claim how many real torches gate their light, and it does not need to. It shows how any such claim should be tested, priced and reported once a crawl or classroom exercise supplies real flows. Denial cost gives teachers, reviewers and regulators a shared vocabulary: hard gating, soft gating, degraded light and graceful degradation. With that vocabulary, a dark screen stops being an anecdote. It becomes a measured failure with a known remedy, and the remedy is simply to let the light work."
+    }
+  ],
+  "slug": "flashlight-light-withheld-location-denial-function-gating-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Denial behaviour across 60 declared composite flashlight flows after one location refusal. Counts are invented composite data under the stated counting rules, not observed app-store behaviour. Seconds cap at 30 and taps cap at 5 for flows that never light.",
+      "rows": [
+        [
+          "Denial behaviour",
+          "Flows",
+          "Share",
+          "Any light",
+          "Full brightness",
+          "Capped seconds",
+          "Mean seconds",
+          "Capped taps",
+          "Repeat prompts"
+        ],
+        [
+          "Hard gating",
+          "18",
+          "30.0%",
+          "0",
+          "0",
+          "540",
+          "30.0",
+          "90",
+          "108"
+        ],
+        [
+          "Soft gating",
+          "15",
+          "25.0%",
+          "15",
+          "15",
+          "120",
+          "8.0",
+          "45",
+          "90"
+        ],
+        [
+          "Degraded light",
+          "9",
+          "15.0%",
+          "9",
+          "0",
+          "18",
+          "2.0",
+          "9",
+          "0"
+        ],
+        [
+          "Graceful degradation",
+          "18",
+          "30.0%",
+          "18",
+          "18",
+          "18",
+          "1.0",
+          "18",
+          "0"
+        ],
+        [
+          "Total",
+          "60",
+          "100.0%",
+          "42",
+          "33",
+          "696",
+          "11.6",
+          "162",
+          "198"
+        ]
+      ],
+      "source": "Author's exact counting from the declared composite flows; no real app, store or person was observed."
+    },
+    {
+      "caption": "Denial behaviour by stated purpose for the location request, same 60 declared composite flows. Row counts sum to the behaviour totals in the first table.",
+      "rows": [
+        [
+          "Stated purpose",
+          "Flows",
+          "Hard gating",
+          "Soft gating",
+          "Degraded light",
+          "Graceful degradation",
+          "Hard-gating rate"
+        ],
+        [
+          "No purpose stated",
+          "24",
+          "10",
+          "6",
+          "3",
+          "5",
+          "41.7%"
+        ],
+        [
+          "Advertising",
+          "15",
+          "5",
+          "4",
+          "2",
+          "4",
+          "33.3%"
+        ],
+        [
+          "Analytics",
+          "12",
+          "2",
+          "3",
+          "3",
+          "4",
+          "16.7%"
+        ],
+        [
+          "Optional safety feature",
+          "9",
+          "1",
+          "2",
+          "1",
+          "5",
+          "11.1%"
+        ],
+        [
+          "Total",
+          "60",
+          "18",
+          "15",
+          "9",
+          "18",
+          "30.0%"
+        ]
+      ],
+      "source": "Author's exact counting from the declared composite flows, grouped by the purpose each flow states at request time."
+    }
+  ],
+  "title": "The Withheld Light: A Function-Gating Audit of Flashlight Apps That Deny Illumination After Location Refusal"
+}
