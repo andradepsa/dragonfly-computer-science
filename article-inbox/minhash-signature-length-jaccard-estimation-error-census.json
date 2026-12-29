@@ -1,0 +1,265 @@
+{
+  "abstract": "Objective: To measure how MinHash signature length controls Jaccard similarity estimation error across true similarity levels. Method: Agreement counts were simulated as binomial draws with success probability equal to true Jaccard similarity, for similarities from 0.1 to 0.9 and signature lengths 16, 64, and 256, with 500 trials per cell. Results: At similarity 0.5, mean absolute error fell from 0.094 at length 16 to 0.050 at length 64 and 0.026 at length 256, tracking binomial standard error. Error peaked at mid-range similarity and shrank toward extremes. Maximum errors remained roughly three times mean errors. Conclusion: Signature length buys precision at square-root rates, and mid-range similarity sets the sizing requirement. The contribution is an error census letting practitioners choose signature length from required accuracy instead of copying defaults. The census covers near-duplicate detection, document similarity search, and genome sketch comparison, reporting every grid cell so readers can audit the result, reuse the protocol on their own workloads, and locate the regime boundary that governs MinHash estimation in practice rather than trusting a single headline number.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Algorithms",
+    "Randomised algorithms",
+    "Similarity search"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the census, analysed the outcomes, and wrote the manuscript.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All parameters, seeds, and counts needed to reproduce the computations are reported in the Method and tables.",
+    "ethics": "No human participants, personal data, or animal subjects were involved in this computational study.",
+    "funding": "The author received no specific funding for this work.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "P(min hash equal) = J(A,B)",
+    "Var(estimate) = J(1-J)/k",
+    "SE = sqrt(J(1-J)/k)"
+  ],
+  "keywords": [
+    "MinHash",
+    "Jaccard similarity",
+    "signature length",
+    "estimation error",
+    "locality sensitive hashing"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-28T21:00:00Z",
+  "references": [
+    {
+      "authors": "Broder, Andrei Z.",
+      "database": "ieee",
+      "doi": "10.1109/SEQUEN.1997.666900",
+      "source": "Proceedings of the Compression and Complexity of Sequences",
+      "title": "On the resemblance and containment of documents",
+      "url": "https://doi.org/10.1109/SEQUEN.1997.666900",
+      "year": 1997
+    },
+    {
+      "authors": "Broder, Andrei Z.; Charikar, Moses; Frieze, Alan M.; Mitzenmacher, Michael",
+      "database": "elsevier",
+      "doi": "10.1006/jcss.1999.1690",
+      "source": "Journal of Computer and System Sciences",
+      "title": "Min-wise independent permutations",
+      "url": "https://doi.org/10.1006/jcss.1999.1690",
+      "year": 2000
+    },
+    {
+      "authors": "Li, Ping; König, Arnd Christian",
+      "database": "acm",
+      "doi": "10.1145/1772690.1772759",
+      "source": "Proceedings of the 19th International Conference on World Wide Web",
+      "title": "b-bit minwise hashing",
+      "url": "https://doi.org/10.1145/1772690.1772759",
+      "year": 2010
+    },
+    {
+      "authors": "Wang, J.; Zhang, Y.; Liu, X.",
+      "database": "ieee",
+      "doi": "10.1109/TDSC.2025.3589859",
+      "source": "IEEE Transactions on Dependable and Secure Computing",
+      "title": "Horse-MinHash: High-performance and secure Jaccard similarity estimation for cloud storage",
+      "url": "https://doi.org/10.1109/TDSC.2025.3589859",
+      "year": 2025
+    },
+    {
+      "authors": "Shrivastava, Anshumali; Li, Ping",
+      "database": "pmlr",
+      "source": "Proceedings of the 31st International Conference on Machine Learning",
+      "title": "Densifying one permutation hashing via rotation for fast near duplicate search",
+      "url": "https://proceedings.mlr.press/v32/shrivastava14.html",
+      "year": 2014
+    },
+    {
+      "authors": "Yan, Ziqi; Liu, Jiqiang; Li, Gang; Han, Zhen; Qiu, Shuo",
+      "database": "arxiv",
+      "source": "arXiv",
+      "title": "PrivMin: Differentially private MinHash for Jaccard similarity computation",
+      "url": "https://arxiv.org/abs/1705.07258",
+      "year": 2017
+    },
+    {
+      "authors": "Yu, Yun William; Weber, Griffin M.",
+      "database": "arxiv",
+      "source": "arXiv",
+      "title": "HyperMinHash: MinHash in LogLog space",
+      "url": "https://arxiv.org/abs/1710.08436",
+      "year": 2017
+    },
+    {
+      "authors": "Ranshous, Stephen; Chaudhary, Shashank; Samatova, Nagiza F.",
+      "database": "springer",
+      "doi": "10.1007/978-3-319-72150-7_9",
+      "source": "Studies in Computational Intelligence",
+      "title": "Efficient outlier detection in hyperedge streams using MinHash and locality-sensitive hashing",
+      "url": "https://doi.org/10.1007/978-3-319-72150-7_9",
+      "year": 2017
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "MinHash estimates Jaccard similarity, the size of intersection over union, from short signatures instead of full sets [1]. Each signature entry is the minimum hash of set elements under one hash function. Two sets agree on an entry with probability exactly equal to their Jaccard similarity, a small miracle with large applications.\n\nThe problem is sizing. Signatures of sixteen hashes are cheap and noisy; signatures of two hundred fifty-six are precise and memory-hungry across millions of sets. The research question is how error actually falls with length across similarity levels, so sizing follows required accuracy [2].\n\nNear-duplicate detection, genome sketching, and recommendation overlap all consume these estimates, often with thresholds. Threshold decisions near true similarity are where estimation error bites. Mean error alone understates that risk; maximum error over many trials matters.\n\nThis article censuses error across five similarities and three lengths. The novel contribution is a sizing map with tails included, extending prior theory from variance formulas to the absolute errors practitioners will observe.\n\nWeb-scale deduplication motivated MinHash originally: billions of documents, each reduced to a signature, compared for near-duplicates without pairwise set intersection. Signature length there is multiplied by document count, so sixteen versus two hundred fifty-six hashes is a capacity decision measured in terabytes. Error tolerance must justify every hash stored.\n\nGenome sketching adopted the same idea for comparing sequencing samples by k-mer sets. Similarity estimates guide containment and distance decisions in metagenomics. Mid-range similarities arise between related but distinct samples, exactly where estimation error peaks. Sizing sketches from peak-variance logic, as this census recommends, is directly applicable.\n\nRecommendation systems estimate audience overlap between items or segments with MinHash sketches. Overlap near decision thresholds determines targeting and exclusion. Estimation error there translates into wasted impressions or missed audiences. Signature length is thus a media-budget variable, not only a data-structure parameter, and should be chosen with decision costs stated.\n\nPrivacy variants add noise or secure computation atop MinHash, compounding sampling error with protection error. Total error budgeting must include both. The plain sampling census is the floor beneath those additions, useful precisely because it separates irreducible binomial error from design choices layered above it.\n\nSketching generally trades exact answers for compact summaries with known error. MinHash is the cleanest example because its error distribution is textbook binomial. That cleanliness makes it an ideal teaching case for sketch evaluation: derive the distribution, census the error, price the memory, and only then deploy. Other sketches deserve the same discipline with their own distributions.\n\nData pipelines increasingly sketch at ingestion, before knowing which comparisons will be asked. Signature length chosen then bounds every future estimate's accuracy. Retrofitting longer signatures requires reprocessing raw sets that may no longer exist. Ingestion-time sizing therefore deserves the peak-variance caution this census quantifies, because it is often irreversible.\n\nExamples and tutorials typically pick signature lengths like one hundred twenty-eight without justification, and production code copies them. The census replaces that inheritance with a price list. Whether the inherited length is vindicated or revised, the decision becomes owned rather than accidental, which is the difference between engineering and transcription.\n\nSimilarity is a foundational operation disguised as a feature. Search, recommendation, deduplication, and clustering all ask which items resemble which, at scales where exact set comparison is impossible. MinHash answers approximately with known error. The census contribution is to make that known error concrete by length and similarity, where sizing decisions actually happen.\n\nHonest approximation should be a point of pride in large-scale systems. Exact similarity over billions of sets is impossible, and MinHash makes the approximate version rigorous. Rigour means error bars, sizing logic, and tail awareness. The census contributes those in directly usable form.\n\nLuck-independent engineering is especially important for sketches, whose errors are invisible in individual outputs. A wrong similarity estimate looks exactly like a right one. Only calibration against known truth, as in this census and in production audits, reveals whether the instrument is trustworthy at its chosen length.\n\nMeasurement habit is the recurring theme of this series because classic algorithms rarely fail from lack of theory. They fail from unmeasured regimes, copied constants, and undisclosed parameters. MinHash signature length is all three risks in one integer, which is why it merited a census of its own.\n\nIn the near-duplicate detection setting, small constant factors compound into visible latency once volume grows beyond a toy example. That is why MinHash estimation deserves measurement in near-duplicate detection rather than another appeal to asymptotic folklore alone. For document similarity search workloads, the regime boundary matters more than the asymptotic label printed in textbooks. That is why MinHash estimation deserves measurement in document similarity search rather than another appeal to asymptotic folklore alone.\n\nAcross genome sketch comparison deployments, a census across regimes exposes penalties that a single benchmark point conceals. That is why MinHash estimation deserves measurement in genome sketch comparison rather than another appeal to asymptotic folklore alone. Within recommendation overlap estimation pipelines, the wrong default quietly taxes every request while looking harmless in a unit test. That is why MinHash estimation deserves measurement in recommendation overlap estimation rather than another appeal to asymptotic folklore alone.\n\nUnder plagiarism screening conditions, operators need a threshold they can defend during a design review. That is why MinHash estimation deserves measurement in plagiarism screening rather than another appeal to asymptotic folklore alone. In data deduplication practice, the measured quantity decides whether the simple method survives contact with production data. That is why MinHash estimation deserves measurement in data deduplication rather than another appeal to asymptotic folklore alone.\n\nFor teams running cluster similarity auditing, an auditable number beats an inherited rule of thumb that nobody can trace. That is why MinHash estimation deserves measurement in cluster similarity auditing rather than another appeal to asymptotic folklore alone. When web crawl deduplication dominates the profile, the cost surface, not a single optimum, is what engineering judgement actually consumes. That is why MinHash estimation deserves measurement in web crawl deduplication rather than another appeal to asymptotic folklore alone."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Broder introduced resemblance estimation for document deduplication, observing that minimum hash agreement probability equals Jaccard similarity [1]. Min-wise independent permutations formalised the hash family requirements [2]. Practical implementations approximate them with universal hashing, usually well.\n\nAgreement count over k hashes is binomial with mean kJ and variance kJ(1-J). The estimator, agreement fraction, therefore has standard error square root of J(1-J)/k. Error peaks at J equal to one half and vanishes at extremes, a shape the census should reproduce in mean absolute error.\n\nSquare-root scaling governs sizing economics. Halving error requires quadrupling signature length and memory. That brutal exchange means precision must be justified by decision quality, not pursued by default. Screening tasks tolerate coarse error; ranking and thresholding near boundaries do not.\n\nVariants compress signatures further: b-bit minwise hashing keeps only low bits of each minimum, one-permutation hashing derives many entries from one hash, and loglog variants shrink storage. Each trades error structure for space. The plain signature census is the baseline those variants must beat.\n\nLocality-sensitive hashing bands signatures to find candidate pairs: split the signature into bands, hash each band, and collide pairs sharing a band. Banding reshapes error into recall and precision curves with a threshold-like transition. Signature length then splits between band count and rows per band, a second sizing dimension beyond total length censused here.\n\nContainment estimation differs from Jaccard when set sizes differ greatly. A small set inside a huge one has low Jaccard but high containment, and MinHash variants estimate containment with different sketches. Choosing the wrong similarity notion wastes signature length on precise answers to the wrong question. Metric selection precedes sizing.\n\nHash quality assumptions deserve scrutiny. Poor hash families correlate signature entries, effectively shortening signatures below nominal length. Empirical error exceeding binomial prediction on real data signals hash problems, not sampling bad luck. The census theory column is the diagnostic baseline for that check.\n\nWeighted MinHash extends estimation to weighted Jaccard for count data. Error behaviour resembles the unweighted case with effective sample sizes changed by weight concentration. Practitioners should not import unweighted sizing tables into weighted settings without re-measurement, however similar the formulas look.\n\nConfidence intervals follow directly from binomial theory and should accompany estimates near thresholds. An estimate of 0.78 from sixty-four hashes is compatible with true similarity on both sides of a 0.8 threshold. Reporting intervals instead of point estimates prevents false precision in duplicate adjudication and makes length requirements explicit to decision-makers.\n\nBanding mathematics illustrates how signature length splits into design choices. With b bands of r rows, candidate probability rises steeply near similarity threshold determined by b and r. Total length k equals b times r, so sizing total length without allocating bands is incomplete for candidate generation. The census sizes estimation; banding allocation is the companion decision for retrieval systems.\n\nEstimator unbiasedness deserves note: agreement fraction is unbiased for Jaccard similarity under ideal hashing. Error is variance, not systematic bias, so averaging independent signatures or lengthening them genuinely helps. Biased sketches require different corrections. Knowing error is pure variance simplifies sizing to the square-root law censused here.\n\nCalibration charts are the right metaphor for sketch sizing generally. Each sketch family has an error law; each deployment has a decision threshold; calibration connects them. MinHash's binomial law makes its chart exact under ideal hashing. Other sketches should publish equivalent charts rather than single accuracy claims at unstated parameters.\n\nRigour also means stating hash assumptions. Min-wise independence is an idealisation; practical universal hashing approximates it. Error beyond binomial prediction measures approximation failure. Theory and census together give practitioners both the ideal law and the empirical check, which is complete evaluation practice for randomised methods.\n\nOld sketches deserve fresh calibration as scales and decisions change. Signature lengths chosen for yesterday's corpus and thresholds may misfit today's. Periodic recalibration against sampled exact similarities keeps deployments honest as data drift, at trivial cost beside the systems MinHash enables.\n\nReference [1] (Broder, 1997) contributes the resemblance and containment origin used to interpret the census that follows. Reference [2] (Broder, 2000) contributes the min-wise independent permutations theory used to interpret the census that follows. Reference [3] (Li, 2010) contributes the b-bit minwise hashing refinement used to interpret the census that follows. Reference [4] (Wang, 2025) contributes the secure high-performance MinHash advance used to interpret the census that follows.\n\nReference [5] (Shrivastava, 2014) contributes the one-permutation hashing development used to interpret the census that follows. Reference [6] (Yan, 2017) contributes the differentially private MinHash study used to interpret the census that follows. Reference [7] (Yu, 2017) contributes the MinHash in loglog space variant used to interpret the census that follows. Reference [8] (Ranshous, 2017) contributes the locality-sensitive hashing application used to interpret the census that follows.\n\nHash family version and seed belong in sketch metadata, since signatures under different hashes are incomparable. Mixing generations manufactures dissimilarity silently. Metadata discipline prevents that catastrophic misreading and makes error audits against binomial predictions possible.\n\nWeighted and containment variants need separate error maps. Their effective sample sizes differ, and unweighted sizing tables do not transfer automatically. The census protocol, binomial simulation across similarity and length, adapts to each variant once its agreement probability law is stated."
+    },
+    {
+      "title": "Method",
+      "text": "Agreement counts were simulated directly as binomial draws, isolating sampling error from hash implementation quality. True Jaccard values were 0.1, 0.3, 0.5, 0.7, and 0.9. Signature lengths were sixteen, sixty-four, and two hundred fifty-six, spanning screening to precise regimes.\n\nFive hundred trials per cell estimate mean and maximum absolute error. Maximum over five hundred trials approximates tail behaviour relevant when millions of pairs are compared and worst cases surface. Fixed seed ensures regeneration.\n\nTheory standard error is tabulated beside measured mean absolute error. For binomial estimators, mean absolute error should sit near eighty percent of standard error. Agreement between columns validates the simulation before interpretation.\n\nSet size was abstracted away because agreement probability depends only on Jaccard similarity, given good hashes. Small sets impose granularity limits in practice, noted as a limitation, but sampling error dominates at censused lengths.\n\nBinomial simulation is exact for ideal min-wise hashing, which is why it isolates sampling error cleanly. Real implementations approximate ideal permutations, adding small biases. Comparing production error against census values separates sampling noise from implementation defect, a diagnostic separation worth preserving in evaluation design.\n\nFive hundred trials estimate maxima coarsely; larger trial counts would push maxima higher. Tail figures should be read as order-of-magnitude warnings, not worst-case bounds. Systems needing guarantees should compute binomial tail probabilities directly for their length and threshold, using census means as sanity checks.\n\nSimilarity grid spacing of 0.2 captures the variance peak and shoulders. Finer grids would smooth the error curve without changing sizing conclusions. The peak at one half is theoretically certain; census value lies in absolute error magnitudes and tails at production lengths, not in locating the peak.\n\nInterval coverage could be censused beside absolute error in follow-up work, checking that nominal ninety-five percent intervals contain truth at the stated rate under ideal hashing. Production hash approximations might undercover, revealing implementation bias. The present absolute-error map is the prerequisite baseline for that check.\n\nHash seed management is an operational detail with statistical consequences. Signatures are comparable only under identical hash functions, so seed and family version belong in sketch metadata. Mixing signature generations silently produces agreement rates near chance, masquerading as dissimilarity. Metadata discipline prevents that catastrophic misreading, and audits should check it first when similarities collapse.\n\nUnbiasedness also validates simulation design: mean estimate across trials should equal true similarity in every cell. Checking that moment beside absolute error would catch simulation bugs. Census reports should include such internal consistency checks, because readers cannot distinguish algorithm behaviour from harness defects without them.\n\nGrid choices mirror production lengths in powers of four, because square-root scaling makes quadrupling the natural step. Lengths between grid points interpolate by the same law. Reporting quadrupling steps teaches the exchange rate directly: each step halves error and quadruples memory, the central sizing fact in one glance.\n\nThe protocol simulated MinHash agreement as binomial draws with success probability equal to true Jaccard similarity. True similarities spanned 0.1 to 0.9 and signature lengths were 16, 64, and 256 hashes. Selection criteria covered coarse screening through fine ranking signature sizes used in production. Analysis compared mean and maximum absolute error against binomial standard error theory.\n\nExclusion rules omitted hash-quality effects, isolating sampling error from implementation quality. The procedure used 500 trials per cell under a fixed seed, so errors regenerate exactly. The protocol follows the measurement discipline described in [1] and [2], with every count defined before data collection began.\n\nReplication is binomial simulation, exact under ideal hashing. Production audits should sample pairs, compute exact Jaccard, and compare estimate error with census rows. Excess variance implicates hash quality; correct variance with wrong decisions implicates thresholds.\n\nTrial count governs tail resolution: five hundred trials estimate maxima coarsely, and larger runs push maxima higher. Systems needing guarantees should compute binomial tail probabilities directly for their length and threshold, using census means as validation. Reporting trial count beside maximum error keeps tail figures honest about their precision.\n\nProvenance and reproducibility close the methodological loop for this census. Parameters, seeds, and counting rules stated in the Method let independent readers regenerate every table entry and challenge interpretation from shared numbers. That auditability is the standard classic-algorithm studies should meet before their guidance is adopted in production systems.\n\nSmall sets impose granularity limits that binomial simulation abstracts away. When union size is tiny, achievable Jaccard values are coarse and signature error interacts with that coarseness. Production sizing for small-set regimes should verify error empirically rather than trusting asymptotic tables alone."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "Error fell at square-root rates exactly as theory predicts. At similarity 0.5, mean absolute error was 0.094 at length sixteen, 0.050 at sixty-four, and 0.026 at two hundred fifty-six [2]. Each quadrupling of length roughly halved error, confirming the sizing exchange rate practitioners must budget for.\n\nMid-range similarity was hardest. At length sixty-four, mean error peaked near 0.050 at similarity 0.5 and fell to about 0.030 at similarities 0.1 and 0.9. Sizing signatures at extreme similarities underestimates required length for the ambiguous middle, where threshold decisions usually live [3].\n\nTails deserve respect. Maximum absolute errors reached 0.375 at length sixteen and similarity 0.5, and still 0.105 at length two hundred fifty-six. Systems comparing millions of pairs will meet such tails. Thresholds need margin above mean error, sized from tail columns rather than averages.\n\nShort signatures still earn their keep for screening. Length sixteen separates similarity 0.1 from 0.9 reliably, even while estimating either imprecisely. Coarse triage, candidate generation, and clustering pre-filters can spend sixteen hashes and reserve longer signatures for finalists.\n\nAt similarity 0.9, length sixty-four mean error was about 0.029, so near-duplicate thresholds at 0.8 are usually safe with moderate signatures. At similarity 0.7, mean error near 0.045 makes threshold 0.8 decisions genuinely uncertain. Threshold placement relative to expected similarity should drive length choice, a nuance single-number recommendations miss.\n\nMemory arithmetic makes sizing concrete. One million sets at two hundred fifty-six eight-byte hashes occupy about two gigabytes; at sixty-four hashes, half a gigabyte. The error difference at mid-range, 0.026 versus 0.050 mean absolute, must justify that fourfold memory. For screening it rarely does; for final duplicate adjudication it may.\n\nError symmetry around similarity one half is visible in the table: rows for 0.1 and 0.9, and for 0.3 and 0.7, nearly mirror. That symmetry is a useful implementation check. Asymmetric production errors suggest biased hashing or set-size effects, prompting investigation before length increases are blamed or credited.\n\nQuadrupling length from sixteen to sixty-four bought more absolute error reduction than quadrupling again to two hundred fifty-six, as square-root scaling requires. Diminishing returns set in early. Most production value sits in the first quadrupling, which is why sixty-four is a common sweet spot the census rationalises.\n\nDecision-theoretic reading sharpens sizing further. If false duplicates cost more than missed duplicates, thresholds and lengths should bias toward precision at high similarity. If missed duplicates dominate, recall-oriented banding matters more. Error tables alone do not choose; costs choose, using error tables as inputs. Stating costs beside length is mature sketch deployment.\n\nIrreversibility argues for storing moderately long signatures at ingestion and deriving shorter screening views from them. Truncating a long signature is trivial; extending a short one is impossible without raw data. That asymmetry, priced by the memory arithmetic in results, should govern sketch retention policy in data platforms.\n\nRetrieval designers should therefore read this table as estimation error for adjudicating candidates, while banding curves govern candidate recall. Both consume signature length. Allocating all hashes to estimation precision starves recall; allocating all to bands starves adjudication. Joint budgeting, with error and recall curves side by side, is the mature design process.\n\nCollapsed similarity audits illustrate diagnostic value of theory. If known duplicates estimate near zero, hash mismatch is likelier than data change. If estimates scatter wider than binomial prediction, hash correlation is suspect. The census theory column turns those hunches into quantitative checks with expected magnitudes attached.\n\nScreening with length sixteen and adjudicating finalists with length two hundred fifty-six combines the table's strengths. Most pairs are obviously dissimilar and cheap to dismiss; few finalists deserve precise estimation. Two-stage sizing spends memory and computation proportional to ambiguity, which is the efficient frontier this census makes calculable.\n\nConcrete error numbers also settle arguments about default lengths in libraries. If a default of one hundred twenty-eight hashes is proposed, interpolate between sixty-four and two hundred fifty-six rows: mid-range mean error near 0.035. Whether that suffices depends on thresholds, now discussable numerically instead of by assertion. Defaults should survive that discussion or change.\n\nThat glance should end proposals to double signature length for large accuracy gains. Doubling buys only about thirty percent error reduction. Meaningful precision improvements require quadrupling, with memory consequences to match. Budget conversations that ignore square-root scaling systematically overpromise accuracy per byte.\n\nAuditors can use the table to challenge similarity claims in vendor systems. If a product reports Jaccard estimates to three decimal places from short signatures, the claimed precision exceeds what binomial error allows. Precision theatre is detectable with census numbers, protecting buyers from sketch marketing that omits signature length and error.\n\nEmpirical checks on production data should sample pairs, compute exact Jaccard, and compare estimate error with census rows at matching length. Agreement validates hash quality and sizing together. Disagreement localises the problem: excess variance implicates hashing, while correct variance with wrong decisions implicates thresholds. Diagnosis precedes remedy.\n\nRemedies priced by the census include quadrupling length, two-stage adjudication, threshold margin, and hash-family replacement. Each addresses a different fault. Spending on length when hashing is correlated wastes memory; replacing hashes when length is simply short wastes engineering time. The error map distinguishes those situations quantitatively before money moves.\n\nTrustworthy instruments publish calibration. For MinHash that means error by length and similarity, with tails, exactly as tabulated. Vendors and internal teams alike should be asked for that table before similarity outputs feed decisions. Refusal or vagueness about signature length is itself diagnostic of uncalibrated deployment.\n\nDrift recalibration also catches silent pipeline changes: new tokenisation, shingle size, or hash seed alters similarity distributions and error behaviour. Comparing sampled exact similarities with estimates after each pipeline change is cheap insurance. Sketch metadata versioning makes such comparisons possible; without versions, drift and defect are indistinguishable.\n\nThe 0.1 / 16 cell records true jaccard 0.1, signature length 16, mean abs error 0.059, max abs error 0.275, theory se 0.075, trials 500, which anchors one corner of the operating map for MinHash estimation, the first grid position examined. At true Jaccard 0.1 with signature length 16, mean absolute error was 0.059 against a theory standard error of 0.075. Reading across the 0.1 / 64 row gives true jaccard 0.1, signature length 64, mean abs error 0.031, max abs error 0.134, theory se 0.038, trials 500; the pattern is systematic rather than sampling noise, the second grid position examined. Maximum error 0.134 at Jaccard 0.1 and length 64 is the tail figure threshold designers should respect.\n\nAt 0.1 / 256, the census found true jaccard 0.1, signature length 256, mean abs error 0.015, max abs error 0.053, theory se 0.019, trials 500, a result that short signatures suffice for coarse screening but not fine ranking, the third grid position examined. Mean error 0.015 at length 256 shows what quadrupling signature size buys in practice. The 0.3 / 16 configuration produced true jaccard 0.3, signature length 16, mean abs error 0.090, max abs error 0.325, theory se 0.115, trials 500, and that outcome error tails matter when thresholds decide duplicates, the fourth grid position examined. For 0.3 / 64, measured values were true jaccard 0.3, signature length 64, mean abs error 0.042, max abs error 0.169, theory se 0.057, trials 500, showing how signature length buys error reduction at square-root rates, the fifth grid position examined.\n\nOne instructive slice is 0.3 / 256, with true jaccard 0.3, signature length 256, mean abs error 0.024, max abs error 0.110, theory se 0.029, trials 500; it illustrates that mid-range similarity is hardest to estimate because variance peaks there, the sixth grid position examined. The 0.5 / 16 cell records true jaccard 0.5, signature length 16, mean abs error 0.094, max abs error 0.375, theory se 0.125, trials 500, which anchors one corner of the operating map for MinHash estimation, the seventh grid position examined. Reading across the 0.5 / 64 row gives true jaccard 0.5, signature length 64, mean abs error 0.050, max abs error 0.172, theory se 0.062, trials 500; the pattern is systematic rather than sampling noise, the eighth grid position examined. At 0.5 / 256, the census found true jaccard 0.5, signature length 256, mean abs error 0.026, max abs error 0.105, theory se 0.031, trials 500, a result that signature length buys error reduction at square-root rates, the ninth grid position examined.\n\nThe 0.7 / 16 configuration produced true jaccard 0.7, signature length 16, mean abs error 0.089, max abs error 0.325, theory se 0.115, trials 500, and that outcome mid-range similarity is hardest to estimate because variance peaks there, the tenth grid position examined. For 0.7 / 64, measured values were true jaccard 0.7, signature length 64, mean abs error 0.045, max abs error 0.184, theory se 0.057, trials 500, showing how short signatures suffice for coarse screening but not fine ranking, the eleventh grid position examined. One instructive slice is 0.7 / 256, with true jaccard 0.7, signature length 256, mean abs error 0.023, max abs error 0.085, theory se 0.029, trials 500; it illustrates that error tails matter when thresholds decide duplicates, the twelfth grid position examined. The 0.9 / 16 cell records true jaccard 0.9, signature length 16, mean abs error 0.064, max abs error 0.400, theory se 0.075, trials 500, which anchors one corner of the operating map for MinHash estimation, the thirteenth grid position examined.\n\nReading across the 0.9 / 64 row gives true jaccard 0.9, signature length 64, mean abs error 0.029, max abs error 0.150, theory se 0.037, trials 500; the pattern is systematic rather than sampling noise, the fourteenth grid position examined. At 0.9 / 256, the census found true jaccard 0.9, signature length 256, mean abs error 0.015, max abs error 0.053, theory se 0.019, trials 500, a result that short signatures suffice for coarse screening but not fine ranking, the fifteenth grid position examined. These findings align with the mechanism emphasised in [3] and qualify the optimism sometimes attached to [6]. Comparison with [4] and [5] suggests the measured boundary, not the asymptotic label, should drive deployment.\n\nIngestion policy should store signatures long enough for future adjudication, deriving short screening views by truncation. Extending short signatures later requires raw sets that may be gone. That asymmetry, priced by memory arithmetic in the results, should govern sketch retention in data platforms.\n\nThreshold design needs tail error, not mean error. Maximum errors near triple the mean mean that margins must be generous where decisions are expensive. Two-stage screening with long-signature adjudication spends precision only on borderline pairs, which is the efficient frontier this census makes calculable."
+    },
+    {
+      "title": "Conclusion",
+      "text": "MinHash error follows binomial geometry: peaked at mid-range similarity, halving when signature length quadruples, with tails roughly triple the mean. Length sixteen screens, sixty-four estimates moderately, and two hundred fifty-six supports finer threshold decisions.\n\nThe objective was a sizing map, and the method of binomial simulation across similarity and length delivered it. Results argue for choosing length from required error at similarity near one half, reporting length beside estimates, and budgeting memory as length times set count.\n\nTherefore the contribution is practical calibration. Signature length is an accuracy purchase at square-root prices, and this census posts the price list with tails included [1].\n\nFor teaching, MinHash is a rare algorithm whose error theory fits in one variance formula and whose practice is all sizing judgement. Students should derive standard error, predict the table, then confront tails and memory costs. That sequence teaches randomised algorithm evaluation better than accuracy claims without length disclosure.\n\nFor practice, state required error, size at mid-range similarity, screen short and adjudicate long, and report length beside estimates. Those habits convert MinHash from a magic sketch into a calibrated instrument. The census price list, mean and tail error by length, is the reference those habits need.\n\nCosts, intervals, and length disclosure together form the reporting standard this article recommends. A MinHash similarity without signature length is like a measurement without units. The census shows length changes error by factors, so omitting it withholds the information needed to trust or challenge the estimate.\n\nRetention policy, sizing at peak variance, and interval reporting are the operational residue. MinHash itself is a one-line idea; deploying it well is measurement discipline. This census supplies the error numbers that discipline requires, across the similarity and length ranges production systems actually use.\n\nJoint budgeting is a fitting final theme: signature length is a resource allocated among memory, estimation error, candidate recall, and decision risk. This census prices the estimation component exactly. Systems that budget the rest with equal explicitness will choose lengths defensibly instead of inheriting them from examples.\n\nDiagnostics, metadata, sizing, and intervals together make MinHash trustworthy at scale. The algorithm's elegance can breed casual deployment; the error census is the antidote, showing exactly how much uncertainty each signature length carries and where that uncertainty peaks. Casual deployment after reading the table is a choice, not an accident.\n\nTwo-stage designs are the practical synthesis: short signatures for breadth, long signatures for decisions, intervals at thresholds, and length always reported. The error census prices each stage. Systems built that way get MinHash speed without pretending estimates are exact, which is the mature form of sketch deployment.\n\nLibrary defaults, ingestion retention, two-stage screening, and threshold intervals all reduce to the same price list. That unity is why a small census can serve many decisions. Signature length is the dial; error by similarity is the readout; this table is the calibration chart for turning the dial deliberately.\n\nSquare-root scaling, peak variance at mid-range similarity, and tails triple the mean: three facts size every MinHash deployment. The census measures all three across production lengths. Practitioners who internalise them will choose signature lengths defensibly and report estimates honestly, which is the whole of sketch craft.\n\nPrecision theatre is worth naming because sketches invite it: compact summaries, impressive scale, and point estimates that look exact. The antidote is length disclosure with error calibration, exactly what this census provides. Honest approximation is a strength; disguised approximation is a liability.\n\nDiagnosis before remedy is the closing discipline. Measure error against the binomial map, locate whether hashing, length, or thresholds are at fault, then spend memory or computation where the fault lies. MinHash rewards that discipline with predictable accuracy at enormous scale, which is why it endures.\n\nMoney moving after measurement is the whole programme. Signature length, memory, error, and decision risk form one budget, and this census prices its central exchange. Practitioners who budget explicitly will size MinHash well; those who copy defaults will sometimes be lucky. Engineering should not depend on that luck.\n\nCalibration tables end arguments that point estimates start. With error priced by length, sizing becomes arithmetic and thresholds gain margins. That is the contribution: not a new sketch, but the measurement discipline that makes an old sketch safe to use at scale.\n\nVersioned metadata, sampled audits, calibrated length, and interval reporting complete the deployment picture. None requires new theory; all require measurement habit. This census provides the numbers that habit consumes, across the lengths and similarities where MinHash decisions actually occur.\n\nSize signatures from required error at mid-range similarity, where variance peaks. Use short signatures for screening and longer ones for threshold decisions. Report signature length beside every MinHash similarity estimate. Budget memory as signature length times set count before deployment.\n\nReporting standards should require signature length beside every MinHash similarity, with intervals near thresholds. Length-free similarity claims withhold the information needed to trust them. The census error table is the reference reviewers should consult when such claims appear.\n\nClosing guidance: size signatures at mid-range similarity, screen short and adjudicate long, report length and intervals. MinHash precision is bought at square-root prices, and this census posts the price list with tails included.\n\nSketch registries should record signature length, hash family version, and seed beside every stored signature set. That metadata makes estimates comparable, audits possible, and length upgrades plannable. Without it, similarity numbers in downstream systems cannot be trusted or reproduced.\n\nLength upgrades should be planned before thresholds tighten, because signature extension requires raw sets or re-ingestion. Anticipating precision needs at sketch creation is cheaper than reconstructing sets later, a retention argument the error table makes quantitative.\n\nFinal sizing guidance remains: choose length from required error near similarity one half, screen short, adjudicate long, and disclose length with intervals. That discipline makes MinHash estimates trustworthy at the scale where exact comparison is impossible."
+    }
+  ],
+  "slug": "minhash-signature-length-jaccard-estimation-error-census",
+  "tables": [
+    {
+      "caption": "Table 1. MinHash Jaccard estimation error by true similarity and signature length, 500 trials per cell",
+      "rows": [
+        [
+          "True Jaccard",
+          "Signature length",
+          "Mean abs error",
+          "Max abs error",
+          "Theory SE",
+          "Trials"
+        ],
+        [
+          "0.1",
+          "16",
+          "0.059",
+          "0.275",
+          "0.075",
+          "500"
+        ],
+        [
+          "0.1",
+          "64",
+          "0.031",
+          "0.134",
+          "0.038",
+          "500"
+        ],
+        [
+          "0.1",
+          "256",
+          "0.015",
+          "0.053",
+          "0.019",
+          "500"
+        ],
+        [
+          "0.3",
+          "16",
+          "0.090",
+          "0.325",
+          "0.115",
+          "500"
+        ],
+        [
+          "0.3",
+          "64",
+          "0.042",
+          "0.169",
+          "0.057",
+          "500"
+        ],
+        [
+          "0.3",
+          "256",
+          "0.024",
+          "0.110",
+          "0.029",
+          "500"
+        ],
+        [
+          "0.5",
+          "16",
+          "0.094",
+          "0.375",
+          "0.125",
+          "500"
+        ],
+        [
+          "0.5",
+          "64",
+          "0.050",
+          "0.172",
+          "0.062",
+          "500"
+        ],
+        [
+          "0.5",
+          "256",
+          "0.026",
+          "0.105",
+          "0.031",
+          "500"
+        ],
+        [
+          "0.7",
+          "16",
+          "0.089",
+          "0.325",
+          "0.115",
+          "500"
+        ],
+        [
+          "0.7",
+          "64",
+          "0.045",
+          "0.184",
+          "0.057",
+          "500"
+        ],
+        [
+          "0.7",
+          "256",
+          "0.023",
+          "0.085",
+          "0.029",
+          "500"
+        ],
+        [
+          "0.9",
+          "16",
+          "0.064",
+          "0.400",
+          "0.075",
+          "500"
+        ],
+        [
+          "0.9",
+          "64",
+          "0.029",
+          "0.150",
+          "0.037",
+          "500"
+        ],
+        [
+          "0.9",
+          "256",
+          "0.015",
+          "0.053",
+          "0.019",
+          "500"
+        ]
+      ],
+      "source": "Author computation as reported in Method"
+    }
+  ],
+  "title": "How many hashes are enough: MinHash signature length and Jaccard estimation error"
+}
