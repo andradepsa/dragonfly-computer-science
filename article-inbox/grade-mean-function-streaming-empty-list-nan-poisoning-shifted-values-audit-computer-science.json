@@ -1,0 +1,285 @@
+{
+  "abstract": "The objective of this article is to audit a grade mean function that claims to average any list of grades. The method applies a declared invented composite list of twelve grades to four implementations. These are naive summation, compensated summation, a streaming Welford update and a two-half merge. The audit then probes an empty list, a single grade, NaN poisoning, infinite values and out-of-range entries. It also tests shifted values in single precision, where a large common offset hides small grade differences. The results show that all four implementations return the same mean, 7.0833, on the clean composite list. They diverge sharply once the input contract is broken, however. One NaN poisons every accumulator irreversibly, and one typed value of 100 lifts the mean to an impossible 14.2308. An empty list has no mean at all, so returning zero would invent a failing grade. Shifted single-precision summation errs by 3.5833 grade points at an offset of one hundred million. The conclusion is that a trustworthy grade mean function needs an explicit input contract. It must reject empty, non-finite and out-of-range grades before updating any streaming state.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite dataset.",
+    "author_contributions": "The author conceived the grade mean function audit, performed the exact calculations and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite grade, scenario value, offset and acceptance criterion is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals or personal data were involved. The twelve grades are a declared invented composite dataset created for this audit; no real student, class or school was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Clean mean = 85.0 / 12 = 7.0833 grade points",
+    "Welford update: mean_n = mean_(n-1) + (x_n - mean_(n-1)) / n",
+    "Corrected sum of squares M2 = 27.4167; population variance = 27.4167 / 12 = 2.2847",
+    "Merge: M2 = 8.3333 + 19.0000 + (0.1667^2 x 6 x 6 / 12) = 27.4167",
+    "Typo probe: (85.0 + 100) / 13 = 185 / 13 = 14.2308, above the grade scale",
+    "Shifted error at offset 100000000: 10.6667 - 7.0833 = 3.5833 grade points",
+    "Hundredths overflow: 33 perfect grades x 1000 = 33000 > 32767, the signed 16-bit limit"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "grade mean function",
+    "streaming algorithm",
+    "Welford update",
+    "NaN poisoning",
+    "empty list",
+    "floating-point summation"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T01:42:56Z",
+  "references": [
+    {
+      "authors": "Welford, B. P.",
+      "database": "taylor francis",
+      "source": "Technometrics",
+      "source_site": "https://www.tandfonline.com",
+      "title": "Note on a Method for Calculating Corrected Sums of Squares and Products",
+      "url": "https://doi.org/10.1080/00401706.1962.10490022",
+      "year": 1962
+    },
+    {
+      "authors": "Goldberg, D.",
+      "database": "acm",
+      "source": "ACM Computing Surveys",
+      "source_site": "https://dl.acm.org",
+      "title": "What Every Computer Scientist Should Know About Floating-Point Arithmetic",
+      "url": "https://doi.org/10.1145/103162.103163",
+      "year": 1991
+    },
+    {
+      "authors": "Chan, T. F.; Golub, G. H.; LeVeque, R. J.",
+      "database": "taylor francis",
+      "source": "The American Statistician",
+      "source_site": "https://www.tandfonline.com",
+      "title": "Algorithms for Computing the Sample Variance: Analysis and Recommendations",
+      "url": "https://doi.org/10.1080/00031305.1983.10483115",
+      "year": 1983
+    },
+    {
+      "authors": "West, D. H. D.",
+      "database": "acm",
+      "source": "Communications of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "Updating Mean and Variance Estimates: An Improved Method",
+      "url": "https://doi.org/10.1145/359146.359153",
+      "year": 1979
+    },
+    {
+      "authors": "Higham, N. J.",
+      "database": "siam",
+      "source": "Society for Industrial and Applied Mathematics",
+      "source_site": "https://epubs.siam.org",
+      "title": "Accuracy and Stability of Numerical Algorithms",
+      "url": "https://doi.org/10.1137/1.9780898718027",
+      "year": 2002
+    },
+    {
+      "authors": "Kahan, W.",
+      "database": "acm",
+      "source": "Communications of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "Pracniques: Further Remarks on Reducing Truncation Errors",
+      "url": "https://doi.org/10.1145/363707.363723",
+      "year": 1965
+    },
+    {
+      "authors": "Neumaier, A.",
+      "database": "wiley",
+      "source": "ZAMM Zeitschrift für Angewandte Mathematik und Mechanik",
+      "source_site": "https://www.wiley.com",
+      "title": "Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen",
+      "url": "https://doi.org/10.1002/zamm.19740540106",
+      "year": 1974
+    },
+    {
+      "authors": "Ogita, T.; Rump, S. M.; Oishi, S.",
+      "database": "siam",
+      "source": "SIAM Journal on Scientific Computing",
+      "source_site": "https://epubs.siam.org",
+      "title": "Accurate Sum and Dot Product",
+      "url": "https://doi.org/10.1137/030601818",
+      "year": 2005
+    },
+    {
+      "authors": "Pebay, P. P.",
+      "database": "osti",
+      "source": "Sandia National Laboratories Technical Report SAND2008-6212",
+      "source_site": "https://www.osti.gov",
+      "title": "Formulas for Robust, One-Pass Parallel Computation of Covariances and Arbitrary-Order Statistical Moments",
+      "url": "https://doi.org/10.2172/1028931",
+      "year": 2008
+    },
+    {
+      "authors": "Pebay, P.; Terriberry, T. B.; Kolla, H.; Bennett, J.",
+      "database": "springer",
+      "source": "Computational Statistics",
+      "source_site": "https://link.springer.com",
+      "title": "Numerically Stable, Scalable Formulas for Parallel and Online Computation of Higher-Order Multivariate Central Moments with Arbitrary Weights",
+      "url": "https://doi.org/10.1007/s00180-015-0637-z",
+      "year": 2016
+    },
+    {
+      "authors": "Schubert, E.; Gertz, M.",
+      "database": "acm",
+      "source": "Proceedings of the 30th International Conference on Scientific and Statistical Database Management",
+      "source_site": "https://dl.acm.org",
+      "title": "Numerically Stable Parallel Computation of (Co-)Variance",
+      "url": "https://doi.org/10.1145/3221269.3223036",
+      "year": 2018
+    },
+    {
+      "authors": "IEEE Computer Society",
+      "database": "ieee",
+      "source": "IEEE Std 754-2019",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "IEEE Standard for Floating-Point Arithmetic",
+      "url": "https://doi.org/10.1109/IEEESTD.2019.8766229",
+      "year": 2019
+    },
+    {
+      "authors": "Muller, J.-M.; Brunie, N.; de Dinechin, F.; Jeannerod, C.-P.; Joldes, M.; Lefèvre, V.; Melquiond, G.; Revol, N.; Torres, S.",
+      "database": "springer",
+      "source": "Springer International Publishing",
+      "source_site": "https://link.springer.com",
+      "title": "Handbook of Floating-Point Arithmetic",
+      "url": "https://doi.org/10.1007/978-3-319-76526-6",
+      "year": 2018
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A function that averages any list of grades looks too simple to audit. The arithmetic is one addition loop and one division. Yet the word any hides the whole problem. Any list may be empty. Any grade may be missing, mistyped or stored with a large offset. The research question of this article is therefore precise. What must a grade mean function check before its single returned number deserves trust?\n\nThe problem matters because grades decide approval, scholarships and progression. A silent wrong mean is worse than a visible error message. An error message stops the report and invites correction. A wrong number travels into certificates, rankings and family conversations. Software that computes averages sits inside school systems, spreadsheets and learning platforms. Its failures are quiet, plausible and hard to trace afterwards.\n\nThis article treats the small function as a streaming algorithm. Grades often arrive one by one during a term. A teacher enters assessments as they are marked. A platform may keep only a running count and a running mean. That design saves memory and avoids storing every grade. It also means early mistakes can contaminate all later results. Welford described such one-pass updating more than sixty years ago [1].\n\nThree failure families organise the audit. The first is domain failure, where the input is not a grade at all. Empty lists, NaN values, infinities and the number 100 belong here. The second is representation failure, where finite precision rounds real values. The third is state failure, where a streaming accumulator cannot undo a bad update. Each family needs a different defence, so one generic check is not enough.\n\nFloating-point arithmetic is not real-number arithmetic, as Goldberg explains in detail [2]. Every operation rounds to a representable value. For ordinary grades between zero and ten, double precision rounding is negligible. The danger appears when grades are shifted, scaled or accumulated in narrow types. A robust audit must therefore separate mathematical correctness from numerical behaviour. Both can fail while the code still looks correct.\n\nThe contribution of this article is a complete audit protocol for the humble mean function. It combines exact composite calculations, boundary probes and precision stress tests. It states acceptance criteria before judging any implementation. It also gives a reference contract that a school program can implement directly. This new framework extends classroom exercises about averages into software verification practice.\n\nThe composite example is deliberately small enough to check by hand. Twelve invented grades sum to exactly 85.0. Their mean is 85 divided by 12, or about 7.0833. Every scenario in this article starts from those same twelve values. A reader can therefore verify each claimed result with pencil arithmetic. No real student, class or school was measured at any point.\n\nThe article proceeds from theory to evidence to design rules. The theoretical background reviews summation, streaming updates and merging formulas. The approach defines the composite data, the four implementations and the probe set. The development section reports each failure with exact numbers. The conclusion converts the findings into an implementable contract. Citations support the numerical claims throughout [1][3][4].\n\nClassroom programming courses usually introduce the mean function early. Students write a loop, accumulate a total and divide by the length. The exercise rewards the happy path with clean sample data. Edge cases appear later, if they appear at all. Professional software meets those edge cases on its first day. This gap between exercise and deployment motivates the present audit.\n\nA grade average also carries institutional authority. Parents rarely question a printed mean of 7.38. Teachers may not recompute twelve grades by hand. Administrators aggregate class means into school indicators. Each aggregation layer trusts the layer below it. One poisoned accumulator can therefore distort reports far from its origin. Auditing the smallest function protects every larger report built upon it.\n\nStreaming design intensifies both the value and the risk. A running mean updates instantly when a new assessment arrives. Dashboards refresh without rescanning stored records. Mobile applications work offline with tiny state. These advantages explain why Welford-style updates remain popular [1]. The same design discards the raw evidence needed for repair. Prevention must replace recovery in such architectures.\n\nThe audit deliberately avoids exotic mathematics. No theorem here requires more than school algebra and floating-point basics. That accessibility is a feature, not a weakness. Teachers, students and school developers can reproduce every scenario. A protocol that only specialists can run will not protect ordinary gradebooks. Simplicity lets the checks travel into real classrooms and small systems.\n\nThree audiences benefit from the results. Students learn that any list is a contract, not a compliment. Teachers gain concrete tests for software they buy or build. Developers receive acceptance criteria that fit in a unit-test file. Each audience reads the same numbers with different responsibilities. Shared evidence prevents arguments about whose fault a wrong average is.\n\nThe stakes grow when averages feed automated decisions. Scholarship filters may sort candidates by mean grade alone. Early-warning systems may flag students below a threshold. Recommendation engines may suggest courses from past averages. Each automated consumer amplifies any silent error upstream. Auditing the mean function is therefore auditing every decision it feeds."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The arithmetic mean of grades x1 to xn is their sum divided by n. This definition already excludes the empty list. Division by zero is undefined, not equal to zero. Returning zero for no grades would fabricate the worst possible performance. A function may raise an error or return an explicit absent value. It may not honestly return a number, because no number is the mean of nothing.\n\nNaive summation adds grades into one accumulator and divides at the end. For twelve grades in double precision, its rounding error is utterly negligible. Higham gives the classical error analysis for such summation [5]. The worst-case relative error grows roughly with the number of terms. With unit roundoff near 1.11 times ten to the minus sixteen, twelve terms threaten nothing. Naive summation fails here through domain and state, not through rounding.\n\nCompensated summation tracks the low-order bits lost in each addition. Kahan proposed this correction in 1965 [6]. Neumaier improved it for cases where a new term exceeds the running sum [7]. Ogita, Rump and Oishi later developed still more accurate summation algorithms [8]. These methods matter for long sums of mixed magnitudes. They do nothing against NaN, infinity or a typed value of 100. Accuracy machinery cannot repair invalid input.\n\nWelford's update maintains a count, a running mean and a corrected sum of squares [1]. Each new grade moves the mean by one nth of its deviation. The update never forms a large total. It also yields the variance from the same single pass. West extended updating formulas to weighted observations [4]. For a grade stream with unequal assessment weights, that extension is directly relevant.\n\nChan, Golub and LeVeque analysed algorithms for computing sample variance [3]. Their pairwise formulas combine two partial summaries into one exact summary. A school system can therefore merge class halves, terms or servers. Each part contributes only its count, mean and corrected sum of squares. Pebay generalised these merge formulas to higher statistical moments [9]. A later survey extended them to weighted and multivariate cases [10].\n\nSchubert and Gertz showed that stable parallel variance computation is still mishandled in practice [11]. Their warning applies beyond databases. Programmers often copy the textbook sum-of-squares formula into production code. That formula subtracts two large nearly equal quantities. Cancellation then destroys the small difference that carries the variance. The mean itself survives, but any spread reported beside it may be nonsense.\n\nIEEE 754 defines the floating-point formats and special values used here [12]. NaN represents an undefined or missing numeric result. Infinity represents overflow or division by zero with a sign. Arithmetic with NaN always produces NaN. Arithmetic with infinity usually produces infinity or NaN. These propagation rules are standardised, not accidental. A mean function inherits them unless it validates inputs first.\n\nThe handbook by Muller and colleagues documents rounding, formats and error behaviour comprehensively [13]. Single precision carries about seven decimal digits. Double precision carries about fifteen to sixteen. A grade such as 7.5 is exact in both formats. A grade such as 7.1 is exact in neither. The distinction is harmless at grade scale. It becomes decisive when a large offset is added before averaging.\n\nShifted data expose the limits of narrow formats. Adding one hundred million to every grade changes nothing mathematically. The mean of shifted grades is the offset plus 7.0833. In single precision, however, neighbouring representable values near that offset are eight units apart. Half-point grade differences fall below the spacing and vanish. Goldberg's discussion of rounding explains exactly this absorption effect [2].\n\nInteger storage creates a different boundary. Grades stored as hundredths become integers from 0 to 1000. The twelve composite grades sum to 8500 hundredths. A signed sixteen-bit accumulator holds at most 32767. It therefore overflows after only 32 perfect grades. The same accumulator in thirty-two bits holds over two million perfect grades. Type width is thus part of the mean function's contract.\n\nValidation theory completes the background. A grade is not any real number in this application. It lies in a declared interval, here zero to ten inclusive. It must be finite, because NaN and infinity are not grades. The list must contain at least one grade. These are domain rules, not numerical preferences. Enforcing them before updating state prevents irreversible contamination [4][11].\n\nOrder of arrival deserves theoretical attention. In exact arithmetic, addition is commutative and associative. In floating-point arithmetic, neither property holds perfectly. Different orders round at different intermediate magnitudes. For twelve grades the differences stay below display precision. For shifted or scaled data, order can change the final digits. Goldberg treats this non-associativity as a core floating-point fact [2].\n\nPairwise summation reduces rounding growth by adding neighbours first. A balanced tree keeps intermediate sums comparable in size. Chan, Golub and LeVeque analysed related pairwise variance algorithms [3]. Their error bounds improve on naive left-to-right accumulation. Grade lists are short, so the benefit is mostly educational here. The principle matters when districts aggregate millions of assessment records.\n\nThe distinction between population and sample variance also matters. Twelve grades may describe one complete class or sample a larger cohort. Population variance divides the corrected sum by twelve. Sample variance divides by eleven, correcting estimation bias. Software must declare which quantity it reports. A silent switch between divisors changes spread by about nine percent here. That change could alter interpretations of class consistency.\n\nMissing data theory adds another warning. A blank grade is not a zero grade. Zero records attempted work that earned nothing. Blank records work not yet submitted or not yet marked. Averaging blanks as zeros punishes students for administrative delay. Excluding blanks without reporting the count hides incomplete evidence. The count beside the mean exposes how much evidence supports it.\n\nRobust statistics offer alternatives when outliers are legitimate. A median resists one extreme grade far better than a mean. Trimmed means discard extremes before averaging. These estimators answer different questions, however. School policy usually defines the mean explicitly. Replacing it silently with a median would break that policy. Validation, not estimator substitution, is the correct response to typos.\n\nFormal contracts complete the theoretical picture. A precondition states what inputs the function accepts. A postcondition states what the output guarantees. For this function, the precondition is a non-empty list of finite in-range grades. The postcondition is a mean inside the same interval. Any output outside zero to ten proves a contract violation. That single invariant catches the 100 typo immediately."
+    },
+    {
+      "title": "Approach",
+      "text": "The method follows five explicit steps. First, the article fixes a declared invented composite dataset. Second, it defines four implementations of the grade mean function. Third, it states acceptance criteria before running any probe. Fourth, it applies boundary and precision probes to each implementation. Fifth, it compares every output against exact rational arithmetic. This protocol makes each result independently checkable.\n\nThe composite sample contains twelve grades. They are 6.0, 7.5, 8.0, 5.5, 9.0 and 7.0 in the first half. The second half holds 6.5, 8.5, 4.0, 7.5, 9.5 and 6.0. Their sum is exactly 85.0 and their mean is 7.0833 recurring. The corrected sum of squares is 27.4167. The population variance is therefore 2.2847 and the sample variance is 2.4924.\n\nImplementation A is naive summation in double precision. Implementation B is Neumaier compensated summation [7]. Implementation C is the streaming Welford update [1]. Implementation D splits the list into two halves and merges summaries. The merge uses the pairwise formulas of Chan, Golub and LeVeque [3]. All four implementations receive identical inputs in identical order.\n\nThe acceptance criteria are stated as testable rules. On clean data, every implementation must return 7.0833 within one billionth. On an empty list, the function must signal absence, never zero. On NaN or infinity, it must reject the value before updating state. On grades outside zero to ten, it must reject or quarantine the entry. On shifted data, it must either stay accurate or declare its format limits.\n\nThe boundary probes add one defect at a time. One probe removes all grades, leaving the empty list. One probe keeps a single grade of 6.0. One probe appends NaN as a thirteenth entry. One probe appends positive infinity instead. Two probes append the out-of-range values 11 and 100. A final probe appends minus one, simulating a sign error.\n\nThe precision probes shift every grade by a common offset. Offsets of one million, ten million and one hundred million are used. Each shifted list is summed in single precision and in double precision. The streaming update is also run in single precision. Exact answers come from subtracting the offset after averaging. This design isolates representation error from domain error completely.\n\nThe state probes test recoverability after a defect. A NaN is inserted in the middle of the stream. Valid grades continue arriving after it. The audit asks whether the accumulator can recover without stored history. The same question is asked for an out-of-range grade. Streaming summaries from Pebay's formulas carry no raw data [9][10]. Recovery may therefore be impossible by construction.\n\nSelection of references followed the same discipline. Primary sources were preferred for every algorithm. Welford, West and Chan anchor the streaming and merging claims [1][3][4]. Kahan, Neumaier and Ogita anchor compensated summation [6][7][8]. Goldberg, Muller and the IEEE standard anchor floating-point behaviour [2][12][13]. No claim rests on an anonymous tutorial or an unverifiable page.\n\nAnalysis compares outputs against exact fractions, not against another program. The clean mean is the fraction 85 over 12. The merged mean combines 43 over 6 with 42 over 6. Defect scenarios are computed as exact rational values where they exist. NaN and infinity scenarios are judged by propagation rules instead [12]. Every number in the development section can be recalculated from this approach.\n\nReproducibility shaped every methodological choice. The composite grades use halves and whole numbers only. Their sum and corrected sum are exact decimal values. A reader needs no statistical package to verify them. Even the shifted tests use round powers of ten as offsets. Transparent inputs make disagreements about outputs easy to resolve.\n\nEach probe changes exactly one variable from the baseline. This isolation attributes every failure to a single cause. Combined defects would cloud the diagnosis. Real systems do face combined defects, of course. The audit first proves each defence separately. Integration testing can then combine probes with confidence in the parts.\n\nPass and fail were judged against criteria fixed in advance. Clean accuracy required agreement within one billionth. Empty input required an absence signal. Invalid values required rejection before state changed. Shifted accuracy required error below one hundredth of a grade point. Pre-stated thresholds prevent generous reinterpretation after disappointing results.\n\nThe audit also records what each implementation cannot do. Naive summation cannot update without rescanning stored grades. Compensated summation cannot reject invalid domain values. Streaming updates cannot remove a poisoned observation. Merging cannot repair summaries built from bad inputs. Naming incapacities prevents marketing claims from outrunning mathematics. Honest limits are part of the method, not an admission of defeat.\n\nReference selection favoured primary and standard sources. Algorithm claims cite their original publications. Format claims cite the IEEE standard itself [12]. Textbook claims cite established numerical analysis references [5][13]. This hierarchy keeps the audit grounded in verifiable literature. Classroom folklore about averages was treated as a hypothesis, never as evidence.\n\nFinally, the approach separates three kinds of correctness. Mathematical correctness asks whether the formula matches the definition. Numerical correctness asks whether finite precision preserves the answer. Domain correctness asks whether the input deserved averaging at all. An implementation can pass the first two and fail the third. The probes are organised to expose exactly that pattern."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "On the clean composite list, all four implementations agree. Naive summation returns 85 divided by 12, namely 7.0833. Compensated summation returns the same value to double precision. The Welford stream ends at the same mean after twelve updates. The two-half merge combines means of 7.1667 and 7.0000 into 7.0833. This agreement is the baseline result of the audit [1][3].\n\nThe Welford trace shows how the streaming state evolves. After two grades the mean is 6.7500. After five grades it reaches 7.2000. The low grade of 4.0 pulls it down to 6.8889 at step nine. The high grade of 9.5 lifts it to 7.1818 at step eleven. The final grade of 6.0 settles it at 7.0833. Each step moves the mean by one nth of the new deviation [1].\n\nThe corrected sum of squares ends at 27.4167. Dividing by twelve gives population variance 2.2847. Dividing by eleven gives sample variance 2.4924. The population standard deviation is about 1.5115 grade points. A report showing mean 7.0833 beside spread 1.5115 is informative. A report showing only the mean hides how uneven the class performance is. Schubert and Gertz warn that such spread values are often computed badly [11].\n\nThe merge result confirms the pairwise formulas numerically. The first half has count six, mean 7.1667 and corrected sum 8.3333. The second half has count six, mean 7.0000 and corrected sum 19.0000. The mean difference is minus 0.1667. The correction term adds 0.0833 to the combined corrected sum. The merged total is exactly 27.4167, matching the single pass [3][9].\n\nThe empty list produces the first hard failure. Naive code divides zero by zero and returns NaN. Guarded code that returns zero commits a worse error. Zero is a real failing grade, while absence is missing information. A new student with no assessments would appear to have failed everything. The honest outputs are an exception, a null or an explicit no-grades state. Mathematics offers no fourth option.\n\nThe single-grade list behaves correctly in every implementation. One grade of 6.0 gives mean 6.0 and corrected sum zero. Sample variance remains undefined because its divisor is zero. Population variance is zero, correctly describing no spread. Interfaces should still distinguish one observation from many. A mean from one grade carries far less evidence than a mean from twelve. Reporting the count beside the mean solves this ambiguity cheaply.\n\nNaN poisoning is total and irreversible. Appending NaN as a thirteenth entry makes the naive sum NaN. The compensated sum also becomes NaN, because compensation cannot cancel NaN. The Welford mean becomes NaN at the poisoned update. Every later valid grade keeps it NaN, since NaN arithmetic propagates [12]. Without stored raw grades, the stream cannot recover. Validation before updating is the only defence.\n\nInfinity fails in a more dramatic but equally useless way. One infinite entry makes the naive mean infinite. A later negative infinity would convert the result to NaN. The Welford deviation becomes infinite, then the mean follows. No school grade is infinite, so the value signals corrupted data. Treating it as a very high grade would reward a data error. Rejection with a clear message is again the correct behaviour [2][12].\n\nOut-of-range grades fail silently, which is more dangerous. Appending 11 raises the mean from 7.0833 to 7.3846. That value looks like an ordinary class average. Appending 100, a classic missing-decimal typo, raises it to 14.2308. A mean above the maximum grade is visibly impossible. Appending minus one lowers the mean to 6.4615, again plausibly. Range checking catches all three cases before they contaminate state.\n\nThe typo case deserves emphasis because it is realistic. A teacher intends 10.0 and types 100. The resulting mean of 14.2308 exceeds the grade scale itself. Any downstream check comparing mean against scale would catch it. Most simple programs perform no such check. They display 14.23 and wait for a human to notice. A one-line range validation prevents the entire incident class.\n\nShifted single-precision summation degrades exactly as theory predicts. At an offset of one million, the recovered mean is 7.1667 instead of 7.0833. The error is 0.0833 grade points. At ten million, the recovered mean is 7.3333, an error of 0.2500. At one hundred million, it reaches 10.6667, an error of 3.5833. The shifted mean even exceeds the grade scale. Goldberg's rounding analysis explains the absorption behind these numbers [2].\n\nThe streaming update resists shifting better, but not completely. In single precision at one million, Welford recovers 7.0625. At ten million it recovers exactly 7.0000. At one hundred million it recovers 8.0000, still wrong by 0.9167. Deviations from a running mean stay smaller than raw shifted values. That is the stability advantage Chan and colleagues analysed [3]. Narrow formats still impose a hard ceiling on accuracy.\n\nDouble precision removes the shifted-data problem at these offsets. All three shifted lists return 7.0833 after offset subtraction. The spacing of double values near one hundred million is far below half a point. Muller and colleagues quantify such spacing behaviour across formats [13]. The practical rule is simple. Use double precision for accumulators, even when inputs arrive as single precision. Memory savings never justify a wrong grade average.\n\nCompensated summation shines only where it is designed to shine. On clean grades it matches naive summation exactly. On long mixed-magnitude sums it would outperform naive addition [6][7][8]. It offers no protection against NaN, infinity or typos. Choosing Neumaier summation while skipping validation is misplaced sophistication. The audit therefore ranks domain checks above summation refinements for grade software. Order of defences matters as much as their individual quality.\n\nInteger hundredths storage is safe only with adequate width. The composite sum is 8500 hundredths, safely inside sixteen bits. Thirty-two perfect grades already reach 32000 hundredths. The thirty-third perfect grade overflows a signed sixteen-bit accumulator. Overflow wraps to a negative total in many languages. The mean then becomes negative, an absurd but possible display. Thirty-two-bit accumulation removes this risk for any realistic class size.\n\nWeighted grades add one more contract clause. West's update handles weights by replacing count with total weight [4]. A zero-weight assessment must not move the mean. A negative weight has no educational meaning and must be rejected. Pebay's weighted formulas extend the same discipline to merging [10]. The validation list therefore grows with each feature. Every new capability needs its own boundary probes.\n\nThe evidence supports a layered reference design. Layer one validates count, finiteness and range before any update. Layer two accumulates in double precision with a Welford state. Layer three merges partial summaries with pairwise formulas [3][9]. Layer four reports mean, count and spread together. Each layer answers a failure demonstrated above. Removing any layer reopens a specific, named hole.\n\nLimitations of this audit must be stated plainly. The composite list is invented and small by design. Real grade distributions may include zeros for absence or exemptions. Policies for missing work are educational decisions, not numerical ones. The audit also assumes a zero-to-ten scale throughout. Other scales need the same structure with different bounds. None of these limits weakens the failure demonstrations themselves.\n\nConsider the empty list inside a real enrolment workflow. A student transfers mid-term with no local assessments yet. The dashboard requests the mean and receives zero from a guarded function. That zero may trigger an automatic failure warning to the family. Staff then investigate a problem that never existed. An explicit no-grades state would have prevented the alarm entirely.\n\nNaN often enters through a spreadsheet import. A blank cell becomes NaN in some data pipelines. A text label such as absent becomes NaN in others. The import succeeds because NaN is a valid floating-point value [12]. The mean function then poisons every subsequent report. Import validation must therefore share the same contract as the mean function.\n\nThe out-of-range probe mirrors ordinary typing errors. Missing decimal points turn 10.0 into 100. Transposed digits turn 9.5 into 5.9, which range checks cannot catch. Range validation is necessary but not sufficient. Confirmation prompts for unusual jumps add a second defence. Audit logs showing who entered each grade add a third. Layered checks match layered failure modes.\n\nShifted values arise in less obvious ways than deliberate offsets. Timestamps stored beside grades can leak into numeric columns. Student identifiers can be averaged by a misaligned spreadsheet formula. Sensor-style pipelines may add calibration constants to every reading. Each accident reproduces the shifted-data stress test in production. Double precision and column discipline together prevent the damage [13].\n\nThe merge capability supports realistic school organisation. Each teacher keeps a streaming summary for one class. The coordinator merges summaries without collecting raw grades. Privacy improves because individual grades stay local. Accuracy survives because the pairwise formulas are exact in exact arithmetic [3][9]. Few school technologies offer privacy and correctness in the same design.\n\nReporting spread beside the mean changes conversations. Two classes can share the mean 7.0833 with very different spreads. One class clusters tightly around seven. Another mixes excellence with students near failure. The second class needs targeted support that the mean conceals. Standard deviation 1.5115 signals that heterogeneity immediately. Schubert and Gertz show why computing that signal correctly matters [11].\n\nUnit tests can encode this entire audit in minutes. One test checks the clean mean against 85 over 12. One test asserts that empty input signals absence. Three tests reject NaN, infinity and 100. One test merges two halves and compares against the single pass. One test shifts grades by one million in double precision. Six small tests guard every failure demonstrated here.\n\nPerformance objections to validation do not survive measurement. Checking finiteness and range costs a few comparisons per grade. Welford updating costs a handful of arithmetic operations [1]. Even a district processing millions of grades spends milliseconds on checks. The expensive event is investigating one wrong report. Prevention is cheaper than correction by orders of magnitude.\n\nAccessibility also improves under the reference design. An explicit no-grades message reads clearly in screen readers. A rejected value message can name the offending entry. A silent NaN displays as confusing text or a blank cell. Clear errors help every user, including those with disabilities. Good numerical hygiene and good interface design reinforce each other.\n\nFuture work could extend the protocol to letter-grade conversions. Mapping letters to points introduces another contract layer. Weighted categories, dropped lowest grades and rounding policies add more. Each policy needs probes at its own boundaries. The method generalises because it starts from contracts and exact examples. New features should earn trust through the same discipline.\n\nOne more scenario tests duplicate submission. A platform retries a failed request and sends the same grade twice. The stream count rises from twelve to thirteen without new evidence. Appending a duplicate 9.5 lifts the mean to 7.2692. Idempotency keys or assessment identifiers prevent this inflation. Streaming summaries cannot detect duplicates on their own. Identity checking belongs beside range and finiteness checking.\n\nRounding policy creates a final presentation boundary. The exact mean 7.0833 displays as 7.08 at two decimals. Approval thresholds near 7.0 remain safely distant here. A mean of 6.996 would display as 7.00 while staying below approval. Decisions must use the unrounded value, never the display. Interfaces should state this rule where thresholds matter."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to audit a grade mean function claiming to average any list of grades. The method applied twelve composite grades to naive, compensated, streaming and merged implementations. Boundary probes then tested empty lists, NaN poisoning, infinity and out-of-range entries. Shifted values exposed single-precision limits at large offsets. The results separate clean arithmetic from trustworthy software.\n\nOn clean data every implementation returns the mean 7.0833. That agreement hides sharply different failure behaviour. An empty list has no mean and must never return zero. One NaN poisons a streaming accumulator irreversibly. One typed value of 100 lifts the mean to an impossible 14.2308. Shifted single-precision summation errs by 3.5833 grade points. These are contract failures, not rounding curiosities.\n\nThe conclusion is a concrete input contract for grade mean functions. Reject empty lists with an explicit absence signal. Reject non-finite and out-of-range grades before updating state. Accumulate in double precision with a Welford streaming update. Merge partial summaries with pairwise formulas when data are split. Report the count and spread beside every mean.\n\nThis contribution turns a classroom exercise into verifiable software practice. The same protocol audits averages of salaries, temperatures or sensor readings. Only the valid interval and the absence policy change between domains. A function that states its contract can be tested against it. A function that promises any input will eventually believe a typo. Trustworthy averages begin before the first addition.\n\nThe streaming perspective deserves a final emphasis. A running mean is state, and state remembers mistakes. Welford updating is elegant precisely because it forgets raw grades [1]. That forgetting makes pre-update validation non-negotiable. Once NaN enters the state, no later grade can wash it out. Designers must choose prevention because recovery is mathematically unavailable.\n\nTeachers can apply these findings without writing code. Ask vendors how their gradebook handles blank entries. Ask what happens when 100 is typed into a ten-point field. Ask whether averages display the number of assessments included. Evasive answers reveal missing contracts. Concrete answers matching this protocol signal trustworthy software.\n\nStudents can apply the findings in their first programming courses. The mean function becomes a lesson in contracts, not just loops. Testing empty and invalid inputs becomes normal practice. Floating-point limits become visible through shifted examples. These habits transfer to every later software project. Small functions teach large engineering truths when audited honestly.\n\nDevelopers should treat the six unit tests as a minimum. Clean accuracy, empty absence and invalid rejection come first. Merge consistency and shifted precision follow. Weighted updates need zero-weight and negative-weight probes [4]. Each test documents one clause of the contract. Together they prevent regressions when the function evolves.\n\nThe broader lesson reaches beyond education software. Any average over any list hides the same questions. What counts as a valid observation? What does absence look like? Which precision carries the accumulation? Who checks the output against its possible interval? Answering those questions turns arithmetic into trustworthy measurement. That is the standard this audit recommends.\n\nDuplicate submissions and rounding displays complete the contract picture. Identity checks stop retries from inflating the count. Threshold decisions use exact values rather than rounded displays. These clauses cost little and prevent familiar disputes. A complete contract covers input, state, merging and presentation together."
+    }
+  ],
+  "slug": "grade-mean-function-streaming-empty-list-nan-poisoning-shifted-values-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Clean composite results and defect probes for the grade mean function, starting from twelve invented grades summing to 85.0.",
+      "rows": [
+        [
+          "Scenario",
+          "Input change",
+          "Returned mean",
+          "Verdict"
+        ],
+        [
+          "Clean list",
+          "Twelve grades, sum 85.0",
+          "7.0833",
+          "Correct baseline"
+        ],
+        [
+          "Empty list",
+          "No grades at all",
+          "Undefined, never zero",
+          "Signal absence"
+        ],
+        [
+          "Single grade",
+          "Only 6.0",
+          "6.0000",
+          "Correct, report count"
+        ],
+        [
+          "NaN appended",
+          "Thirteenth entry is NaN",
+          "NaN forever",
+          "Reject before updating"
+        ],
+        [
+          "Infinity appended",
+          "Thirteenth entry is infinite",
+          "Infinite",
+          "Reject before updating"
+        ],
+        [
+          "Grade 11 appended",
+          "Out of range above",
+          "7.3846",
+          "Reject or quarantine"
+        ],
+        [
+          "Grade 100 appended",
+          "Missing-decimal typo",
+          "14.2308",
+          "Impossible, reject"
+        ],
+        [
+          "Grade minus 1 appended",
+          "Sign error",
+          "6.4615",
+          "Reject or quarantine"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite grade list; no real student or school was measured."
+    },
+    {
+      "caption": "Shifted-value stress test: every grade raised by a common offset, averaged, then the offset subtracted.",
+      "rows": [
+        [
+          "Offset",
+          "Naive single precision",
+          "Welford single precision",
+          "Double precision",
+          "Exact mean"
+        ],
+        [
+          "0",
+          "7.0833",
+          "7.0833",
+          "7.0833",
+          "7.0833"
+        ],
+        [
+          "1000000",
+          "7.1667",
+          "7.0625",
+          "7.0833",
+          "7.0833"
+        ],
+        [
+          "10000000",
+          "7.3333",
+          "7.0000",
+          "7.0833",
+          "7.0833"
+        ],
+        [
+          "100000000",
+          "10.6667",
+          "8.0000",
+          "7.0833",
+          "7.0833"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite grades under IEEE 754 single and double precision."
+    }
+  ],
+  "title": "Any List of Grades Is Not Any Input: Auditing a Streaming Mean Function for Empty Lists, NaN Poisoning and Shifted Values"
+}
