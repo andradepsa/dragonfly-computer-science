@@ -1,0 +1,274 @@
+{
+  "abstract": "The objective of this article is to audit a maze robot that follows the right-hand wall rule. The method compares two declared invented composite mazes with exact grid calculations. One maze has a single connected wall component. The other maze has detached island walls around a central goal. The audit counts free cells, corridor edges, wall components, shortest paths, turns, and repeated robot states. It also compares the right-hand rule with the left-hand rule, depth-first traversal, Tremaux edge marking, and breadth-first search. The results show a sharp contrast. In the connected-wall maze, the right-hand rule reaches the goal in 48 steps. The shortest path needs only 20 steps, so success still costs 2.4 times the optimum. In the island-wall maze, the same rule never reaches the goal. It repeats a position-and-heading state after 33 steps and then circles with period 32. The shortest path there needs only 8 steps. A repeated-state detector therefore proves failure early, but switching to Tremaux marking still needs 80 steps in total. The conclusion is that wall following should be approved only after a wall-component check. Without a map, the robot needs a loop detector, a step budget, and a memory-based fallback algorithm.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite grids.",
+    "author_contributions": "The author conceived the maze robot audit, performed the exact calculations and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: both composite grids, start and goal cells, movement priorities, comparison procedures, illustrative cell pitch and speed, and every counted outcome are stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals or personal data were involved. Both mazes are declared invented composite grids created for this audit; no physical maze, classroom or robot was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Maze A cyclomatic number = 48 - 49 + 1 = 0, so the corridor graph is a tree",
+    "Maze B cyclomatic number = 52 - 51 + 1 = 2 independent corridor cycles",
+    "Maze A right-hand ratio = 48 / 20 = 2.4, an excess of 28 steps or 140 percent",
+    "Maze B loop period = 33 - 1 = 32 steps, from the state first seen at step 1",
+    "State bound for Maze B = 4 x 51 = 204 position-and-heading states",
+    "Illustrative Maze B lap = 32 x 0.4 = 12.8 metres; time = 12.8 / 0.2 = 64 seconds",
+    "Tremaux rescue ratio in Maze B = 80 / 8 = 10 times the shortest path"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "maze robot",
+    "right-hand rule",
+    "wall follower",
+    "island wall",
+    "loop detection",
+    "graph traversal"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T13:56:40Z",
+  "references": [
+    {
+      "authors": "Alamri, S.; Alamri, H.; Alshehri, W.; Alshehri, S.; Alaklabi, A.; Alhmiedat, T.",
+      "database": "mdpi",
+      "source": "Machines",
+      "source_site": "https://www.mdpi.com",
+      "title": "An Autonomous Maze-Solving Robotic System Based on an Enhanced Wall-Follower Approach",
+      "url": "https://doi.org/10.3390/machines11020249",
+      "year": 2023
+    },
+    {
+      "authors": "McGuire, K. N.; de Croon, G. C. H. E.; Tuyls, K.",
+      "database": "elsevier",
+      "source": "Robotics and Autonomous Systems",
+      "source_site": "https://www.sciencedirect.com",
+      "title": "A comparative study of bug algorithms for robot navigation",
+      "url": "https://doi.org/10.1016/j.robot.2019.103261",
+      "year": 2019
+    },
+    {
+      "authors": "Zarkasi, A.; Ubaya, H.; Amanda, C. D.; Firsandaya, R.",
+      "database": "iop publishing",
+      "source": "Journal of Physics: Conference Series",
+      "source_site": "https://iopscience.iop.org",
+      "title": "Implementation of RAM Based Neural Networks on Maze Mapping Algorithms for Wall Follower Robot",
+      "url": "https://doi.org/10.1088/1742-6596/1196/1/012043",
+      "year": 2019
+    },
+    {
+      "authors": "Lumelsky, V. J.; Stepanov, A. A.",
+      "database": "springer",
+      "source": "Algorithmica",
+      "source_site": "https://link.springer.com",
+      "title": "Path-planning strategies for a point mobile automaton moving amidst unknown obstacles of arbitrary shape",
+      "url": "https://doi.org/10.1007/BF01840369",
+      "year": 1987
+    },
+    {
+      "authors": "Kamon, I.; Rivlin, E.",
+      "database": "ieee",
+      "source": "IEEE Transactions on Robotics and Automation",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "Sensory-based motion planning with global proofs",
+      "url": "https://doi.org/10.1109/70.650160",
+      "year": 1997
+    },
+    {
+      "authors": "LaValle, S. M.",
+      "database": "cambridge university press",
+      "source": "Cambridge University Press",
+      "source_site": "https://www.cambridge.org",
+      "title": "Planning Algorithms",
+      "url": "https://doi.org/10.1017/CBO9780511546877",
+      "year": 2006
+    },
+    {
+      "authors": "Tarjan, R. E.",
+      "database": "siam",
+      "source": "SIAM Journal on Computing",
+      "source_site": "https://epubs.siam.org",
+      "title": "Depth-First Search and Linear Graph Algorithms",
+      "url": "https://doi.org/10.1137/0201010",
+      "year": 1972
+    },
+    {
+      "authors": "Dijkstra, E. W.",
+      "database": "springer",
+      "source": "Numerische Mathematik",
+      "source_site": "https://link.springer.com",
+      "title": "A note on two problems in connexion with graphs",
+      "url": "https://doi.org/10.1007/BF01386390",
+      "year": 1959
+    },
+    {
+      "authors": "Hart, P. E.; Nilsson, N. J.; Raphael, B.",
+      "database": "ieee",
+      "source": "IEEE Transactions on Systems Science and Cybernetics",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "A Formal Basis for the Heuristic Determination of Minimum Cost Paths",
+      "url": "https://doi.org/10.1109/TSSC.1968.300136",
+      "year": 1968
+    },
+    {
+      "authors": "Choset, H.",
+      "database": "springer",
+      "source": "Annals of Mathematics and Artificial Intelligence",
+      "source_site": "https://link.springer.com",
+      "title": "Coverage for robotics - A survey of recent results",
+      "url": "https://doi.org/10.1023/A:1016639210559",
+      "year": 2001
+    },
+    {
+      "authors": "Albers, S.; Henzinger, M. R.",
+      "database": "siam",
+      "source": "SIAM Journal on Computing",
+      "source_site": "https://epubs.siam.org",
+      "title": "Exploring unknown environments",
+      "url": "https://doi.org/10.1137/S009753979732428X",
+      "year": 2000
+    },
+    {
+      "authors": "Cormen, T. H.; Leiserson, C. E.; Rivest, R. L.; Stein, C.",
+      "database": "mit press",
+      "source": "MIT Press",
+      "source_site": "https://mitpress.mit.edu",
+      "title": "Introduction to Algorithms",
+      "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+      "year": 2022
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A small maze robot often begins with an attractive promise. Keep one hand on the wall, the promise says, and the exit must appear. The rule needs almost no memory. It needs no map, no coordinates, and no global plan. A simple sensor check can choose each next move. That simplicity explains why wall following remains a standard teaching example. It also explains why enhanced wall-follower systems still appear in recent maze robotics [1]. Bug algorithms grew from a related boundary-following idea for unknown obstacles [2]. Classroom wall-follower robots likewise use local wall patterns to decide motion [3].\n\nThe promise, however, hides a topological condition. The hand must stay on a wall component that actually leads past the goal. If the wall is a detached island, the hand can circle forever. The robot then looks busy while making no progress at all. Its wheels turn, its sensors respond, and its controller keeps choosing legal moves. Nothing in the local rule announces that the same situation has returned. This is the central problem examined here. The question is not whether the right-hand rule is simple. The question is when its simplicity becomes a proof of failure.\n\nThis article therefore audits the rule instead of merely demonstrating it. The audit uses two declared invented composite mazes. Both mazes fit on an eleven-by-eleven grid. Both start the robot facing east. Both give the goal a known cell for scoring, although the wall follower itself does not use that knowledge. The first maze is a branching tree of corridors. Its walls form one connected component under four-neighbour adjacency. The second maze is a set of concentric corridor rings. Its goal sits in the centre, behind two detached island walls. A shortest path exists in both mazes. Reachability is therefore not the issue. The issue is whether a memoryless local rule can find that path.\n\nThe contrast is deliberately stark. In the first maze, the right-hand rule succeeds but wastes many steps. In the second maze, it fails completely and repeats a thirty-two-step cycle. The left-hand rule also fails in the second maze. Changing hands only reverses the direction of the circle. Memory changes the outcome, but memory is not free of cost. Depth-first traversal reaches the island goal in 68 steps. Tremaux edge marking reaches it in 80 steps. Breadth-first search, using the full map, needs only 8 steps. These numbers separate three different claims. A rule can terminate, a rule can be efficient, and a rule can be optimal. Those claims should never be confused.\n\nThe contribution of this article is a new framework: a compact audit protocol for that separation. The protocol checks wall components before deployment when a map exists. It checks repeated position-and-heading states during deployment when no map exists. It also imposes a finite step budget derived from the number of possible states. Finally, it requires a named fallback algorithm before the robot starts. The fallback may be depth-first traversal, Tremaux marking, or a Bug-style leaving condition. Classical Bug methods add exactly such conditions to boundary following [4]. DistBug shows how a leaving condition can support a global convergence claim [5]. Planning theory likewise distinguishes local reaction from complete search [6].\n\nThree research questions organize the audit. First, how large is the efficiency penalty when the right-hand rule works? Second, how quickly can failure be proved when an island wall traps it? Third, what does a memory-based rescue cost after that proof? The answers are exact for the two composite mazes. They are not measurements of a physical robot. No classroom, corridor, or commercial maze was observed. The mazes are invented so that every count can be checked by hand. That declaration matters for honest interpretation. A reader can redraw both grids and recount every step. A reader can also change one opening and test whether the conclusion survives.\n\nThe educational value is direct. Flowcharts usually show the right-hand rule as a neat loop of decisions. The loop looks complete because every branch returns to a decision diamond. Yet a flowchart can be syntactically complete and still never terminate. Termination depends on the structure of the environment. It also depends on whether the controller remembers where it has been. This distinction belongs in any serious treatment of algorithms and flowcharts. A decision procedure is not automatically a solving procedure. The audit below makes that distinction visible with countable evidence.\n\nThe rest of the article proceeds in four moves. The theoretical background explains wall components, graph models, state repetition, and memory-based traversal. The approach defines the two grids, the movement rule, and every comparison algorithm. The development section reports the exact counts and interprets the rescue costs. The conclusion converts the findings into an approval rule for maze robots. The approval rule is strict. A right-hand wall follower should not be deployed on trust alone. It should pass a wall-component check, or it should carry a loop detector and a fallback."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A grid maze can be read in two complementary ways. The free cells form a graph whose vertices are positions. Corridor edges join free cells that share a side. The wall cells also form regions with their own connectivity. Wall following depends on the second reading at least as much as the first. A shortest-path calculation uses only the free-cell graph. A hand on the wall, by contrast, follows the boundary of a wall component. If that component is detached from the outer boundary, the hand may never meet the goal opening. Enhanced wall-follower research explicitly targets this infinite loop-back weakness [1]. Bug algorithm surveys describe the same boundary-following ancestry and its assumptions [2].\n\nConnectivity must be defined before it is counted. This article uses four-neighbour adjacency for both free cells and wall cells. Diagonal contact alone does not connect two wall cells. That choice matches side-to-side robot movement. It also avoids a common drawing ambiguity at diagonal pinches. A diagonal touch can look connected in a picture. It does not give the robot a side passage, and it should not silently merge wall components. The audit therefore reports the adjacency convention with every component count. Changing the convention would be a different audit. It would need its own recount and its own conclusion.\n\nThe free-cell graph still matters for scoring. Its vertices, edges, degrees, and cycles describe the corridor structure. A tree maze has one fewer edge than vertices. It contains exactly one simple path between any two free cells. Dead ends appear as degree-one vertices, apart from start and goal cells. Junctions appear as vertices of degree three or four. A maze with corridor cycles has more edges than a tree. Its cyclomatic number counts independent cycles in a connected graph. Those cycles let a memoryless robot return to earlier cells without reversing. They also let a goal hide behind a ring that the robot circles. Graph traversal theory gives the language for these distinctions [7].\n\nShortest paths provide the efficiency baseline. Breadth-first search expands cells in layers of increasing step count. On an unweighted grid, the first arrival at the goal is optimal. Dijkstra's algorithm generalizes the same idea to nonnegative edge lengths [8]. A-star search adds an admissible heuristic estimate of remaining cost [9]. Those methods are not available to a purely local wall follower. They need a map, a frontier, or at least stored distance information. Their role here is therefore diagnostic. They show what the environment allows, not what the local rule knows. Comparing a local rule with an oracle baseline is fair for auditing waste. It would be unfair as a claim about onboard knowledge.\n\nThe robot itself is a finite-state machine. Its relevant state is its cell together with its heading. A maze with N free cells has at most 4N such states. The right-hand rule chooses the next heading by a fixed priority. It tries right, then straight, then left, then back. Given the same cell and heading, it always makes the same choice. Determinism then gives a powerful loop test. If a state repeats before the goal is reached, the future must repeat forever. No later step can escape that cycle. The robot has no memory that could change its next decision. This is a proof, not a suspicion based on elapsed time.\n\nThe state bound also gives a step budget. After 4N moves without reaching the goal, a repeated state is unavoidable. In practice, detection can occur much earlier. The island maze in this audit repeats a state after only 33 steps. Its theoretical bound is 204 states, so the proof arrives early. A budget based only on patience would be weaker. It might stop a slow but successful robot. It might also let a looping robot waste a full battery. A repeated-state detector distinguishes those cases exactly. It records position and heading, not position alone. Returning to a cell facing another direction is a different state. That difference can matter at a junction.\n\nMemory-based traversal changes the decision rule. Depth-first search remembers visited cells and a parent for backtracking. Tarjan's depth-first framework underlies many linear graph algorithms [7]. In a physical maze, the robot still moves step by step. It cannot teleport along the search tree. Backtracking steps therefore count in the travel total. Tremaux's method instead marks each traversed corridor edge. An edge with two marks is never used again. An unmarked edge is preferred over a marked edge. Both methods can explore a connected maze systematically. Both can also travel far beyond the shortest path. Their guarantee is termination with coverage, not efficiency.\n\nCoverage theory adds another useful distinction. Visiting every reachable cell is different from reaching one goal cell. Choset's coverage survey separates complete coverage from point-to-point planning [10]. A wall follower may cover only part of a maze before succeeding. It may also cover the same ring repeatedly without covering the centre. Coverage percentage alone therefore cannot certify success. The audit reports distinct cells visited beside step totals. That pairing shows whether travel produced new information. Repeated travel over known cells is sometimes necessary for backtracking. Repeated travel with no memory update is pure waste.\n\nUnknown-environment exploration raises the stakes further. Albers and Henzinger study robots that must map an initially unknown graph [11]. Their setting shows why memory and bookkeeping are not optional extras. Without records, an agent cannot distinguish a new corridor from an old one. The present audit is much smaller than that theory. It uses two fixed grids and exact enumeration. Still, the same principle appears in miniature. Local sensing tells the robot what is beside it now. Only memory tells it whether now has happened before. A flowchart without a memory variable cannot express that difference.\n\nBug algorithms occupy the middle ground. They follow obstacle boundaries, but they also keep a leaving condition. The condition may use target direction, distance, or a hit point. Lumelsky and Stepanov proved guarantees under stated sensing assumptions [4]. Kamon and Rivlin used range data to leave a boundary earlier [5]. Those methods know more than a classroom right-hand rule. They usually know the target direction or their own coordinates. The audit should therefore not present them as drop-in replacements. They are evidence that boundary following needs an exit criterion. The criterion is the algorithmic content, not a decorative addition.\n\nTextbook graph search completes the theoretical frame. Introduction to Algorithms treats breadth-first and depth-first search as distinct disciplines [12]. Breadth-first search stores a frontier and parent pointers. Depth-first search stores a stack and discovery state. Both make their memory explicit. The right-hand rule hides its memory requirement by having none. That is elegant only when topology supplies the missing guarantee. Connected walls can supply that guarantee for an exit on the boundary. Detached island walls withdraw it. The audit tests exactly that boundary between elegance and failure."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach uses two declared invented composite mazes. Each maze is an eleven-by-eleven array of cells. The symbol S marks the start cell. The symbol G marks the goal cell. A hash symbol marks a wall cell. A dot marks a free corridor cell. Rows and columns are counted from zero at the top-left corner. The robot starts at S facing east in both mazes. It moves only to a free cell sharing a side. Diagonal moves are forbidden. Each move costs one step, regardless of turning. Turns are counted separately as straight, right, left, or reverse.\n\nMaze A is the connected-wall case. Its rows are ###########; #S....#...#; #####.#.#.#; #.#...#.#.#; #.#.###.###; #.#...#...#; #.###.###.#; #...#...#.#; #.#####.#.#; #........G#; ###########. The start is at row 1, column 1. The goal is at row 9, column 9. The corridors branch, but they contain no cycle. Two interior junctions have degree three. Four free cells have degree one, including start and goal. Every wall cell belongs to one four-connected wall component. This is the favourable topology for a hand on the wall.\n\nMaze B is the island-wall case. Its rows are ###########; #S........#; #.###.###.#; #.#.....#.#; #.#.#.#.#.#; #.#.#G#.#.#; #.#.###.#.#; #.#.....#.#; #.#######.#; #.........#; ###########. The start is again at row 1, column 1. The goal is at row 5, column 5, in the centre. Two openings lead inward along column 5. The first opening is at row 2, column 5. The second opening is at row 4, column 5. A shortest path therefore runs east along the top row and then south. The wall cells form three four-connected components. The outer component has 40 cells. The middle island component has 23 cells. The inner island component has 7 cells.\n\nThe selection criteria were fixed before counting outcomes. Both mazes had to be small enough for hand checking. Both had to contain a reachable goal. One had to have a single wall component. The other had to have detached island walls. Both had to use the same start heading. Both had to expose a nontrivial shortest path. Maze A also needed dead ends, so success would not be trivial. Maze B also needed a short oracle path, so failure could not be blamed on distance. These criteria make the comparison a topology test. They do not make the pair a statistical sample. No frequency claim about real mazes follows from two cases.\n\nThe right-hand rule is defined by a strict priority order. At each step, the robot first tries the cell on its right. If that cell is free, it turns right and moves. Otherwise, it tries to move straight ahead. Otherwise, it tries the cell on its left. Otherwise, it reverses direction. The left-hand rule mirrors that priority order. Neither rule uses the goal position. Neither rule remembers visited cells. Neither rule counts steps. The audit simulation adds those records externally. That separation is important. The detector is an auditor first and a proposed onboard addition second.\n\nFive comparison procedures were counted on the same grids. Breadth-first search used the full free-cell graph and reported the optimal step count [12]. The left-hand rule tested whether changing hands rescued the robot. Depth-first traversal remembered visited cells and parent cells [7]. At each junction, it preferred an unvisited neighbour in right, straight, left, back order. If no unvisited neighbour existed, it backtracked to its parent. Tremaux marking remembered a mark count for every corridor edge. It preferred the least-marked available edge, breaking ties by the same heading order. An edge was never traversed a third time.\n\nA hybrid rescue procedure was also counted for Maze B. The robot first followed the right-hand rule with a repeated-state detector. The detector stored every position-and-heading state. When a state repeated, the audit declared the wall-following phase failed. Control then passed to Tremaux marking from the repeated state. Edge marks from the failed phase were retained. That retention is realistic if the robot logged its traversed corridors. It is also unfavourable in this case, because the outer ring edges already carry marks. The hybrid total therefore tests rescue cost honestly. A rescue that erased history would need a different justification.\n\nThe analysis protocol had six steps. First, count free cells, corridor edges, degrees, and wall components. Second, compute the breadth-first shortest path. Third, simulate both hand rules until goal or repeated state. Fourth, simulate depth-first traversal and Tremaux marking until the goal. Fifth, compute ratios against the shortest path and distinct-cell coverage. Sixth, translate steps into an illustrative distance and time. The translation assumes a cell pitch of 0.4 metres. It assumes a constant speed of 0.2 metres per second. Those values are declared illustrations, not robot measurements. They only make step counts easier to feel.\n\nSeveral exclusion rules protect the interpretation. Sensor noise is excluded, so every wall reading is exact. Wheel slip is excluded, so heading changes are exact. Dynamic obstacles are excluded. Battery limits are represented only by step budgets. The goal cell is treated as detectable on arrival. The robot is not required to return to the start. Those exclusions favour the wall follower. Failure under such clean conditions is therefore informative. Success under such conditions still needs an efficiency warning. A physical robot would face additional errors that this audit does not model.\n\nThe data source is the pair of grids printed above. No external dataset was sampled. No participant, animal, or personal record was involved. Every number in the next section can be recalculated from those grids. The method is exact enumeration, not statistical estimation. There are no confidence intervals because there is no sampling variation. Uncertainty enters only when generalizing beyond the two cases. The discussion therefore separates exact findings from design recommendations. Exact findings belong to Maze A and Maze B. Recommendations use the underlying state and topology arguments."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first result is structural. Maze A has 49 free cells and 48 corridor edges. A connected graph with 49 vertices and 48 edges is a tree. Its cyclomatic number is 48 minus 49 plus 1, which equals 0. The degree counts are four cells of degree one, 43 cells of degree two, and two cells of degree three. The wall cells number 72, and all 72 form one component. Maze B has 51 free cells and 52 corridor edges. Its cyclomatic number is 52 minus 51 plus 1, which equals 2. The degree counts are one cell of degree one, 48 cells of degree two, one cell of degree three, and one cell of degree four. Its 70 wall cells split into components of 40, 23, and 7 cells. The free graph is connected in both mazes. Only the wall topology changes the verdict.\n\nBreadth-first search finds a 20-step path in Maze A. The path runs east along the top corridor to column 5. It then turns south, west, south, east, and south again. It finishes east along the bottom row to the goal. Breadth-first search finds an 8-step path in Maze B. That path runs four steps east and four steps south. The island goal is therefore close in graph distance. It is hidden only from the local rule. This finding already rejects a distance explanation for failure. The robot does not fail because the goal is far away. It fails because its hand is attached to the wrong boundary.\n\nIn Maze A, the right-hand rule reaches the goal in 48 steps. It visits 35 distinct free cells out of 49. Its distinct-cell coverage is 71.4 percent. The route contains 34 straight moves, 8 right turns, 4 left turns, and 2 reversals. The two reversals occur at dead ends. The excess over the shortest path is 28 steps. The ratio is 48 divided by 20, which equals 2.4. Success therefore costs 140 percent more travel than the optimum. At the illustrative cell pitch, the route is 19.2 metres. At the illustrative speed, it takes 96 seconds. The shortest route is 8.0 metres and 40 seconds. A teacher who shows only arrival hides more than half the travel.\n\nThe left-hand rule performs strikingly better in Maze A. It reaches the goal in exactly 20 steps. It visits 21 distinct cells, which is the start plus one new cell per step. Its turns are 12 straight moves, 4 right turns, and 4 left turns. It never reverses. In this particular tree, the left hand happens to choose the optimal branch at both junctions. That luck should not be generalized. Mirroring the maze would favour the other hand. The finding instead shows that hand choice is a topology-dependent gamble. Neither hand carries a universal efficiency guarantee. An audit that tests only one hand on one maze can easily mislead.\n\nDepth-first traversal and Tremaux marking both need 48 steps in Maze A. They follow the same route as the right-hand rule in this tree. That agreement has a clear reason. In a tree, systematic exploration must backtrack out of wrong branches. The right-hand rule performs the same backtracking through its local priority. Memory does not improve travel here because the branch order is unchanged. Memory would still help the robot know that it had backtracked. It would also let the robot stop exploring after full coverage. The step total alone does not capture that informational benefit. Still, the result warns against selling memory as an automatic shortcut. Branch order matters as much as bookkeeping.\n\nMaze B gives the decisive failure. The right-hand rule first turns south from the start. It travels down the west side, east along the bottom, and north up the east side. It then travels west along the top row. At row 1, column 5, it passes directly beside the inward opening. Because it is heading west, that opening lies on its left. The right-hand priority instead keeps it moving west. It returns to the start cell heading west after 32 steps. One more step takes it to row 2, column 1, heading south. That state already occurred at step 1. The detector therefore fires after 33 steps. The cycle period is 32 steps, with a one-step transient before the cycle.\n\nThe proof of non-termination is exact. The repeated state is the same cell with the same heading. The deterministic priority must choose the same next move. Every later state must repeat the same 32-step cycle. The goal cell is never entered during that cycle. Therefore, the goal will never be entered at all. The robot visits only the 32 outer-ring cells. Its distinct-cell coverage is 32 out of 51, or 62.7 percent. It never visits the 19 interior free cells. Each lap is 12.8 metres at the illustrative pitch. Each lap takes 64 seconds at the illustrative speed. Without a detector, the robot can spend its whole battery proving nothing. With a detector, failure is proved in 33 steps.\n\nThe left-hand rule fails in the mirror direction. It travels east along the top row first. At row 1, column 5, the inward opening lies on its right. The left-hand priority keeps it moving east, so it passes the opening. It circles the outer ring in the opposite direction. A repeated state appears after 33 steps, again with period 32. Changing hands therefore does not rescue the island case. The problem is not right-handedness as such. The problem is attachment to a boundary that does not lead inward. Any fixed hand rule can be trapped by a suitable island. Enhanced systems add records precisely to break that attachment [1]. Local wall-pattern recognition alone does not supply the missing record [3].\n\nInitial heading changes the transient, but not the island verdict. With the right-hand rule in Maze B, east and south starts repeat a state after 33 steps. A west start repeats after 32 steps. A north start enters a larger cycle and repeats after 52 steps. All four headings loop forever. In Maze A, all four headings need 48 steps with the right-hand rule. The start cell there has only one free neighbour, so the first move is forced east. Heading sensitivity is therefore another audit item. A demonstration that starts the robot in one favourable pose proves little. The audit should test every initial heading that deployment allows. Bug methods make their sensing and leaving assumptions explicit for this reason [2][4].\n\nMemory-based rescue succeeds in Maze B, but at a high price. Depth-first traversal reaches the goal in 68 steps. It visits all 51 free cells before finishing. Its ratio to the shortest path is 68 divided by 8, or 8.5. Tremaux marking reaches the goal in 80 steps. Its ratio is exactly 10. The hybrid detector-plus-Tremaux procedure also needs 80 steps in total. The detector fires after 33 steps. Tremaux rescue then needs 47 further steps. Early proof of failure does not by itself produce an efficient rescue. The robot still has to explore the rings systematically. A leaving condition with target information could do better, as DistBug illustrates [5]. That improvement would come from extra information, not from optimism.\n\nThe rescue cost deserves careful reading. Tremaux marking is not inefficient because it is badly designed. It is paying for a guarantee in an unknown maze. It must rule out corridors that a map would have dismissed immediately. Depth-first traversal pays a similar exploration price. Breadth-first search pays almost nothing in travel because the map is given. Comparing those totals without naming the information difference would be dishonest. The audit therefore reports knowledge beside cost. The wall follower knows only adjacent cells. The traversal methods know their own history. Breadth-first search knows the whole graph. Each step total belongs to a different information regime.\n\nMemory size is nevertheless modest in these grids. Maze B has 51 free cells, so it has at most 204 position-and-heading states. The detector stores 33 states before firing. Packed ideally, a cell index needs 6 bits and a heading needs 2 bits. One packed state therefore fits in a single byte. Thirty-three packed states fit in 33 bytes, before software overhead. Tremaux marking stores two bits for each of 52 edges. That is 104 bits, or 13 bytes when packed. Depth-first traversal stores a visited bit and a parent direction per cell. That is about 20 packed bytes for 51 cells. Real code will use more memory than these packed ideals. Even so, the audit shows that rescue memory is tiny at classroom scale. Lack of memory is rarely a convincing excuse for an unbounded loop.\n\nThe step budget follows from the same state count. Maze A has at most 196 states. Maze B has at most 204 states. A controller that exceeds its state bound without reaching the goal has certainly repeated a state. The detector can stop it at the first repeat instead. That stopping rule is stronger than a generic timeout. It never stops a deterministic robot that could still succeed later. If the state has repeated, later success is impossible under the same rule. If no state has repeated, the robot may still be making progress. The budget therefore protects both battery and fairness. Planning theory treats such completeness conditions as central, not incidental [6].\n\nThree approval gates follow from the evidence. The first gate is topological. If a map exists, count wall components before choosing a hand rule. A detached island component should block pure wall following. The second gate is dynamic. If no map exists, record position-and-heading states and stop on the first repeat. The third gate is procedural. Name the fallback algorithm and its memory before deployment. Depth-first traversal, Tremaux marking, and Bug-style leaving conditions are candidates. Each candidate needs its own sensing assumptions stated. Coverage goals need a separate check, because reaching a goal is not covering a maze [10]. Unknown-environment claims need still stronger bookkeeping [11].\n\nThe findings also limit what a flowchart can claim. A flowchart for the right-hand rule is easy to draw correctly. Its decision diamond can test right, straight, left, and back in order. That correctness concerns local choice, not global termination. Termination needs an invariant about wall components or a memory variable. Without one of those additions, the flowchart contains an unbounded loop. Textbook search algorithms make their stacks, queues, and parent records explicit [12]. A maze flowchart should do the same. It should show the state record, the repeat test, and the fallback branch. Otherwise, it displays local decisions while hiding the global termination question.\n\nSeveral limitations bound the conclusion. The mazes are invented composites, not field measurements. The grid model excludes diagonal motion and continuous geometry. Perfect sensing excludes noise, slip, and calibration error. The goal is a single cell, not a region or a moving target. The comparison branch order is fixed and could favour other totals. A different Tremaux tie-break could change the rescue count. It could not change the wall-follower loop proof. That proof depends only on determinism and the repeated state. Likewise, a different maze could favour the right hand over the left. It could not rescue a hand attached to a detached island cycle. The exact numbers are local, but the failure mechanism is general."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This audit set out to test a familiar classroom rule against two opposite wall topologies. Both test environments were invented composites, drawn as eleven-by-eleven grids and counted exactly. In one grid, every wall cell belonged to a single connected component. In the other grid, two detached island walls surrounded the central goal. Free cells, corridor edges, degrees, cycles, turns, and repeated states were all enumerated. The right-hand rule was then set beside its mirror image and beside three memory-using alternatives. Those alternatives were depth-first traversal, Tremaux edge marking, and full-map breadth-first search. Keeping their information regimes separate was essential to a fair reading. Local sensing, remembered history, and complete map knowledge are not interchangeable resources.\n\nThe connected-wall grid showed that success can still be expensive. Following the right wall reached the goal after 48 moves. The optimal route through the same corridors needed only 20 moves. The successful robot therefore travelled 2.4 times the shortest distance. It visited 35 of the 49 free cells and reversed twice at dead ends. Its mirror rule happened to find the optimum in that particular tree. That contrast warns against treating either hand as inherently efficient. Branch order and wall placement decide which hand looks clever. A single favourable demonstration cannot settle that gamble.\n\nThe island grid produced a stronger and cleaner verdict. A route of only 8 moves led from the start to the centre. Yet the right-hand robot circled the outer ring without entering. After 33 moves, it occupied a cell and heading that it had already occupied. Determinism then forced the same 32-move cycle to repeat without end. The left-hand robot circled in the opposite direction and failed in the same way. Neither robot visited the 19 interior free cells. Distance was never the obstacle in that grid. Attachment to a detached boundary was the obstacle, and no change of hand repaired it.\n\nRescue by memory worked, although it was far from cheap. Depth-first traversal reached the centre after 68 moves, visiting every free cell. Tremaux marking needed 80 moves before arrival. Detecting the repeated state proved failure early, at move 33. Handing control to Tremaux marking at that moment still produced an 80-move total. Early detection thus saves a battery from endless circling. It does not, by itself, create a short path through unexplored rings. A target-aware leaving condition might travel less. It would do so by using information that a pure hand rule lacks.\n\nApproval should therefore depend on checks made before and during deployment. When a map is available, wall components should be counted first. Detached islands should disqualify pure wall following for that environment. When no map is available, position and heading should be recorded together. The first repeated state should stop the hand rule and trigger the fallback. A step ceiling derived from the finite state count should back up that detector. The fallback algorithm, its memory, and its sensing assumptions should be named in advance. Flowcharts should draw those records and branches rather than hiding them.\n\nNone of this makes the right-hand rule useless for teaching or for simple robots. Under connected-wall topology, it is transparent, cheap, and dependable. Its weakness appears only when simplicity is mistaken for an unconditional guarantee. Island walls remove that guarantee in a way that local sensors cannot announce. The new framework proposed here makes the removal visible before batteries are wasted. Count components when possible, detect repeated states when necessary, and price the rescue honestly. Under those gates, a maze robot can succeed efficiently or fail provably and recover. Without those gates, it may circle an island forever while every local decision looks correct.\n\nThat discipline also improves how results should be reported after any maze trial. Arrival alone is an incomplete outcome measure for a navigation rule. Reports should state the wall topology, the initial heading, the step total, and the shortest available route. They should also state whether any state repeated before arrival or rescue. With those five facts recorded, readers can judge termination and efficiency separately. Without them, a photograph of a robot at the goal can hide either waste or luck."
+    }
+  ],
+  "slug": "maze-robot-right-wall-island-loop-state-repeat-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Structural counts for the two declared invented composite mazes.",
+      "rows": [
+        [
+          "Measure",
+          "Maze A connected wall",
+          "Maze B island walls"
+        ],
+        [
+          "Free cells",
+          "49",
+          "51"
+        ],
+        [
+          "Corridor edges",
+          "48",
+          "52"
+        ],
+        [
+          "Cyclomatic number",
+          "0",
+          "2"
+        ],
+        [
+          "Wall components (four-neighbour)",
+          "1 component of 72 cells",
+          "3 components of 40, 23, and 7 cells"
+        ],
+        [
+          "Degree-one free cells",
+          "4",
+          "1"
+        ],
+        [
+          "Junction cells degree three or four",
+          "2",
+          "2"
+        ],
+        [
+          "Shortest path to goal",
+          "20 steps",
+          "8 steps"
+        ],
+        [
+          "Possible position-and-heading states",
+          "196",
+          "204"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite grids; no physical maze or robot was measured."
+    },
+    {
+      "caption": "Travel outcomes by algorithm on the two declared invented composite mazes.",
+      "rows": [
+        [
+          "Algorithm",
+          "Maze A steps",
+          "Maze B steps",
+          "Reading"
+        ],
+        [
+          "Breadth-first search (full map)",
+          "20",
+          "8",
+          "Optimal baseline"
+        ],
+        [
+          "Right-hand wall rule",
+          "48",
+          "Never; state repeats at step 33, period 32",
+          "Succeeds wastefully, then loops"
+        ],
+        [
+          "Left-hand wall rule",
+          "20",
+          "Never; state repeats at step 33, period 32",
+          "Optimal by luck, then loops"
+        ],
+        [
+          "Depth-first traversal with memory",
+          "48",
+          "68",
+          "Terminates by systematic backtracking"
+        ],
+        [
+          "Tremaux edge marking",
+          "48",
+          "80",
+          "Terminates by edge marks"
+        ],
+        [
+          "Repeated-state detector plus Tremaux rescue",
+          "Not needed",
+          "80 total (33 plus 47)",
+          "Early failure proof, costly rescue"
+        ]
+      ],
+      "source": "Author's exact simulation from the declared invented composite grids, starting facing east."
+    }
+  ],
+  "title": "The Right Hand Circles the Island: Auditing a Maze Robot by Wall Components and Repeated States"
+}
