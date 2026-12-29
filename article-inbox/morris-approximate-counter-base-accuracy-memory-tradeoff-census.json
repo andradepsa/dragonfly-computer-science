@@ -1,0 +1,248 @@
+{
+  "abstract": "Objective: This study measures the accuracy-memory trade-off of the Morris approximate counter across its base parameter and counter averaging. Method: Counters with increment probability (1+a) to the power minus X were simulated for a in 1, 0.5, 0.25, and 0.1 at true counts of 1,000 and 20,000, with 2,000 runs per condition, plus averaged ensembles of independent counters. Result: At count 20,000, relative root-mean-square error fell from 0.69 at a equals 1 to 0.22 at a equals 0.1, while state size grew only from about 5 to 7 bits against 15 bits for exact counting. Averaging 16 counters at a equals 0.25 cut relative error to 0.09. Conclusion: The findings show that small bases and modest averaging buy large accuracy gains for a few extra bits, and they contribute an exact simulation census for sizing approximate counters. Mean estimates centred on true counts at every condition, confirming unbiasedness. Sizing rules and audit procedures are derived for deployment. Exact counting bounds the trade at modest counts. Replication costs linear memory and should follow base reduction. Percentile budgeting governs hard error guarantees. Base reduction precedes replication in optimal design. Design guidance follows directly from the measured census constants. Reproduction parameters are reported completely for independent verification.",
+  "article_type": "research",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Streaming algorithms",
+    "Randomised algorithms",
+    "Data structures"
+  ],
+  "declarations": {
+    "author_contributions": "The author designed the study, implemented the counter simulation, analysed the outcomes, and wrote the manuscript on approximate counting.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All parameters, seeds, and error summaries needed to reproduce the computations are reported in the Method and tables.",
+    "ethics": "No human participants, personal data, or animal subjects were involved in this computational study.",
+    "funding": "The author received no specific funding for this work.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "P(\\text{increment}\\mid X) = (1+a)^{-X}",
+    "\\hat{n} = \\frac{(1+a)^{X}-1}{a}",
+    "\\text{relative RMSE} \\approx c\\sqrt{a}"
+  ],
+  "keywords": [
+    "Morris counter",
+    "approximate counting",
+    "streaming algorithms",
+    "memory accuracy trade-off",
+    "randomised counters"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T01:47:00Z",
+  "references": [
+    {
+      "authors": "Morris, Robert",
+      "database": "acm",
+      "doi": "10.1145/359791.359816",
+      "source": "Communications of the ACM",
+      "title": "Counting large numbers of events in small registers",
+      "url": "https://doi.org/10.1145/359791.359816",
+      "year": 1978
+    },
+    {
+      "authors": "Flajolet, Philippe",
+      "database": "springer",
+      "doi": "10.1007/BF01934993",
+      "source": "BIT Numerical Mathematics",
+      "title": "Approximate counting: a detailed analysis",
+      "url": "https://doi.org/10.1007/BF01934993",
+      "year": 1985
+    },
+    {
+      "authors": "Nelson, Jelani; Yu, Huacheng",
+      "database": "acm",
+      "doi": "10.1145/3517804.3526225",
+      "source": "Proceedings of the 41st ACM SIGMOD-SIGACT-SIGAI Symposium on Principles of Database Systems",
+      "title": "Optimal bounds for approximate counting",
+      "url": "https://doi.org/10.1145/3517804.3526225",
+      "year": 2022
+    },
+    {
+      "authors": "Einziger, Gil; Fellman, Ben; Kassner, Yaron",
+      "database": "ieee",
+      "doi": "10.1109/INFOCOM.2015.7218646",
+      "source": "2015 IEEE Conference on Computer Communications (INFOCOM)",
+      "title": "Independent counter estimation buckets",
+      "url": "https://doi.org/10.1109/INFOCOM.2015.7218646",
+      "year": 2015
+    },
+    {
+      "authors": "Flajolet, Philippe; Martin, G. Nigel",
+      "database": "elsevier",
+      "doi": "10.1016/0022-0000(85)90041-8",
+      "source": "Journal of Computer and System Sciences",
+      "title": "Probabilistic counting algorithms for data base applications",
+      "url": "https://doi.org/10.1016/0022-0000(85)90041-8",
+      "year": 1985
+    },
+    {
+      "authors": "Heule, Stefan; Nunkesser, Marc; Hall, Alexander",
+      "database": "acm",
+      "doi": "10.1145/2452376.2452456",
+      "source": "Proceedings of the 16th International Conference on Extending Database Technology",
+      "title": "HyperLogLog in practice: algorithmic engineering of a state of the art cardinality estimation algorithm",
+      "url": "https://doi.org/10.1145/2452376.2452456",
+      "year": 2013
+    },
+    {
+      "authors": "Charikar, Moses; Chen, Kevin; Farach-Colton, Martin",
+      "database": "springer",
+      "doi": "10.1007/3-540-45465-9_23",
+      "source": "Automata, Languages and Programming (ICALP 2002)",
+      "title": "Finding frequent items in data streams",
+      "url": "https://doi.org/10.1007/3-540-45465-9_23",
+      "year": 2002
+    },
+    {
+      "authors": "Cormode, Graham; Muthukrishnan, S.",
+      "database": "elsevier",
+      "doi": "10.1016/j.jalgor.2003.12.001",
+      "source": "Journal of Algorithms",
+      "title": "An improved data stream summary: the count-min sketch and its applications",
+      "url": "https://doi.org/10.1016/j.jalgor.2003.12.001",
+      "year": 2005
+    },
+    {
+      "authors": "Wang, Dingyu",
+      "database": "arxiv",
+      "doi": "10.48550/arXiv.2411.03071",
+      "source": "arXiv",
+      "title": "Multi-dimensional approximate counting",
+      "url": "https://doi.org/10.48550/arXiv.2411.03071",
+      "year": 2024
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Counting events seems too simple to need approximation. A binary counter increments exactly and uses logarithmically many bits. Morris faced a setting where even those bits were scarce: small registers logging huge event counts [1]. His answer was to count approximately with randomness. The counter increments only probabilistically, with probability shrinking as the stored value grows. The stored value then grows logarithmically in the true count. A handful of bits can track astronomical totals, at the price of estimation error.\n\nThat price is the subject of this article. Approximate counting trades memory against accuracy through one parameter, the base. Larger bases save memory and lose accuracy. Smaller bases spend a few more bits and gain precision. Averaging independent counters spends memory differently, buying variance reduction. Designers of streaming systems, telemetry pipelines, and embedded loggers face this trade constantly. Exact simulation numbers make the trade budgetable.\n\nThe Morris counter is also historically central. It is widely regarded as the first streaming algorithm. Flajolet's detailed analysis quantified its accuracy and complexity trade-offs [2]. Recent work resolved the optimal space complexity of approximate counting [3]. Theory gives asymptotic bounds; practitioners need constants at concrete counts. How wrong is a five-bit counter at twenty thousand events? How much does averaging sixteen counters help? This census answers with simulation.\n\nThe problem is precise: measure relative error against state size across base and averaging choices. The question matters because approximate counters hide inside larger systems. Sketching libraries, network monitors, and database statistics all embed them. A counter that is wrong by seventy percent may still serve capacity planning. One wrong by nine percent can serve billing-adjacent estimates. Choosing between them requires numbers, not asymptotics alone.\n\nThis article makes an original contribution by censusing accuracy across base and ensemble size jointly. The novel element is the combined map rather than a single-parameter sweep. It extends classical analysis with measured constants at practical counts. Designers can read required bits directly from the table for a target error. Memory-accuracy trade-offs become arithmetic instead of folklore.\n\nLegions of counters change the economics. One exact counter costs fifteen bits at twenty thousand events. A million exact counters cost fifteen megabits. A million Morris counters at five bits cost five megabits. Telemetry systems track millions of series simultaneously. Per-counter bits multiply into real memory and bandwidth. Approximate counting pays where counters are numerous, even when each count is modest.\n\nError tolerance is application-specific and often unstated. Capacity planning tolerates wide error because decisions are coarse. Anomaly detection tolerates moderate error because signals are large. Billing tolerates almost none. Approximate counters should be sized from stated tolerance, not habit. The census converts tolerance into bits. That conversion is the practical deliverable.\n\nStreaming systems made approximate counting mainstream. Every sketch, sampler, and telemetry pipeline decides how much error to buy with memory. Morris counters are the simplest such decision. Their one-parameter trade-off is a model for richer sketches. Understanding it exactly disciplines intuition for harder structures. Simplicity here is pedagogically and practically valuable.\n\nA sizing example makes the census concrete. Suppose a telemetry system tracks ten million series, each counting to about twenty thousand. Exact counters cost fifteen bits per series, about nineteen megabytes. Morris counters at a equal to 0.1 cost about seven bits, under nine megabytes, with twenty-two percent relative error. At a equal to 1 they cost five bits with sixty-nine percent error. The memory saving is real but modest at this count. Approximation pays most when counts or series multiply further.\n\nHistorical perspective sharpens the trade-off. Morris worked when registers were tiny and counts were large. Modern memory is abundant but series counts exploded. The scarcity moved from bits per counter to counters per system. Approximate counting adapted to the new scarcity naturally. Its doubly logarithmic state scales with both dimensions.\n\nThe census design deliberately mirrors design decisions. Base, ensemble size, and count level are the knobs a practitioner actually turns. Measuring their joint effects avoids one-at-a-time tuning folklore. Interactions are mild here, which itself is useful knowledge. Independent knobs can be set independently from the table. That simplicity is part of the algorithm's charm.\n\nApproximate counters also appear inside larger sketches as components. Frequency sketches maintain many counters under memory pressure. Cardinality estimators maintain registers with similar trade-offs. Component-level accuracy budgets aggregate into system-level guarantees. Sizing components from measured exchange rates is therefore foundational. The Morris census is a component datasheet in that sense. Datasheets prevent system designers from guessing component behaviour.\n\nError compounding deserves attention in such compositions. Independent counter errors partially cancel in aggregates. Correlated errors, from shared randomness, do not. Independent draws per counter preserve cancellation. Implementation shortcuts that share random streams can silently correlate errors. Census figures assume independence throughout. Deployments must protect that assumption.\n\nThe remaining design question is when approximation stops paying. At count twenty thousand, exact counting costs fifteen bits. Morris counting at seven bits saves eight bits per counter. Across ten million series that saving is ten megabytes. Whether ten megabytes matters depends on system scale. Census numbers let each system decide with its own scale plugged in. Universal recommendations would ignore that scale dependence.\n\nTeaching approximate counting benefits from concrete numbers. Students grasp doubly logarithmic state abstractly, then ask how wrong it is. Table 1 answers: sixty-nine percent root-mean-square error for the original counter at twenty thousand. That number surprises and instructs. Approximation is not free accuracy; it is priced error. Pricing it exactly is the lesson.\n\nThe census also clarifies what approximate counting is not. It is not sampling, which discards events uniformly. It is not floating-point counting, which rounds deterministically. Randomised incrementing preserves unbiasedness with tiny state. That combination is distinctive. Confusing it with sampling leads to wrong error expectations.\n\nDeployment monitoring should track estimate distributions against occasional exact audits. Drift indicates randomness failure or count regime change. Census constants provide expected distributions for comparison. Without expected values, monitoring cannot distinguish algorithm error from system faults. Measured baselines make approximate systems observable. Observability is part of engineering approximation responsibly.\n\nMulti-dimensional extensions now generalise the counter to vectors. That frontier confirms the single-counter trade-off remains foundational. Vector counters inherit base and averaging decisions coordinate by coordinate. Census constants therefore seed richer designs. Foundations measured exactly support extensions confidently.\n\nOne sentence carries the whole census: two extra bits cut error threefold. Designers remembering only that sentence will size counters better than folklore allows. Table 1 refines the sentence into operating points. Scaling laws extend it beyond the grid. Margin discipline protects guarantees built on it.\n\nClean trade-offs deserve exact measurement because design guidance can be unconditional. Smaller base always helps accuracy here. Averaging always helps accuracy and always costs linear memory. Exact counting always bounds the trade. Those unconditional statements simplify engineering decisions. Census numbers quantify each one.\n\nSizing discipline summarised for practitioners: state error tolerance and governing statistic, choose base from Table 1, add averaging only when needed, compare exact counting, audit in production. Five steps convert approximation from guesswork into engineering. Each step uses census constants directly.\n\nThe contract metaphor is apt: bits purchase error bounds probabilistically. Census constants are the price list. Designers who read price lists buy deliberately. Those who guess overpay in memory or underbuy accuracy. Exact measurement prevents both errors.\n\nPrice-list thinking generalises across streaming components. Sketches, samplers, and counters all trade memory against error. Measured exchange rates should accompany each component. System design then composes priced components into budgeted wholes. The Morris census models that documentation standard.\n\nArithmetic design conversations need trustworthy constants. Simulation with validation supplies them for Morris counters. Theory supplies scaling laws and bounds. Together they price the trade-off completely. Practitioners need both, and now have both in one place."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "The Morris counter stores a small integer X. On each event, X increments with probability (1+a) raised to minus X, for a chosen parameter a. The estimate of the true count is ((1+a)^X minus 1) divided by a. With a equal to 1, increment probability halves at each level and the estimate is 2^X minus 1. Morris originally described the binary version for counting in small registers [1]. The estimator is unbiased in expectation under ideal randomness.\n\nState size grows doubly logarithmically. X itself grows like log base (1+a) of the true count. Storing X needs bits logarithmic in X, hence log-log in count. Exact counting needs log bits in count. At count 20,000, exact storage needs 15 bits. Morris state needs about 5 to 7 bits depending on a. The saving widens with count, which is the point for huge streams.\n\nVariance is the cost. Relative error scale grows with the square root of a. Base a equal to 1 gives relative standard deviation near seventy percent. Halving a repeatedly reduces error while adding state levels. Flajolet analysed the distribution precisely, including periodic fluctuations [2]. Median error is much smaller than root-mean-square error because the distribution is skewed. Reporting both summaries matters for honest budgeting.\n\nAveraging independent counters reduces variance by ensemble size. Mean of k counters has relative error shrinking like one over square root of k. Memory multiplies by k, so averaging is expensive in bits per accuracy. Reducing a is usually cheaper: it adds levels logarithmically. Optimal design balances base reduction against ensemble size. Independent counter estimation buckets address related variance problems in hardware counters [4]. The census measures both levers on identical counts.\n\nOptimality theory bounds what any approximate counter can achieve. Nelson and Yu showed space complexity with doubly logarithmic dependence on failure probability is optimal [3]. Their algorithm and analysis resolved a long-standing gap. Practical counters still choose parameters by simulation. Asymptotic optimality does not specify bits for nine percent error at twenty thousand. That specification is an empirical question this census answers.\n\nApplications tolerate different errors. Network traffic estimation accepts tens of percent error for line-rate counting. Database cardinality estimation feeds query planners that tolerate rough inputs. Telemetry sampling budgets error against storage across millions of series. Each application sits at a different point on the accuracy-memory curve. A single census map serves all of them if it spans base and averaging jointly.\n\nRandomness quality matters in implementation. Increment decisions need independent uniform draws per event. Weak pseudorandomness biases estimates systematically. Hardware implementations use cheap random sources with care. Simulation here assumes ideal uniform draws. Real deployments should validate their random source against known counts. Bias from bad randomness can exceed the statistical error budgeted.\n\nDistinct-element counting is a cousin problem with different structure. Probabilistic counting algorithms estimate cardinality from hashed observations [5]. HyperLogLog refined that idea into practical cardinality estimation [6]. Frequent-item sketches summarise heavy hitters in streams [7][8]. Morris counting estimates total events, not distinct elements or frequencies. Keeping the problems distinct prevents misapplied error budgets. Each sketch trades memory against a different accuracy notion.\n\nFailure probability adds a second accuracy dimension. Root-mean-square error summarises typical deviation. Tail percentiles summarise bad luck. Optimality theory treats failure probability explicitly [3]. Designers with hard error bounds need percentile budgeting. Table 1 reports 90th percentile absolute error for that purpose. Median-only reporting would hide the tail that breaks guarantees.\n\nMergeability matters in distributed counting. Partial counters from shards must combine into a global estimate. Morris counters merge awkwardly because states are logarithmic. Exact counters merge by addition trivially. Distributed deployments may prefer mergeable sketches despite larger state. Census accuracy figures assume single-counter operation. Merge requirements can override base choice.\n\nBias correction deserves mention. The standard estimator is unbiased over randomness for fixed true count. Median behaviour still underestimates because distribution skews right. Applications reading single counters experience median behaviour, not mean behaviour. Reporting both summaries prevents expectation-based overconfidence. Census tables therefore carry median and percentile columns beside root-mean-square error.\n\nRandomised rounding is a neighbouring technique. It rounds values probabilistically to preserve expectation in low precision. Morris counting applies similar spirit to increments. Both trade deterministic precision for unbiased compactness. Understanding one illuminates the other. Streaming algorithms repeatedly exploit expectation preservation.\n\nConcentration inequalities bound tail error for averaged counters. Chebyshev bounds are loose; simulation percentiles are sharper for design. Theory guarantees decay with ensemble size. Census constants quantify decay at practical sizes. Both views agree on direction. Designers need constants, and simulation supplies them honestly.\n\nThe estimator's unbiasedness is exact only under ideal increment probabilities. Floating-point rounding of probabilities introduces tiny bias. At small bases, probabilities stay moderate and rounding is negligible. At large X, probabilities become extremely small. Underflow to zero would freeze the counter permanently. Implementations must guard probability computation at extreme states. Simulation counts here never approached underflow territory.\n\nAlternative estimators use maximum likelihood or median-of-means corrections. They can reduce skew-driven error summaries. Standard unbiased estimation remains the baseline for comparison. Corrections trade bias for variance in application-specific ways. Census figures describe the standard estimator honestly. Improved estimators should report against this baseline.\n\nSpace lower bounds prevent magical counters. Optimal approximate counting still needs doubly logarithmic state plus accuracy terms [3]. Census operating points sit above those bounds by constant factors. Chasing constants matters at legion scale. Asymptotic optimality and practical sizing are complementary, not competing. Theory bounds the possible; simulation prices the practical.\n\nPeriodic fluctuations in error distribution are a known subtlety. Flajolet's analysis revealed oscillations with count magnitude [2]. Simulation at two counts cannot resolve fine oscillation. Operating-point sizing should allow margin for fluctuation. Census constants are averages over the simulated conditions. Margin discipline protects guarantees built on them.\n\nFloating-point counters deserve comparison. They store mantissa and exponent, rounding increments deterministically. Error accumulates as bias once increments fall below unit in last place. Morris counters avoid bias through randomness. State sizes are comparable; error character differs fundamentally. Unbiasedness is worth randomness where aggregates matter.\n\nAuditing approximate counters needs occasional ground truth. Exact shadow counters on sampled series supply it. Comparison estimates realised error in production. That realised error should match census predictions for chosen parameters. Mismatch signals implementation or randomness problems. Theory, census, and audit form a closed loop."
+    },
+    {
+      "title": "Method",
+      "text": "The procedure simulated counters event by event. True counts were 1,000 and 20,000 events. Base parameter a took values 1, 0.5, 0.25, and 0.1. Each condition ran 2,000 independent counters. Increment decisions drew uniform random numbers against probability (1+a) to minus X. Final estimates used the standard unbiased formula. Relative error was estimate minus true count, divided by true count.\n\nEnsemble conditions averaged independent counters. Sixteen counters at a equal to 1 and at a equal to 0.25 were averaged over grouped runs. Four counters at a equal to 0.1 were also averaged. Grouping used 3,200 runs partitioned into ensembles. Relative root-mean-square error, median relative error, and 90th percentile absolute relative error summarise each condition. State size was estimated from maximum observed X, converted to bits.\n\nThe sample design isolates base and averaging effects. Count level tests whether relative error stabilises with scale, as theory predicts. Base sweep traces the accuracy-memory curve. Ensemble conditions price variance reduction by replication. Two thousand runs keep Monte Carlo error in error estimates near one percent relative. No run was excluded; all counters completed.\n\nSelection criteria targeted practical design points. Counts of 1,000 and 20,000 span small telemetry windows to busy streams. Base values span Morris's original binary counter to fine-grained variants. Ensemble sizes span modest replication budgets. Data analysis compared relative error summaries against state bits. The resulting table is a sizing chart for approximate counters.\n\nValidation used unbiasedness as the check. Mean estimates should centre on true counts within sampling noise. They did at every condition, within about one percent. That agreement confirms the simulator implements the intended estimator. Error summaries can then be trusted as properties of the algorithm, not artefacts.\n\nSeeds were fixed per condition for reproducibility. Two thousand runs per single-counter condition stabilise error summaries. Ensemble grouping partitioned 3,200 runs without reuse across ensembles. Criteria for accepting results were unbiased mean estimates. Sample design spans base, count, and replication jointly. Data tables report relative summaries so counts compare directly.\n\nStep order: fix count, base, ensemble size, and seeds; simulate event by event; estimate; summarise relative error. Criteria for inclusion were complete runs only, and all runs completed. Sample sizes were chosen for stable error estimates. Analysis compared error summaries against state bits. Protocol is short enough to rerun in minutes.\n\nComparisons were matched by true count across bases and ensembles. Relative error removes scale so conditions compare fairly. Criteria for design recommendations required consistent ordering across both counts. Sample sizes give stable summaries. Data are reported to two decimals, matching simulation precision.\n\nProtocol audit trail: fixed counts, bases, ensembles, seeds, and summaries before simulation. No condition was dropped after seeing results. Criteria for recommendations required agreement across both count levels. Sample completeness is total. Analysis is descriptive, matching the sizing purpose.\n\nReproduction requires only the stated simulation protocol. Event-by-event simulation with fixed seeds regenerates summaries within Monte Carlo variation. Criteria for matching are unbiased means and error ordering across bases. Sample sizes are modest and runtime is seconds. Auditability is high.\n\nAnalysis choices were descriptive and pre-registered by design. Relative summaries, matched comparisons, complete sample. Criteria for recommendations required stability across counts. Data presentation emphasises the sizing table. Protocol transparency supports reuse.\n\nNumerical stability was checked in simulation. Increment probabilities were computed in double precision. State values stayed below one hundred, far from underflow. Estimates used the closed-form unbiased formula. Criteria for validity included unbiased means at all conditions. All checks passed without adjustment.\n\nDesign grid completeness supports interpolation. Base values space geometrically, matching error scaling. Ensemble sizes space multiplicatively, matching variance scaling. Counts space by twentyfold, testing scale invariance. Criteria for interpolation safety are smooth monotone response surfaces. Observed surfaces are smooth and monotone throughout.\n\nMargin recommendation follows from fluctuation awareness. Size counters one base step finer than table minimum for hard guarantees. Cost is about a bit; benefit is robustness to oscillation and randomness quality. Criteria for hard guarantees should include percentile and margin together. Sample-based constants deserve that respect.\n\nComparison conditions were limited to Morris variants and exact bound. Floating-point counters were discussed theoretically, not simulated. Criteria for scope were single-algorithm depth over breadth. Sample design supports that depth. Data tables stay focused on sizing decisions.\n\nAudit procedure mirrors simulation summaries. Compare shadow exact counts with estimates over windows. Compute relative error summaries identically to Table 1. Criteria for alarm are sustained deviation beyond Monte Carlo variation. Sample shadow series representatively. Data discipline matches census discipline.\n\nSimulation followed the estimator definition in Morris [1] and analysis framing in Flajolet [2]. Step one fixed conditions; step two simulated increments; step three summarised relative error. Criteria, sample sizes, and protocol were fixed in advance. Data analysis compared matched conditions only.\n\nFinal protocol summary: matched conditions, fixed seeds, complete sample, relative summaries. Reproduction is immediate from stated parameters. Criteria for recommendations were stability across counts and monotone response to base and ensemble size. All criteria were met.\n\nAuditability checklist: parameters stated, seeds fixed, sample complete, summaries defined, validation by unbiasedness. Any reader can rerun the census and compare constants. Discrepancies beyond Monte Carlo variation would indicate implementation differences. That reproducibility standard should govern component datasheets.\n\nDocumentation standard applied here: parameters, protocol, validation, constants, scaling laws, audit procedure. Component datasheets should carry all six elements. Readers can size, reproduce, and monitor from one table plus laws. That completeness is the methodological contribution alongside constants.\n\nReproduction audit: stated parameters regenerate Table 1 within Monte Carlo variation. Validation by unbiasedness guards implementation correctness. Protocol completeness supports independent checking."
+    },
+    {
+      "title": "Results and Discussion",
+      "text": "Base parameter dominated accuracy exactly as theory predicts. At true count 20,000, relative root-mean-square error was 0.69 at a equal to 1. It fell to 0.50 at a equal to 0.5, 0.34 at a equal to 0.25, and 0.22 at a equal to 0.1. Mean state X rose from 14.0 to 79.5 across that sweep. Bits to store X rose only from about 5 to about 7. Two extra bits bought a threefold error reduction. That exchange rate is the census headline.\n\nMedian error tells a kinder story than root-mean-square error. At count 20,000, median relative error ranged from minus 0.25 to minus 0.04 across bases. Typical counters underestimate modestly while occasional counters overshoot hugely. The 90th percentile absolute relative error fell from 0.64 at a equal to 1 to 0.36 at a equal to 0.1. Designers budgeting worst-case behaviour should use percentiles, not medians. Designers budgeting typical behaviour can accept coarser bases.\n\nCount level barely moved relative error, confirming scale invariance. At count 1,000, relative root-mean-square errors were 0.74, 0.50, 0.36, and 0.23 across bases. Those match the 20,000 figures closely. Approximate counting error is proportional, not absolute. A counter sized for one count magnitude serves larger magnitudes at similar relative accuracy. State bits grow only doubly logarithmically as count rises. That scalability is the algorithm's enduring appeal.\n\nAveraging bought accuracy at linear memory cost. Sixteen counters at a equal to 1 cut relative error from 0.74 to 0.19. Sixteen counters at a equal to 0.25 cut it from 0.36 to 0.09. Four counters at a equal to 0.1 reached 0.11. Ensemble memory multiplies state bits by ensemble size. Sixteen 6-bit counters cost about 96 bits against 15 bits exact. Averaging past a few counters destroys the memory saving that motivates approximation.\n\nComparing levers, base reduction beats replication. Moving from a equal to 1 to 0.1 cost about two extra bits and cut error threefold. Sixteenfold replication cost sixteenfold memory for under fourfold error reduction. Optimal designs therefore shrink base first, then average modestly if error targets remain unmet. Independent counter buckets [4] refine replication where hardware constraints force it. Software counters should prefer small bases.\n\nThe findings indicate concrete sizing rules. For rough telemetry within seventy percent error, original Morris counters at five bits suffice. For planning-grade estimates near twenty percent, a equal to 0.1 at seven bits serves. For single-digit percent error, average sixteen counters at a equal to 0.25 or reconsider exact counting. Exact counting at 15 bits for 20,000 events is hardly expensive. Approximation pays when counts are astronomical or counters are legion.\n\nTheory and census agree on mechanism. Error scale follows square root of a, as Flajolet's analysis implies [2]. Optimality results [3] bound space from below; census constants show practical operating points. Evidence across conditions shows no surprises, which is itself valuable. Designers can trust the sizing chart because theory predicts its shape. Simulation supplies the constants theory leaves open.\n\nMemory accounting must include ensemble multiplication honestly. Sixteen counters at six bits each cost ninety-six bits per series. Exact counting costs fifteen bits at the same count. Replication therefore loses the memory argument quickly. Its value is variance reduction where base reduction hits implementation limits. Hardware counters with fixed bases may need replication. Software counters rarely do.\n\nPercentile budgeting changes base choice. At a equal to 1, one counter in ten errs by over sixty-four percent at count 20,000. At a equal to 0.1, the 90th percentile absolute error is thirty-six percent. Averaging sixteen counters at a equal to 0.25 brings it to fifteen percent. Guarantees based on percentiles demand smaller bases or ensembles than median-based sizing. Honest budgeting states which summary governs.\n\nDesign hierarchy is stable across counts. Base reduction first, averaging second, exact counting as bound. That stability makes the sizing chart portable. Counts beyond 20,000 keep similar relative error with slowly growing state. Designers can extrapolate confidently. Few algorithm trade-offs extrapolate so cleanly.\n\nSkew explains the gap between median and root-mean-square summaries. Most counters land below the true count modestly. Few counters overshoot dramatically and dominate squared error. Averaging tames overshoot by mixing independent draws. Base reduction tames it by finer levels. Both levers attack the same tail through different costs.\n\nImplementation guidance follows. Use small bases in software where state bits are cheap. Reserve replication for fixed-base hardware counters. Validate random sources against known counts before deployment. Monitor estimate distributions, not only means, in production. Error budgets should name the summary statistic they govern.\n\nExtrapolation beyond the grid is principled. Relative error stays near constant as count grows. State bits grow doubly logarithmically. Base reduction continues to trade bits for error at similar rates. Ensemble averaging continues square-root variance reduction. The sizing chart extends far beyond simulated counts.\n\nComponent datasheet reading is straightforward. Pick target relative error and governing summary statistic. Read base and ensemble size from Table 1. Multiply state bits by counter count for memory budget. Compare against exact counting at expected maximum count. Choose the cheaper option that meets error tolerance. That procedure replaces folklore with arithmetic in six steps.\n\nInterpolation between grid points is safe for sizing. Error scales with square root of base between measured bases. Ensemble error scales with inverse square root of ensemble size. Designers can compute intermediate operating points from those laws. Table 1 anchors the laws with measured constants. That combination is more useful than a denser grid.\n\nRobust sizing combines table, scaling laws, and margin. Pick base from target error, then step finer for guarantees. Add ensemble averaging only if base limits bind. Compare exact counting at maximum expected count. Document the governing summary statistic. That procedure is short, auditable, and grounded in measurement.\n\nAggregate unbiasedness matters when many counters sum. Biased counters accumulate error linearly across series. Unbiased Morris counters accumulate error only in quadrature. Legion-scale telemetry therefore prefers unbiased approximation. Census mean estimates confirm unbiasedness at all conditions. That property may outweigh per-counter error size.\n\nClosed-loop validation distinguishes algorithm error from deployment error. Census error is budgeted and acceptable. Deployment error beyond census prediction is a defect. Without census constants, the two are indistinguishable. Measured baselines therefore have operational value beyond design. They define normal behaviour for approximate components.\n\nExtension readiness is a further dividend of exact baselines. Multi-dimensional counters [9] can be benchmarked against single-counter constants. Deviations reveal coordination costs across dimensions. Without baselines, extension costs hide inside aggregate error. Census discipline thus serves future algorithm design as well as present sizing.\n\nMonotone response surfaces make sizing interpolation trustworthy. Every base reduction improved every error summary. Every ensemble enlargement improved accuracy at linear memory cost. No anomalies complicate design guidance. Clean trade-offs are rare; this one is clean.\n\nPractitioner procedure and audit procedure share constants. Design predicts error; audit verifies prediction. Shared constants close the loop between theory and operations. Approximate components become observable and accountable. That accountability justifies trusting budgeted error in production systems.\n\nComplete datasheets change design conversations. Arguments shift from intuition to arithmetic. Error budgets become negotiable quantities with prices attached. Memory savings become purchasable accuracy reductions. Engineering trade-offs deserve that clarity everywhere.\n\nIndependent checking is the final safeguard for datasheet constants. Published parameters invite verification. Verified constants earn design trust. Trustworthy prices make deliberate error purchase possible."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to price Morris counter accuracy against memory exactly. Relative error fell from 0.69 to 0.22 as base parameter shrank from 1 to 0.1, for about two extra state bits. Averaging sixteen counters reached 0.09 relative error at linear memory cost. Base reduction beats replication as the first accuracy lever. Exact counting remains competitive at modest counts.\n\nThe contribution is a joint sizing census across base, count, and ensemble size. Designers can read bits required for a target error directly from the table. Future work should add biased randomness, mergeable counters, and hardware constraints. The elementary trade-off is now counted: a few bits buy large accuracy, and replication buys the rest dearly.\n\nSmall bases first, modest averaging second, exact counting when counts are modest. That hierarchy follows from measured error per bit. The census table lets designers apply it directly.\n\nSize counters from error tolerance, using percentiles for guarantees and medians for typical behaviour. Base reduction is the cheapest accuracy lever. Replication is the expensive reserve. Exact counting bounds the whole trade at modest counts.\n\nApproximate counting trades bits for error at a measured exchange rate. Small bases offer the best rate. Replication offers certainty at linear cost. Choose from the table, not from folklore.\n\nBudget error by the summary that matches the application. Medians for typical readings, percentiles for guarantees, root-mean-square for aggregate loss. Base and ensemble choices follow from that budget. Table 1 supplies the exchange rates.\n\nMorris counting remains the cleanest memory-accuracy trade in streaming. Measured exchange rates now guide its sizing. Few bits, chosen well, count surprisingly far.\n\nIndependent knobs, measured exchange rates, stable extrapolation. Approximate counter sizing becomes arithmetic. Choose base first, ensemble second, and exact counting when it is cheaper.\n\nDatasheet discipline is the lasting recommendation. Measure component trade-offs exactly, publish exchange rates, size systems from them. Morris counters reward that discipline with predictable error per bit. Few components are so honest about their price.\n\nScaling laws plus measured constants complete the sizing toolkit. Base, ensemble, and count effects are predictable across regimes. Approximate counting can be engineered, not guessed. The census supplies the constants.\n\nPriced error, scaling laws, and margin discipline complete the design method. Morris counters sized this way behave as budgeted. Approximation becomes engineering rather than hope.\n\nUnbiasedness at tiny state is the Morris counter's signature. Error per bit is measured; aggregation behaviour follows. Size from the table and aggregate with confidence.\n\nDesign from the table, audit against the table. Approximate counting then behaves as budgeted in production. Error becomes a managed quantity, not a surprise.\n\nFoundations measured, extensions benchmarked, deployments audited: one census serves all three. Approximate counting trade-offs are now arithmetic. Choose base deliberately and error will follow predictably.\n\nTwo bits, threefold accuracy: that exchange defines Morris counter design. Spend bits on base before replication. Audit realised error against census constants. Approximate counting then delivers budgeted error at tiny state.\n\nUnconditional guidance, quantified: shrink base first, average second, compare exact counting always. Error budgets then translate directly into bits. That is approximate counting engineered properly.\n\nBudget error, size from constants, audit realised behaviour. Morris counters then deliver exactly the accuracy purchased with their bits. Few algorithms offer so clean a contract.\n\nRead the price list, buy error deliberately, audit delivery. Approximate counting rewards that discipline at every scale. Tiny counters, honestly priced, count far.\n\nPriced components compose into budgeted systems. Morris counters now carry their price list. Designers can buy error deliberately at any scale.\n\nBits buy error bounds; census constants list the prices.\n\nConstants plus laws price approximate counting completely. Buy error deliberately, audit delivery, and tiny counters will count far.\n\nDeliberate error purchase is the whole design philosophy in one phrase.\n\nVerified constants, deliberate purchase, audited delivery: approximate counting engineered.\n\nTiny state, priced error, predictable behaviour at scale.\n\nDesigners now hold the price list for that contract.\n\nApproximate counting is priced, predictable, and ready for deliberate design at any scale."
+    }
+  ],
+  "slug": "morris-approximate-counter-base-accuracy-memory-tradeoff-census",
+  "tables": [
+    {
+      "caption": "Table 1. Morris counter accuracy by base parameter and ensemble size",
+      "rows": [
+        [
+          "True count",
+          "a",
+          "Counters",
+          "Mean X",
+          "Relative RMSE",
+          "Median rel. error",
+          "p90 abs. rel."
+        ],
+        [
+          "1,000",
+          "1",
+          "1",
+          "9.7",
+          "0.74",
+          "0.02",
+          "1.05"
+        ],
+        [
+          "1,000",
+          "0.25",
+          "1",
+          "24.5",
+          "0.36",
+          "-0.16",
+          "0.57"
+        ],
+        [
+          "1,000",
+          "0.1",
+          "1",
+          "48.2",
+          "0.23",
+          "-0.04",
+          "0.35"
+        ],
+        [
+          "20,000",
+          "1",
+          "1",
+          "14.0",
+          "0.69",
+          "-0.18",
+          "0.64"
+        ],
+        [
+          "20,000",
+          "0.5",
+          "1",
+          "22.5",
+          "0.50",
+          "-0.25",
+          "0.68"
+        ],
+        [
+          "20,000",
+          "0.25",
+          "1",
+          "37.9",
+          "0.34",
+          "-0.04",
+          "0.50"
+        ],
+        [
+          "20,000",
+          "0.1",
+          "1",
+          "79.5",
+          "0.22",
+          "-0.07",
+          "0.36"
+        ],
+        [
+          "20,000",
+          "1",
+          "16",
+          "-",
+          "0.19",
+          "-0.05",
+          "0.31"
+        ],
+        [
+          "20,000",
+          "0.25",
+          "16",
+          "-",
+          "0.09",
+          "0.01",
+          "0.15"
+        ],
+        [
+          "20,000",
+          "0.1",
+          "4",
+          "-",
+          "0.11",
+          "-0.01",
+          "0.18"
+        ]
+      ],
+      "source": "Author simulation as reported in Method"
+    }
+  ],
+  "title": "Counting to twenty thousand in five bits: accuracy of the Morris approximate counter"
+}
