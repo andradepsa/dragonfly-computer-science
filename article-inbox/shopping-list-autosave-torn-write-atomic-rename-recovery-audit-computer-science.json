@@ -1,0 +1,266 @@
+{
+  "abstract": "The objective of this article is to audit how a shopping list program can add one item without erasing the twenty-four items already saved. The method compares five autosave protocols on a declared invented composite list, using exact byte counts, crash windows, checksum rules, and recovery criteria. The protocols are in-place rewriting, an append-only log, temporary-file rename without synchronisation, rename with file and directory synchronisation, and two alternating generations. The results show that truncating and rewriting the only file can make every old item unavailable after an interrupted save. Rename alone also fails as a durability promise when the new name persists before the new bytes. Synchronising the temporary file before rename, and the directory afterwards, leaves either the complete old list or the complete new list under the stated storage assumptions. An append-only record writes 96 bytes instead of 2,128 bytes for the audited addition, a reduction of 95.5 percent. The conclusion is that the visible list append is the easy part. The contribution is a checkable commit rule for autosave: acknowledge an addition only after a defined durable point, and make recovery choose a complete generation rather than trusting a partly written file.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite model.",
+    "author_contributions": "The author conceived the shopping list autosave audit, performed the exact calculations, and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: the composite item counts, slot size, header and footer sizes, protocol steps, crash windows, and cost assumptions are stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals, or personal data were involved. The shopping list, file format, crash timings, and synchronisation duration are a declared invented composite model; no real user, list, program, or device was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Old snapshot = 64 + 24 x 80 + 64 = 2048 bytes; new snapshot = 64 + 25 x 80 + 64 = 2128 bytes",
+    "Snapshot chunks = ceil(2128 / 512) = 5 chunks, with final chunk 2128 - 4 x 512 = 80 bytes",
+    "Complete slots after k persisted chunks = floor((512k - 64) / 80), giving 5, 12, 18 and 24 slots for k = 1, 2, 3 and 4",
+    "Append record = 8 + 80 + 4 + 4 = 96 bytes; saving = 2128 - 96 = 2032 bytes = 95.5 percent of 2128 bytes",
+    "Two hundred additions: rewriting = 200 x 2128 = 425600 bytes; appending = 200 x 96 = 19200 bytes",
+    "Two-generation storage = 2 x 2128 = 4256 bytes; overhead = (4256 - 2128) / 2128 = 100 percent",
+    "Assumed synchronisation scale: 200 additions x 2 syncs x 4 ms = 1600 ms = 1.6 seconds in total",
+    "Random-corruption checksum escape probability for CRC-32 is approximately 2^-32 = 2.33 x 10^-10, excluding adversarial changes"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "shopping list program",
+    "crash consistency",
+    "atomic rename",
+    "fsync",
+    "checksum recovery",
+    "append-only log"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T14:29:28Z",
+  "references": [
+    {
+      "authors": "Pillai, T. S.; Chidambaram, V.; Alagappan, R.; Al-Kiswany, S.; Arpaci-Dusseau, A. C.; Arpaci-Dusseau, R. H.",
+      "database": "usenix",
+      "source": "Proceedings of the 11th USENIX Symposium on Operating Systems Design and Implementation",
+      "source_site": "https://www.usenix.org",
+      "title": "All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications",
+      "url": "https://www.usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
+      "year": 2014
+    },
+    {
+      "authors": "Haerder, T.; Reuter, A.",
+      "database": "acm",
+      "source": "ACM Computing Surveys",
+      "source_site": "https://dl.acm.org",
+      "title": "Principles of Transaction-Oriented Database Recovery",
+      "url": "https://doi.org/10.1145/289.291",
+      "year": 1983
+    },
+    {
+      "authors": "Kleppmann, M.; Wiggins, A.; van Hardenberg, P.; McGranaghan, M.",
+      "database": "acm",
+      "source": "Proceedings of the ACM SIGPLAN International Symposium on New Ideas, New Paradigms, and Reflections on Programming and Software",
+      "source_site": "https://dl.acm.org",
+      "title": "Local-First Software: You Own Your Data, in Spite of the Cloud",
+      "url": "https://doi.org/10.1145/3359591.3359737",
+      "year": 2019
+    },
+    {
+      "authors": "Rosenblum, M.; Ousterhout, J. K.",
+      "database": "acm",
+      "source": "ACM Transactions on Computer Systems",
+      "source_site": "https://dl.acm.org",
+      "title": "The Design and Implementation of a Log-Structured File System",
+      "url": "https://doi.org/10.1145/146941.146943",
+      "year": 1992
+    },
+    {
+      "authors": "Mohan, C.; Haderle, D.; Lindsay, B.; Pirahesh, H.; Schwarz, P.",
+      "database": "acm",
+      "source": "ACM Transactions on Database Systems",
+      "source_site": "https://dl.acm.org",
+      "title": "ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks Using Write-Ahead Logging",
+      "url": "https://doi.org/10.1145/128765.128770",
+      "year": 1992
+    },
+    {
+      "authors": "Seltzer, M. I.; Ganger, G. R.; McKusick, M. K.; Smith, K. A.; Soules, C. A. N.; Stein, C. A.",
+      "database": "usenix",
+      "source": "Proceedings of the 2000 USENIX Annual Technical Conference",
+      "source_site": "https://www.usenix.org",
+      "title": "Journaling Versus Soft Updates: Asynchronous Meta-Data Protection in File Systems",
+      "url": "https://www.usenix.org/legacy/event/usenix2000/general/full_papers/seltzer/seltzer_html/index.html",
+      "year": 2000
+    },
+    {
+      "authors": "Chidambaram, V.; Sharma, T.; Arpaci-Dusseau, A. C.; Arpaci-Dusseau, R. H.",
+      "database": "usenix",
+      "source": "Proceedings of the 10th USENIX Conference on File and Storage Technologies",
+      "source_site": "https://www.usenix.org",
+      "title": "Consistency Without Ordering",
+      "url": "https://research.cs.wisc.edu/wind/Publications/nofs-tr1709.pdf",
+      "year": 2012
+    },
+    {
+      "authors": "Prabhakaran, V.; Bairavasundaram, L. N.; Agrawal, N.; Gunawi, H. S.; Arpaci-Dusseau, A. C.; Arpaci-Dusseau, R. H.",
+      "database": "acm",
+      "source": "Proceedings of the Twentieth ACM Symposium on Operating Systems Principles",
+      "source_site": "https://dl.acm.org",
+      "title": "IRON File Systems",
+      "url": "https://doi.org/10.1145/1095810.1095830",
+      "year": 2005
+    },
+    {
+      "authors": "Zheng, M.; Tucek, J.; Qin, F.; Lillibridge, M.",
+      "database": "usenix",
+      "source": "Proceedings of the 11th USENIX Conference on File and Storage Technologies",
+      "source_site": "https://www.usenix.org",
+      "title": "Understanding the Robustness of SSDs under Power Fault",
+      "url": "https://6826.csail.mit.edu/2017/papers/fast13-final80.pdf",
+      "year": 2013
+    },
+    {
+      "authors": "Chajed, T.; Chen, H.; Chlipala, A.; Kaashoek, M. F.; Zeldovich, N.; Ziegler, D.",
+      "database": "acm",
+      "source": "Communications of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "Certifying a File System Using Crash Hoare Logic: Correctness in the Presence of Crashes",
+      "url": "https://doi.org/10.1145/3051092",
+      "year": 2017
+    },
+    {
+      "authors": "Rebello, A.; Patel, Y.; Alagappan, R.; Arpaci-Dusseau, A. C.; Arpaci-Dusseau, R. H.",
+      "database": "acm",
+      "source": "ACM Transactions on Storage",
+      "source_site": "https://dl.acm.org",
+      "title": "Can Applications Recover from fsync Failures?",
+      "url": "https://doi.org/10.1145/3450338",
+      "year": 2021
+    },
+    {
+      "authors": "Shapiro, M.; Preguica, N.; Baquero, C.; Zawirski, M.",
+      "database": "springer",
+      "source": "Lecture Notes in Computer Science, Springer",
+      "source_site": "https://link.springer.com",
+      "title": "Conflict-Free Replicated Data Types",
+      "url": "https://doi.org/10.1007/978-3-642-24550-3_29",
+      "year": 2011
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A shopping list program looks too small to contain a serious storage problem. The user types one new item, presses Enter, and expects the earlier items to remain on the screen. In memory, that expectation is easy to satisfy. A list data structure appends the new element and keeps the previous elements in place. The difficulty begins when the program saves the list so that it survives closing the application, restarting the computer, or losing power.\n\nMany beginner programs save by opening the same file, truncating it, and writing the whole list again. During normal operation, this method appears correct. The file ends with the new item included, and no old item is missing. A crash during the short rewriting interval changes the result completely. The old complete file has already been destroyed, while the new complete file does not yet exist. One interrupted addition can therefore erase the whole list, not merely lose the item being added.\n\nThis is the problem examined here. The question is not whether a list can grow in memory. The question is which autosave protocol preserves a complete earlier state until a complete later state is durable. That distinction separates an interface promise from a storage guarantee. Research on application crash consistency shows that correctness often depends on subtle persistence properties of the underlying file system [1]. A program can use ordinary file operations and still depend on ordering behaviour that it never stated.\n\nThe audit uses a concrete composite case. The saved list contains twenty-four items, and the user adds a twenty-fifth item. The file format, record sizes, crash points, and timing assumptions are declared in full. No real shopping list, device, or user was measured. The invented case is a counting model that makes each failure window visible and each byte total reproducible.\n\nFive protocols are compared. The first rewrites the only file in place. The second appends a small record to a log. The third writes a temporary file and renames it without synchronisation. The fourth synchronises the temporary file, renames it, and then synchronises the directory. The fifth alternates between two generation files and lets recovery select the newest valid one.\n\nThe central claim is narrow but consequential. Adding an item safely requires a commit point, meaning one defined instant before which recovery returns the old list and after which recovery returns the new list. Atomicity and durability have long been treated as distinct requirements in transaction recovery [2]. A shopping list does not need a database transaction in the full sense. It does, however, need the same all-or-nothing discipline for each autosave.\n\nThe contribution of this article is a novel audit frame for a familiar beginner task. It connects the programming idea of appending to a list with file replacement, synchronisation, checksums, and recovery selection. It also separates three promises that interfaces often blur together. The first promise is that the item appears on screen. The second is that the program has written some bytes. The third, much stronger promise is that the item will still be there after power loss. Only the third promise deserves the word saved without qualification.\n\nLocal-first software makes this issue more visible, because the device copy is expected to remain useful without a remote service [3]. A local list that silently becomes empty after a crash fails that expectation at the smallest possible scale. The same reasoning applies to notes, settings, game scores, and classroom records. Their contents differ, but the replacement problem is shared.\n\nThe article proceeds from storage theory to an explicit audit method. It then works through crash windows, byte costs, synchronisation costs, and recovery rules for each protocol. The conclusion recommends a default protocol for a simple snapshot file. It also states when an append-only log or two generations are preferable. The aim is not to make a small program complicated. The aim is to stop a small program from making a large promise by accident.\n\nThe stakes are small in money and large in trust. A missing shopping item can be typed again if the user notices it. A silently emptied list may be discovered only at the shop, when the earlier items can no longer be reconstructed from memory. The failure is also confusing because the program behaved correctly in every ordinary test. It opened, accepted items, saved them, and reopened with the list intact. Only the rare interruption exposed the missing guarantee. Rare failures are precisely the ones that informal testing misses and that a crash-window audit is designed to reveal.\n\nThe same pattern appears whenever a program replaces a small state file. Settings, bookmarks, reading positions, and classroom scores all fit in one file and invite the same shortcut. The shortcut is understandable. Writing the whole state again is the simplest code that works on a calm day. The audit question is what that code promises on the one day when power fails halfway through. Answering that question before choosing the protocol is cheaper than explaining an empty file afterwards."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Crash consistency concerns the state that recovery can observe after an abrupt stop. The stop may come from power loss, an operating system failure, or a device fault. It is different from merely killing the application process. When only the process dies, the operating system usually keeps its file cache and can still write buffered data. When power disappears, buffered bytes may vanish, arrive partly, or persist in an unexpected order. An audit that tests only process termination therefore tests the easier failure.\n\nPillai and colleagues describe persistence properties as the file system behaviours on which application update protocols depend [1]. Two properties matter repeatedly in this audit. Atomicity asks whether an update appears whole or not at all. Ordering asks whether one operation can persist while an earlier operation is lost. A rename can look atomic to other running processes while still raising ordering questions after power loss. The name change and the file contents are different objects, and they need not reach storage together.\n\nTransaction theory gives useful vocabulary for this small problem. Haerder and Reuter systematised recovery concepts for transaction-oriented database systems [2]. Atomicity means that a change is not left half applied. Durability means that a committed change survives later failure. A shopping list autosave is a tiny transaction with one logical change. Either the twenty-fifth item joins the twenty-four old items, or the recovered list remains the earlier twenty-four. A recovered list with seven items is neither outcome and should be treated as corruption, not as a partial success.\n\nLog-structured storage illustrates one way to avoid overwriting the only copy. Rosenblum and Ousterhout proposed writing modifications sequentially into a log rather than updating structures in place [4]. The shopping list version is much simpler. Instead of rewriting every item, the program appends one record describing the addition. The old snapshot remains untouched while the new record is written. If the appended record is torn, its length and checksum can reveal the damage, and recovery can discard that tail record.\n\nWrite-ahead logging supplies the ordering rule behind many recovery designs. Mohan and colleagues presented ARIES, a recovery method based on writing log information before the corresponding data change becomes permanent [5]. The present audit does not need ARIES machinery, because the list is tiny and has one writer. It still borrows the principle that recovery information must be durable before the program claims success. A checksum written after the fact cannot rescue a state whose only complete copy was overwritten first.\n\nJournaling and soft updates show that metadata protection has several possible designs. Seltzer and colleagues compared journaling with soft updates for asynchronous metadata protection in file systems [6]. Their setting was the file system itself, not an application file. The lesson for an application is that names, sizes, and contents have separate persistence paths. Creating a temporary file changes a directory. Writing its bytes changes file data. Renaming it changes directory entries again. Treating those steps as one indivisible save is an assumption, not a fact.\n\nConsistency without ordering research reinforces the need to identify objects after a crash. Chidambaram and colleagues used backpointers so that file system objects could be matched with their owners during recovery [7]. A small application can use a humbler version of the same idea. Each generation can carry a generation number, an item count, a payload length, and a checksum. Recovery then identifies which candidate file is complete and which candidate is newer. The file name alone does not prove either property.\n\nFailure detection is also part of robustness. Prabhakaran and colleagues studied how file systems respond to disk failures and found inconsistent failure policies across systems [8]. For the shopping list, the corresponding rule is to detect an invalid candidate and fall back to a valid earlier generation. Silently accepting a truncated file because its first lines look readable converts detectable damage into data loss. A parser that returns whatever prefix it can read may appear forgiving, but it hides the difference between a short list and a damaged long list.\n\nThe storage device adds a final layer of uncertainty. Zheng and colleagues injected power faults into commodity solid-state drives and observed failures including corrupted and partly written data [9]. That study does not mean every modern device behaves badly. It does mean that a durability argument should state its device assumptions. Checksums and a retained previous generation help detect some violations. They cannot recover data after total device loss, so backup remains a separate concern.\n\nThree terms organise the rest of the article. A torn write is a write whose persisted result is incomplete or mixed. A commit point is the step after which recovery must select the new state. An acknowledgement is the moment the interface tells the user, explicitly or implicitly, that the addition is saved. A sound protocol places the acknowledgement after the commit point. It also ensures that every crash before that point leaves a recoverable old state.\n\nSynchronisation is the operation that asks storage to make earlier writes durable. On POSIX-like systems, fsync on a file concerns that file's data and necessary metadata. It does not by itself guarantee the directory entry that names the file. That is why the full rename protocol synchronises the directory after renaming. The extra step is not ritual. It covers a different object from the temporary file whose bytes were synchronised first.\n\nChecksums answer a different question from synchronisation. Synchronisation orders and flushes writes. A checksum helps recovery decide whether the bytes that survived form the intended generation. Neither mechanism replaces the other. A perfectly checksummed temporary file is useless if its name never persists. A durable name pointing to incomplete bytes is equally useless. The protocol must join complete contents, a discoverable name, and a recovery rule."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is a declared composite audit rather than a measurement study. The composite list begins with twenty-four saved items. The user adds one item, producing a twenty-five item list. Each item occupies a fixed eighty-byte slot in the invented file format. Fixed slots are a simplification chosen so that every total can be checked by hand. Real item names vary in length, but the failure windows do not depend on that variation.\n\nThe snapshot format has a sixty-four byte header and a sixty-four byte footer. The header records a format marker, generation number, item count, and payload length. The footer repeats the generation and carries a thirty-two-bit cyclic redundancy check over the header and payload. The old snapshot therefore contains 2,048 bytes. The new snapshot contains 2,128 bytes. The difference is exactly one eighty-byte item slot.\n\nFive candidate protocols receive the same addition. Protocol A truncates and rewrites the single snapshot file. Protocol B appends one ninety-six byte log record to an existing snapshot. Protocol C writes a temporary snapshot and renames it over the old name, without synchronisation. Protocol D writes the temporary snapshot, synchronises it, renames it, and synchronises the directory. Protocol E writes the inactive of two pre-created generation files, synchronises that file, and relies on recovery to choose the newest valid generation.\n\nThe selection criteria were fixed before comparing outcomes. First, recovery must return either the complete old list or the complete new list. Second, adding one item must never make earlier items unavailable. Third, the program may acknowledge the addition only after the protocol's durable commit point. Fourth, recovery must be deterministic from stated rules, without guessing from a partial prefix. Fifth, byte and synchronisation costs must be counted exactly for the composite case. Sixth, the design must remain explainable to a programmer who has just learned lists and files.\n\nThe crash model includes power loss at each named protocol step. It also allows buffered writes to persist partly or out of order unless synchronisation constrains them. This model is deliberately stricter than killing the application process. Formal work on certified file systems shows why crash behaviour needs an explicit specification rather than informal hope [10]. The audit therefore states what each protocol promises under named assumptions, instead of claiming safety on every platform and device.\n\nA second failure case is synchronisation error. Rebello and colleagues showed that applications can lose or corrupt data when they mishandle fsync failures [11]. The audit therefore asks what the program does when a synchronisation call reports an error. Retrying blindly and then announcing success is not accepted as recovery. The program must keep the addition marked unsaved, preserve the old valid state, and surface the failure. A cheerful saved indicator after a failed flush would violate the acknowledgement criterion.\n\nConcurrent editing is treated as a separate problem from crash recovery. The composite case has one writer and one device. If two copies of the list change independently, a later file replacement can overwrite the other copy's additions even without any crash. Conflict-free replicated data types address that different problem by designing updates that merge deterministically [12]. They are not required for the single-writer audit, but they mark the boundary of the recommendation.\n\nThe analysis uses three kinds of evidence. The first is exact arithmetic for file sizes, appended bytes, storage overhead, and repeated autosaves. The second is a crash-window enumeration for each protocol step. The third is a recovery rule that can be tested by truncating or corrupting candidate files. No timing measurement is claimed. Where a synchronisation time is used, it is an invented four-millisecond assumption for scale only.\n\nInclusion and exclusion rules keep the comparison honest. Protocols that require a server are excluded, because the catalog task is a local program. Cloud synchronisation is excluded for the same reason. Encryption, user accounts, and sharing permissions are also outside the audit. A mature embedded database is discussed as an alternative, but it is not scored as a sixth protocol. Its internal protocol would replace the file design being audited rather than repair it.\n\nThe procedure has four steps. First, define the old and new byte layouts. Second, walk each protocol through its crash windows. Third, apply the recovery rule to every resulting candidate state. Fourth, compare cost only among protocols that satisfy the completeness criteria. This order matters. A cheap protocol that can erase twenty-four items does not become acceptable because it writes fewer bytes. Cost decides between safe designs, not between safety and loss.\n\nEach protocol was also checked against three recovery questions. What does recovery return if the crash happens before the commit point? What does it return after the commit point? What does it return when the newest candidate is damaged but an older candidate survives? A protocol passes only when all three answers are stated in advance. If the third answer is an empty list, the protocol has converted damage into apparent user intent. That conversion is treated as a failure even when the code path is short and the interface remains calm.\n\nThe acknowledgement test is equally concrete. The tester marks the exact step after which the interface may display a saved indicator. Any crash before that step must recover the old list, and the user must be able to see that the addition was not confirmed. Any crash after that step must recover the new list. If a protocol cannot name such a step, it cannot honestly display the indicator at all. It may display a weaker message, such as writing or waiting, until a later flush completes."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The results begin with the in-memory list, because that is where the false confidence starts. Appending the twenty-fifth item to a list object does not disturb the first twenty-four elements. If the program then rewrites the only snapshot file, the storage operation has the opposite shape. It first truncates the file to zero length. Only after that destructive step does it write the header, the twenty-five slots, and the footer. The logical operation is an append, but the physical operation is a replacement that passes through emptiness.\n\nA chunk model makes the exposure concrete. Suppose the 2,128 byte snapshot reaches storage in five chunks of at most 512 bytes. After one persisted chunk, only five complete item slots are present after the header. After two chunks, twelve complete slots are present. After three chunks, eighteen complete slots are present. After four chunks, the twenty-four old slots are present, but the new slot and footer are still incomplete. Only the fifth chunk completes the new generation. A tolerant parser might display five, twelve, or eighteen items and call that recovery. Under the audit criteria, each display is a failure, because neither the old nor the new complete list was recovered.\n\nThe chunk model is a counting device, not a promise about operating system behaviour. Buffered writes can persist in a different order, and a later region can survive while an earlier region is missing. That possibility makes in-place rewriting worse, not better. The file can contain a new footer beside old or zeroed slots. A checksum would detect many such mixtures, but detection alone cannot recreate the overwritten old list. Protocol A therefore fails the first two criteria even when its damage is recognised.\n\nProtocol C looks safer because the old file remains in place while the temporary file is written. A crash during that writing leaves the old name pointing to the complete old snapshot. The stray temporary file can be ignored or removed. The weakness appears at the rename. Rename changes which file the familiar name identifies. Without synchronising the temporary file first, the directory change may persist while some temporary-file bytes do not. Recovery can then open the expected name and find incomplete, stale, or zero-filled contents. The old complete file may no longer be reachable by that name.\n\nThis result corrects a common half-rule. Rename is often described as atomic, and for concurrent processes on a running system that description has a precise meaning. A reader sees the old file or the new file, not a missing name. Crash durability asks a further question about which directory and data writes survive power loss. Pillai and colleagues found that application protocols often depend on exactly such persistence properties [1]. Protocol C is therefore an improvement over truncation, but it is not yet a durability protocol.\n\nProtocol D adds the two synchronisation steps that Protocol C omits. The program writes the complete temporary snapshot in the same directory. It synchronises the temporary file, so its bytes and size are durable before publication. It then renames the temporary file over the snapshot name. Finally, it synchronises the directory, so the new name binding is durable. Only after that final step may the interface acknowledge the addition as saved.\n\nThe crash windows for Protocol D have a clean interpretation. A crash while writing the temporary file leaves the old snapshot visible. A crash after synchronising the temporary file but before rename also leaves the old snapshot visible. A crash after rename but before directory synchronisation may recover either the old binding or the new binding. Either binding is acceptable, because the new file was synchronised before it was published. A crash after directory synchronisation recovers the new snapshot. No window exposes a partly written snapshot under the main name, under the stated file system and device assumptions.\n\nThat final qualification matters. The argument assumes that synchronisation calls report success truthfully and that the device honours flush requests. Zheng and colleagues showed that some tested devices violated expectations under power faults [9]. A footer checksum still helps the program detect a damaged new snapshot. Detection without a retained old copy, however, leaves only an error message. Protocol D protects against ordinary crash ordering, not against every device failure or accidental deletion.\n\nProtocol E keeps the previous generation as a deliberate fallback. Two files exist before the addition begins. One holds generation forty-one with twenty-four items. The other holds an older generation or an invalid reserved copy. The program writes generation forty-two into the inactive file and synchronises it. Recovery reads both headers and footers, verifies both checksums, and selects the highest valid generation. If the inactive file was torn, generation forty-one remains available. If generation forty-two is complete, recovery selects it.\n\nThe cost of Protocol E is storage and a slightly more careful recovery rule. Two snapshots occupy 4,256 bytes where one new snapshot occupies 2,128 bytes. The overhead is one hundred percent of the snapshot size, although the absolute amount is tiny for a shopping list. The benefit is that a damaged newest candidate does not destroy the previous candidate. The design also avoids depending on rename publication after the two files have been created. It still needs the directory entries for both files to be durable from setup time.\n\nGeneration selection must be exact. A candidate is valid only when its marker, length, item count, generation repetition, and checksum all agree. Among valid candidates, the highest generation wins. If generations tie but contents differ, recovery must report ambiguity rather than choose by file name. If neither candidate is valid, recovery must report corruption and preserve both files for inspection. Deleting the evidence and starting with an empty list would turn a detectable fault into a silent reset.\n\nProtocol B takes the append idea literally at storage level. The existing 2,048 byte snapshot stays untouched. The program appends a ninety-six byte record containing an eight-byte length and type field, the eighty-byte item slot, a four-byte generation, and a four-byte checksum. It then synchronises the log file before acknowledging the addition. If power fails during the append, recovery validates records in order and discards a torn final record. The recovered state is the old snapshot plus every complete earlier record.\n\nThe byte saving is substantial in the composite case. Rewriting writes 2,128 bytes to add one eighty-byte item. Appending writes ninety-six bytes. The difference is 2,032 bytes, which is 95.5 percent fewer bytes for that addition. The ratio is about twenty-two to one. For two hundred similar additions at a fixed snapshot size, rewriting writes 425,600 bytes, while appending writes 19,200 bytes. The fixed-size assumption is artificial, because a growing list makes later snapshots larger. It still shows why append-only designs are attractive when additions are frequent and small.\n\nThe log design moves complexity to recovery and compaction. Deletions and edits need tombstone or update records. A long log must eventually be folded into a fresh snapshot. That compaction is itself a replacement operation and needs the same care as Protocol D or E. The log also needs a rule for a damaged record in the middle. Stopping at the first invalid record is deterministic, but later complete records would be ignored. For a single-writer list with synchronisation after each append, a torn record should be at the tail. If it is not, the storage assumptions have already been violated and the program should say so.\n\nSynchronisation cost does not rescue Protocol A or C. Under the invented four-millisecond assumption, one synchronisation costs four milliseconds and two cost eight milliseconds. Across two hundred additions, the totals are 0.8 seconds and 1.6 seconds. Those totals are spread across separate user actions, not imposed as one wait. A human typing list items will not notice the difference. A program autosaving after every keystroke might batch changes, but then its acknowledgement must describe the batching honestly. It cannot claim each keystroke is durable while deliberately delaying the flush.\n\nError handling separates a protocol on paper from a protocol in code. If writing the temporary file fails, the old snapshot remains the recovered state. If synchronising the temporary file fails, the program must not rename it and announce success. If rename succeeds but directory synchronisation fails, the addition is in an uncertain state and must be marked accordingly. Rebello and colleagues found that retrying after fsync failure can be ineffective because pages may already be marked clean [11]. The safe response is to preserve a valid generation, keep the dirty state visible, and let recovery rules decide after restart.\n\nThe same discipline applies to temporary-file cleanup. A leftover temporary file after a crash is not automatically garbage. It might be the only complete copy of an addition that was never acknowledged. The program may ignore it because the main name still identifies the old generation. It should not promote it silently, because the user was never told that the addition had committed. Unique temporary names also prevent two program instances from writing the same scratch file. A single-writer lock remains necessary, because crash safety does not solve simultaneous replacement by two processes.\n\nUsing an embedded database is a reasonable alternative for a larger application. It transfers page management, journaling, and recovery to tested code. The transfer is not magic. The application must still choose durability settings, handle commit errors, and avoid copying only part of a multi-file database state. Pillai and colleagues included databases among the systems whose crash protocols depended on file system properties [1]. For the classroom-sized list in this audit, the explicit file protocol is easier to inspect and teach.\n\nThe comparison therefore produces a ranking with conditions. Protocol A is rejected because truncation destroys the fallback before the replacement exists. Protocol C is rejected as a durability claim, although it is safer than A during temporary-file writing. Protocol D is the simplest acceptable snapshot design. Protocol E is preferable when retaining the previous generation matters more than minimising files. Protocol B is preferable when small additions are frequent and the program is ready to implement log recovery and compaction.\n\nA test plan follows directly from the crash windows. The tester should interrupt the program after each named step and check the recovered item count. The tester should also truncate each candidate file at every length from zero to 2,127 bytes and confirm that recovery rejects it or falls back. Bit flips in the header, payload, and footer should invalidate the candidate. Directory synchronisation should be tested in a virtual machine or with a fault-injecting file system, because killing the process does not reproduce power loss. Chajed and colleagues show that crash correctness can be specified and checked rigorously in larger systems [10]. The shopping list needs only a small version of that discipline: enumerate the windows, then test every one.\n\nThe evidence also limits the claim. The composite format uses fixed slots, one writer, one directory, and no synchronisation with another device. Real platforms differ in rename replacement behaviour, directory synchronisation support, and error reporting. A portable program must verify those behaviours or use a library that already handles them. Kleppmann and colleagues argue for user ownership and offline use in local-first software [3]. Ownership is not meaningful if the local copy can vanish through an unexamined autosave, so the platform details belong in the design rather than in a footnote.\n\nThe most important result is conceptual. The program should not ask, did the write call return. It should ask, which complete generation will recovery select if power fails now. That question exposes the danger in truncation, the half-safety of rename without synchronisation, and the value of a retained generation. It also gives the interface an honest moment to say saved. The answer changes only at a defined commit point, not whenever bytes enter a cache."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to audit how a shopping list program adds one item without erasing twenty-four saved items. The method compared five autosave protocols on a declared composite list, with exact byte counts and enumerated crash windows. The results reject in-place truncation, because it destroys the complete old snapshot before the new snapshot exists. They also reject rename without synchronisation as a durability promise, because the new name can persist before the new bytes.\n\nThe recommended default is Protocol D. Write the complete temporary snapshot in the same directory, synchronise the temporary file, rename it over the snapshot name, and synchronise the directory. Acknowledge the addition only after that sequence succeeds. Recovery then returns the complete old list before publication or the complete new list after publication, under the stated storage assumptions. A checksum and generation number should still validate the recovered snapshot.\n\nProtocol E is the better choice when the previous generation must remain available after a damaged newest write. Protocol B is better when additions are frequent, because a ninety-six byte appended record replaces a 2,128 byte snapshot rewrite in the composite case. That saving brings log recovery, tombstones, and compaction duties. The choice among the three acceptable designs depends on update frequency, fallback needs, and implementation skill.\n\nThe conclusion is that appending to a list and appending durably to storage are different operations. A program that confuses them can erase twenty-four items while adding one. A defined commit point, honest acknowledgement, checksum validation, and deterministic recovery prevent that failure. The contribution is a small, checkable rule for autosave design. Never destroy the last complete generation until its replacement is complete, discoverable, and durable.\n\nFor a beginner program, the practical checklist is short. Keep the old snapshot untouched while writing its replacement. Put the temporary file in the same directory as the snapshot. Include a generation number, item count, payload length, and checksum in every snapshot. Synchronise the temporary file before renaming it. Synchronise the directory after renaming it. Show the saved indicator only after those steps succeed. On startup, validate the snapshot before displaying it, and report corruption instead of presenting an empty list as though the user had cleared it.\n\nTesting should match the checklist. Interrupt the program between every pair of steps and record the recovered item count. Truncate candidate files at many lengths and confirm that validation rejects them. Corrupt single bytes in the header, payload, and footer. Simulate a synchronisation error and confirm that the interface withdraws its saved claim. Repeat the tests after reopening the program, because recovery code is part of the protocol. A save routine that has never met its own recovery routine is only half implemented.\n\nThe limits of the recommendation should remain visible. Protocol D assumes one writer, a file system that honours synchronisation, and a device that does not corrupt flushed data. It does not protect against deleting the folder, losing the device, or editing the same list on two machines. Those risks need backup, version history, or a merging design. Naming the boundary is not a weakness of the audit. It prevents a correct local protocol from being sold as protection against every kind of loss.\n\nThe shopping list is a teaching example with a serious core. It shows that correctness is not only about the values a program computes while running. Correctness also includes the states that survive when running stops without permission. A list that accepts new items without erasing old ones in memory deserves the same property on disk. The commit point is where that property becomes real.\n\nThat final sentence is the audit in miniature. The old generation stays available until the new generation is complete. The new generation becomes visible through one publication step. The interface speaks only after durability is established. Recovery validates before it trusts. Each rule is simple enough to teach, test, and review in code. Together, they turn an ordinary list append into a storage operation that respects the items already saved. The twenty-fifth item joins the list, and the first twenty-four remain exactly where the user left them."
+    }
+  ],
+  "slug": "shopping-list-autosave-torn-write-atomic-rename-recovery-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Autosave protocols for adding one item to the declared composite shopping list.",
+      "rows": [
+        [
+          "Protocol",
+          "Bytes written",
+          "Synchronisations",
+          "Worst recovered state",
+          "Recovery rule"
+        ],
+        [
+          "A: rewrite in place",
+          "2128",
+          "0 or 1",
+          "Partial list or rejected file",
+          "No complete fallback"
+        ],
+        [
+          "B: append-only log",
+          "96",
+          "1",
+          "Old list plus complete records",
+          "Discard torn final record"
+        ],
+        [
+          "C: rename without sync",
+          "2128",
+          "0",
+          "New name with incomplete bytes",
+          "No reliable fallback by name"
+        ],
+        [
+          "D: sync, rename, sync directory",
+          "2128",
+          "2",
+          "Complete old or complete new list",
+          "Validate checksum and generation"
+        ],
+        [
+          "E: two generations",
+          "2128",
+          "1 after setup",
+          "Previous complete generation",
+          "Select highest valid generation"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite format; no real list, device, or user was measured."
+    },
+    {
+      "caption": "Crash windows in the recommended temporary-file rename protocol.",
+      "rows": [
+        [
+          "Crash window",
+          "Visible snapshot",
+          "Recovered list",
+          "Acknowledgement allowed"
+        ],
+        [
+          "Writing temporary file",
+          "Old snapshot",
+          "24 items",
+          "No"
+        ],
+        [
+          "Temporary file synchronised",
+          "Old snapshot",
+          "24 items",
+          "No"
+        ],
+        [
+          "Renamed, directory not synchronised",
+          "Old or new snapshot",
+          "24 or 25 items",
+          "No"
+        ],
+        [
+          "Directory synchronised",
+          "New snapshot",
+          "25 items",
+          "Yes"
+        ],
+        [
+          "Synchronisation error reported",
+          "Old valid generation",
+          "24 items, addition unsaved",
+          "No"
+        ]
+      ],
+      "source": "Author's crash-window enumeration for the declared composite protocol."
+    }
+  ],
+  "title": "Adding One Item Without Erasing Twenty-Four: Auditing Shopping List Autosave, Torn Writes and Atomic Rename Recovery"
+}
