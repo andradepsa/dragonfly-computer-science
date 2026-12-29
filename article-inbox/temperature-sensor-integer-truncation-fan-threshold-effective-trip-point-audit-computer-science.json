@@ -1,0 +1,323 @@
+{
+  "abstract": "The objective of this article is to audit the effective trip point of a temperature sensor fan controller that converts readings to integers before comparing them with 30 degrees Celsius. The method combines exact boundary algebra with a declared invented composite ramp of sixty-one one-minute readings from 27.0 to 33.0 degrees. Eight rules are compared: raw comparison, truncation, rounding half up, and ceiling, each under inclusive and strict operators. The results show that truncation with an inclusive test trips at exactly 30.0 degrees and matches the reference rule on every minute. Changing only the operator delays strict truncation until 31.0 degrees, with 4.5 degree-minutes of late exposure. Inclusive rounding starts the fan at 29.5 degrees, inclusive ceiling at 29.1 degrees, and strict rounding at 30.5 degrees. Fan-on time ranges from twenty-one to forty minutes, and energy for a declared forty-five watt fan ranges from 15.75 to 30.0 watt-hours. Truncated stored values also average 0.443 degrees below the reported mean. The conclusion is that conversion cell boundaries and comparison operators jointly set the temperature that actually switches the fan. Storing integer deci-degrees preserves the sensor scale and the contract exactly.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite ramp.",
+    "author_contributions": "The author conceived the temperature sensor fan controller audit, performed the exact calculations and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite reading, conversion definition, probe value, exposure sum and energy figure is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals or personal data were involved. The sixty-one temperature readings are a declared invented composite ramp created for this audit; no real room, sensor, fan or learner was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Inclusive truncation equivalence: trunc(T) >= 30 if and only if T >= 30, for positive T",
+    "Strict truncation trip point: trunc(T) > 30 first holds at T = 31.0 degrees Celsius",
+    "Inclusive rounding trip point: round(T) >= 30 first holds at T = 29.5 degrees Celsius",
+    "Late exposure, strict truncation: 0.0 + 0.1 + ... + 0.9 = 4.5 degree-minutes",
+    "Early exposure, inclusive rounding: 0.5 + 0.4 + 0.3 + 0.2 + 0.1 = 1.5 degree-minutes",
+    "Truncation bias on ramp: mean stored 29.557 - mean reported 30.0 = -0.443 degrees Celsius",
+    "Fan energy: 45 watts x fan-on minutes / 60 = 0.75 watt-hours per fan-on minute",
+    "Deci-degree repair: store round(10 x T), so 29.9 degrees becomes 299 and the contract becomes 300"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "temperature sensor",
+    "integer truncation",
+    "quantization",
+    "fan controller",
+    "threshold comparison",
+    "embedded programming"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T17:34:51Z",
+  "references": [
+    {
+      "authors": "Fraden, J.",
+      "database": "springer",
+      "source": "Springer",
+      "source_site": "https://link.springer.com",
+      "title": "Handbook of Modern Sensors: Physics, Designs, and Applications",
+      "url": "https://doi.org/10.1007/978-3-319-19303-8",
+      "year": 2016
+    },
+    {
+      "authors": "Lee, E. A.; Seshia, S. A.",
+      "database": "mit press",
+      "source": "The MIT Press",
+      "source_site": "https://mitpress.mit.edu",
+      "title": "Introduction to Embedded Systems: A Cyber-Physical Systems Approach",
+      "url": "https://mitpressbookstore.mit.edu/book/9780262533812",
+      "year": 2017
+    },
+    {
+      "authors": "Gray, R. M.; Neuhoff, D. L.",
+      "database": "ieee",
+      "source": "IEEE Transactions on Information Theory",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "Quantization",
+      "url": "https://doi.org/10.1109/18.720541",
+      "year": 1998
+    },
+    {
+      "authors": "Bennett, W. R.",
+      "database": "wiley",
+      "source": "Bell System Technical Journal",
+      "source_site": "https://onlinelibrary.wiley.com",
+      "title": "Spectra of Quantized Signals",
+      "url": "https://doi.org/10.1002/j.1538-7305.1948.tb01340.x",
+      "year": 1948
+    },
+    {
+      "authors": "Gersho, A.; Gray, R. M.",
+      "database": "springer",
+      "source": "Springer",
+      "source_site": "https://link.springer.com",
+      "title": "Vector Quantization and Signal Compression",
+      "url": "https://doi.org/10.1007/978-1-4615-3626-0",
+      "year": 1992
+    },
+    {
+      "authors": "Widrow, B.; Kollár, I.",
+      "database": "cambridge university press",
+      "source": "Cambridge University Press",
+      "source_site": "https://www.cambridge.org",
+      "title": "Quantization Noise: Roundoff Error in Digital Computation, Signal Processing, Control, and Communications",
+      "url": "https://www.cambridge.org/9780521886710",
+      "year": 2008
+    },
+    {
+      "authors": "Goldberg, D.",
+      "database": "acm",
+      "source": "ACM Computing Surveys",
+      "source_site": "https://dl.acm.org",
+      "title": "What Every Computer Scientist Should Know About Floating-Point Arithmetic",
+      "url": "https://doi.org/10.1145/103162.103163",
+      "year": 1991
+    },
+    {
+      "authors": "IEEE Computer Society",
+      "database": "ieee",
+      "source": "IEEE",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "IEEE Standard for Floating-Point Arithmetic",
+      "url": "https://doi.org/10.1109/IEEESTD.2019.8766229",
+      "year": 2019
+    },
+    {
+      "authors": "Morris, A. S.; Langari, R.",
+      "database": "elsevier",
+      "source": "Elsevier",
+      "source_site": "https://www.elsevier.com",
+      "title": "Measurement and Instrumentation: Theory and Application",
+      "url": "https://archive.org/stream/bzbzbzMeasInstru/Measurement%20and%20Instrumentation/Measurement%20and%20Instrumentation_%20Theory%20and%20Applications%202e%20c.2016%20-%20Morris%2C%20Langari_djvu.txt",
+      "year": 2016
+    },
+    {
+      "authors": "Marwedel, P.",
+      "database": "springer",
+      "source": "Springer",
+      "source_site": "https://link.springer.com",
+      "title": "Embedded System Design: Embedded Systems Foundations of Cyber-Physical Systems, and the Internet of Things",
+      "url": "https://doi.org/10.1007/978-3-030-60910-8",
+      "year": 2021
+    },
+    {
+      "authors": "Åström, K. J.; Hägglund, T.",
+      "database": "isa",
+      "source": "ISA - The Instrumentation, Systems, and Automation Society",
+      "source_site": "https://www.isa.org",
+      "title": "Advanced PID Control",
+      "url": "https://portal.research.lu.se/en/publications/advanced-pid-control/",
+      "year": 2006
+    },
+    {
+      "authors": "Visioli, A.",
+      "database": "springer",
+      "source": "Springer",
+      "source_site": "https://link.springer.com",
+      "title": "Practical PID Control",
+      "url": "https://doi.org/10.1007/1-84628-586-0",
+      "year": 2006
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A small fan controller looks like the simplest program in an embedded course. A temperature sensor sends a reading, the program compares that reading with a limit, and the fan either runs or rests. Sensor handbooks treat the reading as a physical measurement with resolution, error, and a transfer function, not as a bare number [1]. Embedded systems teaching likewise stresses that software decisions act back on a physical process [2]. The audit in this article begins where those two views meet. It asks what temperature actually switches the fan when the program first converts the reading to an integer.\n\nThe problem is easy to hide because every line of the code can look reasonable in isolation. A cast to integer looks like harmless tidying. A comparison with thirty looks like the stated requirement. Yet the pair of operations defines an effective trip point, and that point may sit a full degree away from the value written in the specification. Quantization theory has long warned that replacing a continuous value by one of a few levels changes later decisions, not only storage size [3].\n\nThe research question is therefore precise. Given a declared requirement that the fan starts when temperature reaches 30 degrees Celsius, which combinations of integer conversion and comparison operator honour that requirement? The combinations examined are truncation, rounding half up, and ceiling, each paired with a greater-than-or-equal test and with a strict greater-than test. A raw floating-point comparison supplies the reference behaviour. The gap addressed here is the missing boundary audit between a sensor reading and a control decision.\n\nThe contribution is a complete boundary account rather than a warning about rounding in general. First, the article proves which rule is exactly equivalent to the reference for positive temperatures. Second, it measures how far the other rules move the first fan-on reading on a declared composite ramp. Third, it converts that movement into fan-on minutes, degree-minutes of delay or earliness, and electrical energy for a stated fan power. These three results let a teacher or reviewer judge the code from evidence instead of from the appearance of the source text.\n\nThe motivating variant is deliberately ordinary. A classroom sensor reports tenths of a degree, a learner writes a short program, and a fan should start at thirty degrees. Nothing in the scene requires exotic hardware or a safety-critical plant. That ordinariness is the point, because the same conversion pattern appears in thermostats, greenhouse vents, battery chargers, and equipment cooling. A one-degree shift that is amusing in a lesson can become wasted energy or late cooling in a product.\n\nThree distinctions organise the whole analysis. The first distinction separates the true temperature from the reported reading, since the sensor itself may already quantize or miscalibrate its output. The second separates the reported reading from the integer stored by the program. The third separates the stored integer from the comparison operator applied to it. Most informal debugging collapses these layers into one number, and that collapse is exactly where the effective trip point escapes notice.\n\nThe article also separates two kinds of harm. A late trip leaves the room above the stated limit while the fan remains off. An early trip spends energy and makes noise before the stated limit arrives. Neither harm is visible in a test that only checks a very cold input and a very hot input. Boundary values near thirty degrees are the only inputs that reveal the difference, so the audit concentrates its evidence there.\n\nA final caution concerns scope. This study does not claim that integer arithmetic is bad practice. Integers are exact, fast, and often preferable in small controllers. The claim is narrower and stronger: an integer must carry a stated scale and a stated conversion rule before its comparison means anything. Keeping tenths of a degree as integer deci-degrees preserves the sensor resolution exactly. Discarding the fractional part before deciding is a different design, and it must be justified as one.\n\nA classroom origin does not limit the reach of the question. The same pattern appears whenever a measured value is squeezed into a whole number before a threshold decision. A humidity controller may start a dehumidifier from an integer percentage. A battery monitor may cut a load from an integer voltage. A greenhouse vent may open from an integer temperature copied from a tutorial. In each case the requirement is stated in physical units, while the decision is taken in stored units. The audit question travels with the pattern, even though the numbers change.\n\nThe remainder of the article follows that logic. The theoretical background defines quantization cells, conversion bias, and the interaction between a cell boundary and a comparison operator. The approach then states the composite ramp, the eight rules, and every derived measure before any result appears. The development section reports the boundary table, the ramp counts, the energy consequences, and the repair options. The conclusion restates the effective trip points and the testing rule that prevents the fault."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Quantization maps a continuum of inputs onto a smaller set of reproduction values. Gray and Neuhoff present quantization as a mature theory of cells, codewords, and distortion rather than as mere rounding [3]. In the present controller the cells are one degree wide, which is coarse beside a sensor that reports tenths. Each cell contains ten possible reported readings, from a whole degree up to nine tenths above it. The program then forgets which member of the cell arrived. That forgetting is irreversible, and no later comparison can recover the lost tenth.\n\nBennett analysed quantized signals in 1948 and treated the error inside a small cell as approximately uniform [4]. That classical approximation still explains the bias found later in this audit. If fractional parts are spread evenly across a cell, truncation always reports the lower edge. The average error therefore approaches minus half a cell, not zero. Rounding to the nearest level centres the error instead, although its spread remains. Ceiling mirrors truncation by reporting the upper edge and biasing the average upward.\n\nGersho and Gray develop the same cell picture for signal compression, where a decoder receives only the chosen reproduction value [5]. A fan controller is a decoder of one bit, since its output is only on or off. That simplicity makes the cell boundary decisive. Inputs inside one cell must all produce the same fan state, however different they feel to an occupant. The design question is where the cell boundary falls relative to the promised trip point. A boundary placed at the promise is faithful, while a boundary displaced from it rewrites the promise.\n\nWidrow and Kollár study roundoff error inside computation, signal processing, and feedback control [6]. Their framing matters because the conversion here sits inside a feedback loop, not at a display. A display that truncates merely shows a slightly low temperature. A controller that truncates and then compares may act late, act early, or act exactly on time. The same numerical error has different consequences according to its position in the system. Auditing the arithmetic without auditing its position would miss the result.\n\nFloating-point representation adds a second, much smaller layer of approximation. Goldberg explains how binary floating-point formats round most decimal fractions to nearby representable values [7]. A reading typed as 29.9 may therefore be stored as a binary value extremely close to, but not exactly, that decimal. The IEEE 754 standard specifies the formats, rounding modes, and operations that make such behaviour predictable [8]. In this audit the floating-point layer is negligible beside a one-degree integer cell. It still matters for exact boundary tests, because equality with a decimal limit should never be assumed casually.\n\nMeasurement texts separate resolution, accuracy, and repeatability for exactly this reason [9]. Resolution is the smallest change the instrument reports, here one tenth of a degree. Accuracy concerns closeness to the true temperature, which calibration governs. Repeatability concerns the spread of readings under unchanged conditions. Integer conversion destroys resolution after the instrument has supplied it. It does nothing to improve accuracy, and it can make repeatability look deceptively perfect by hiding small movements.\n\nEmbedded design adds timing and resource constraints to the measurement problem [10]. A small microcontroller may lack fast floating-point hardware, and integer code can be shorter and quicker. Those are legitimate engineering pressures, not excuses for silent information loss. Fixed-point arithmetic answers the same pressure while keeping a chosen scale. Storing 299 for 29.9 degrees keeps every reported tenth and uses only integer comparison. The threshold then becomes 300 deci-degrees, and the boundary is exact at the reported resolution.\n\nControl theory contributes the language of set points, switching, and delay. Åström and Hägglund treat practical controllers as devices that must cope with noise, disturbances, and implementation limits [11]. Visioli likewise emphasises that filtering, saturation, and other practical details change the behaviour of an ideal control law [12]. A two-state fan controller is the simplest member of that family. Its whole law is one comparison, so implementation detail is not a footnote to the law. Implementation detail is the law that the room actually experiences.\n\nThe algebra of the boundary can be stated without any simulation. For positive temperatures, truncation to an integer equals the floor function. The statement that the truncated value is at least thirty holds exactly when the temperature itself is at least thirty. Both statements first become true at the same point, so that rule is equivalent to the reference. By contrast, the truncated value exceeds thirty only when it reaches thirty-one. That stricter statement first becomes true at a temperature of thirty-one degrees, a full degree late.\n\nRounding shifts the cell boundaries by half a degree. A rounded value reaches thirty as soon as the temperature reaches twenty-nine and a half. The fan therefore starts early under a greater-than-or-equal test. Under a strict test, the rounded value must reach thirty-one, which first happens at thirty and a half. Ceiling shifts the boundaries the other way in effect, because any fraction pushes the stored value upward. A ceiling value reaches thirty just above twenty-nine degrees, which is almost a full degree early.\n\nThese are not statistical claims, and they need no sample to be true. They follow from the definitions of the three conversion functions and the two operators. The composite ramp in the next section only translates the algebra into minutes and energy. That translation is still necessary, because a half-degree shift means different things on a slow ramp and on a fast one. Degree-minutes capture the exposure created by delay, while fan-on minutes capture the cost created by earliness.\n\nOne more theoretical point concerns negative temperatures. Truncation toward zero and floor diverge below zero, since truncating minus 1.9 gives minus one while flooring it gives minus two. Many languages define integer casts as truncation toward zero. A controller reused for a freezer or a cold store therefore inherits a different boundary map. The present audit keeps its main ramp positive, where the two notions agree. It returns to the negative case when discussing code reuse, because silent reuse is a common path for boundary faults."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is an exact boundary audit on a declared invented composite dataset. No real room, sensor, fan, or learner was measured. The composite warming ramp contains sixty-one reported readings, from 27.0 to 33.0 degrees Celsius in steps of one tenth. Each reading represents one minute, so the ramp spans sixty-one minutes of steadily warming air. The step of one tenth matches the stated sensor resolution and makes every cell boundary land on a reading. A cooling ramp with the same readings in reverse order checks the switch-off side.\n\nThe specification under audit is fixed before any rule is judged. The fan must start when the reported temperature reaches 30.0 degrees Celsius. It must remain off below that value and run at or above it. That sentence is the contract against which every implementation is scored. Without a contract of this kind, words such as early and late have no meaning. With it, each rule either honours the boundary or moves it by a measurable amount.\n\nEight candidate rules are compared on identical inputs. The reference rule compares the raw reported value with thirty using greater-than-or-equal. A second raw rule uses strict greater-than, to isolate the effect of the operator alone. The remaining six rules convert first and compare second. Conversion is truncation toward zero, rounding half up, or ceiling. Each conversion is paired once with greater-than-or-equal and once with strict greater-than. Holding the input fixed across rules makes every difference attributable to conversion, operator, or their interaction.\n\nThe first derived measure is the effective trip point, defined as the lowest reported temperature that switches the fan on. The second measure is the count of fan-on minutes within the sixty-one minute ramp. The third measure is disagreement with the reference rule, counted in minutes where the two fan states differ. These three measures describe timing from complementary angles. Trip point locates the boundary, fan-on minutes total the running time, and disagreement counts the minutes that a user would notice as different behaviour.\n\nTwo exposure measures translate timing into consequences. Late exposure is the sum, over minutes before the first fan-on reading, of the amount by which temperature exceeds thirty degrees. Its unit is the degree-minute, so ten minutes at half a degree above the limit contribute five degree-minutes. Early exposure is the mirror sum over fan-on minutes below thirty degrees. It measures how much cooling was delivered before the contract asked for it. Both sums are exact on the composite grid and can be checked by hand.\n\nEnergy is computed for a declared fan power of forty-five watts. Each fan-on minute therefore consumes forty-five sixtieths of a watt-hour, which is 0.75 watt-hours. Multiplying fan-on minutes by that factor gives the electrical energy for the ramp. The figure is illustrative rather than a claim about any commercial fan. Its role is to show that early tripping has a metered cost, while late tripping saves energy by breaking the contract. Reporting both sides prevents a one-sided verdict.\n\nConversion error is also measured directly on the ramp. For each conversion, the stored integer is compared with the reported temperature that produced it. The mean signed error shows bias, the mean absolute error shows typical distortion, and the maximum absolute error shows the worst cell position. These statistics describe the stored value itself, apart from the fan decision. They matter when the same integer is reused for display, logging, or averaging. A conversion that is harmless for one comparison may still corrupt those secondary uses.\n\nBoundary probe values supplement the ramp. Eight probes at 29.49, 29.5, 29.99, 30.0, 30.49, 30.5, 30.99, and 31.0 degrees expose each conversion near the contract point. Probes with hundredths test whether conclusions depend on the tenth-degree grid. They also model a sensor with finer resolution feeding the same integer code. If a rule fails on a probe, the failure is a property of the rule and not of the ramp. The probe table therefore guards against grid artefacts.\n\nThree inclusion criteria keep the audit honest. A rule is included only if a beginner could plausibly write it from the same requirement sentence. A measure is included only if it can be recomputed exactly from the stated ramp. A repair is proposed only if it preserves the contract at the reported resolution. These criteria exclude exotic controllers, unverifiable simulation claims, and fixes that quietly change the requirement. They also keep the article reproducible with pencil arithmetic, which suits its teaching origin.\n\nReference selection follows the same discipline as rule selection. Sensor and measurement sources ground the meaning of resolution and bias [1][9]. Quantization sources ground the cell model and its error statistics [3][4][5][6]. Arithmetic sources ground the smaller floating-point layer and its rounding rules [7][8]. Embedded and control sources ground the repair options and their practical constraints [2][10][11][12]. No source is asked to support a claim outside its own domain. The composite numbers themselves come only from the declared ramp and exact arithmetic.\n\nThe analysis procedure has four steps. First, the effective trip point of each rule is derived algebraically from the conversion definition. Second, the ramp counts and exposure sums are computed exactly and cross-checked against the algebra. Third, the probe values confirm that grid results survive finer inputs. Fourth, each repair is tested against the same contract and the same boundary probes. A result is reported only when the algebraic derivation and the exact count agree."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first result is reassuring, and it is the result that makes the fault hard to spot. Truncation paired with greater-than-or-equal trips at exactly 30.0 degrees, matching the reference rule on every ramp minute. The proof is short enough to state in one breath. For positive temperatures, the truncated integer reaches thirty precisely when the temperature reaches thirty. A learner who writes that version has written correct switching code, whatever the stored integer loses for other purposes. Any audit that condemned truncation outright would therefore be wrong.\n\nThe second result shows how quickly that correctness evaporates. Changing only the operator, so the truncated integer must exceed thirty, moves the trip point to 31.0 degrees. The fan then runs for twenty-one of the sixty-one ramp minutes instead of thirty-one. It disagrees with the reference for ten minutes, which is the whole degree between the contract point and the effective point. Late exposure reaches 4.5 degree-minutes, the sum of the excesses from 30.0 through 30.9 degrees. One character of source code, the missing equals sign, costs a full degree of delay.\n\nRounding produces the mirror image under the inclusive operator. A rounded integer reaches thirty at 29.5 degrees, so the fan starts half a degree early. It runs for thirty-six minutes, five more than the reference, and disagrees with the reference for those five minutes. Early exposure is 1.5 degree-minutes, accumulated over the readings from 29.5 to 29.9 degrees. Nothing about the room demanded that cooling, so the extra running is pure cost under the contract. At forty-five watts, the five extra minutes consume 3.75 additional watt-hours on this ramp.\n\nRounding with the strict operator lands between the two failures. The rounded integer must reach thirty-one, which first happens at 30.5 degrees. The fan runs for twenty-six minutes and disagrees with the reference for five minutes. Late exposure is 1.0 degree-minute, from the excesses at 30.0 through 30.4 degrees. This rule is sometimes defended as cautious, because it never starts early. The audit shows the price of that caution as a half-degree breach of the stated contract.\n\nCeiling is the most eager conversion under the inclusive operator. Any fraction above twenty-nine pushes the stored integer to thirty, so the fan starts at 29.1 degrees on the ramp. It runs for forty minutes, nine more than the reference, with early exposure of 4.5 degree-minutes. The symmetry with the strict truncation case is exact and instructive. One rule wastes the degree below the contract, and the other ignores the degree above it. Both errors have the same size, although their costs fall on different parties.\n\nCeiling with the strict operator nearly repairs itself, which is another trap for casual testing. The stored integer must exceed thirty, and that first happens just above thirty degrees. On the ramp the fan starts at 30.1 degrees and runs for thirty minutes. It disagrees with the reference for only the single minute at exactly 30.0 degrees. A test suite that never probes the exact contract value would call this rule correct. The probe table exists precisely to catch such near misses.\n\nThe raw strict rule behaves identically to strict ceiling on this grid. Comparing the unconverted reading with a strict operator also starts the fan at 30.1 degrees. That agreement isolates the operator effect from the conversion effect. Strictness alone costs one grid step, or one tenth of a degree here. Conversion then multiplies that small cost when the cell boundary and the operator push in the same direction. Interaction, not either choice alone, creates the full-degree failure.\n\nEnergy figures make the trade-offs concrete without changing the verdict. The reference rule and inclusive truncation each consume 23.25 watt-hours across the ramp. Strict truncation consumes only 15.75 watt-hours, saving 7.5 watt-hours by leaving the room above the limit for ten minutes. Inclusive rounding consumes 27.0 watt-hours, and inclusive ceiling consumes 30.0 watt-hours. A report that praised the strict rule for saving energy would be rewarding a broken contract. Energy belongs in the audit as a consequence, never as a substitute for correctness.\n\nThe stored-integer statistics explain why secondary uses of the value are unsafe. Across the ramp, truncated integers average 29.557 degrees against a true mean of exactly 30.0 degrees. The bias is minus 0.443 degrees, close to the minus half degree predicted for evenly spread fractions [4][6]. Mean absolute error is also 0.443 degrees, because truncation never overshoots on positive inputs. The worst single error is 0.9 degrees, at readings ending in nine tenths. A log built from these integers would describe a room almost half a degree cooler than the sensor reported.\n\nRounded integers behave far better as stored values, which sharpens the lesson. Their mean on the ramp is 30.049 degrees, a bias of only plus 0.049 degrees. Mean absolute error falls to 0.246 degrees, and the worst error is half a degree. Yet inclusive rounding still trips the fan early, because a good stored value can carry a displaced boundary. Accuracy of the number and fidelity of the decision are separate properties. Choosing the conversion with the smallest average error does not settle the control question.\n\nCeiling integers mirror truncation in the statistics as well as in the switching. Their mean is 30.443 degrees, a bias of plus 0.443 degrees, with the same mean absolute and maximum errors as truncation. A dashboard fed by ceiling values would overstate warmth just as a truncation log understates it. These biases are systematic, so averaging more readings does not wash them out. Averaging truncated readings converges to the biased mean with increasing confidence. More data then makes the wrong description more precise, a familiar failure in measurement practice [9].\n\nAveraging before conversion behaves differently, and the difference is worth teaching. If ten readings inside one cell are averaged as reported values, their fractional parts survive in the mean. Converting that mean once loses at most the final fraction. Converting each reading first destroys every fraction before the average begins. The order of operations therefore decides how much information reaches the result. This is the same interaction principle as the operator case, applied to aggregation instead of comparison.\n\nThe cooling ramp confirms that the boundaries are symmetric in this memoryless design. Each rule switches off below the same temperature at which it switched on. Inclusive truncation keeps the fan running down to 30.0 degrees and stops at 29.9. Strict truncation stops as soon as the room falls below 31.0 degrees, abandoning the contract band from above. Inclusive rounding keeps cooling down to 29.5 degrees. Because the program has no memory, it cannot distinguish warming from cooling, and every trip error repeats in reverse.\n\nThat memorylessness also marks the limit of this audit. Real controllers often add hysteresis, minimum run times, or persistence counters to avoid rapid switching. Those mechanisms change when the fan stops relative to when it starts. They do not repair a displaced trip point, because they act after the comparison has already decided. Adding a deadband around a wrong boundary produces a stable wrong boundary. Boundary fidelity must therefore be established before anti-chatter features are layered on top [11][12].\n\nThe probe values remove any doubt that grid choice created these results. At 29.99 degrees, truncation stores twenty-nine while rounding and ceiling both store thirty. At 30.99 degrees, truncation and rounding store thirty while ceiling stores thirty-one. A strict test on the truncated value therefore stays off at 30.99 degrees, almost a degree above the contract. Finer sensor resolution does not rescue coarse conversion. It merely gives the program more precise values to discard.\n\nFloating-point representation does not rescue or condemn any rule here. Binary rounding moves a decimal reading by a tiny fraction of a tenth, far inside its integer cell [7][8]. Only a reading manufactured to sit exactly on a cell edge could flip cells through representation error. The contract value 30.0 is exactly representable in binary, so the reference comparison at the boundary is stable. Values such as 29.5 are also exact in binary, which makes the rounding boundary clean. The audit conclusions are therefore properties of the integer conversion, not of binary arithmetic.\n\nThe repair follows directly from the diagnosis. Keep the reported scale instead of discarding it, by storing deci-degrees as an integer. A reading of 29.9 degrees becomes 299, the contract becomes 300, and inclusive comparison trips exactly at the promised point. Every reported tenth survives, integer arithmetic stays exact, and no floating-point unit is required [10]. The same pattern generalises to centi-degrees or millidegrees when a finer sensor arrives. Scale must be documented beside the variable, because 299 without a unit is only a number.\n\nA second repair keeps floating-point comparison and removes the cast entirely. That version is clearest in teaching code, where the requirement sentence maps directly onto the comparison. Its cost is a possible floating-point library on very small hardware. A third repair keeps the integer cast but rewrites the contract to match the effective boundary. That option is legitimate only when the room genuinely wants the fan at thirty-one degrees. Renaming the requirement to fit the code is a specification change, not a bug fix, and it needs an owner.\n\nTesting guidance is the practical residue of the audit. A boundary test suite for this controller needs readings just below, exactly at, and just above the contract point. It also needs the half-degree and whole-degree points where conversion cells turn. Five probes at 29.5, 29.9, 30.0, 30.5, and 30.9 degrees would expose every rule in this article. Tests at only 25 and 35 degrees would pass all eight rules, including the worst. Test design, like conversion choice, decides whether a boundary fault can hide.\n\nCode review guidance complements the tests. Any cast from a measured value to an integer deserves a comment naming the conversion rule and the reason for it. Any comparison against a whole-number limit deserves a check of whether equality is included. Reviewers should ask for the effective trip point in degrees, not for reassurance that the code mentions thirty. That single question forces the cell boundary and the operator into the open. It also transfers to pressure, humidity, voltage, and every other thresholded measurement.\n\nThe negative-temperature case deserves its own review question. Truncation toward zero makes minus 0.9 degrees store as zero, while floor would store minus one. A freezer controller copied from the fan code would inherit that shifted map without any visible change. Languages differ in how casts and division round negative values, so porting the code can move the boundary again. The deci-degree repair avoids the trap, because scaling preserves sign and fraction together. Boundary audits must therefore record language semantics alongside the arithmetic.\n\nLimitations bound every claim made here. The ramp is invented, linear, and noiseless, so its minutes and watt-hours illustrate magnitudes rather than predict a building. Sensor calibration error, placement, and self-heating are excluded by design, since they shift the reading before conversion begins. Fan airflow and room thermal mass are likewise absent, because the contract concerns the switching decision alone. Within those bounds the results are exact, and outside them the boundary algebra still holds. A noisier room changes how often each boundary is crossed, not where the boundary sits.\n\nThe broader implication reaches beyond one fan. Threshold code is where measurement, arithmetic, and physical action meet in a single line. That line deserves the same scrutiny as a sensor specification or a control tuning. The audit method is cheap enough for a classroom and strict enough for a product review. State the contract, enumerate the conversions, derive the effective boundary, and probe it. A controller that survives those four steps has earned its thirty."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this article was to audit the effective trip point of a temperature sensor fan controller whose program converts readings to integers before comparing them with thirty degrees. The method combined exact boundary algebra with a declared invented composite ramp of sixty-one one-minute readings. Eight rules were compared, covering raw comparison, truncation, rounding half up, and ceiling under inclusive and strict operators. The results separate one faithful rule from several plausible failures. Truncation with an inclusive test trips at exactly 30.0 degrees and matches the reference on every minute.\n\nThe remaining results quantify how the boundary moves when conversion and operator interact. Strict truncation delays the fan until 31.0 degrees, leaving 4.5 degree-minutes of late exposure. Inclusive rounding starts at 29.5 degrees, while inclusive ceiling starts at 29.1 degrees on the ramp. Strict rounding waits until 30.5 degrees, and strict ceiling misses only the exact contract minute. Fan-on time ranges from twenty-one to forty minutes across rules that all mention thirty in their code. Energy use follows the same spread, from 15.75 to 30.0 watt-hours for the declared forty-five watt fan.\n\nThe conclusion is that the number written in a comparison is not the temperature that switches the fan. The effective trip point is set jointly by the conversion cell boundary and the comparison operator. Stored-integer bias reinforces the point, since truncated values average 0.443 degrees below the reported mean. A conversion can be harmless for switching yet harmful for logging, or accurate on average yet early as a controller. Each use of the converted value therefore needs its own boundary check.\n\nThe recommended repair preserves the sensor scale in integer deci-degrees, so 299 and 300 carry the contract exactly. Where floating-point comparison is affordable, removing the cast states the requirement most directly. Either repair should be locked in by boundary probes just below, exactly at, and just above the contract point. The contribution of this audit is a reusable question for every thresholded measurement. Ask not which limit the code names, but at which physical value the device actually acts.\n\nThat question also disciplines future changes to the controller. If a finer sensor replaces the present one, the deci-degree scale can become centi-degrees without moving the boundary. If hysteresis is added later, its deadband can be centred on a boundary that is already faithful [11][12]. If the same code is ported to another language, the boundary probes will expose any change in cast semantics. If the integer is reused for logging, its bias must be judged separately from its switching behaviour [6][9]. Each extension inherits a tested boundary instead of an assumed one.\n\nFor teaching, the article offers a compact exercise with a surprising answer. Learners can predict each trip point before computing it, then confront the full-degree delay hidden in one missing equals sign. The exercise needs no laboratory, because the ramp is declared and every sum is checkable by hand. It nevertheless teaches measurement resolution, quantization cells, operator semantics, and test design in one sitting [1][3]. That combination is the educational value of the fan that starts at the wrong temperature.\n\nA short checklist carries the novel audit into ordinary practice. Write the contract in physical units before writing the comparison. Name the conversion rule wherever a measured value becomes an integer. Derive the effective trip point from the cell boundary and the operator together. Probe just below, exactly at, and just above the contract value. Record the stored scale beside every integer that represents a measurement. Judge logging, averaging, and switching as separate uses of the same value. This new approach costs minutes, yet it prevents a degree of silent error. It also gives reviewers a shared vocabulary for a fault that otherwise hides inside one innocent line of code. The fan, the sensor, and the room all behave exactly as the boundary dictates, whether or not anyone has written that boundary down."
+    }
+  ],
+  "slug": "temperature-sensor-integer-truncation-fan-threshold-effective-trip-point-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Boundary probe values and the integer stored by each conversion rule near the 30 degree contract point.",
+      "rows": [
+        [
+          "Reported temperature",
+          "Truncation",
+          "Rounding half up",
+          "Ceiling",
+          "Reading"
+        ],
+        [
+          "29.49",
+          "29",
+          "29",
+          "30",
+          "Ceiling alone reaches thirty"
+        ],
+        [
+          "29.5",
+          "29",
+          "30",
+          "30",
+          "Rounding boundary"
+        ],
+        [
+          "29.99",
+          "29",
+          "30",
+          "30",
+          "Just below contract"
+        ],
+        [
+          "30.0",
+          "30",
+          "30",
+          "30",
+          "Contract point"
+        ],
+        [
+          "30.49",
+          "30",
+          "30",
+          "31",
+          "Ceiling alone exceeds thirty"
+        ],
+        [
+          "30.5",
+          "30",
+          "31",
+          "31",
+          "Rounding exceeds thirty"
+        ],
+        [
+          "30.99",
+          "30",
+          "31",
+          "31",
+          "Truncation still stores thirty"
+        ],
+        [
+          "31.0",
+          "31",
+          "31",
+          "31",
+          "Every conversion exceeds thirty"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared conversion definitions; no real sensor was measured."
+    },
+    {
+      "caption": "Effective trip point, fan-on minutes, disagreement, exposure, and energy for eight rules on the declared composite ramp.",
+      "rows": [
+        [
+          "Rule",
+          "First fan-on",
+          "Fan-on minutes",
+          "Disagreement minutes",
+          "Exposure degree-minutes",
+          "Energy watt-hours"
+        ],
+        [
+          "Raw, inclusive",
+          "30.0",
+          "31",
+          "0",
+          "0",
+          "23.25"
+        ],
+        [
+          "Truncation, inclusive",
+          "30.0",
+          "31",
+          "0",
+          "0",
+          "23.25"
+        ],
+        [
+          "Rounding, inclusive",
+          "29.5",
+          "36",
+          "5",
+          "1.5 early",
+          "27.0"
+        ],
+        [
+          "Ceiling, inclusive",
+          "29.1",
+          "40",
+          "9",
+          "4.5 early",
+          "30.0"
+        ],
+        [
+          "Raw, strict",
+          "30.1",
+          "30",
+          "1",
+          "0",
+          "22.5"
+        ],
+        [
+          "Ceiling, strict",
+          "30.1",
+          "30",
+          "1",
+          "0",
+          "22.5"
+        ],
+        [
+          "Rounding, strict",
+          "30.5",
+          "26",
+          "5",
+          "1.0 late",
+          "19.5"
+        ],
+        [
+          "Truncation, strict",
+          "31.0",
+          "21",
+          "10",
+          "4.5 late",
+          "15.75"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite ramp of sixty-one one-minute readings and a forty-five watt fan."
+    }
+  ],
+  "title": "Integer Truncation and the Effective Trip Point of a Temperature Sensor Fan Controller"
+}
