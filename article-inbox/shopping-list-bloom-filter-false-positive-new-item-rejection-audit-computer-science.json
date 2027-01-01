@@ -1,0 +1,361 @@
+{
+  "abstract": "The objective of this article is to audit a shopping list program that uses a Bloom filter not as a preliminary screen, but as the final authority that decides whether a new item may be added. The method is exact and probabilistic accounting on a declared invented composite: a list of twenty items, a filter of 128 bits, four hash positions per item, and a candidate item whose four bits were set by four different items already on the list. The result is that the filter answers probably present for about 4.66 percent of genuinely new items at twenty items, and for about 39.03 percent once fifty items have been inserted into the same unresized filter. Across thirty attempted additions beginning at twenty items, the model expects about 5.23 false rejections, with a 99.89 percent probability of at least one. The conclusion is that the decision rule, not the data structure, is the defect: a negative answer is certain and may safely admit an item, whereas a positive answer is only a reason to check the exact list, which the program already stores for display.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "bncc": "EM13MAT405",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by calculation from the declared invented composite dataset.",
+    "author_contributions": "The author conceived the decision rule audit, performed the probabilistic calculations, and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite item, hash position, filter parameter, probability, occupancy figure and decision rule cost is stated in full and can be recalculated from the equations given.",
+    "ethics": "No human participants, animals, or personal data were involved. The shopping list, item names, hash positions, filter size and attempted additions are a declared invented composite dataset; no real program, shopper, list or device was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "False positive probability: p = (1 - exp(-k n / m))^k; at m = 128, k = 4, n = 20, p = (1 - exp(-0.625))^4 = 0.0466",
+    "Expected set bits: m (1 - (1 - 1/m)^(k n)); at n = 20, 128 (1 - (127/128)^80) = 59.7 bits",
+    "Growth in the same array: at n = 50, p = (1 - exp(-200/128))^4 = 0.3903, and expected set bits = 101.3",
+    "Mean new attempts to the first false rejection at fixed n: 1/p; at n = 20, 1/0.0466 = 21.4 attempts",
+    "Thirty attempted additions from n = 20: expected false rejections = 5.23 by dynamic programming; probability of at least one = 1 - product over n = 20 to 49 of (1 - p(n)) = 0.9989",
+    "Expected exact comparisons under rule B: p x n; at n = 20, 0.0466 x 20 = 0.93, against 20 for always scanning",
+    "Probability that a refusal is a real duplicate, with duplicate attempt share q: q / (q + (1 - q) p); at q = 0.02 and p = 0.0466, the value is 0.304",
+    "Sizing for a target probability: m = -n ln p / (ln 2)^2; at n = 50 and p = 0.001, m = 718.9 bits, so about 719 bits and k = 10"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "Bloom filter false positive",
+    "shopping list duplicate check",
+    "approximate membership decision rule",
+    "probabilistic data structure audit",
+    "hashing set membership",
+    "exact verification screen"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-30T01:42:58Z",
+  "references": [
+    {
+      "authors": "Bloom, B. H.",
+      "database": "acm digital library",
+      "source": "Communications of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "Space/time trade-offs in hash coding with allowable errors",
+      "url": "https://doi.org/10.1145/362686.362692",
+      "year": 1970
+    },
+    {
+      "authors": "Broder, A.; Mitzenmacher, M.",
+      "database": "crossref",
+      "source": "Internet Mathematics",
+      "source_site": "https://doi.org",
+      "title": "Network applications of Bloom filters: a survey",
+      "url": "https://doi.org/10.1080/15427951.2004.10129096",
+      "year": 2004
+    },
+    {
+      "authors": "Tarkoma, S.; Rothenberg, C. E.; Lagerspetz, E.",
+      "database": "ieee xplore",
+      "source": "IEEE Communications Surveys and Tutorials",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "Theory and practice of Bloom filters for distributed systems",
+      "url": "https://doi.org/10.1109/SURV.2011.031611.00024",
+      "year": 2012
+    },
+    {
+      "authors": "Fan, L.; Cao, P.; Almeida, J.; Broder, A. Z.",
+      "database": "ieee xplore",
+      "source": "IEEE/ACM Transactions on Networking",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "Summary cache: a scalable wide-area Web cache sharing protocol",
+      "url": "https://doi.org/10.1109/90.851975",
+      "year": 2000
+    },
+    {
+      "authors": "Mitzenmacher, M.",
+      "database": "ieee xplore",
+      "source": "IEEE/ACM Transactions on Networking",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "Compressed Bloom filters",
+      "url": "https://doi.org/10.1109/TNET.2002.803864",
+      "year": 2002
+    },
+    {
+      "authors": "Fan, B.; Andersen, D. G.; Kaminsky, M.; Mitzenmacher, M. D.",
+      "database": "acm digital library",
+      "source": "Proceedings of the 10th ACM International on Conference on Emerging Networking Experiments and Technologies",
+      "source_site": "https://dl.acm.org",
+      "title": "Cuckoo filter: practically better than Bloom",
+      "url": "https://doi.org/10.1145/2674005.2674994",
+      "year": 2014
+    },
+    {
+      "authors": "Graf, T. M.; Lemire, D.",
+      "database": "acm digital library",
+      "source": "ACM Journal of Experimental Algorithmics",
+      "source_site": "https://dl.acm.org",
+      "title": "Binary fuse filters: fast and smaller than xor filters",
+      "url": "https://doi.org/10.1145/3510449",
+      "year": 2022
+    },
+    {
+      "authors": "Kirsch, A.; Mitzenmacher, M.",
+      "database": "crossref",
+      "source": "Random Structures and Algorithms",
+      "source_site": "https://doi.org",
+      "title": "Less hashing, same performance: building a better Bloom filter",
+      "url": "https://doi.org/10.1002/rsa.20208",
+      "year": 2008
+    },
+    {
+      "authors": "Dillinger, P. C.; Manolios, P.",
+      "database": "springer",
+      "source": "Formal Methods in Computer-Aided Design, Lecture Notes in Computer Science 3312",
+      "source_site": "https://link.springer.com",
+      "title": "Bloom filters in probabilistic verification",
+      "url": "https://doi.org/10.1007/978-3-540-30494-4_26",
+      "year": 2004
+    },
+    {
+      "authors": "Bonomi, F.; Mitzenmacher, M.; Panigrahy, R.; Singh, S.; Varghese, G.",
+      "database": "springer",
+      "source": "European Symposium on Algorithms, Lecture Notes in Computer Science 4168",
+      "source_site": "https://link.springer.com",
+      "title": "An improved construction for counting Bloom filters",
+      "url": "https://doi.org/10.1007/11841036_61",
+      "year": 2006
+    },
+    {
+      "authors": "Putze, F.; Sanders, P.; Singler, J.",
+      "database": "acm digital library",
+      "source": "ACM Journal of Experimental Algorithmics",
+      "source_site": "https://dl.acm.org",
+      "title": "Cache-, hash-, and space-efficient Bloom filters",
+      "url": "https://doi.org/10.1145/1498698.1594230",
+      "year": 2009
+    },
+    {
+      "authors": "Graf, T. M.; Lemire, D.",
+      "database": "acm digital library",
+      "source": "ACM Journal of Experimental Algorithmics",
+      "source_site": "https://dl.acm.org",
+      "title": "Xor filters: faster and smaller than Bloom and cuckoo filters",
+      "url": "https://doi.org/10.1145/3376122",
+      "year": 2020
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A shopping list program has a modest promise. A person types an item, the program keeps it, and later the same person reads the list in a shop and buys what is written there. New items must be accepted without erasing the old ones, and an item that is already present should ideally not be written twice. Those two requirements sound symmetrical, but they are not. A duplicated line is a small annoyance that can be seen and deleted. A missing line is invisible precisely where it matters, because nobody can inspect an absence while standing in an aisle trying to remember what was meant to be bought.\n\nThis asymmetry becomes important when a programmer reaches for a Bloom filter to test membership. The structure, introduced by Bloom as a space and time trade-off in hash coding with allowable errors, answers a membership question with one-sided error [1]. If it says that an element is absent, that answer is certain under the ordinary assumptions of insertion without deletion. If it says that an element is present, the answer may be wrong, because other elements may have set the same bits. Surveys of the structure repeat this point in almost the same words, because everything useful about the filter follows from it [2][3].\n\nThe safe use is therefore directional. A negative answer can end the inquiry. A positive answer can only begin a more exact inquiry, or else be tolerated in a setting where a false alarm is cheap. Summary Cache used Bloom filter summaries in exactly that spirit: a summary could suggest that another cache might hold a document, and a query could then be sent, while a negative summary avoided the query [4]. The false positive cost a message. It did not delete the document, deny its existence, or prevent it from being stored.\n\nThe invented program audited here reverses that logic. Before adding a typed item, it asks the filter whether the item is already on the list. If the filter answers yes, the program refuses the addition and tells the user that the item is already there. No exact comparison with the stored names follows. The probabilistic answer has been promoted from a screen to a judge. That promotion is the object of this audit, and the shopping list is a deliberately small stage on which the consequences can be counted without hiding behind scale.\n\nSmallness matters for a second reason. Bloom filters earn their keep when the exact set is large, remote, expensive to search, or expensive to transmit. Compressed Bloom filters were designed for settings in which the filter itself must be sent as a message and its transmission size limits performance [5]. A household shopping list is none of those things. The program already stores every name so that it can display the list, edit quantities, and let the user tick items off. The exact set is present in memory at the moment of the decision. The filter therefore saves no storage at all in this design; it is additional storage, purchased with additional error, in order to avoid a scan of twenty short strings.\n\nThat observation does not make the exercise trivial. The same inversion appears wherever a probabilistic membership structure is placed in front of a refusal: a new account name rejected because a filter thinks it is taken, a new file skipped because a filter thinks it was processed, a new record dropped because a filter thinks it is a duplicate. The names change, but the logical error is stable. A structure whose positive answer means maybe is used as though it meant certainly, while its negative answer, the only certain one, is treated as the uninteresting case.\n\nThis article makes the error quantitative. It fixes a declared invented composite, computes the false positive probability as the list grows inside an unresized filter, follows thirty attempted additions, compares three decision rules, and asks what sizing would be required if a designer insisted on keeping the filter. It also examines deletion, rebuilding, counting variants, and newer approximate membership structures, because a common response to a false positive is to buy a better filter. Cuckoo filters and binary fuse filters improve space or speed for approximate membership [6][7], but neither changes the meaning of a positive answer. The conclusion is consequently not that Bloom filters are bad. It is that a positive Bloom answer must never, by itself, refuse anything whose loss matters more than the exact check that the positive answer was meant to trigger.\n\nThe research question of this article can be stated plainly: what happens, in counted items rather than in abstract percentages, when a one-sided membership test is allowed to refuse additions to a small exact list that the program already holds? The problem is not that the false positive probability is unknown. It is well known, and the literature gives the formula. The gap is between knowing that probability and following it through a decision rule, a growing list, and a user who cannot see the items that were turned away. The objective is to close that gap for one concrete composite and to state a rule that transfers to larger systems. The contribution is a novel decision-rule audit rather than a new data structure: it treats the branch after each filter answer as the unit of analysis, extends the usual false positive accounting to a sequence of attempted additions, and shows that the same probability is harmless, useful, or destructive depending only on what the program does next. That framing is the original element of the article, and it is why a household list is worth several pages of arithmetic."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A Bloom filter represents a set in an array of m bits, initially zero, together with k hash functions that map each element to k positions in the array [1][2]. Inserting an element sets its k positions to one. Querying an element examines its k positions. If any examined bit is zero, the element was certainly never inserted, because insertion would have set that bit. If every examined bit is one, the element may have been inserted, or other elements may collectively have set those bits. The first answer is a proof of absence. The second is evidence of presence whose strength depends on how full the array has become.\n\nThe standard approximation for the false positive probability, for n inserted elements, is p = (1 - exp(-kn/m))^k, under the assumption that hash positions behave uniformly and approximately independently [2][3]. The term inside the parentheses estimates the fraction of bits that are set. Raising it to the power k estimates the probability that all k positions of a new element happen to be among the set bits. The formula is an approximation, not an identity, and its quality depends on hash behaviour and on collisions among the k positions of a single element. For design accounting at the scale used here it is the conventional estimate, and the article labels it as such wherever a probability is reported.\n\nTwo quantities govern the behaviour. The first is the number of bits per inserted element, m/n. The second is the number of hash positions, k. For a fixed ratio m/n, the probability is minimised near k = (m/n) ln 2, at which point about half of the bits are set [2]. Too few hash positions waste the array, because a new element needs only a small coincidence to look present. Too many hash positions fill the array quickly, so that almost every position is one and almost every query looks present. Kirsch and Mitzenmacher showed that the k positions can be generated from two hash values by double hashing without increasing the asymptotic false positive probability [8], and Dillinger and Manolios studied related derivations of indices in probabilistic verification [9]. Those results reduce computation. They do not alter the one-sided character of the answer.\n\nGrowth is the quiet variable. A filter is usually sized for an expected number of elements, and the false positive probability is quoted at that size. If more elements are inserted without enlarging the array, the fraction of set bits rises and the probability climbs steeply, because the set fraction is raised to the power k. Tarkoma, Rothenberg, and Lagerspetz discuss variants and practical management of Bloom filters in distributed systems, where summaries must be exchanged and refreshed rather than allowed to saturate silently [3]. A shopping list that only grows, because bought items are removed from the displayed list but their bits cannot be cleared, is a small example of the same management failure.\n\nDeletion exposes another limit of the plain structure. Clearing the k bits of a removed element is unsafe, because some of those bits may also belong to elements that remain. Counting Bloom filters replace bits with small counters so that insertion increments and deletion decrements, at the cost of several times the space [10]. Putze, Sanders, and Singler studied cache, hash, and space efficient variants, including constructions that support counting behaviour with less overhead [11]. Even a counting filter, however, remains approximate in the positive direction. It can forget an element correctly, but it still cannot certify that a queried element is present.\n\nLater structures improve the terms of the approximation without removing it. Static approximate membership structures have also been pushed toward the space lower bound, a line of work that culminates in xor filters and their successors [12]. Fan and co-authors introduced the cuckoo filter, which stores short fingerprints and supports deletion while using less space than a Bloom filter at low false positive rates [6]. Graf and Lemire showed that xor filters can be faster and smaller than Bloom and cuckoo filters for static sets [12]. Each advance is real. None of them converts maybe into certainly. A designer who needs certainty on a positive answer must still consult the exact set, whatever approximate structure stands in front of it.\n\nThe decision-theoretic point can be stated without any formula. Let a positive answer trigger an exact check, and the cost of a false positive is the cost of that check. Let a positive answer trigger a refusal, and the cost of a false positive is the loss of the refused thing. The probability is the same in both designs. Only the consequence changes. Auditing a Bloom filter therefore requires auditing the branch that follows each answer, not merely quoting a false positive rate as though a small percentage were automatically a small harm. A rate of one in twenty is negligible for an extra network query and serious for a silently discarded shopping item, and the difference lies entirely in what the program does next.\n\nOccupancy itself varies around its expectation, and that variation is worth recording because a particular deployed filter is one draw, not the average of many. For eighty hash throws into 128 positions, the expected number of set bits is about 59.7 with a standard deviation of roughly 3.0 bits. At two hundred throws, corresponding to fifty items, the expectation is about 101.3 bits with a standard deviation of roughly 3.5 bits. A filter that happens to be a few bits fuller than average will refuse new items somewhat more often than the headline probability suggests, and a luckier filter somewhat less often, but no plausible draw rescues rule A at fifty items. The approximation and the occupancy calculation also assume that the four positions of one item are distinct. When two positions coincide, the item effectively tests fewer than four bits, and a candidate with a repeated position needs a smaller coincidence to look present. Implementations that generate positions by double hashing must therefore guard against a zero step and against short cycles in a small array, details that are minor at large scale and visible at 128 bits [8][9]."
+    },
+    {
+      "title": "Approach",
+      "text": "The scenario is a declared invented composite. No real program, shopper, list, or device was measured. The list initially contains twenty items: rice, beans, coffee, sugar, flour, pasta, tomatoes, onions, garlic, soap, shampoo, toothpaste, milk, eggs, cheese, butter, bread, apples, bananas, and chicken. Their names total 116 characters. The program stores those names exactly, because it displays them, and it also maintains a Bloom filter of m = 128 bits with k = 4 hash positions per item. The filter occupies 16 bytes. At twenty items it provides 6.4 bits per item, and the conventional optimal number of hash positions for that ratio is about 4.44, so k = 4 is a reasonable choice rather than a careless one. The audit is therefore not built on a badly tuned filter. It is built on a sensibly tuned filter used in the wrong direction.\n\nOne candidate item is traced in detail. The user types cinnamon, which is not on the list. In the invented composite its four hash positions are 7, 41, 88, and 113. Position 7 was set by rice, position 41 by soap, position 88 by coffee, and position 113 by beans. Each bit is honestly set, and no single stored item is cinnamon. The conjunction of four true statements about four different items is read by the program as one false statement about the candidate. This is the mechanism of every Bloom false positive, made visible at household scale: the bits remember that something set them, but they do not remember what.\n\nThree decision rules are compared. Under rule A, the audited rule, a positive filter answer refuses the addition. Under rule B, a positive answer triggers an exact scan of the stored names, and the item is refused only if an exact match is found; a negative answer admits the item immediately, which is safe because a negative answer is certain [1][2]. Under rule C, there is no filter, and every addition is checked by an exact scan. Rule C is the baseline that a twenty item list would ordinarily use without thinking about it. Rule B is the textbook use of an approximate membership structure as a screen in front of an exact check, analogous to the summary directed queries in Summary Cache [4].\n\nThe accounting uses the standard approximation p = (1 - exp(-kn/m))^k for the false positive probability at n inserted items [2][3], and the expected number of set bits m(1 - (1 - 1/m)^(kn)) for occupancy. Growth is examined at n equal to 10, 20, 30, 40, 50, 60, and 80 inserted items in the same 128 bit array, because the program never resizes the filter and never rebuilds it. A sequence of thirty attempted additions is then followed from n = 20, with the state of the list updated after each attempt: an accepted item increases n by one, while a falsely rejected item does not, because it was never inserted. The expected number of false rejections over that sequence is computed by dynamic programming over the possible values of n, rather than by pretending that the probability stays at its initial value.\n\nCosts are counted in units that the scenario can support. Lost items are counted per hundred genuinely new attempted additions. Exact work is counted in string comparisons, with a full scan of n names charged when an exact check must confirm absence. Memory is counted in bytes, comparing the 16 byte filter with the 116 characters of stored names, while noting that the names must be stored under every rule because the list is displayed. No timing claim is made, because timing a scan of twenty short strings on unspecified hardware would manufacture precision. The comparison that matters is between a handful of string comparisons and a lost item, and that comparison does not need a stopwatch.\n\nTwo further questions are examined after the main accounting. The first is what a designer should do if the filter must stay, for example because the exact list is held remotely and only a summary is local, as in the distributed settings surveyed by Broder and Mitzenmacher [2] and by Tarkoma and co-authors [3]. For that case the sizing relation m = -n ln p / (ln 2)^2 is used to compute the array size required for target false positive probabilities at fifty items. The second question is whether deletion, rebuilding, counting counters, or a newer approximate structure repairs the audited rule. Those options are assessed against the same criterion throughout: does a positive answer become certain, or does it remain a maybe that must not refuse anything by itself?\n\nThe procedure has four steps, stated here so that the accounting can be repeated. In the first step, the sample is fixed: twenty named items, one candidate item, a 128 bit array, and four hash positions per item, with the candidate positions and their donor items declared in Table 1. In the second step, the inclusion criterion for the growth analysis is every inserted item, whether or not it remains on the displayed list, because inserted bits cannot be withdrawn from a plain filter; the exclusion criterion is any item that was refused, since a refused item was never inserted and sets no bits. In the third step, the analysis compares the three decision rules on the same data and the same probabilities, so that no rule benefits from a different sample or a kinder hash draw. In the fourth step, a sensitivity review varies the number of hash positions and the array size to check that the conclusion does not depend on one unlucky parameter choice. The data source throughout is the declared invented composite itself. No external dataset, search of user behaviour, or measurement of a real application enters the calculation, and every number in the tables can be recomputed from the equations and the parameters stated in this section."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "At the initial size the numbers already condemn rule A. With m = 128, k = 4, and n = 20, the expected number of set bits is about 59.7 of 128, so a little under half of the array is lit. The false positive probability is (1 - exp(-80/128))^4, which is about 0.0466. Roughly one genuinely new item in twenty-one will be told that it is already on the list. The mean number of new attempts before the first false rejection, at a fixed list size, is about 21.4. A household that adds a few items each week would meet the defect within a couple of months, and would meet it in its most confusing form: the program insists that an item is present, the user searches the visible list, and the item is not there. The visible list and the invisible bits disagree, and the program believes the bits.\n\nGrowth makes the disagreement routine. Table 2 follows the same array as more items are inserted. At thirty items the false positive probability is about 13.70 percent. At forty it is about 25.92 percent, so one new item in four is refused. At fifty it is about 39.03 percent, and at sixty it passes one half, at about 51.38 percent, meaning that a genuinely new item is more likely to be refused than admitted. Nothing in the program announces this transition. The filter does not become full in any visible sense, because bits are not items, and the array still contains zeros even at eighty inserted items, where the expected occupancy is about 117.6 of 128 bits and the false positive probability is about 70.99 percent. Saturation in a Bloom filter is probabilistic long before it is literal.\n\nThe thirty attempt sequence shows how quickly a growing list consumes its own reliability. Starting at twenty items and attempting thirty genuinely new additions, with accepted items inserted and rejected items lost, the expected number of false rejections is about 5.23. The probability of at least one false rejection is about 99.89 percent, computed from the product of acceptance probabilities along the all accepted path, which is the only path with no loss. In other words, a user who tries to grow the list from twenty items toward fifty should expect to lose about five of the thirty items to the duplicate check, and should be almost certain to lose at least one. The list that results contains about 44.77 items on average rather than fifty, and the missing five are not marked anywhere. They were not deleted. They were never admitted, which is worse, because deletion at least leaves a memory of having acted.\n\nRule B removes the loss at a price that the same table makes plain. A positive answer triggers an exact scan, so a false positive costs comparisons rather than an item. At twenty items, a genuinely new item triggers that scan with probability about 0.0466, and the expected number of exact comparisons per new item is about 0.93, against 20 comparisons for scanning every time under rule C. The filter saves about 95.3 percent of the exact comparisons and loses nothing. At fifty items in the unresized array, the scan is triggered with probability about 0.3903 and the expected comparisons rise to about 19.51 per new item, against 50 for always scanning. The saving has shrunk to about 61.0 percent, because a saturated filter says maybe so often that the exact check runs almost two times in five. That is the correct way for a Bloom filter to degrade: it becomes less useful, not less truthful. Under rule A the same saturation degrades truthfulness itself.\n\nThe comparison also exposes how little was being saved. Twenty string comparisons per addition is the entire cost that rule A avoids and rule C pays. Those comparisons involve names averaging 5.8 characters, held in memory, in a program that responds to a human typing. No plausible household device is burdened by them. The filter that avoids them occupies 16 bytes, while the names it supposedly summarises occupy 116 characters and must be stored anyway for display. So the audited design spends extra memory to avoid trivial work, and pays for the avoidance with lost items. Bloom's original trade-off exchanged space for a controlled error frequency when space was scarce [1]. Here space is not scarce, the exact set is already present, and the error is not controlled in its consequences. Every term of the original bargain has been inverted.\n\nA Bayesian view sharpens the point for a designer who argues that most positive answers are probably true duplicates. Suppose that ten percent of attempted additions really are duplicates and ninety percent are new. At twenty items, the probability of a positive answer is 0.10 + 0.90 x 0.0466, about 0.1420, and the probability that a positive answer corresponds to a real duplicate is about 70.4 percent. That sounds reassuring until it is read from the other side: about 29.6 percent of the program's refusals are false. If only two percent of attempts are duplicates, which is plausible for a user who can see the list while typing, then a positive answer is a real duplicate with probability only about 30.4 percent. Most refusals are then false, even though the false positive rate is under five percent. The rate that matters to the user is not the probability that a new item is refused. It is the probability that a refusal is wrong, and that probability depends on how rarely the user actually repeats an item.\n\nDeletion and rebuilding complicate the story without rescuing rule A. When items are bought and removed from the displayed list, their bits remain set, because clearing them could erase evidence for items that remain. If twenty items were inserted and ten are later removed, the displayed list has ten items but the filter still behaves as though twenty were inserted, with a false positive probability of about 4.66 percent rather than the 0.52 percent that ten items would suggest. The program must therefore rebuild the filter from the exact list periodically, which it can do precisely because the exact list is present. Rebuilding is cheap and correct. It is also an admission that the exact list is the source of truth and the filter is a derived summary. A derived summary should not overrule its source.\n\nCounting Bloom filters address deletion by storing counters instead of bits, so that removal decrements what insertion incremented [10]. With four bit counters, the 128 positions of the audited filter would occupy 512 bits, or 64 bytes, four times the plain filter and more than half the size of the stored names themselves. Improved counting constructions reduce that penalty [11], and cuckoo filters support deletion with fingerprints [6]. None of this changes the direction of error. A counting filter that says cinnamon is present may still be reporting the combined counters of rice, soap, coffee, and beans. Deletion support fixes stale evidence. It does not create certain evidence.\n\nSizing is the remaining defence, and Table 4 shows what it can and cannot do. If the list is expected to reach fifty items, keeping the false positive probability near one percent requires about 480 bits, and near a tenth of a percent requires about 719 bits with about ten hash positions. A 1024 bit array, 128 bytes, with fourteen hash positions brings the probability at fifty items to about 0.0053 percent, roughly one false refusal in nineteen thousand new attempts. That is a well sized filter by the standards of the literature [2][3]. It is also larger than the 116 characters of names it summarises at the initial list size, and it still refuses a new item occasionally if rule A is kept. Sizing can make a bad rule rare. It cannot make it right, and at household scale it spends more memory than the exact representation to achieve rarity.\n\nThe remote case is the one setting in which the filter earns its place, and even there the rule must change. If the exact list is held on another device and only a summary is local, a negative answer can safely admit an item locally, while a positive answer should provoke a question to the holder of the exact list, exactly as a promising cache summary provoked a query in Summary Cache [4]. Compressed filters reduce the cost of transmitting that summary [5], and the surveys describe many such arrangements [2][3]. In every sound arrangement the positive answer spends communication or computation. It never spends the item. The audited program is therefore not an unlucky parameter choice within a sound design. It is a sound structure wired to the wrong consequence, and the repair is to rewire the consequence: admit on negative, verify on positive, refuse only on exact evidence.\n\nSeveral limits bound these conclusions. The probabilities use the standard approximation and assume hash positions behave uniformly; a poor hash function, correlated positions, or adversarial item names could make the true rate worse, and a keyed hash would be needed if an attacker could craft names that collide with the list. The composite treats item names as exact strings, so it does not address capitalisation, accents, plurals, or synonyms, which an exact scan must normalise before comparison if duplicates such as Milk and milk are to be caught. That normalisation problem is real, but a Bloom filter does not solve it either, because different strings hash to different positions whether or not a human considers them the same item. Finally, the audit values a lost item more than a duplicate line. A setting with the opposite values, where a duplicate is dangerous and a refusal is cheap, could rationally refuse on a positive answer, but it would need to argue that valuation explicitly rather than inherit it from a data structure.\n\nSensitivity to the number of hash positions confirms that tuning is not the escape route. At twenty items in the 128 bit array, the false positive probability is about 7.20 percent with two positions, 5.24 percent with three, 4.67 percent with four, 4.69 percent with five, and 5.75 percent with seven. The curve is flat near its minimum, exactly as the theory predicts, and its minimum is still roughly one false refusal in twenty-one new items. At fifty items the same choices give about 29.39, 32.88, 39.03, 46.54, and 62.50 percent respectively, so extra hash positions actively harm a saturated filter by filling it faster. Enlarging the array helps more honestly: at twenty items with four positions, moving from 96 to 128 to 160 to 192 bits moves the probability from about 10.22 percent to 4.67, 2.40, and 1.35 percent. A designer can therefore buy rarity with bits, as Table 4 shows, but the purchase never changes a positive answer into a certain one, and at household scale the bits soon outweigh the names they summarise."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The audited shopping list loses items because it asks a Bloom filter a question the filter cannot answer. The filter can certify absence and can only suggest presence [1][2]. At twenty items in a 128 bit array with four hash positions, that suggestion is wrong for about 4.66 percent of genuinely new items, and at fifty items in the same array it is wrong for about 39.03 percent. Thirty attempted additions from twenty items lose about 5.23 items in expectation, with a 99.89 percent probability of at least one loss. Those are not the costs of a badly tuned structure. They are the costs of treating maybe as certainly.\n\nThe repair costs almost nothing. Admit the item when the filter says absent, because that answer is certain. Check the exact list when the filter says present, because that answer is a prompt to verify, in the same spirit in which a cache summary prompted a query rather than a conclusion [4]. Refuse only when an exact match is found. Under that rule the filter saves most exact comparisons while it is well sized, degrades into uselessness rather than falsehood as it saturates, and can be rebuilt from the exact list whenever deletions make its evidence stale. Newer structures such as cuckoo and xor filters improve the approximation [6][12], and counting variants support deletion [10][11], but the rule is what protects the user. A probabilistic membership test may guard the door to an exact check. It must not be the lock.\n\nThree practical recommendations follow for any program that tests membership before refusing something. First, write down which answer is certain and let only that answer act alone; for a Bloom filter the certain answer is absence, so absence may admit, proceed, or skip a search, while presence must ask for evidence. Second, size and rebuild the filter for the number of insertions it will actually receive, including insertions whose elements are later removed from the exact set, and treat a rising positive rate as a maintenance signal rather than as a discovery that users are repeating themselves. Third, when the exact set is already in memory, as it is for a displayed shopping list, prefer the exact check and let the filter justify its existence against that baseline instead of against an imagined large system. These recommendations are deliberately conservative. They give up a small amount of computation, and in remote settings a small amount of communication, in exchange for never converting a probabilistic summary into a silent refusal.\n\nThe wider lesson extends beyond shopping lists, and it is the contribution that this small audit is meant to carry. Approximate membership structures are honest about their error: the error is one-sided, quantified, and known in advance [1][2][3]. Systems become dishonest with that error when they wire the uncertain answer to an irreversible or invisible consequence and then describe the result with the vocabulary of certainty, telling a user that an item is already there when the bits have only said that something was there. Counting variants, cuckoo filters, xor filters, and binary fuse filters all improve the terms of the approximation [6][7][10][11][12], and a well managed filter can be an excellent screen in front of an exact store, a remote query, or a disk read. None of them should be the final word on a refusal. The bits said probably. The program must not repeat that as certainly, least of all to a person who will discover the difference only when the missing item is needed and the list, faithfully displayed, does not contain it."
+    }
+  ],
+  "slug": "shopping-list-bloom-filter-false-positive-new-item-rejection-audit-computer-science",
+  "tables": [
+    {
+      "caption": "The candidate cinnamon in the declared invented composite: four hash positions, each set by a different stored item, none of them cinnamon.",
+      "rows": [
+        [
+          "Hash position",
+          "Bit value",
+          "Set by stored item",
+          "Candidate present"
+        ],
+        [
+          "7",
+          "1",
+          "rice",
+          "no"
+        ],
+        [
+          "41",
+          "1",
+          "soap",
+          "no"
+        ],
+        [
+          "88",
+          "1",
+          "coffee",
+          "no"
+        ],
+        [
+          "113",
+          "1",
+          "beans",
+          "no"
+        ],
+        [
+          "All four positions",
+          "1, 1, 1, 1",
+          "four different items",
+          "filter answers probably present"
+        ]
+      ],
+      "source": "Author's declared invented composite; no real program, list, shopper or device was measured."
+    },
+    {
+      "caption": "Growth inside an unresized 128 bit Bloom filter with four hash positions: expected set bits, false positive probability, mean new attempts to the first false rejection, and expected exact comparisons under rule B.",
+      "rows": [
+        [
+          "Inserted items n",
+          "Expected set bits of 128",
+          "False positive probability",
+          "Mean attempts to first false rejection",
+          "Expected exact comparisons, rule B"
+        ],
+        [
+          "10",
+          "34.5",
+          "0.52 percent",
+          "192.7",
+          "0.05"
+        ],
+        [
+          "20",
+          "59.7",
+          "4.66 percent",
+          "21.4",
+          "0.93"
+        ],
+        [
+          "30",
+          "78.1",
+          "13.70 percent",
+          "7.3",
+          "4.11"
+        ],
+        [
+          "40",
+          "91.5",
+          "25.92 percent",
+          "3.9",
+          "10.37"
+        ],
+        [
+          "50",
+          "101.3",
+          "39.03 percent",
+          "2.6",
+          "19.51"
+        ],
+        [
+          "60",
+          "108.5",
+          "51.38 percent",
+          "1.9",
+          "30.83"
+        ],
+        [
+          "80",
+          "117.6",
+          "70.99 percent",
+          "1.4",
+          "56.79"
+        ]
+      ],
+      "source": "Author's calculation from the declared invented composite using p = (1 - exp(-kn/m))^k; probabilities are the standard approximation."
+    },
+    {
+      "caption": "Three decision rules for a genuinely new item at twenty and at fifty inserted items in the same 128 bit filter.",
+      "rows": [
+        [
+          "Rule",
+          "Positive answer means",
+          "Lost items per 100 at n = 20",
+          "Lost items per 100 at n = 50",
+          "Expected exact comparisons at n = 20",
+          "Expected exact comparisons at n = 50"
+        ],
+        [
+          "A: refuse on positive",
+          "refusal without exact check",
+          "4.66",
+          "39.03",
+          "0",
+          "0"
+        ],
+        [
+          "B: verify on positive",
+          "exact scan, refuse only on match",
+          "0",
+          "0",
+          "0.93",
+          "19.51"
+        ],
+        [
+          "C: exact scan always",
+          "no filter used",
+          "0",
+          "0",
+          "20",
+          "50"
+        ]
+      ],
+      "source": "Author's calculation from the declared invented composite; lost items are per hundred genuinely new attempted additions."
+    },
+    {
+      "caption": "Sizing alternatives if the list is expected to reach fifty items, compared with the 116 characters of stored names at twenty items.",
+      "rows": [
+        [
+          "Filter size m (bits)",
+          "Hash positions k",
+          "Filter size (bytes)",
+          "False positive probability at n = 50"
+        ],
+        [
+          "128",
+          "4",
+          "16",
+          "39.0268 percent"
+        ],
+        [
+          "256",
+          "4",
+          "32",
+          "8.6403 percent"
+        ],
+        [
+          "512",
+          "7",
+          "64",
+          "0.7302 percent"
+        ],
+        [
+          "719",
+          "10",
+          "90",
+          "0.0999 percent"
+        ],
+        [
+          "1024",
+          "14",
+          "128",
+          "0.0053 percent"
+        ]
+      ],
+      "source": "Author's calculation from the declared invented composite using m = -n ln p / (ln 2)^2 and p = (1 - exp(-kn/m))^k."
+    }
+  ],
+  "title": "Already on the List, Said the Bits: Auditing a Bloom Filter That Rejects New Shopping Items"
+}
