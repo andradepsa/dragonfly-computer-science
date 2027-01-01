@@ -1,0 +1,371 @@
+{
+  "abstract": "The objective of this article is to audit how an offline class wiki chooses between two concurrent edits to the same paragraph when the students' device clocks disagree. The method replays 60 declared invented conflict episodes in a full factorial grid of four true time gaps and five clock-offset differences, scoring client-timestamp last-write-wins, server-arrival order, margin thresholds, locking, and causal detection against the known true order. The result is that client timestamps pick the genuinely later edit in only 42 episodes, pick the earlier edit in 15, and tie in 3, while server arrival is wrong in 24; causal detection flags all 60 conflicts with no silent wrong winner, at an assumed resolution cost of 180 minutes. The conclusion is that a device timestamp is evidence about a clock, not proof about authorship order, so a class wiki should record parent versions, flag concurrent edits, and reserve timestamps for display and diagnosis.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "bncc": "EM13LGG703",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by calculation from the declared invented composite dataset.",
+    "author_contributions": "The author conceived the clock-skew winner-selection audit, performed the calculations, and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: the gap and offset grid, arrival split, policy definitions, and workload assumptions are stated in full and every result can be recalculated from them.",
+    "ethics": "No human participants, animals, or personal data were involved. The conflict episodes, gaps, clock offsets, arrival orders, and policy outcomes are a declared invented composite dataset; no real class, student, wiki, device, or school was observed.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Timestamp difference: B timestamp minus A timestamp = g - d, where g is the true gap and d is A's offset minus B's offset, in minutes",
+    "Wrong-winner condition: d > g, tie condition: d = g, correct condition: d < g",
+    "Worked example: A writes at true 10:00 stamped 10:08, B writes at true 10:03 stamped 09:59, so g = 3, d = 12, and g - d = -9 minutes",
+    "Grid outcome: 42 correct + 15 wrong + 3 tied = 60 episodes; wrong rate 15 / 60 = 0.25, unreliable rate 18 / 60 = 0.30",
+    "Forensic recovery cost: 60 inspections x 2 minutes + 18 repairs x 3 minutes = 120 + 54 = 174 minutes",
+    "Causal resolution cost: 60 flagged conflicts x 3 minutes = 180 minutes, with 0 silent wrong winners",
+    "Inversion probability: P(d > g) = (2S - g)^2 / (8 S^2) for 0 <= g <= 2S, with offsets uniform on [-S, S]",
+    "Sensitivity example: S = 5 and g = 3 gives (10 - 3)^2 / (8 x 25) = 49 / 200 = 0.245, or 24.50 percent"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "offline class wiki device clock skew audit",
+    "timestamp last-write-wins concurrent edit conflict",
+    "causal detection parent version collaborative editing",
+    "logical clocks ordering events distributed system",
+    "conflict-free replicated data types synchronization",
+    "weakly connected replicated storage update conflicts"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-30T02:15:30Z",
+  "references": [
+    {
+      "authors": "Kittur, A.; Suh, B.; Pendleton, B. A.; Chi, E. H.",
+      "database": "crossref",
+      "source": "Proceedings of the SIGCHI Conference on Human Factors in Computing Systems",
+      "source_site": "https://doi.org",
+      "title": "He says, she says",
+      "url": "https://doi.org/10.1145/1240624.1240698",
+      "year": 2007
+    },
+    {
+      "authors": "Lamport, L.",
+      "database": "openalex",
+      "source": "Communications of the ACM",
+      "source_site": "https://doi.org",
+      "title": "Time, clocks, and the ordering of events in a distributed system",
+      "url": "https://doi.org/10.1145/359545.359563",
+      "year": 1978
+    },
+    {
+      "authors": "Cristian, F.",
+      "database": "openalex",
+      "source": "Distributed Computing",
+      "source_site": "https://doi.org",
+      "title": "Probabilistic clock synchronization",
+      "url": "https://doi.org/10.1007/BF01784024",
+      "year": 1989
+    },
+    {
+      "authors": "Ellis, C. A.; Gibbs, S. J.",
+      "database": "crossref",
+      "source": "Proceedings of the 1989 ACM SIGMOD International Conference on Management of Data",
+      "source_site": "https://doi.org",
+      "title": "Concurrency control in groupware systems",
+      "url": "https://doi.org/10.1145/67544.66963",
+      "year": 1989
+    },
+    {
+      "authors": "Sun, C.; Ellis, C.",
+      "database": "openalex",
+      "source": "Proceedings of the ACM Conference on Computer Supported Cooperative Work",
+      "source_site": "https://doi.org",
+      "title": "Operational transformation in real-time group editors: Issues, algorithms, and achievements",
+      "url": "https://doi.org/10.1145/289444.289469",
+      "year": 1998
+    },
+    {
+      "authors": "Nichols, D. A.; Curtis, P.; Dixon, M. W.; Lamping, J.",
+      "database": "openalex",
+      "source": "Proceedings of the ACM Symposium on User Interface Software and Technology",
+      "source_site": "https://doi.org",
+      "title": "High-latency, low-bandwidth windowing in the Jupiter collaboration system",
+      "url": "https://doi.org/10.1145/215585.215706",
+      "year": 1995
+    },
+    {
+      "authors": "Terry, D. B.; Theimer, M. M.; Petersen, K.; Demers, A. J.; Spreitzer, M. J.; Hauser, C. H.",
+      "database": "openalex",
+      "source": "Proceedings of the ACM Symposium on Operating Systems Principles",
+      "source_site": "https://doi.org",
+      "title": "Managing update conflicts in Bayou, a weakly connected replicated storage system",
+      "url": "https://doi.org/10.1145/224056.224070",
+      "year": 1995
+    },
+    {
+      "authors": "Oster, G.; Urso, P.; Molli, P.; Imine, A.",
+      "database": "crossref",
+      "source": "Proceedings of the 2006 20th Anniversary Conference on Computer Supported Cooperative Work",
+      "source_site": "https://doi.org",
+      "title": "Data consistency for P2P collaborative editing",
+      "url": "https://doi.org/10.1145/1180875.1180916",
+      "year": 2006
+    },
+    {
+      "authors": "Shapiro, M.; Preguiça, N.; Baquero, C.; Zawirski, M.",
+      "database": "openalex",
+      "source": "Lecture Notes in Computer Science",
+      "source_site": "https://doi.org",
+      "title": "Conflict-free replicated data types",
+      "url": "https://doi.org/10.1007/978-3-642-24550-3_29",
+      "year": 2011
+    },
+    {
+      "authors": "Preguiça, N.",
+      "database": "arxiv",
+      "source": "arXiv",
+      "source_site": "https://arxiv.org",
+      "title": "Conflict-free replicated data types: An overview",
+      "url": "https://arxiv.org/abs/1806.10254",
+      "year": 2018
+    },
+    {
+      "authors": "DeCandia, G.; Hastorun, D.; Jampani, M.; Kakulapati, G.; Lakshman, A.; Pilchin, A.; Sivasubramanian, S.; Vosshall, P.; Vogels, W.",
+      "database": "openalex",
+      "source": "ACM SIGOPS Operating Systems Review",
+      "source_site": "https://doi.org",
+      "title": "Dynamo: Amazon's highly available key-value store",
+      "url": "https://doi.org/10.1145/1323293.1294281",
+      "year": 2007
+    },
+    {
+      "authors": "Kleppmann, M.; Wiggins, A.; van Hardenberg, P.; McGranaghan, M.",
+      "database": "crossref",
+      "source": "Proceedings of the ACM SIGPLAN International Symposium on New Ideas, New Paradigms, and Reflections on Programming and Software",
+      "source_site": "https://doi.org",
+      "title": "Local-first software: You own your data, in spite of the cloud",
+      "url": "https://doi.org/10.1145/3359591.3359737",
+      "year": 2019
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A class wiki edited by every student, with a visible history of each alteration, looks like a simple promise. Nobody's work disappears, because every version remains in the history. Anyone can improve a paragraph, because the page belongs to the whole class. The teacher can see who changed what, because each save carries a name and a time. Those promises hold comfortably while everyone is online, editing one after another, on devices whose clocks agree to within a second. They become fragile in the ordinary conditions of a school term, where a student edits on a bus with no signal, another edits at home on a tablet whose clock was set by hand, and both changes reach the server hours later in an order that has nothing to do with the order in which they were written.\n\nThe problem studied here is narrow, concrete, and easy to miss. Two students open the same paragraph of the class wiki. Neither sees the other's work, because both are offline or because both loaded the page before either saved. Each rewrites the paragraph in a different way. When the two versions finally meet on the server, the software must decide what the current page shows. One common rule is last-write-wins by timestamp: whichever edit carries the later clock reading becomes the current text, and the other survives only in the history. The rule sounds fair, because later work usually supersedes earlier work. Its hidden assumption is that the two clock readings are comparable, that a timestamp of 10:08 on one device really denotes a moment after 10:03 on another device. When device clocks are skewed by minutes, that assumption fails, and the genuinely later edit can lose to an earlier edit whose clock was simply running fast.\n\nWiki conflict is not a rare pathology invented for this article. Research on Wikipedia showed that conflict and coordination work are structural features of open editing, not accidents at its edge [1]. In a classroom the stakes are smaller but the mechanism is identical, and one extra factor matters: the students are learning what a computer system does with their work. A silent wrong winner teaches a false lesson twice over. The student whose later, better paragraph vanished from the current page learns that the system is arbitrary. The class reading the page learns from a version that the software selected for a reason nobody intended, namely that one tablet clock was twelve minutes fast. Because the losing edit remains in the history, nobody receives an error message, and the failure announces itself only if somebody already suspects it and goes looking.\n\nThis article therefore asks a precise research question. When two concurrent edits to the same paragraph are resolved by comparing device timestamps, how often does the earlier edit win? How does that frequency depend on the true time gap and on the difference between the device clock offsets? And what do alternative policies cost in flagged conflicts, deferred work, or teacher resolution time? The question is deliberately restricted to same-paragraph concurrency, because edits to different paragraphs can be merged mechanically and raise no winner-selection problem at paragraph granularity. It is also restricted to two editors per episode, because the two-editor case already contains the whole clock-skew mechanism and keeps every count in the audit checkable by hand.\n\nThe contribution of this article is a novel, small, fully declared audit that extends classroom wiki design beyond the usual advice to synchronize clocks that separates three ideas which timestamp last-write-wins collapses into one number. The first idea is true temporal order: which student actually wrote later. The second is causal order: whether either student had seen the other's edit before writing, which is what makes the edits concurrent rather than sequential. The third is clock evidence: what the two devices claimed the time was. Lamport's classic analysis showed that ordering events in a distributed system cannot be reduced to reading physical clocks, because no device observes the whole system at once [2]. The audit below turns that principle into classroom arithmetic. Sixty invented conflict episodes, arranged in a transparent grid, are scored under six policies, so that the price of each policy appears in the same units: correct winners, wrong winners, ties, flagged conflicts, deferred edits, and minutes of human resolution.\n\nThree findings organise the rest of the article. First, modest clock disagreement is enough to invert outcomes at realistic editing gaps: in the declared grid, client timestamps choose the earlier edit in 15 of 60 episodes and tie in 3 more, so only 70.00 percent of episodes end with the genuinely later text on the page. Second, replacing device time with server arrival order does not repair the problem, because reconnect order is also unrelated to writing order; under the declared arrival split it is wrong in 24 of 60 episodes, worse than the skewed timestamps. Third, recording the parent version of each edit changes the nature of the decision. Causal detection cannot tell the class which paragraph is better, but it can reliably say that a choice exists, flagging all 60 conflicts instead of silently burying 18 of them. The argument is therefore not that timestamps are useless, but that they are being asked the wrong question.\n\nThe remainder of the article develops that argument in four steps. The theoretical background reviews logical clocks, clock synchronization limits, concurrency control in groupware, operational transformation, weakly connected replication, and conflict-free replicated data types. The approach states the invented episode grid, the offset and gap values, the six policies, and the scoring rules in full, so that every result can be recalculated without trusting any hidden simulation. The development and discussion section reports the policy outcomes, derives the probability that skew inverts a given gap, examines fairness between students with fast and slow clocks, and weighs resolution workload against silent error. The conclusion states the design rule that follows: keep timestamps for display and diagnosis, decide concurrency from parent versions, and never let an unexamined device clock choose whose work the class reads."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Ordering is the foundational difficulty of distributed computing, and a class wiki with offline editors is a small distributed system whether its designers call it one or not. Lamport showed that the relation that matters for correctness is happened-before: one event precedes another if they occur in the same process in that order, or if a message carries the effect of the first to the second [2]. Two edits written from the same base version, by students who had not seen each other's work, are concurrent in exactly this sense. Neither happened before the other, so any rule that declares one of them simply later is adding information that the system does not possess. A timestamp appears to supply that information, but it supplies it from two unsynchronized instruments, and the comparison of their readings is meaningful only to the extent that the instruments agree.\n\nPhysical clock synchronization narrows disagreement without abolishing it. Cristian's probabilistic approach to clock synchronization treated the reading obtained from a time server as an interval rather than a point, because message delay makes the exact offset unknowable [3]. That interval viewpoint is the honest one for a school device. A tablet that synchronizes every night may be accurate to a second by morning and drift thereafter. A phone with automatic time disabled may be wrong by minutes for a whole term. A laptop whose time zone was changed for travel may be wrong by an hour while displaying a perfectly plausible time. The relevant quantity for winner selection is not each offset alone but their difference, and a difference of several minutes between two student devices is unremarkable. Any policy whose correctness requires that difference to be smaller than the gap between two edits will fail whenever students edit close together in true time, which is precisely when a class is working on the same page during the same lesson.\n\nGroupware research confronted this problem early, because shared editors were among the first systems where concurrency was visible to users. Ellis and Gibbs analysed concurrency control in groupware systems and distinguished the consistency mechanisms appropriate when several people modify shared material at once [4]. Their framing already separates two questions that a naive wiki merges: how the system detects that operations are concurrent, and how it resolves them once detected. Locking answers both questions by prevention, serializing access so that concurrency never forms. Timestamp comparison answers neither question properly; it neither detects concurrency, since sequential edits with skewed clocks look identical to concurrent ones, nor resolves it on any ground related to content. The audit in this article is essentially a measurement of what that category error costs in a classroom-sized system.\n\nOperational transformation took the opposite path, accepting concurrency and repairing its effects. Sun and Ellis reviewed operational transformation in real-time group editors, where operations generated concurrently are transformed against each other so that all replicas converge to the same document while preserving each user's intention as far as possible [5]. The Jupiter collaboration system applied related ideas to shared windowing over high-latency, low-bandwidth links, showing that convergence could be maintained even when participants were far apart in network terms [6]. These systems are more machinery than a school wiki needs, but they establish the key theoretical point: convergence is a property that can be engineered from causal information, by tracking which operations each replica has seen. It does not require trusting wall clocks, and the classic designs deliberately avoid doing so for ordering decisions.\n\nWeakly connected replication is the closest ancestor of the offline class wiki. The Bayou system managed update conflicts in a replicated storage system designed for disconnection, where updates made while apart had to be merged later under application-specific rules [7]. Bayou's lesson is that conflict is a normal state to be represented and resolved explicitly, not an anomaly to be hidden by a default rule. Oster and colleagues later surveyed data consistency for peer-to-peer collaborative editing, where replicas diverge and reconverge without a central arbiter [8]. In both lines of work, the system records enough causal history to know that two updates are concurrent. Only after that detection does a resolution policy, automatic or human, have a legitimate decision to make. A timestamp comparison skips the detection step and therefore cannot distinguish a genuine superseding edit from a merely fast clock.\n\nConflict-free replicated data types, or CRDTs, formalize the convergence guarantee. Shapiro and colleagues defined replicated data types whose merge operation is commutative, associative, and idempotent, so replicas that have received the same updates hold the same state regardless of arrival order [9]. Preguiça's overview explains how such types let geo-replicated and offline systems accept updates during disconnection and merge them afterward without coordination [10]. A last-writer-wins register exists inside this family, but its timestamp is normally a logical or hybrid timestamp with a tie-breaking identity, constructed so that the comparison is at least consistent across replicas. That construction is often misread as permission to compare raw device clocks. The difference matters: a hybrid logical clock advances with causality, so an edit that saw another edit always carries a larger stamp, while a raw wall clock on a slow device can stamp a genuinely later, causally subsequent edit with an earlier reading than its predecessor.\n\nLarge-scale storage systems made the same trade-off visible at industrial scale. Dynamo, Amazon's highly available key-value store, used vector clocks to detect concurrent versions of an object and returned sibling versions to the application when causality could not order them [11]. The design explicitly refused to pretend that one concurrent version was simply the winner when the evidence did not support it. A class wiki is not a planetary database, but the epistemic situation is identical and the remedy scales down gracefully: store the parent version identifier with each edit, compare parentage to detect concurrency, and surface siblings as a conflict for a human or a merge rule. Kleppmann and colleagues argued for local-first software in which users own their data and applications work offline while synchronizing later, with merge behaviour designed rather than accidental [12]. The classroom wiki is a natural local-first application, and its conflict policy deserves the same deliberate design.\n\nFinally, the social layer of wiki editing determines how costly a silent error is. Kittur and colleagues found that conflict in Wikipedia is bound up with coordination and quality, and that visible disagreement is part of how the community improves pages [1]. Visibility is the operative word. A flagged conflict in a class wiki invites the two authors to combine their paragraphs, which is itself a learning activity aligned with collaborative production. A silently buried edit invites nothing, because nobody knows there is anything to discuss. The theory therefore predicts the shape of the results before any counting begins: policies that detect concurrency will convert silent errors into visible work, policies that compare clocks will convert visible work into silent errors, and the exchange rate between those currencies is what the audit measures."
+    },
+    {
+      "title": "Approach",
+      "text": "The method follows a fixed protocol with explicit selection criteria for the sample, a step-by-step scoring procedure, and an analysis that compares every policy on identical data from a single declared source. The audit uses one declared invented composite dataset, constructed so that every number in the results can be recalculated from the parameters stated here. The design follows the ordering distinction established by Lamport [2] and the concurrency-control framing of Ellis and Gibbs [4], because the sample must separate true order, causal order, and clock evidence before any policy is scored. No real class, student, wiki, device, or school was observed. The unit of analysis is a conflict episode: two students, called A and B for scoring purposes, edit the same paragraph of a class wiki page from the same base version, without either having seen the other's edit, and both versions later reach the server. In every episode A writes first in true time and B writes later, so B is the genuinely later edit and the correct winner under any last-write-wins intention. The true gap between the two writing moments takes four values, 1, 3, 6, and 12 minutes, with 15 episodes at each gap, giving 60 episodes in total. These gaps span the realistic range for a lesson, from two students typing almost simultaneously to one finishing a paragraph well after the other.\n\nEach device clock carries an offset, positive if the clock runs fast and negative if it runs slow. Only the difference between the offsets influences a timestamp comparison, so the dataset is parameterized directly by that difference, written d and defined as A's offset minus B's offset. The difference takes five values, minus 12, minus 4, 0, 4, and 12 minutes, and every combination of gap and offset difference occurs exactly 3 times. The design is therefore a full factorial grid of 4 gaps by 5 offset differences by 3 replicates, which is 60 episodes. Equal weighting is a deliberate audit choice, not a claim about prevalence: it exposes the mechanism across its whole range instead of letting a guessed distribution hide the failure region. A worked example fixes the intuition. If A writes at true time 10:00 on a clock 8 minutes fast, the edit is stamped 10:08. If B writes at true time 10:03 on a clock 4 minutes slow, the edit is stamped 09:59. Here the gap is 3 minutes, the offset difference is 12 minutes, and B's genuinely later edit carries a timestamp 9 minutes earlier than A's.\n\nThe scoring algebra follows directly from those definitions. B's timestamp minus A's timestamp equals the true gap minus the offset difference, written g minus d. Client-timestamp last-write-wins therefore selects B correctly when d is smaller than g, selects A wrongly when d is larger than g, and faces an exact tie when d equals g. That single inequality is the whole failure mechanism, and it shows why no improvement in timestamp precision can help: recording milliseconds on a clock that is minutes wrong merely states the wrong time more precisely. It also shows the asymmetry that drives the fairness discussion later. A student whose device runs fast is systematically advantaged in every conflict, and a student whose device runs slow is systematically disadvantaged, independently of the quality or recency of their work.\n\nSix policies are scored on the identical 60 episodes. The first is client-timestamp last-write-wins, the rule under audit, with ties broken arbitrarily by device identity and therefore scored as neither correct nor wrong but as unreliable. The second is server-arrival last-write-wins, which crowns whichever version reconnects and uploads second; the declared arrival split has B arriving second in 36 episodes and A arriving second in 24, evenly across gaps, reflecting that reconnect order depends on buses, batteries, and home networks rather than on writing order. The third and fourth policies are margin-threshold variants of timestamp comparison: the later timestamp wins automatically only if it exceeds the earlier by more than a threshold of 5 or 11 minutes, and otherwise the episode is flagged for human resolution. The fifth policy is locking or checkout, which prevents same-paragraph concurrency by deferring the second editor until the first version is visible. The sixth is causal detection, which compares the parent version recorded with each edit, recognizes that both edits descend from the same base, and flags the episode as a genuine conflict for merge or human choice.\n\nScoring counts four outcomes for each policy: correct winners, where the current page shows B's later text; wrong winners, where it shows A's earlier text without any signal; ties or flagged conflicts, where the system admits that a decision is needed; and deferred edits, where work is postponed to prevent the conflict. Human workload is priced with two declared assumptions. Resolving a flagged conflict, by combining the paragraphs or choosing between them with both texts visible, takes 3 minutes. Auditing the history of one episode after the fact, to discover whether the current page hides a buried edit, takes 2 minutes of inspection before any repair. These prices are assumptions of the invented composite, stated so that the workload comparison is explicit and can be re-priced by any reader who prefers different values. The qualitative ordering of the policies does not depend on the exact prices, as the discussion shows.\n\nTwo reference points frame the policy comparison. The oracle policy knows true time perfectly and always crowns B, which isolates the cost of clock skew from the cost of last-write-wins itself. Even the oracle overwrites one concurrent edit in every episode, so 60 student paragraphs leave the current page; perfect clocks fix the winner's identity, not the disappearance. The opposite reference is the history itself, which preserves every version under all policies. The audit therefore never claims that work is destroyed. The claim is about the current page, which is what the class reads, what the teacher assesses, and what the next student edits. A buried edit in the history is recoverable in principle and invisible in practice, and the recovery price computed above is the cost of converting that principle into practice across all 60 episodes.\n\nThe approach also derives a probability model to complement the grid counts. If each device offset is modelled as uniform between minus S and plus S minutes, independently, then the offset difference follows a triangular distribution, and the probability that skew inverts a true gap g is the square of twice S minus g, divided by eight times S squared, for gaps below twice S. This model is not fitted to any measured fleet of school devices, and the article does not present it as such. Its purpose is sensitivity analysis: it shows how the wrong-winner probability responds when synchronization improves the offset bound S, or when editing gaps grow because students work at different times of day. The grid and the model answer different questions. The grid proves that the failure region is reached by ordinary parameter values, and the model shows how quickly better synchronization shrinks that region without ever quite eliminating it for small gaps.\n\nSeveral scope limits are declared at the outset. Episodes involve exactly two editors and one paragraph, so three-way conflicts and cross-paragraph merges are outside the counts. Offsets are constant within an episode, so clock drift during editing is ignored. Semantic quality is not scored: B is the correct winner only in the temporal sense that last-write-wins intends, and a flagged conflict might well conclude that A's paragraph was better. Arrival order, resolution time, and inspection time are assumed values of the composite, not measurements. These limits make the audit a mechanism demonstration rather than a prevalence estimate. Within that scope, however, the arithmetic is exact, and the comparison between policies is fair because every policy faces the identical grid of gaps, offsets, and arrival orders."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The headline result is that client-timestamp last-write-wins fails in a large, structured region of the grid. Across the 60 episodes it crowns the genuinely later edit in 42 cases, crowns the earlier edit in 15 cases, and ties in 3 cases. In percentages, 70.00 percent of conflicts end correctly, 25.00 percent end with the wrong student's paragraph on the current page, and 5.00 percent are decided by an arbitrary tie-break that has no relation to authorship. No error is reported in any of the 18 unreliable episodes. A teacher glancing at the wiki sees a normal page with a normal history in every case, because the losing version is present in the history exactly as it would be after a legitimate superseding edit. The failure is therefore not merely frequent in this grid; it is indistinguishable from success without reconstructing true time, which is the one quantity the system never recorded.\n\nThe structure of the failures follows the inequality exactly, and the breakdown by true gap shows where a class is most exposed. At a gap of 1 minute, 6 of 15 episodes are wrong, because offset differences of 4 and 12 minutes both overwhelm the gap. At a gap of 3 minutes, 6 of 15 are again wrong for the same reason. At a gap of 6 minutes, only the 12-minute offset difference still inverts the outcome, so 3 of 15 episodes are wrong. At a gap of 12 minutes, no episode is strictly wrong, but the 3 episodes with a 12-minute offset difference produce exact timestamp ties, leaving the winner to device identity. Two lessons follow. Editing close together in time, which is the normal pattern when a whole class works on one page during a lesson, is precisely the dangerous regime. And widening the gap does not reach safety at any plausible classroom scale, because a single badly set clock converts the largest gap in the grid into a coin toss.\n\nServer-arrival order, the most common alternative default, performs worse than the skewed clocks it replaces. Under the declared arrival split, B reconnects second in 36 episodes and wins correctly, while A reconnects second in 24 episodes and wins wrongly, a wrong-winner rate of 40.00 percent against 25.00 percent for client timestamps. The reason is conceptual rather than numerical. Arrival order contains no information about writing order at all once disconnection lasts longer than the editing gap, whereas device timestamps at least contain corrupted information about it. A student who writes early and uploads late from a distant home will systematically defeat a student who writes later and uploads immediately from the school network. Arrival order thus replaces a clock bias with a connectivity bias, favouring students with worse connections in the perverse sense that their stale work arrives last and overwrites fresher work. Neither bias is a defensible rule for whose paragraph the class reads.\n\nMargin thresholds improve the timestamp rule in a predictable but expensive way. If the later timestamp must win by more than 5 minutes to be accepted automatically, the policy decides 39 episodes automatically, of which 30 are correct and 9 are still silently wrong, and flags the remaining 21 for human resolution at a cost of 63 minutes. Raising the threshold to 11 minutes eliminates silent error entirely in this grid, because the largest wrong margin is the 11-minute inversion in the worked example pattern, but it flags 42 of the 60 episodes and costs 126 minutes of resolution. The trade-off is governed by the maximum plausible skew: a threshold that guarantees correctness must exceed the largest offset difference minus the smallest gap, and in a fleet containing one clock wrong by 12 minutes, that guarantee flags most genuine conflicts. Margin thresholds are therefore a reasonable fallback when parent-version information is unavailable, but they buy safety by surrendering automation exactly where conflicts are common.\n\nCausal detection changes the outcome category rather than merely shifting counts. Because both edits record the same parent version, the system recognizes all 60 episodes as concurrent and flags every one, producing zero wrong winners, zero ties, and zero silent disappearances from the current page without a visible decision. The price is resolution work: at the assumed 3 minutes per conflict, the class or teacher spends 180 minutes combining or choosing between paragraphs with both texts visible. That price must be compared honestly with the alternatives. Recovering from timestamp last-write-wins after the fact requires inspecting all 60 histories at 2 minutes each, which is 120 minutes, plus repairing the 18 unreliable episodes at 3 minutes each, which is 54 minutes, for a total of 174 minutes. The supposedly free automatic policy costs nearly the same human time as causal detection once its errors are actually found and fixed, and it costs that time in the worst way, as forensic auditing rather than as collaborative editing. If nobody audits, the 18 errors simply remain, and the saving is achieved by leaving wrong text on the page.\n\nLocking prevents the conflict by preventing the concurrency, and its cost appears as deferred work rather than error. Under checkout, the second editor of each paragraph waits until the first version is visible, so 60 of the 120 edits in the dataset are deferred and no wrong winner can occur. In an online classroom that may be acceptable, and for a small number of contested paragraphs it may even be pedagogically useful. But locking contradicts the offline premise of the scenario. A student on a bus cannot acquire a lock, so the policy either forbids the edit, losing the contribution entirely, or allows it and re-creates the conflict it was meant to prevent. The history of groupware concurrency control shows this tension clearly: prevention mechanisms assume connectivity that collaborative work often lacks [4]. Locking is therefore best understood as a complement for online sessions, not as a substitute for conflict detection in an offline-capable wiki.\n\nThe probability model shows how synchronization quality and editing rhythm jointly determine exposure. With offsets bounded by 2 minutes, a 3-minute true gap is inverted with probability 3.125 percent, which most classes would accept. With offsets bounded by 5 minutes, the same gap is inverted with probability 24.50 percent, and with a bound of 10 minutes the probability rises to 36.125 percent. Even a 12-minute gap carries an 8.00 percent inversion probability when offsets can reach 10 minutes in either direction. The model also exposes a counterintuitive effect: as the gap approaches zero, the inversion probability approaches one half, because two nearly simultaneous edits are ordered by whichever clock runs faster. Perfect synchronization would require the offset bound to be far below the smallest editing gap, a condition that managed devices might meet and personal devices routinely will not. Cristian's interval view of clock readings predicts exactly this residual uncertainty [3], and Lamport's ordering analysis explains why the residual cannot be argued away [2].\n\nFairness between students is the dimension that aggregate percentages conceal. In the grid, the offset difference is symmetric, so wrong winners appear as random misfortune. In a real class, offsets belong to devices and devices belong to students, so the misfortune is persistent. The student with the fast tablet wins conflicts she should lose, term after term, while the student with the slow phone loses conflicts he should win, and neither student did anything to deserve the outcome. Worse, the pattern is self-concealing in assessment: the fast-clock student's paragraphs are disproportionately visible on current pages, so a teacher reviewing contribution history at page level sees more of her work, while the slow-clock student's contributions accumulate in histories that nobody opens. Research on wiki conflict emphasizes that visible participation shapes community standing [1], and a classroom is a small community where that shaping is amplified. A policy that systematically amplifies one student's visible authorship because of a clock setting is not a neutral default.\n\nIt is equally important to state what causal detection does not solve. Flagging a conflict does not merge two paragraphs, judge their quality, or guarantee that resolution is wise. Operational transformation and CRDT text types can merge concurrent character-level edits automatically [5][9][10], and for many same-paragraph edits that merge is genuinely useful, but two students who rewrote a paragraph in incompatible directions have a semantic disagreement that no merge algorithm can settle. The flagged conflict is the honest representation of that disagreement. Bayou's design treated such application-level resolution as a first-class feature of weakly connected systems [7], and Dynamo returned sibling versions rather than fabricating a winner [11]. The class wiki should do the same at its own scale: show both paragraphs, name both authors, and let the resolution itself become part of the collaborative work that the curriculum intends to teach.\n\nThe design recommendation follows from the counts rather than from taste. First, every edit should record its parent version identifier, so concurrency is detectable from data the system already has; this single field converts 18 silent failures into visible decisions. Second, device timestamps should be displayed and logged for diagnosis, but never compared across devices to select a winner; hybrid logical timestamps may be used for consistent ordering where a total order is technically required, following the CRDT literature [9][10]. Third, where parent information is genuinely unavailable, a margin threshold calibrated to the fleet's worst plausible skew is the least bad fallback, accepting the flagging cost measured above. Fourth, clock synchronization should still be encouraged, because it improves logs, deadlines, and every other time-based feature, while recognizing from the probability model that it reduces rather than removes the failure region. Finally, conflict resolution should be presented to students as authorship work, not as an error state, in the local-first spirit that offline capability and user ownership belong together [12].\n\nThe limitations of the audit bound the strength of these conclusions. The grid weights extreme offset differences equally with small ones, so the 25.00 percent wrong-winner rate is a property of the declared grid, not an estimate for any real school; a fleet with tight synchronization would sit far lower, as the probability model shows. Arrival order, resolution time, and inspection time are assumed, and different assumptions move the workload comparison, although the near-equality of forensic recovery and causal resolution is robust across plausible prices because both scale with the number of episodes. Only two editors and one paragraph are modelled, so larger conflicts, which causal detection handles by the same parentage logic, are not counted. Semantic quality is ignored, and in some flagged conflicts the earlier paragraph may deserve to win on merit. None of these limits touches the central mechanism, which is an inequality, not an estimate: whenever the offset difference exceeds the true gap, timestamp last-write-wins crowns the earlier edit, silently, and only causal information can reveal that a decision was needed at all."
+    },
+    {
+      "title": "Conclusion",
+      "text": "A class wiki that resolves concurrent offline edits by comparing device timestamps contains a hidden decision that its designers probably never made: the student whose clock runs fastest wins. On the declared invented grid audited here, with 60 same-paragraph conflict episodes spanning true gaps of 1 to 12 minutes and offset differences of minus 12 to plus 12 minutes, that hidden decision crowned the earlier edit in 15 episodes, tied in 3, and chose correctly in only 42. Server-arrival order was worse, wrong in 24 episodes, because reconnect order carries no information about writing order. Margin thresholds could eliminate silent error only by flagging 42 of 60 episodes, and forensic recovery through the history cost 174 minutes, nearly the 180 minutes that causal detection spends on visible resolution instead.\n\nThe general rule follows from the algebra, not from the particular grid. Because B's timestamp minus A's timestamp equals the true gap minus the offset difference, the earlier edit wins whenever the offset difference exceeds the gap, and no precision in recording timestamps can change that inequality [2][3]. Because both edits descend from the same parent version, concurrency is detectable from parentage alone, without trusting any clock [4][7][11]. And because the losing edit survives in the history, the failure is recoverable in principle while remaining invisible in practice, which is the most dangerous combination for a teaching tool: the data exist, the page is wrong, and nobody is prompted to look.\n\nThree implications deserve emphasis because they survive every limitation declared in the approach. The first concerns testing. A wiki tested only on synchronized laboratory machines, with editors working one after another, will pass every functional test while carrying this failure untouched. Skew must be injected deliberately, with one device set minutes fast and another minutes slow, and with edits made offline from the same base version, before the conflict policy can claim to have been exercised at all. The grid in this article is a ready-made test matrix for that purpose: four gaps, five offset differences, and an expected winner for each cell. The second implication concerns records. Parent version identifiers, author identity, and both candidate texts must be retained at least until resolution, because a conflict flag without the losing text is only an announcement that something was lost. The history already provides that retention in most wiki software, so the change required is presentational and procedural rather than architectural. The third implication concerns classroom norms. Students should be told, in plain language, that simultaneous edits produce a visible choice rather than a silent disappearance, and that resolving that choice together is part of the assignment. That norm converts the 180 minutes of resolution priced in this audit from overhead into assessed collaborative work, which is precisely the competence that collective production with digital tools is meant to develop [1][12].\n\nThe practical conclusion is a division of labour between the two kinds of time a wiki records. Device timestamps should be kept for display, deadlines, and diagnosis, and synchronization should be encouraged because it shrinks the failure region, as the probability model quantifies. Winner selection between concurrent edits, however, should never rest on cross-device clock comparison. It should rest on causal detection from parent versions, followed by automatic merge where the edits are compatible and visible human resolution where they are not, in line with operational transformation, weakly connected replication, and conflict-free replicated data types [5][7][9][10][12]. A class wiki built that way teaches the correct lesson about distributed systems as well as about the page's subject: when two students genuinely wrote at cross purposes, the software says so, shows both texts, and lets the authors decide together."
+    }
+  ],
+  "slug": "offline-class-wiki-clock-skew-timestamp-last-write-wins-causal-audit-computer-science",
+  "tables": [
+    {
+      "caption": "The declared invented conflict grid: true gaps, offset differences, and client-timestamp outcomes per gap.",
+      "rows": [
+        [
+          "True gap g (minutes)",
+          "Episodes",
+          "Correct winner",
+          "Wrong winner",
+          "Exact tie"
+        ],
+        [
+          "1",
+          "15",
+          "9",
+          "6",
+          "0"
+        ],
+        [
+          "3",
+          "15",
+          "9",
+          "6",
+          "0"
+        ],
+        [
+          "6",
+          "15",
+          "12",
+          "3",
+          "0"
+        ],
+        [
+          "12",
+          "15",
+          "12",
+          "0",
+          "3"
+        ],
+        [
+          "Total",
+          "60",
+          "42",
+          "15",
+          "3"
+        ]
+      ],
+      "source": "Author's declared invented composite; no real class, student, wiki, or device was observed."
+    },
+    {
+      "caption": "Policy outcomes on the identical 60 episodes, scored against the known true writing order.",
+      "rows": [
+        [
+          "Policy",
+          "Correct",
+          "Silently wrong",
+          "Flagged or tied",
+          "Deferred",
+          "Human minutes"
+        ],
+        [
+          "Client-timestamp last-write-wins",
+          "42",
+          "15",
+          "3 tied",
+          "0",
+          "0 upfront, 174 forensic"
+        ],
+        [
+          "Server-arrival last-write-wins",
+          "36",
+          "24",
+          "0",
+          "0",
+          "0 upfront"
+        ],
+        [
+          "Margin threshold above 5 minutes",
+          "30 automatic",
+          "9",
+          "21 flagged",
+          "0",
+          "63"
+        ],
+        [
+          "Margin threshold above 11 minutes",
+          "18 automatic",
+          "0",
+          "42 flagged",
+          "0",
+          "126"
+        ],
+        [
+          "Locking or checkout",
+          "60 eventually",
+          "0",
+          "0",
+          "60",
+          "waiting, not priced"
+        ],
+        [
+          "Causal detection from parent version",
+          "60 after resolution",
+          "0",
+          "60 flagged",
+          "0",
+          "180"
+        ],
+        [
+          "Oracle true-time last-write-wins",
+          "60",
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "source": "Author's calculation from the declared invented composite grid stated in the text."
+    },
+    {
+      "caption": "Probability that clock skew inverts a true gap, by offset bound S and gap g, under independent uniform offsets.",
+      "rows": [
+        [
+          "Offset bound S (minutes)",
+          "Gap 1 minute",
+          "Gap 3 minutes",
+          "Gap 6 minutes",
+          "Gap 12 minutes"
+        ],
+        [
+          "2",
+          "28.125 percent",
+          "3.125 percent",
+          "0 percent",
+          "0 percent"
+        ],
+        [
+          "5",
+          "40.50 percent",
+          "24.50 percent",
+          "8.00 percent",
+          "0 percent"
+        ],
+        [
+          "10",
+          "45.125 percent",
+          "36.125 percent",
+          "24.50 percent",
+          "8.00 percent"
+        ]
+      ],
+      "source": "Author's calculation from the triangular offset-difference model stated in the text."
+    },
+    {
+      "caption": "What each policy actually compares, and what bias it introduces when it decides silently.",
+      "rows": [
+        [
+          "Policy",
+          "Quantity compared",
+          "Silent bias",
+          "Concurrency detected"
+        ],
+        [
+          "Client timestamp",
+          "Two device clock readings",
+          "Fast-clock student wins",
+          "No"
+        ],
+        [
+          "Server arrival",
+          "Reconnect and upload order",
+          "Late-uploading student wins",
+          "No"
+        ],
+        [
+          "Margin threshold",
+          "Timestamp difference against a bound",
+          "None above the threshold",
+          "Partially, by flagging"
+        ],
+        [
+          "Locking",
+          "Checkout possession",
+          "Online student wins access",
+          "Prevented, not detected"
+        ],
+        [
+          "Causal detection",
+          "Parent version of each edit",
+          "None; decision is visible",
+          "Yes, all episodes"
+        ]
+      ],
+      "source": "Author's analysis of the policy definitions stated in the text."
+    }
+  ],
+  "title": "The Later Edit That Lost: Device Clock Skew, Timestamp Last-Write-Wins and Causal Detection in an Offline Class Wiki"
+}
