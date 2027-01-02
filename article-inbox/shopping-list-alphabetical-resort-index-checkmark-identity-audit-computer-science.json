@@ -1,0 +1,370 @@
+{
+  "abstract": "The objective of this article is to audit how an alphabetical resort can move shopping list checkmarks onto the wrong items when the tick is stored by row index instead of stable item identity. The method applies a novel identity-migration framework to a declared invented scenario with twelve alphabetical items, five items already in the basket, and one partner-added item that resorts the list during the trip, comparing index-keyed ticks, name-keyed ticks, stable-identifier ticks, frozen order, and an identity invariant check. The result is that adding avocado near the top leaves five ticks visible but puts all five on items not yet bought, hides all five items already bought, and creates ten mismatched rows out of thirteen, while the expected mismatch count over insertion ranks and checked sets is about 3.46 rows with an 83.3 percent chance of at least one mismatch. The conclusion is that a shopping list checkmark must belong to the item record, never to its position, name, or screen row, and that sorting, renaming, filtering, and remote additions should be tested by comparing checked identifiers before and after every list transformation.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "bncc": "EM13MAT405",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by calculation and enumeration from the declared invented composite scenario.",
+    "author_contributions": "The author conceived the shopping list alphabetical resort and index-keyed checkmark identity audit, performed the calculations, and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: the invented twelve-item list, checked set, inserted items, insertion ranks, prices, enumeration rules, and modelling choices are stated in full and every result can be recalculated from them.",
+    "ethics": "No human participants, animals, or personal data were involved. The shopper, partner, store, application, basket, items, prices, and trip are a declared invented composite scenario; no real person, store, application, basket, or purchase was observed.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Main scenario mismatches: 5 false positives + 5 false negatives = 10 mismatched rows of 13",
+    "Tick count before and after insertion: 5 ticks before, 5 ticks after, with 0 ticks on the correct items",
+    "Expected mismatches over checked sets and insertion ranks: about 3.46 rows",
+    "Probability of at least one mismatch in the enumeration: about 83.3 percent",
+    "Missing-item invented value: 9 + 24 + 6 + 11 + 5 = 55 currency units",
+    "Duplicate-purchase invented value: 6 + 28 + 7 + 8 + 12 = 61 currency units",
+    "False positives equal false negatives when the tick count is preserved by index storage",
+    "Identity invariant: checked identifier set after transformation = checked identifier set before transformation"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "shopping list alphabetical resort index checkmark identity audit",
+    "grocery list tick migration insertion rank checked set",
+    "stable item identifier duplicate name rename list state",
+    "shared shopping list remote addition sorting synchronization",
+    "checklist completion state false positive false negative rows",
+    "prospective memory external aid usability error prevention"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-30T03:11:59Z",
+  "references": [
+    {
+      "authors": "Hedin, B.; Grönborg, L.; Johansson, G.",
+      "database": "crossref",
+      "source": "Sustainability",
+      "source_site": "https://doi.org",
+      "title": "Food Carbon Literacy: A Definition and Framework Exemplified by Designing and Evaluating a Digital Grocery List for Increasing Food Carbon Literacy and Changing Behavior",
+      "url": "https://doi.org/10.3390/su141912442",
+      "year": 2022
+    },
+    {
+      "authors": "López, D.; Torres, M.; Vélez, J.; Palacios, C.",
+      "database": "pubmed",
+      "source": "Healthcare Informatics Research",
+      "source_site": "https://doi.org",
+      "title": "Development and Evaluation of a Nutritional Smartphone Application for Making Smart and Healthy Choices in Grocery Shopping",
+      "url": "https://doi.org/10.4258/hir.2017.23.1.16",
+      "year": 2017
+    },
+    {
+      "authors": "Jones, W. E.; Benge, J. F.; Scullin, M. K.",
+      "database": "crossref",
+      "source": "Neuropsychology",
+      "source_site": "https://doi.org",
+      "title": "Preserving prospective memory in daily life: A systematic review and meta-analysis of mnemonic strategy, cognitive training, external memory aid, and combination interventions",
+      "url": "https://doi.org/10.1037/neu0000704",
+      "year": 2021
+    },
+    {
+      "authors": "Nielsen, J.",
+      "database": "acm",
+      "source": "Proceedings of the SIGCHI Conference on Human Factors in Computing Systems",
+      "source_site": "https://doi.org",
+      "title": "Enhancing the explanatory power of usability heuristics",
+      "url": "https://doi.org/10.1145/191666.191729",
+      "year": 1994
+    },
+    {
+      "authors": "Einstein, G. O.; McDaniel, M. A.",
+      "database": "crossref",
+      "source": "Journal of Experimental Psychology: Learning, Memory, and Cognition",
+      "source_site": "https://doi.org",
+      "title": "Normal aging and prospective memory",
+      "url": "https://doi.org/10.1037/0278-7393.16.4.717",
+      "year": 1990
+    },
+    {
+      "authors": "Scullin, M. K.; Jones, W. E.; Phenis, R.; Beevers, S.; Rosen, S.; Dinh, K.; Kiselica, A.; Keefe, F. J.; Benge, J. F.",
+      "database": "pubmed",
+      "source": "Journal of the American Geriatrics Society",
+      "source_site": "https://doi.org",
+      "title": "Using smartphone technology to improve prospective memory functioning: A randomized controlled trial",
+      "url": "https://doi.org/10.1111/jgs.17551",
+      "year": 2022
+    },
+    {
+      "authors": "Norman, D. A.",
+      "database": "crossref",
+      "source": "Psychological Review",
+      "source_site": "https://doi.org",
+      "title": "Categorization of action slips",
+      "url": "https://doi.org/10.1037/0033-295X.88.1.1",
+      "year": 1981
+    },
+    {
+      "authors": "Reason, J.",
+      "database": "cambridge university press",
+      "source": "Cambridge University Press",
+      "source_site": "https://doi.org",
+      "title": "Human Error",
+      "url": "https://doi.org/10.1017/CBO9781139062367",
+      "year": 1990
+    },
+    {
+      "authors": "Hales, B. M.; Pronovost, P. J.",
+      "database": "pubmed",
+      "source": "Journal of Critical Care",
+      "source_site": "https://doi.org",
+      "title": "The checklist: a tool for error management and performance improvement",
+      "url": "https://doi.org/10.1016/j.jcrc.2006.06.002",
+      "year": 2006
+    },
+    {
+      "authors": "Boyd, J.; Wu, G.; Stelfox, H.",
+      "database": "pubmed",
+      "source": "Journal of Hospital Medicine",
+      "source_site": "https://doi.org",
+      "title": "The Impact of Checklists on Inpatient Safety Outcomes: A Systematic Review of Randomized Controlled Trials",
+      "url": "https://doi.org/10.12788/jhm.2788",
+      "year": 2017
+    },
+    {
+      "authors": "Chance, E. A.; Florence, D.; Abdoul, I. S.",
+      "database": "pubmed central",
+      "source": "International Journal of Nursing Sciences",
+      "source_site": "https://doi.org",
+      "title": "The effectiveness of checklists and error reporting systems in enhancing patient safety and reducing medical errors in hospital settings: A narrative review",
+      "url": "https://doi.org/10.1016/j.ijnss.2024.06.003",
+      "year": 2024
+    },
+    {
+      "authors": "Illahi, A. A. C.; Narag, G. R. A.; Parro, M. L. L.; Wenceslao, L. P. D.",
+      "database": "doaj",
+      "source": "International Journal of Computing Sciences Research",
+      "source_site": "https://doi.org",
+      "title": "Development of an Android Grocery Checklist Application",
+      "url": "https://doi.org/10.25147/ijcsr.2017.001.1.86",
+      "year": 2022
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A shopping list looks like one of the simplest programs a beginner can write. Items are added, items are shown, and a tick marks what is already in the basket. Digital grocery lists are nevertheless real software used under time pressure, in bright aisles, with one hand on a trolley. Research on a digital grocery list shows that the list is also a planning surface where feedback changes what people add and buy [1]. Grocery applications have likewise been evaluated for usability, satisfaction, and acceptability in ordinary shopping [2]. The problem studied here is narrower and more mechanical. What happens to the tick itself when the list changes order after some items have already been bought?\n\nThe question matters because a tick is not decoration. It is a memory claim. It says that a particular item no longer needs attention. External memory aids can strongly support prospective memory, the memory for intended future actions [3]. That support depends on the aid pointing at the right intention. A tick attached to the wrong row is worse than no tick at all. It gives false confidence in one direction and false alarm in the other. The shopper may skip an item that is still missing. The same shopper may buy a second copy of an item already in the basket.\n\nThis article examines a common implementation shortcut. The program stores checked state in a separate array of booleans, or in row components keyed by position. The first row is checked, the fourth row is checked, and so on. That design works while the order never changes. It fails when a new item is inserted alphabetically, when a name is edited, when checked items sink to the bottom, or when a partner adds an item from home. The labels move, but the ticks stay with the positions. Visibility of system status and error prevention are classic usability concerns precisely because such silent state changes mislead users [4].\n\nThe contribution of this article is a novel identity-migration audit for list state. The audit treats every tick as a claim about an identified item. It then measures how many claims become false after a transformation of the list. This framing separates three ideas that beginners often merge. Position is where an item is displayed now. Name is what the item is called now. Identity is which item record the tick belongs to across changes. Only identity survives sorting, renaming, filtering, and remote editing without extra assumptions. The audit makes that distinction countable instead of merely intuitive.\n\nThe scenario is invented and declared as such. No real shopper, partner, store, application, basket, or purchase was observed. A shopper has twelve alphabetical items and has already bought five of them. A partner at home adds avocado, and the application resorts the list immediately. Because avocado belongs near the top, eleven old items move down one row. Under index-keyed ticks, all five ticks land on items that have not been bought. The five bought items lose their ticks. The count of ticks does not change, so a progress indicator gives no warning. That silent preservation of the count is the central hazard.\n\nBeginners are often taught lists through exactly this kind of program. A shopping list accepts new items without erasing the old ones. That exercise teaches appending, displaying, and updating a collection. It rarely teaches what must remain true when the collection is rearranged. Yet rearrangement is where many real list defects live. Rows are sorted, filtered, grouped, searched, and synchronized. Each operation is easy to demonstrate and easy to get subtly wrong. The tick that moved is a small example with a general lesson. State must be attached to the thing it describes, not to the place where that thing happens to be shown.\n\nThe stakes in a grocery aisle are modest, and that modesty is useful. Because nobody is harmed gravely by duplicate tea, the mechanism can be examined calmly and completely. The same mechanism appears in task lists, medication reminders, packing lists, inspection forms, and classroom registers. In those settings, a migrated completion mark can matter much more. Studying the grocery case therefore does not trivialize the problem. It isolates the problem in a setting where every row, tick, and consequence can be counted by hand. Clarity at small scale is what makes the design rule transferable to larger and riskier lists."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Prospective memory is the ability to remember an intended action at the right future moment. Einstein and McDaniel developed a laboratory paradigm for this kind of memory and found that external aids can improve performance [5]. A shopping list is an everyday external aid of exactly that kind. Each unchecked row is an intention that still needs action. Each checked row is an intention already discharged. The list therefore carries two different kinds of information at once. It carries the names of things to buy, and it carries the completion state of each intention. Corrupting the second kind while preserving the first is especially deceptive.\n\nSmartphone support for prospective memory has been tested with older adults who had cognitive impairment. Scullin and colleagues reported benefits from reminder and voice recorder strategies in a randomized trial [6]. The lesson for list design is not that every shopper needs clinical support. The lesson is that offloading intention to a device only helps when the device keeps the intention attached to the right cue. A reminder for the wrong item, or a tick on the wrong row, breaks the cue relation. The user then has to rebuild the state from the physical basket, which is the work the list was meant to save.\n\nHuman error theory helps classify the failure. Norman categorized action slips as errors in executing an intention, including description errors where the right action is applied to the wrong object [7]. A migrated tick resembles a description error produced by the software rather than by the shopper. The shopper performed the correct action on the correct item earlier. The system later redescribed that action as belonging to a different item. Reason's broader account of human error also stresses latent conditions in systems, not only the final unsafe act [8]. Here the latent condition is a data model that stores completion by position.\n\nChecklists are used in high-risk settings because they externalize completion state. Hales and Pronovost describe the checklist as a tool for error management and performance improvement [9]. Boyd and colleagues reviewed randomized trials of checklists and inpatient safety outcomes [10]. Chance and colleagues reviewed checklists and error reporting systems in hospital settings [11]. A grocery list is not a surgical checklist, and the stakes are far lower. The shared principle still holds. A checklist only protects the user when each mark remains bound to the step or item it certifies. A mark that drifts to a neighbouring row certifies something that never happened.\n\nGrocery checklist applications already combine list editing, marking purchased items, stock tracking, and expenditure records. Illahi and colleagues built an Android grocery checklist that marks purchased products by barcode scanning and stores checklist data locally [12]. Such features increase the value of correct identity. A tick may feed stock counts, spending totals, reorder suggestions, and shared household state. If the tick migrates, every downstream record inherits the error. The visible row is only the first place where the false claim appears. The database, the partner's phone, and the next week's suggested list can all repeat it.\n\nThe computing concept underneath the problem is identity in a collection. A list has order, but order is a presentation choice. Alphabetical order helps scanning. Aisle order helps walking. Insertion order helps remembering who asked for what. None of these orders is the item itself. When checked state is stored inside the item record, reordering is a harmless permutation of records. When checked state is stored by index, reordering becomes a reassignment of state to different records. The same distinction appears in user interface frameworks, databases, and spreadsheets. A row number is an address at one moment, not a durable name for the thing in the row.\n\nName-keyed state looks like a repair, but it carries its own assumptions. Names can repeat, because a household may list milk for two different purposes. Names can change, because oat milk may be renamed during the trip. Names can differ by accent, case, plural form, or spelling between two phones. If the tick is keyed by the text label, duplicates share one fate and renames orphan the tick. A stable identifier avoids both problems. The identifier is created with the item, never reused for another item, and never shown as a shopping instruction. The label can then change freely without changing which intention was completed.\n\nSorting deserves special attention because it feels helpful and harmless. Alphabetical resort after each addition keeps the list tidy. It also changes the meaning of every index below the insertion point. The earlier the new item sorts, the more old items shift. An item added at the end shifts nothing and causes no migration. An item added at the top shifts the whole list. Helpfulness at the level of display can therefore create harm at the level of state. Good design separates the two levels. The display may sort as often as it likes, provided the state travels with the identified records being displayed.\n\nThere is also a social dimension in shared lists. The person who adds an item may not be the person holding the basket. The shopper may not see the addition happen, or may see only that the list now has thirteen items. Remote editing is a feature, not a fault. The fault is allowing a remote insertion to rewrite local completion claims. In a shared list, identity must survive synchronization as well as sorting. Each device needs the same answer to a simple question. Which item identifiers are checked? If two devices agree on identifiers, they can disagree safely about order, grouping, and display. If they agree only on row positions, any order difference becomes a state difference.\n\nInterface frameworks make the identity question unavoidable. When a screen redraws a list, it must decide which old row corresponds to which new row. If correspondence is decided by position, row-local state stays with the position. If correspondence is decided by a stable key, row-local state travels with the item. Checkbox state, expanded state, focus, and half-typed text all behave this way. The shopping tick is only the most visible case. A developer who understands keys as identity, rather than as a performance hint, will predict the avocado failure before running the program. A developer who treats keys as decoration will meet it in production.\n\nDatabases teach the same lesson through primary keys. A record is identified by a key that does not change when other columns are edited. Sorting a query result does not rewrite the records. Updating a name does not create a new person, product, or item. The shopping list is a tiny database with one table and a handful of rows. Its checked flag is a column of the item record. Storing that column in a separate positional array breaks the basic rule that attributes belong to the entity they describe. The repair is therefore not an advanced technique. It is ordinary data modelling applied to a humble list.\n\nCollaboration adds a further requirement that identity be shared, not merely local. If each phone invents its own row numbers, the phones cannot compare completion state reliably. If each item carries an identifier created once and synchronized with the item, both phones can merge ticks by identifier. Additions, renames, and ticks then become operations on identified records. Conflicts can be discussed precisely, because both sides can name the record in dispute. Without shared identity, even a correct local design can fail at synchronization time. The audit's invariant therefore applies after merging remote changes, not only after local sorting."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is a theoretical audit of a declared invented scenario, not a field study, in the spirit of evaluating a grocery checklist application before trusting its marks [12]. The first step defines the initial list, the checked set, the inserted item, and the sorting rule. The second step applies the transformation under five candidate designs. The third step counts false positive ticks, false negative ticks, and total mismatched rows. The fourth step varies the insertion rank and the checked set to obtain an expected mismatch count. The fifth step compares designs against criteria stated before the results. These criteria are identity preservation, duplicate handling, rename handling, remote addition handling, and detectability of failure.\n\nThe initial sample is one list of twelve items in alphabetical order. The items are apples, bread, cheese, coffee, eggs, flour, milk, oats, pasta, rice, soap, and tea. Five items are already in the basket. Those items are bread, coffee, milk, pasta, and tea. Their zero-based row indices are 1, 3, 6, 8, and 11. The partner then adds avocado. Alphabetical sorting places avocado at index 1, between apples and bread. Every old item from bread onward moves down exactly one row. The new list has thirteen items, and the true checked set still contains the same five items.\n\nThe selection of checked items is deliberate and declared. The checked items are spaced apart, with no two adjacent. That pattern is plausible when a shopper buys items in aisle order rather than alphabetical order. It is also the pattern that exposes index migration most clearly. Adjacent checked items can partly mask the failure, because a tick shifted within a checked run still lands on a checked item. The audit therefore also computes the general case. It enumerates every choice of five checked items among twelve and every insertion rank from 0 to 12. That enumeration prevents the main scenario from being mistaken for a typical value.\n\nFive designs are compared using the same data and the same insertion. The first design stores ticks by row index. The second stores ticks in a set of item names. The third stores the checked flag inside each item record with a stable identifier. The fourth freezes the displayed order during the trip and appends new items at the end until sorting is requested. The fifth keeps stable identifiers and adds an invariant check after each transformation. The invariant compares the set of checked identifiers before and after sorting, renaming, filtering, or synchronization. Any difference that was not an explicit tick action is treated as a defect.\n\nThe analysis uses three counts. A false positive is a displayed tick on an item that has not been bought. A false negative is a missing tick on an item that has been bought. A mismatch is either kind of wrong row. Because index-keyed storage preserves the number of ticks, false positives and false negatives must be equal in the insertion case. That equality is itself a finding. It means the total progress count can look correct while every individual claim is wrong. Prices are invented only to size the consequence. Duplicate purchases and missing items are valued separately, and no market claim is made from those numbers.\n\nThe protocol also includes three stress cases beyond the main insertion. The first stress case adds butter, honey, or yogurt instead of avocado, giving later insertion ranks. The second stress case contains two entries both named milk, only one of which is checked. The third stress case renames an item during the trip so that its alphabetical position changes. These cases test whether a repair merely fixes the main example or actually preserves identity. A design that passes avocado but fails duplicates or renames is not accepted. The review criteria require the tick to follow the item record in all three cases.\n\nSeveral limits are stated in advance. The audit does not measure how often real applications contain this defect. It does not measure how often shoppers notice migrated ticks by looking into the basket. It does not claim that alphabetical sorting is always desirable. It assumes the shopper trusts the list enough to act on it, which is the purpose of keeping the list. The source of every number is the invented list, the stated checked set, and enumeration over the stated alternatives. Another reader can repeat the procedure exactly from those inputs. That reproducibility is the method's main strength, and its narrowness is declared rather than hidden.\n\nEnumeration was chosen over simulation for the general case. The space of alternatives is small enough to count exactly. There are 792 ways to choose five checked items from twelve, and thirteen possible insertion ranks. That gives 10,296 combinations, each scored by the same mismatch rule. Exact enumeration avoids sampling noise and makes the expected value reproducible to the last digit. It also reveals the shape of the distribution, including the fact that mismatch counts are even. A simulation with random seeds would have produced a similar average with less certainty. Where exact counting is feasible, exact counting is the cleaner method for an audit of this size.\n\nThe audit also records what would count as passing. A design passes only if the checked identifier set is unchanged by resorting, renaming, duplicate names, and remote addition. Passing the main avocado scenario is necessary but not sufficient. That rule prevents a repair that special-cases the example. It also prevents a repair that works for unique names but collapses duplicates. The criteria were fixed before the design comparison, so the verdict does not move to favour a preferred implementation. Each candidate design is judged by the same transformations and the same counts. The result is a comparison of representations, not a contest of coding styles.\n\nWord choice in the scenario is part of the method. Items have short, distinct, alphabetical names so that sorting can be verified at a glance. Prices are round invented numbers so that sums can be checked mentally. The partner addition is a single item, so cause and effect are not entangled with several simultaneous edits. These simplifications are declared modelling choices, not claims about real shopping. Real lists contain quantities, brands, notes, and ambiguous names. Those complications would make identity more necessary, not less. A design that fails on twelve clean items will not be rescued by messier data. It will merely fail in ways that are harder to trace."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The main result is stark. Before the insertion, ticks appear on bread, coffee, milk, pasta, and tea. After avocado is inserted and the list resorts, index-keyed ticks remain at indices 1, 3, 6, 8, and 11. The occupants of those rows are now avocado, cheese, flour, oats, and soap. None of those five items is in the basket. All five items that are in the basket have lost their ticks. The evidence shows ten mismatched rows out of thirteen. Only apples, eggs, and rice are displayed correctly, and all three are correctly unchecked. No checked claim survives the transformation.\n\nThis result demonstrates why counting ticks is not a sufficient test. The list showed five ticks before the insertion and five ticks after it. A progress label would move from five of twelve to five of thirteen. That change looks like the natural effect of adding one item. Nothing in the count announces that the five ticks now certify different items. A test that only checks the number of checked rows would pass the defective design. A test that compares checked identifiers would fail it immediately. The finding is therefore about test design as much as about storage design. Identity must be asserted, not inferred from totals.\n\nThe insertion rank controls the size of the damage. Adding yogurt at the end shifts no old item and creates zero mismatches. Adding honey at index 6 creates three false positives and three false negatives, for six mismatched rows. Adding butter at index 2 creates four of each kind, for eight mismatched rows. Adding avocado at index 1 creates five of each kind, for ten mismatched rows. The pattern is mechanical. A later insertion leaves more checked items above the shift untouched. An earlier insertion exposes more checked runs to displacement. Sorting helpfully near the top is exactly where the hazard is greatest.\n\nThe general enumeration tempers the main scenario without excusing the design. Across all choices of five checked items among twelve and all thirteen insertion ranks, the expected number of mismatched rows is about 3.46. The probability of at least one mismatch is 83.3 percent. The probability of zero mismatches is therefore only 16.7 percent under those uniform assumptions. Mismatch counts are always even in this insertion model. They occur as 0, 2, 4, 6, 8, or 10 in the enumeration. The main avocado case is the worst value in that distribution, not the average. Even the average, however, means more than three wrong rows after one ordinary addition.\n\nA run-based rule explains the enumeration. A checked item above the insertion point keeps its row and keeps its tick. A checked item at or below the insertion point moves down one row. It remains displayed as checked only if the next index was also checked before the insertion. In other words, only the end of each checked run in the shifted suffix loses its tick. Each such loss is matched by a false tick elsewhere. Isolated checked items are therefore the most fragile. Long checked runs hide the defect in their interior and expose it only at their boundary. This is why casual manual testing can miss the bug when the tester ticks the first few rows in order.\n\nThe invented prices size the practical consequence. If the shopper trusts the migrated ticks, the missing items are avocado, cheese, flour, oats, and soap. Their invented values sum to 55 currency units. The items that appear unbought but are already in the basket are bread, coffee, milk, pasta, and tea. Buying them again would duplicate 61 currency units of goods. The two sums should not be added into a single loss without care. Missing items may require a second trip, while duplicates may be consumed later or wasted. The point is narrower. One silent resort can create both kinds of error at once, in opposite directions, from a single cause.\n\nName-keyed ticks pass the avocado case and fail the stress cases. If ticks are stored against the names bread, coffee, milk, pasta, and tea, resorting does not move them. The failure appears when two entries share the name milk. One milk may be bought while the other is still needed for a different purpose. A name set cannot represent that difference, so both rows appear checked or both appear unchecked. Renaming creates the mirror problem. If oat milk becomes milk oat during the trip, the stored name no longer matches the row. The tick is orphaned even though the item record is the same. Names are labels for people, not identifiers for state.\n\nStable-identifier ticks pass all three stress cases. Each item record carries an identifier created when the item is added. The checked flag belongs to that record, or to a set of checked identifiers. Sorting permutes records without changing their flags. Duplicates remain distinct because their identifiers differ. Renames change the label without changing the identifier. Remote addition inserts a new unchecked record and leaves existing records untouched. In the main scenario, the displayed ticks remain on bread, coffee, milk, pasta, and tea after avocado arrives. The mismatch count is zero, and the progress count and the individual claims agree with each other.\n\nFreezing the order during the trip is a partial mitigation, not a repair. If avocado is appended at the end and sorting is deferred, no old row moves and no tick migrates. That protects the shopper in the main scenario. It does not protect against deletion of an item above checked rows. It does not protect against filtering that hides checked items and then restores them by index. It also makes the list less tidy, which may be the reason sorting was introduced. Frozen order can be a sensible product choice during an active trip. It should still sit on top of identity-based storage, because other transformations remain possible.\n\nThe invariant check turns the design rule into an executable test. Before any transformation, record the set of checked identifiers. Apply sorting, renaming, filtering, deletion, or synchronization. Record the set again. Unless the user explicitly ticked or unticked an item, the two sets must be identical. This test catches index migration, name orphaning, duplicate collapse, and synchronization errors that rewrite completion state. It also gives beginners a concrete property to test instead of a vague hope that the list still looks right. Property-style thinking is valuable here because the space of list transformations is larger than any set of hand-written examples.\n\nDetectability by the shopper is weak, which raises the design obligation. The migrated list still looks alphabetical, tidy, and plausible. Avocado appears checked even though the partner has only just added it. That detail could alert an attentive shopper. Cheese, flour, oats, and soap also appear checked, and those claims have no obvious time marker. Meanwhile bread and milk appear unchecked although they are visible in the basket. A shopper who cross-checks the basket can recover, but that recovery repeats the memory work the list was meant to offload [3]. Error prevention is preferable to error recovery when the system created the error silently [4].\n\nSeveral alternative explanations were considered and rejected. The failure is not caused by alphabetical order itself, because stable identifiers sort safely. It is not caused by the partner adding an item, because remote addition is legitimate. It is not caused by the shopper ticking carelessly, because every tick was correct before the insertion. It is not a synchronization conflict in the usual sense, because both devices can agree on the wrong index-based state. The cause is a representation error. Completion state was attached to a mutable property, position, instead of to the item. That diagnosis points to a small and complete repair. Move the flag into the item record and key every row by the item identifier.\n\nDeletion produces a sibling failure that the main scenario does not need but the design rule must cover. Suppose an unchecked item above several checked items is removed. Every item below moves up one row. Index-keyed ticks stay in place, so checked items inherit ticks from the rows above them. The pattern mirrors insertion with the shift reversed. Filtering has a similar effect when hidden rows are removed from the displayed array and ticks are stored against displayed positions. These are not separate bugs requiring separate fixes. They are the same representation error triggered by different transformations. Identity-based storage removes the whole family at once, which is why it is preferable to patching each trigger.\n\nThe checked-run rule also predicts which test cases are misleading. If a tester creates a list, ticks the first three items, and adds an item at the end, nothing goes wrong. If the tester ticks items in alphabetical order and inserts near the bottom, little goes wrong. The defect appears when checked items are scattered, as they are after real shopping in aisle order, and when additions sort near the top. Manual testing that follows the order of the screen therefore under-samples the dangerous region. A property test that randomizes checked sets and insertion ranks would find mismatches quickly. The enumeration in this audit is, in effect, that property test carried out exhaustively.\n\nThere is a temptation to repair the display instead of the data. A warning could appear whenever sorting changes row order during a trip. A confirmation could ask the shopper to review ticks after a remote addition. Such prompts might reduce harm in some cases. They also interrupt the shopper for a problem the software created and could have prevented. Warnings are appropriate for genuine ambiguity, such as two similar items that might be duplicates. They are a poor substitute for correct storage. The better order is to fix identity first, then reserve prompts for decisions that truly belong to the user. Prevention inside the model beats vigilance demanded from the aisle.\n\nPerformance is sometimes offered as a reason for positional state. For a shopping list, that reason collapses under its own weight. Twelve items, or even twelve hundred, can carry identifiers and flags without measurable cost. Looking up a checked flag by identifier is trivial at this scale. Even in much larger lists, stable keys are the normal mechanism by which interfaces reuse rows efficiently. Positional storage is not a performance optimization here. It is an accidental simplification that trades correctness for a few lines of code. Naming that trade honestly matters, because beginners copy the patterns they see in small examples. A correct small example teaches a habit that scales.\n\nAccessibility strengthens the same conclusion from another direction. A shopper using a screen reader hears rows announced in order, with checked state spoken for each row. Migrated ticks would be announced with full confidence on the wrong items. A shopper with low vision may rely on the tick shape rather than rereading every label. A shopper with memory difficulties may rely on the list precisely because basket checking is hard. In each case, the user has fewer spare resources for detecting silent state changes. Correct identity is therefore not only a data modelling virtue. It is part of making the list usable by the people who need it most."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this article was to audit how alphabetical resort can move shopping list checkmarks when ticks are stored by row index instead of stable item identity. The method used a declared invented list of twelve items, five bought items, and one partner-added item that resorts the list during the trip. The result was ten mismatched rows out of thirteen in the main avocado case. All five ticks landed on items not yet bought. All five bought items lost their ticks. The tick count stayed at five, so progress alone gave no warning.\n\nThe broader enumeration shows that the main case is extreme but not freakish. Over checked sets and insertion ranks, the expected mismatch count was about 3.46 rows. At least one mismatch occurred in 83.3 percent of the enumerated cases. Later insertions caused less damage, and insertion at the end caused none. Isolated checked items were the most fragile. Checked runs hid the defect except at their boundaries. These results explain why the bug can survive casual testing and still harm ordinary use. A tester who ticks adjacent rows, or adds items at the end, may never see it.\n\nThe conclusion is a design rule with a test attached. A shopping list checkmark must belong to the item record, identified by a stable identifier that survives sorting, renaming, filtering, deletion, and remote addition. It must never belong to position, row number, or name. Name-keyed state fails duplicates and renames. Frozen order only defers one trigger. The identity invariant should be checked after every list transformation. Unless the user explicitly changes a tick, the set of checked identifiers must not change. That single assertion would have caught every failure counted in this audit, and it serves error prevention better than asking the shopper to recover from silent state changes [4].\n\nThe contribution is deliberately small in scope and complete within that scope. A beginner list program is often treated as too trivial for identity design. This audit shows that even twelve grocery items contain the full problem of state, order, naming, sharing, and trust. The same rule protects larger systems wherever completion, selection, expansion, or editing state is attached to rows that can move. Position is a view. Name is a label. Identity is the thing itself. Software that keeps those three apart can sort the shopping list as often as it likes, and the tick that moved will stay where the shopper put it.\n\nFor teaching, the avocado scenario offers a compact exercise with a surprising result. Students can predict the outcome before running code, count the mismatches by hand, and then repair the representation. The exercise connects arrays, records, keys, sorting, and testing in one ordinary program. It also shows why a correct-looking total can hide completely wrong details. That lesson reaches beyond shopping lists into any software that marks, selects, expands, or edits rows in a changing collection. Small programs deserve correct identity design, because small programs are where habits form.\n\nFuture work could measure how often positional state appears in real list applications and how often users notice migrated marks. Such measurement would require observing real software and real shoppers, which this theoretical audit deliberately did not do. The present result does not depend on that frequency. A single ordinary addition, under a common shortcut, was enough to falsify every checked claim while preserving the tick count. Whether the defect is rare or common, the repair is known, cheap, and testable. Store the tick with the identified item, and let the list sort freely."
+    }
+  ],
+  "slug": "shopping-list-alphabetical-resort-index-checkmark-identity-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Main invented scenario after adding avocado: displayed index-keyed ticks against true basket state.",
+      "rows": [
+        [
+          "Row",
+          "Item",
+          "Displayed tick",
+          "In basket",
+          "Verdict"
+        ],
+        [
+          "0",
+          "apples",
+          "No",
+          "No",
+          "Correct"
+        ],
+        [
+          "1",
+          "avocado",
+          "Yes",
+          "No",
+          "False positive"
+        ],
+        [
+          "2",
+          "bread",
+          "No",
+          "Yes",
+          "False negative"
+        ],
+        [
+          "3",
+          "cheese",
+          "Yes",
+          "No",
+          "False positive"
+        ],
+        [
+          "4",
+          "coffee",
+          "No",
+          "Yes",
+          "False negative"
+        ],
+        [
+          "5",
+          "eggs",
+          "No",
+          "No",
+          "Correct"
+        ],
+        [
+          "6",
+          "flour",
+          "Yes",
+          "No",
+          "False positive"
+        ],
+        [
+          "7",
+          "milk",
+          "No",
+          "Yes",
+          "False negative"
+        ],
+        [
+          "8",
+          "oats",
+          "Yes",
+          "No",
+          "False positive"
+        ],
+        [
+          "9",
+          "pasta",
+          "No",
+          "Yes",
+          "False negative"
+        ],
+        [
+          "10",
+          "rice",
+          "No",
+          "No",
+          "Correct"
+        ],
+        [
+          "11",
+          "soap",
+          "Yes",
+          "No",
+          "False positive"
+        ],
+        [
+          "12",
+          "tea",
+          "No",
+          "Yes",
+          "False negative"
+        ]
+      ],
+      "source": "Author's declared invented composite; no real shopper, partner, store, application, basket, item price, or purchase was observed."
+    },
+    {
+      "caption": "Mismatch counts by inserted item and alphabetical insertion rank in the invented list.",
+      "rows": [
+        [
+          "Inserted item",
+          "Insertion index",
+          "False positives",
+          "False negatives",
+          "Mismatched rows"
+        ],
+        [
+          "avocado",
+          "1",
+          "5",
+          "5",
+          "10"
+        ],
+        [
+          "butter",
+          "2",
+          "4",
+          "4",
+          "8"
+        ],
+        [
+          "honey",
+          "6",
+          "3",
+          "3",
+          "6"
+        ],
+        [
+          "yogurt",
+          "12",
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "source": "Author's declared invented composite; no real shopper, partner, store, application, basket, item price, or purchase was observed."
+    },
+    {
+      "caption": "Candidate designs compared on resort, duplicates, renames, and remote addition.",
+      "rows": [
+        [
+          "Design",
+          "Resort safe",
+          "Duplicates safe",
+          "Rename safe",
+          "Main limit"
+        ],
+        [
+          "Index-keyed ticks",
+          "No",
+          "Yes",
+          "No",
+          "Ticks stay with positions"
+        ],
+        [
+          "Name-keyed ticks",
+          "Yes",
+          "No",
+          "No",
+          "Labels are not identifiers"
+        ],
+        [
+          "Stable-identifier ticks",
+          "Yes",
+          "Yes",
+          "Yes",
+          "Needs identifier discipline"
+        ],
+        [
+          "Frozen order",
+          "Partly",
+          "Yes",
+          "Partly",
+          "Deletion and filtering remain"
+        ],
+        [
+          "Stable identifier plus invariant",
+          "Yes",
+          "Yes",
+          "Yes",
+          "Needs a transformation test"
+        ]
+      ],
+      "source": "Author's declared invented composite; no real shopper, partner, store, application, basket, item price, or purchase was observed."
+    }
+  ],
+  "title": "The Tick That Moved: Shopping List Alphabetical Resort, Index-Keyed Checkmarks, and Stable Item Identity Audit"
+}
