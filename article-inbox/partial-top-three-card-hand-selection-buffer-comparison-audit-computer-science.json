@@ -1,0 +1,321 @@
+{
+  "abstract": "The objective of this article is to audit how much work is wasted when a card hand is fully sorted although only its three highest cards, in order, are needed for the next decision. The method compares five designs on one declared invented hand of twenty-four distinct ranks: full neighbouring-pair bubble sorting, three bubble passes, repeated selection of the maximum, a three-card buffer scanned once with rejection at its smallest card, and the same buffer with middle-first comparison. Comparisons, swaps, expected values under random order, worst cases, memory, and the cost of later needing the full order are counted separately. The result shows that full sorting uses 276 comparisons, three bubble passes and repeated selection both use 66, and the rejection-first buffer uses 33.38 comparisons on average but 66 in the worst case, while middle-first comparison guarantees 45. Repeated selection dominates three bubble passes because it matches their comparisons with at most three swaps instead of up to 66. The conclusion is that the right partial method depends on whether the guarantee, the average, the swaps, or the retained order of the remaining cards is what the player actually values.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "bncc": "EM13MAT315",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by calculation from the declared invented composite scenario.",
+    "author_contributions": "The author conceived the partial top-three selection audit, performed the calculations, and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: the hand size, requested output, five design definitions, sample permutation, formulas, and sensitivity inputs are stated in full and every result can be recalculated from them.",
+    "ethics": "No human participants, animals, or personal data were involved. The card hand, player, and game are a declared invented composite scenario; no real game, player, deck, or software system was observed.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Full bubble sort comparisons: 24 x 23 / 2 = 276; expected swaps = 276 / 2 = 138 inversions",
+    "Three bubble passes or repeated selection comparisons: 23 + 22 + 21 = 66; saving = 210 / 276 = 76.1 percent",
+    "Repeated selection expected swaps: 23/24 + 22/23 + 21/22 = 2.87, with at most 3 swaps",
+    "Rejection-first buffer expected comparisons: 8/3 + sum from i=4 to 24 of (1 + 5/i) = 33.38",
+    "Expected buffer entries after filling: sum from i=4 to 24 of 3/i = 5.83 entries",
+    "Middle-first buffer guaranteed comparisons: 3 to fill + 21 x 2 = 45",
+    "Later full order, retained remainder: 66 + (20 + 19 + ... + 1) = 66 + 210 = 276 comparisons",
+    "Later full order break-even, rejection-first buffer: 33.38 + p x 276 = 276 gives p = 87.9 percent"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "partial top three selection card hand neighbouring pair bubble sort audit computer science",
+    "repeated selection maximum extraction swaps comparisons twenty four cards",
+    "three card buffer rejection first middle first comparison expected worst case",
+    "retained order later full sort break even probability selection",
+    "presortedness adaptive sorting tournament elimination top k",
+    "small output selection algorithm teaching cost model swaps memory"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-30T04:00:57Z",
+  "references": [
+    {
+      "authors": "Astrachan, O.",
+      "database": "crossref",
+      "source": "ACM SIGCSE Bulletin",
+      "source_site": "https://doi.org",
+      "title": "Bubble Sort: An Archaeological Algorithmic Analysis",
+      "url": "https://doi.org/10.1145/792548.611918",
+      "year": 2003
+    },
+    {
+      "authors": "Hoare, C. A. R.",
+      "database": "crossref",
+      "source": "Communications of the ACM",
+      "source_site": "https://doi.org",
+      "title": "Algorithm 65: Find",
+      "url": "https://doi.org/10.1145/366622.366647",
+      "year": 1961
+    },
+    {
+      "authors": "Ford, L. R.; Johnson, S. M.",
+      "database": "crossref",
+      "source": "The American Mathematical Monthly",
+      "source_site": "https://doi.org",
+      "title": "A Tournament Problem",
+      "url": "https://doi.org/10.1080/00029890.1959.11989306",
+      "year": 1959
+    },
+    {
+      "authors": "Blum, M.; Floyd, R. W.; Pratt, V.; Rivest, R. L.; Tarjan, R. E.",
+      "database": "crossref",
+      "source": "Journal of Computer and System Sciences",
+      "source_site": "https://doi.org",
+      "title": "Time Bounds for Selection",
+      "url": "https://doi.org/10.1016/S0022-0000(73)80033-9",
+      "year": 1973
+    },
+    {
+      "authors": "Floyd, R. W.; Rivest, R. L.",
+      "database": "crossref",
+      "source": "Communications of the ACM",
+      "source_site": "https://doi.org",
+      "title": "Expected Time Bounds for Selection",
+      "url": "https://doi.org/10.1145/360680.360691",
+      "year": 1975
+    },
+    {
+      "authors": "Williams, J. W. J.",
+      "database": "crossref",
+      "source": "Communications of the ACM",
+      "source_site": "https://doi.org",
+      "title": "Algorithm 232: Heapsort",
+      "url": "https://doi.org/10.1145/512274.3734138",
+      "year": 1964
+    },
+    {
+      "authors": "Estivill-Castro, V.; Wood, D.",
+      "database": "crossref",
+      "source": "ACM Computing Surveys",
+      "source_site": "https://doi.org",
+      "title": "A Survey of Adaptive Sorting Algorithms",
+      "url": "https://doi.org/10.1145/146370.146381",
+      "year": 1992
+    },
+    {
+      "authors": "Mannila, H.",
+      "database": "crossref",
+      "source": "IEEE Transactions on Computers",
+      "source_site": "https://doi.org",
+      "title": "Measures of Presortedness and Optimal Sorting Algorithms",
+      "url": "https://doi.org/10.1109/TC.1985.5009382",
+      "year": 1985
+    },
+    {
+      "authors": "Musser, D. R.",
+      "database": "crossref",
+      "source": "Software: Practice and Experience",
+      "source_site": "https://doi.org",
+      "title": "Introspective Sorting and Selection Algorithms",
+      "url": "https://doi.org/10.1002/(SICI)1097-024X(199708)27:8%3C983::AID-SPE117%3E3.0.CO;2-%23",
+      "year": 1997
+    },
+    {
+      "authors": "Bentley, J. L.; McIlroy, M. D.",
+      "database": "crossref",
+      "source": "Software: Practice and Experience",
+      "source_site": "https://doi.org",
+      "title": "Engineering a Sort Function",
+      "url": "https://doi.org/10.1002/spe.4380231105",
+      "year": 1993
+    },
+    {
+      "authors": "Groves, M.; Branke, J.",
+      "database": "crossref",
+      "source": "European Journal of Operational Research",
+      "source_site": "https://doi.org",
+      "title": "Top-Kappa Selection with Pairwise Comparisons",
+      "url": "https://doi.org/10.1016/j.ejor.2018.10.011",
+      "year": 2019
+    },
+    {
+      "authors": "Tolosa, G.; Mallia, A.",
+      "database": "crossref",
+      "source": "Information Processing and Management",
+      "source_site": "https://doi.org",
+      "title": "Many Are Better Than One: Algorithm Selection for Faster Top-K Retrieval",
+      "url": "https://doi.org/10.1016/j.ipm.2023.103359",
+      "year": 2023
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "Sorting a hand of cards by comparing neighbouring pairs is a familiar first algorithm. Each pass walks along the hand, swaps any adjacent pair that is out of order, and leaves the largest card seen so far one place further right. Repeating the passes eventually orders every card, which is exactly what a beginner is usually asked to achieve. The archaeological analysis of bubble sort shows why this simple procedure remains instructive despite its poor growth rate [1]. It makes comparison, exchange, pass structure, and termination visible in a single physical gesture. Yet the classroom goal and the player's goal are not always the same goal. A player may need only the three highest cards, in order, before choosing a move. Ordering the other twenty-one cards then answers a question nobody asked. This article audits that mismatch. It asks how much comparison and movement work disappears when the task is honestly restated as partial selection rather than full sorting.\n\nThe distinction between sorting and selecting is old and well documented. Hoare's FIND procedure was designed to locate the element of a given rank without ordering everything around it [2]. Tournament methods likewise extract winners by elimination, reusing comparisons instead of restarting from nothing [3]. These ideas matter here because the top three cards are a selection problem with a small output, not a sorting problem with a large one. The output has size three, so the work should be governed mainly by the twenty-four candidates that must be examined, not by the 276 pairs that a full ordering implicitly separates. That intuition is easy to state and easy to misuse. Some partial methods still spend many swaps, some spend few comparisons only on average, and some discard information that becomes expensive if the full order is needed later. A useful audit must therefore separate comparisons, swaps, guarantees, averages, memory, and retained information instead of reporting one blended score.\n\nThe declared invented scenario is deliberately small enough to check by hand. A player holds twenty-four cards with distinct ranks numbered from 1 to 24, in an unknown order. The next decision requires the three highest cards in ascending order, namely 22, 23, and 24, but it does not require any order among the remaining twenty-one cards. No real game, player, deck, or software system was observed. The scenario is a composite constructed so that every count can be recomputed from the stated rules. Five designs are compared. The first fully bubble-sorts the hand. The second stops bubble sorting after three passes. The third repeatedly selects the maximum of the cards not yet placed. The fourth scans the hand once while keeping a sorted three-card buffer, rejecting each new card first against the smallest buffered card. The fifth keeps the same buffer but compares each new card first against the middle buffered card.\n\nThree questions organise the audit. First, how many comparisons does each design need in the worst case and, where random order is assumed, on average? Second, how many swaps or card movements accompany those comparisons, since a comparison is a look while a swap is a physical rearrangement of the hand? Third, what information does each design retain about the twenty-one cards outside the top three, and what happens if the player later discovers that the full order was needed after all? The third question is the one most often omitted in elementary treatments. A method that looks cheapest for the immediate decision can be the most expensive across the whole episode if it throws away the relative order of the rejected cards. Conversely, a method that retains the untouched remainder can be extended later at no comparison penalty. The contribution of this article is a new framework that prices those four quantities together for the small-output case, instead of ranking methods by comparisons alone.\n\nThe headline numbers already show why the separation matters. Full bubble sorting of twenty-four cards uses 276 comparisons. Three bubble passes use 66 comparisons, a saving of 76.1 percent, and repeated selection also uses 66. On comparisons alone those two partial designs tie. On swaps they differ sharply, because three bubble passes can swap up to 66 times while repeated selection swaps at most three times. The scanning buffer goes further on average, using 33.38 comparisons in expectation under random order, because most late cards are rejected by a single look at the smallest buffered card. Its worst case, however, is still 66 comparisons, reached when cards arrive in ascending order and every new card enters the buffer. Comparing against the middle buffered card first reverses the trade: the worst case falls to 45 comparisons, but the average rises because easy rejections now cost two looks instead of one. No single design wins every column, which is precisely why the audit is worth doing.\n\nThe article proceeds as follows. The theoretical background places neighbouring-pair sorting, selection, tournaments, heaps, adaptivity, and presortedness in one frame, with the counting rules stated before any design is judged. The approach then defines the five designs exactly, fixes the cost model, and states the criteria, the sample hand, and the analysis steps so that every number can be reproduced. The development section reports the comparison counts, the swap counts, the expected values, a fully worked invented hand, sensitivity to the number of cards requested and to the size of the hand, and the later-full-order test. It also examines ties, nearly sorted hands, streaming cards, and the physical meaning of a swap. The conclusion states a decision rule rather than a universal winner. Readers who need only the rule can take it from the conclusion, while readers who distrust the rule can recompute every step from the approach."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Bubble sort is the natural baseline because it is the method named in the motivating classroom image of neighbouring pairs. In its plain form, without an early-exit test, sorting n cards performs passes of length n minus 1, n minus 2, and so on down to 1. The comparison count is therefore n times n minus 1, divided by 2, regardless of the initial order. For n equal to 24 this gives 276 comparisons. The swap count is not fixed. Each adjacent swap removes exactly one inversion, meaning one pair of cards whose relative order is wrong, and no adjacent swap can remove more than one. The total number of swaps therefore equals the initial number of inversions. In the worst case, a descending hand, that number is also 276. Under a uniformly random order each pair is inverted with probability one half, so the expected swap count is 138. Astrachan's analysis is a reminder that these elementary facts already contain the whole character of the method [1].\n\nStopping bubble sort after k passes is the most obvious partial variant. After one left-to-right pass, the largest card must sit at the right end, because whenever it is compared with a neighbour it swaps rightward and never moves left. After two passes the two largest cards occupy the last two places in order, and after k passes the k largest cards are correctly placed. The comparison count for k passes is the sum of n minus 1 down to n minus k, which equals k times the quantity 2n minus k minus 1, divided by 2. For n equal to 24 and k equal to 3, this is 23 plus 22 plus 21, or 66 comparisons. The swap count is at most 66, since no pass can swap more often than it compares. It can also be much smaller when the hand is already nearly ordered. What early stopping does not change is the nature of the work inside each pass: many swaps may be spent moving cards that will never enter the top three.\n\nSelection approaches the same output from the opposite direction. Hoare's FIND showed that locating an element of specified rank need not order the whole set [2]. The simplest selection design for the top three is repeated maximum extraction. Scan all twenty-four cards to find the largest, using 23 comparisons, and swap it to the end. Scan the remaining twenty-three cards to find the second largest, using 22 comparisons. Scan the remaining twenty-two cards for the third largest, using 21 comparisons. The total is again 66 comparisons, exactly matching three bubble passes. The resemblance ends there. Each extraction needs at most one swap, so the whole procedure swaps at most three times. Under random order the expected number of swaps is the sum of the probabilities that the maximum is not already in place at each stage, namely 23 over 24 plus 22 over 23 plus 21 over 22, which is 2.87. Equal comparisons with far fewer swaps is the first structural finding of the audit.\n\nMore sophisticated selection algorithms improve the comparison count when the requested rank lies deep inside the set. The deterministic linear-time selection algorithm of Blum and collaborators proved that a median can be found with a number of comparisons proportional to n, without sorting [4]. The Floyd and Rivest algorithm achieved very low expected comparison counts by sampling and narrowing the candidate interval [5]. Those results are landmarks, but they solve a harder problem than the present one. Here k is fixed at three while n is twenty-four, so a single scan that remembers the best three candidates is already proportional to n with a small constant. Importing a median algorithm to find three maxima would be engineering theatre. The relevant lesson from the selection literature is conceptual rather than mechanical: the cost should scale with the candidates examined and the output requested, not with all pairs. The buffer designs below are the small-k expression of that lesson.\n\nHeaps offer another way to remember a small set of leaders. Williams introduced heapsort by organising the array so that the largest element sits at the root and can be extracted repeatedly [6]. For top-k selection the dual structure is a min-heap of size k holding the current leaders, with the smallest leader at the root. Each new card is compared with the root; if it is larger, it replaces the root and sifts down. With k equal to 3 the heap is tiny, and the buffer in this article can be read as the same idea with the three leaders kept fully sorted instead of heap-ordered. Keeping them sorted costs at most two extra comparisons on entry but delivers the final order for free. A heap would need a final ordering step for its three elements. At this scale the sorted buffer is simpler to audit, and its comparison tree can be enumerated exactly, which is why it is preferred here over a heap implementation.\n\nTournament methods supply the lower-bound intuition. Ford and Johnson framed sorting as a tournament in which comparisons eliminate candidates and the losers to a champion carry information about the runner-up [3]. For the present task, every one of the twenty-one cards outside the top three must lose at least one comparison, directly or through a chain of reasoning, before it can be excluded. The three winners must also be ordered among themselves. A naive argument adds those requirements, but it overcounts, because a comparison between two winners both orders them and eliminates the loser from a higher place. The honest conclusion is weaker and still useful: no method can certify the top three without examining every card, and any method using about one to two comparisons per card is operating near the floor set by elimination. The buffer's expected 33.38 comparisons for twenty-four cards, about 1.39 per card, should be judged against that floor rather than against zero.\n\nAdaptivity complicates every ranking. Estivill-Castro and Wood surveyed sorting algorithms that exploit existing order in the input [7]. Mannila formalised measures of presortedness and asked which algorithms are optimal relative to them [8]. A hand that is already ascending is the extreme case. Bubble sort with an early-exit test detects it in one pass of 23 comparisons and no swaps, and incidentally delivers the full order. The scanning buffer, by contrast, sees every new card enter the top three, because each card is larger than all before it, and pays its worst case of 66 comparisons. A descending hand reverses the verdict: bubble sorting swaps at nearly every comparison, while the buffer fills with the first three cards and rejects the remaining twenty-one cards with one comparison each. Neither extreme is typical, but together they prove that any claim of the form this method is cheapest is incomplete until the input order assumption is named.\n\nThe final theoretical ingredient is the value of retained information. Full sorting produces a total order, which answers every future ranking question about the hand. Three bubble passes and repeated selection produce the top three plus a remainder whose cards are still all present, in some order, available for further work. The scanning buffer produces the top three and, if rejected cards are simply set aside, no order information about the remainder at all. These are different products, and pricing them as if they were identical is the central accounting error this article corrects. Musser's introspective algorithms show the same philosophy inside sorting itself, switching strategy when the observed behaviour departs from the plan [9]. Bentley and McIlroy likewise engineered a sort function by attending to the cases that actually arise rather than to a single asymptotic label [10]. The audit follows that spirit: each design is priced on the whole episode, including the possibility that the question changes."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is an exact counting audit, not a timing experiment. The source material is the declared invented scenario: twenty-four cards with distinct ranks from 1 to 24, an unknown initial order, and a required output consisting of the three highest cards in ascending order. The selection criteria for the five designs were fixed before counting. A design had to deliver exactly that output, had to be describable as a procedure a student could execute by hand, and had to differ from the others in at least one structural property, such as number of passes, memory used, or information retained. Full bubble sorting, three bubble passes, repeated selection, the rejection-first buffer, and the middle-first buffer satisfy those criteria. More elaborate selection algorithms were excluded by the hand-execution criterion, for the reasons given in the background [4][5].\n\nThe protocol defines each design step by step. Design A performs bubble passes of lengths 23 down to 1 with no early exit. Design B performs only the first three bubble passes, of lengths 23, 22, and 21. Design C scans the unplaced cards for their maximum three times, swapping each maximum into its final place, which is the repeated-selection procedure in the spirit of Hoare's FIND [2]. Design D scans the hand once from left to right, maintaining a sorted buffer of the three largest cards seen so far; each new card is compared first with the smallest buffered card and is rejected immediately if it is not larger. Design E is identical except that each new card is compared first with the middle buffered card, then with the appropriate end card, so that its insertion position is always determined in exactly two comparisons once the buffer is full.\n\nThe data recorded for each design are comparisons, swaps or buffer movements, extra memory beyond the hand itself, number of passes over the hand, and whether the relative order of the twenty-one remaining cards is retained. Comparisons and swaps are never merged into a single number without stating the exchange rate, because a look and a physical rearrangement have different costs in a hand of cards and in most software settings. Where a combined cost is shown, it uses the form comparisons plus w times swaps, with w stated explicitly. The analysis compares worst cases first, then expected values under uniformly random initial order, then one concrete sample hand, then sensitivity to k and to n. This ordering matters: a design that wins on average but loses in the worst case is a different recommendation from one that wins both, and the review of adaptive sorting warns against hiding that difference [7][8].\n\nExpected values are derived analytically rather than simulated, so that they can be checked with pencil arithmetic. For full bubble sorting the expected swap count is half of 276, namely 138, by symmetry of each pair. For repeated selection the expected swap count is 2.87, derived stage by stage in the background. For the rejection-first buffer, consider the moment when the i-th card is examined, with i at least 4. The card enters the buffer exactly when it is among the three largest of the first i cards, which happens with probability 3 over i. If it is rejected it costs one comparison. If it enters as the third largest it costs two comparisons, and if it enters higher it costs three, with each of those ranks having probability 1 over i. The expected cost for that card is therefore 1 plus 5 over i. Summing from i equal to 4 to 24 and adding the expected cost of filling the buffer gives 33.38 comparisons.\n\nThe sample hand used for the worked example is one fixed invented permutation, stated in full so that any reader can replay it: 22, 9, 21, 14, 5, 19, 17, 10, 2, 13, 11, 7, 6, 20, 23, 4, 18, 8, 3, 12, 16, 24, 15, 1. It was chosen as an unremarkable shuffle, neither nearly sorted nor reverse sorted, with 154 inversions against an expected 138. The sample is not evidence about averages and is never used as such. Its role is verification: the exact counts it produces for each design must be consistent with the formulas, and any reader who recounts it tests the counting rules rather than trusting them. This separation between proof by formula and illustration by sample follows the engineering attitude of Bentley and McIlroy, who treated concrete cases as checks on a design rather than substitutes for analysis [10].\n\nTwo further tests complete the protocol. The sensitivity analysis varies k, the number of cards requested, from 1 to 24 at fixed n equal to 24, and varies n across 10, 24, and 52 at fixed k equal to 3, recomputing the comparison counts from the formulas each time. The later-full-order test supposes that, after obtaining the top three, the player discovers with probability p that the full order is needed after all, and prices the extra work each design must then do. Designs that retained the remainder can continue from where they stopped, while the buffer designs must start again on the rejected cards. The break-even value of p is reported for each family. A final qualitative review covers ties between equal ranks, nearly sorted hands, cards arriving as a stream that cannot be rescanned, and the stability of equal cards, since each of these can overturn a ranking based on counts alone.\n\nThe limits of the method are stated plainly. Distinct ranks are assumed in the counting sections, so ties are handled only in the qualitative review. Random order means a uniformly random permutation, which real hands dealt from a shuffled deck approximate but hands after several rounds of play may not. Comparison and swap costs are treated as uniform, although a human player may compare familiar face cards faster than number cards. No claim is made about wall-clock time in software, where branch prediction, cache behaviour, and vectorisation can dominate counts at larger scales. Within those limits the counts are exact, and every number in the development section can be reproduced from the definitions above. That reproducibility is the standard the audit sets for itself, in line with the selection literature's insistence on stating the model before the bound [4][11]."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first result is the size of the saving from asking the smaller question. Full bubble sorting uses 276 comparisons to order twenty-four cards. Three bubble passes use 66 comparisons to place the top three, saving 210 comparisons, or 76.1 percent. Repeated selection also uses 66. The rejection-first buffer uses 33.38 comparisons on average, saving 87.9 percent against full sorting in expectation, although its worst case remains 66. The middle-first buffer guarantees 45 comparisons, saving 83.7 percent even in the worst case. The evidence shows that most of the full-sort cost was never buying information the player needed. It was buying order among the twenty-one cards that the decision does not use. This is the quantitative form of Hoare's original point about selection [2]: when the output is small, pairwise ordering of the whole set is mostly waste, and the waste grows quadratically while the necessary examination grows linearly.\n\nThe second result is that three bubble passes are dominated by repeated selection. Both designs use exactly 66 comparisons on every input, not merely on average, because both perform scans of lengths 23, 22, and 21. Their swap counts differ by an order of magnitude. Three bubble passes swap at most 66 times and, on the sample hand, swap 56 times. Repeated selection swaps at most three times and swaps exactly three times on the sample hand, close to its expected 2.87. Under any combined cost of the form comparisons plus w times swaps with w positive, repeated selection is strictly cheaper on the sample hand and never more expensive on any hand. The finding is not that bubble passes are badly implemented; it is that they spend movement on cards outside the output. Each adjacent swap inside a pass may be moving a middling card one place right, work that selection simply never does. The only defences of the bubble variant are external to the count: it preserves the relative order of equal cards, it moves cards only to neighbouring places, and it is the procedure a beginner already knows [1].\n\nThe buffer result is subtler, because it trades a guarantee for an average. The rejection-first buffer examines each card once, keeps three cards in memory, and rejects most late cards with a single comparison against the smallest leader. Its expected comparison count of 33.38 is roughly half the 66 of the scan-based designs. The reason is visible in the entry probability: the i-th card enters the buffer with probability 3 over i, so by the twentieth card entry is already unlikely, and the expected number of entries after the buffer fills is only 5.83 across the whole hand. The worst case, however, is an ascending hand, where every card enters and the count reaches 66, no better than repeated selection. The middle-first buffer caps that worst case at 45 comparisons by always spending exactly two comparisons per card once the buffer is full. In exchange it forfeits the one-comparison rejection, so its average is 45 rather than 33.38. Which buffer is better depends on whether the player fears the worst case or lives in the average, a distinction the adaptive sorting literature insists on keeping explicit [7].\n\nThe worked sample hand confirms the formulas and shows their texture. The hand 22, 9, 21, 14, 5, 19, 17, 10, 2, 13, 11, 7, 6, 20, 23, 4, 18, 8, 3, 12, 16, 24, 15, 1 contains 154 inversions, so full bubble sorting would swap 154 times across its 276 comparisons. Three bubble passes place 22, 23, and 24 correctly using 66 comparisons and 56 swaps, leaving the remainder visibly shuffled. Repeated selection places the same three cards using 66 comparisons and three swaps. The rejection-first buffer scans once, accepts five cards into the buffer after it fills, and finishes in 31 comparisons, slightly below its expected 33.38. The middle-first buffer uses its guaranteed 45. The sample demonstrates the central pattern in miniature: identical outputs, comparison counts spanning 31 to 276, and swap counts spanning 3 to 154. A student who replays this hand learns more about algorithm choice than a student who only hears that one method is faster.\n\nSensitivity to k shows where partial selection stops being partial. At n equal to 24, requesting the top 1 card costs 23 comparisons by scanning, saving 91.7 percent against full sorting. The top 3 cost 66, saving 76.1 percent. The top 6 cost 123, saving 55.4 percent. The top 12 cost 210, saving only 23.9 percent, and the top 24 cost the full 276. The saving curve is quadratic in k because each additional requested card requires a scan almost as long as the previous one. The practical reading is that partial methods shine when k is small relative to n and fade as k approaches n. Somewhere around k equal to n over 2, the honest recommendation flips: if half the hand must be ordered anyway, the remaining saving rarely justifies discarding the rest of the order. Selection algorithms with better constants, such as the sampling approach of Floyd and Rivest, shift this boundary but do not remove it [5][12].\n\nSensitivity to n shows the opposite direction. With k fixed at 3, a hand of 10 cards needs 45 comparisons to sort fully and 24 to extract the top three by scanning, a saving of 46.7 percent. At n equal to 24 the saving is 76.1 percent, and at n equal to 52, a full deck, full bubble sorting needs 1326 comparisons while three scans need 150, a saving of 88.7 percent. The buffer's advantage grows similarly, since its expected comparisons grow roughly as n plus a small logarithmic term, while full sorting grows as n squared. This is why the same idea reappears in software as bounded heaps and top-k queries over large collections [6]. The card hand is small, but the structure is the one that matters at scale: fixed small output, large candidate set, and a premium on rejecting candidates cheaply. Teaching the hand version first gives students the intuition before the data structure.\n\nThe later-full-order test produces the audit's least obvious result. Suppose that after obtaining the top three, the player needs the full order after all, with probability p. Designs B and C retained all twenty-one remaining cards, so they can continue sorting the remainder with bubble passes of lengths 20 down to 1, costing 210 further comparisons. Their total is 66 plus 210, exactly the 276 of full sorting from the start. In comparisons, they can never lose by having stopped early; the early work is a prefix of the full work. The buffer designs discarded the order of rejected cards, so they must sort all twenty-four cards from scratch, at 276 comparisons, on top of what they already spent. For the rejection-first buffer the expected total becomes 33.38 plus p times 276, which beats 276 only while p stays below 87.9 percent. For the middle-first buffer the break-even is p below 83.7 percent. The evidence demonstrates that retained information has a price, and the price can be stated as a break-even probability rather than as a vague warning.\n\nThat break-even framing changes the recommendation in realistic settings. If the top three are needed for a decision that certainly ends the episode, such as choosing which cards to play now, the buffer is the cheapest design in expectation and its discarded remainder costs nothing. If the hand will be reorganised for the next round anyway, so that p is close to 1, the buffer's saving evaporates and repeated selection is the safer partial design, since it banks progress toward the full order. If p is genuinely unknown, repeated selection is the robust choice: it saves 76.1 percent of comparisons when the episode ends, and loses nothing when it continues. This is the same reasoning that introspective algorithms apply internally, switching strategy when the observed path departs from the assumed one [9]. The audit's contribution is to make the switch point a number the player can argue about, instead of a matter of taste.\n\nTies and equal ranks require a small amendment to every design. The counting sections assumed distinct ranks, but real decks contain four cards of each rank. The output must then be defined with a tie-breaking rule, such as suit order, or as any three cards of maximal rank. The rejection-first buffer with a strict greater-than test keeps the earliest cards among equals, which is a stable and defensible choice. Repeated selection that scans for the first maximum behaves similarly, while bubble passes are naturally stable because equal neighbours never swap. Stability is rarely the deciding factor for three cards, but in software the same choice determines whether equal records keep their arrival order, and the tournament literature shows how tie handling interacts with comparison counts [3]. The audit's counts survive ties unchanged, since comparisons are still performed; only the identity of the output cards needs the extra rule. Stating that rule before counting is part of the method, not a footnote to it.\n\nNearly sorted hands test the designs from the other side. If the hand is already ascending, bubble sorting with an early-exit test finishes in 23 comparisons and no swaps, delivering the full order as a bonus, while the rejection-first buffer pays its worst case of 66 and repeated selection still pays 66. If the hand is descending, the buffer fills immediately and rejects twenty-one cards with one comparison each, finishing near 24 comparisons, while bubble sorting swaps almost everywhere. Mannila's presortedness measures exist precisely because input order is a variable, not a constant [8]. A player who has just sorted a hand for the previous round holds a nearly sorted hand, and for that player the adaptive bubble variant is genuinely best. A player dealt a fresh shuffled hand holds a random permutation, and for that player the buffer's average is the relevant number. The audit therefore refuses a universal ranking: the correct design is a function of the hand's history, which the player usually knows and the algorithm usually does not.\n\nStreaming arrival removes designs rather than reordering them. If cards are dealt one at a time and cannot be rescanned, because they are shown once or because memory is limited to a few cards, then bubble passes and repeated selection are impossible: both require repeated access to the whole hand. The buffer designs remain available, since each card is examined once and only three are retained. This is the setting in which top-k selection is most valuable in software, from leaderboards to log analysis, and the heap of Williams is its standard implementation [6]. The middle-first buffer's guarantee of 45 comparisons also becomes more attractive in a stream, because a worst case cannot be repaired by rescanning. Conversely, when the whole hand is present and cheap to rescan, the buffer's memory saving buys nothing. Matching the design to the access pattern is as important as matching it to the counts, and the audit treats access as a first-class criterion for that reason.\n\nFinally, the physical meaning of a swap deserves respect in the classroom setting that motivated the audit. A comparison is a glance; a swap is two hands moving cards without disturbing the rest. Fifty-six swaps in three bubble passes is a minute of fiddling, with fifty-six chances to drop or expose a card. Three swaps in repeated selection is a single deliberate rearrangement. The buffer replaces swaps with a small separate pile, which many players find natural. Counting only comparisons, as asymptotic analysis usually does, hides this difference entirely, and at n equal to 24 the hidden difference is the largest one in the table. Recent work on top-k selection with pairwise comparisons shows how much effort comparison optimality can still demand [11], and algorithm selection for faster top-k retrieval shows similar care at larger scales [12]. That care is justified at scale. At the scale of a hand of cards, the audit shows that movement, memory, and retained information dominate, and a teaching treatment that mentions only comparisons teaches the wrong lesson."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The audit set out to price a small, honest question: what does it cost to obtain the three highest cards of a twenty-four-card hand, in order, without ordering the rest? The answer is that full bubble sorting spends 276 comparisons buying mostly unwanted information. Three bubble passes and repeated selection both spend 66 comparisons, but repeated selection swaps at most three times against up to 66, so the bubble variant is dominated unless stability, neighbouring movement, or familiarity is the real criterion [1][2]. The rejection-first buffer spends 33.38 comparisons on average by rejecting most cards with one look, at the price of a 66-comparison worst case and no retained order among the rejected cards. The middle-first buffer guarantees 45 comparisons and gives up the cheap rejection. Each design is the right answer to a slightly different question, and the framework's contribution is to state those questions precisely.\n\nThe decision rule that follows is short. If cards arrive as a stream or memory is scarce, use a buffer, choosing middle-first comparison when a guarantee matters and rejection-first when the average matters. If the whole hand is present and the episode certainly ends with the top three, the rejection-first buffer is cheapest in expectation. If the full order may be needed later with probability above roughly seven eighths, or if the hand is already nearly sorted, prefer repeated selection or an adaptive bubble pass, which bank their work toward the full order [7][8]. If half the hand or more must be ordered, stop being partial and sort. These thresholds, not a single winner, are the deliverable. They convert an argument about taste into an argument about p, k, n, and the hand's history, all of which the player can estimate.\n\nFor teaching, the hand of cards remains an unusually good laboratory. Every count in this article can be verified by a student with a deck, a pencil, and the sample hand given in the approach. The dominated design, the average-versus-guarantee trade, the break-even probability, and the value of retained information all appear at a scale where nothing is hidden by asymptotics. The same structures reappear in selection algorithms, bounded heaps, and top-k queries, where the counts are larger but the questions are identical [4][5][6]. A student who has felt fifty-six swaps against three has a physical memory of why algorithm choice is about the whole cost model. That memory is worth more than the formula for bubble sort alone, and it is available from the neighbouring-pair image with which the lesson began.\n\nThe limits of the audit should be kept in view. Ranks were distinct, order was random where averages were claimed, and comparison and swap costs were uniform. Real games have ties, histories, and players who read some cards faster than others. Software at scale adds cache effects and branch prediction that counts alone cannot capture. None of those limits overturns the central findings, because the gaps are large: 276 against 66 against 33.38 comparisons, and 56 swaps against 3 on the sample hand. Future work could extend the counting to k equal to 5 with a five-card buffer, where the comparison tree has more branches, or to hands with duplicate ranks under explicit tie-breaking. The method would be unchanged: define the output honestly, count comparisons and movements separately, state the input assumption, and price the information each design retains.\n\nSorting everything is a habit, not a law. When only the top three cards matter, the cheapest honest procedure examines every candidate, rejects most of them with a single look, and moves almost nothing. When the rest of the order might matter later, the cheapest robust procedure banks its scans toward the full order and loses nothing by stopping early. The difference between those procedures is invisible to a ranking by comparisons alone, which is why this audit counted swaps, guarantees, averages, memory, and retained information together. The player who knows which question is being asked can choose in seconds. The player who sorts the whole hand by reflex pays 276 comparisons for an answer that 33 well-chosen looks would have given."
+    }
+  ],
+  "slug": "partial-top-three-card-hand-selection-buffer-comparison-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Five designs for obtaining the top three cards of the declared invented twenty-four-card hand, judged by comparisons, swaps, memory, and retained order.",
+      "rows": [
+        [
+          "Design",
+          "Comparisons worst",
+          "Comparisons expected",
+          "Swaps or moves",
+          "Extra memory",
+          "Remainder order retained"
+        ],
+        [
+          "A. Full bubble sort",
+          "276",
+          "276",
+          "Up to 276; expected 138",
+          "None",
+          "Yes, full order"
+        ],
+        [
+          "B. Three bubble passes",
+          "66",
+          "66",
+          "Up to 66; 56 on sample hand",
+          "None",
+          "Yes, cards retained"
+        ],
+        [
+          "C. Repeated selection",
+          "66",
+          "66",
+          "At most 3; expected 2.87",
+          "None",
+          "Yes, cards retained"
+        ],
+        [
+          "D. Buffer, rejection first",
+          "66",
+          "33.38",
+          "At most 2 shifts per entry",
+          "3 cards",
+          "No"
+        ],
+        [
+          "E. Buffer, middle first",
+          "45",
+          "45",
+          "At most 2 shifts per entry",
+          "3 cards",
+          "No"
+        ]
+      ],
+      "source": "Author's declared invented composite; no real game, player, deck, or software system was observed."
+    },
+    {
+      "caption": "Sensitivity of scanning comparison counts to the number of cards requested from a twenty-four-card hand.",
+      "rows": [
+        [
+          "Cards requested k",
+          "Scanning comparisons",
+          "Full sort comparisons",
+          "Saving percent"
+        ],
+        [
+          "1",
+          "23",
+          "276",
+          "91.7"
+        ],
+        [
+          "3",
+          "66",
+          "276",
+          "76.1"
+        ],
+        [
+          "6",
+          "123",
+          "276",
+          "55.4"
+        ],
+        [
+          "12",
+          "210",
+          "276",
+          "23.9"
+        ],
+        [
+          "24",
+          "276",
+          "276",
+          "0"
+        ]
+      ],
+      "source": "Author's calculations from the stated formulas for the declared invented scenario."
+    },
+    {
+      "caption": "Sensitivity of top-three scanning cost to hand size, and the later-full-order break-even probability for buffer designs.",
+      "rows": [
+        [
+          "Hand size n",
+          "Full sort comparisons",
+          "Top-three scan comparisons",
+          "Saving percent"
+        ],
+        [
+          "10",
+          "45",
+          "24",
+          "46.7"
+        ],
+        [
+          "24",
+          "276",
+          "66",
+          "76.1"
+        ],
+        [
+          "52",
+          "1326",
+          "150",
+          "88.7"
+        ],
+        [
+          "Buffer design",
+          "Expected or guaranteed comparisons",
+          "Break-even p for later full order",
+          "Reading"
+        ],
+        [
+          "D. Rejection first",
+          "33.38 expected",
+          "87.9 percent",
+          "Cheapest unless full order almost certain"
+        ],
+        [
+          "E. Middle first",
+          "45 guaranteed",
+          "83.7 percent",
+          "Guarantee bought with higher average"
+        ]
+      ],
+      "source": "Author's calculations from the stated formulas for the declared invented scenario."
+    }
+  ],
+  "title": "Only Three Cards Matter: Partial Top-Three Selection, Buffer Rejection, and Retained Order in a Twenty-Four-Card Hand"
+}
