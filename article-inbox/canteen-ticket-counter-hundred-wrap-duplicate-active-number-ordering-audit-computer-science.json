@@ -1,0 +1,298 @@
+{
+  "abstract": "The objective of this article is to audit a school canteen flowchart in which a ticket counter prints only two digits, from 00 to 99, and then returns to 00. The method uses a declared invented composite in which 240 tickets are issued at 20 per minute for 12 minutes while two serving points complete 5 students per minute in strict first-come, first-served order. The audit tracks the hidden issue sequence, the printed display, the number outstanding, and the moment when two active students hold the same printed number. The results show that the first duplicate appears at the end of minute 7, when 140 tickets have been issued, 35 students have been served, and displays 35, 36, 37, 38 and 39 each belong to two waiting students. At the peak, 180 tickets are outstanding and 80 printed numbers are duplicated. Serving the later holder of a duplicated number first would move that student 100 places ahead and add 20 minutes of waiting to the earlier holder at the stated service rate. The conclusion is that safety depends on the maximum number outstanding, not on the daily total: a modulus of 100 is safe only while fewer than 101 consecutive tickets remain active, whereas three digits, an epoch letter, or an issue cap removes the ambiguity.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "bncc": "EM13MAT315",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite dataset.",
+    "author_contributions": "The author conceived the ticket counter audit, performed the exact calculations, and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite issue count, completion count, outstanding count, active interval, duplicate count and waiting-time value is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals, or personal data were involved. The 240 students, ticket issue rate, service rate, snapshots and repair cases are a declared invented composite dataset; no real canteen, school, queue or ticket machine was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Printed display: d = s mod 100, where s is the hidden issue sequence",
+    "Duplicate condition: s_2 - s_1 = 100 with both tickets still active",
+    "Outstanding tickets: O(t) = A(t) - D(t), issued minus completed",
+    "Growth during the rush: O(t) = (20 - 5)t = 15t, so O(12) = 180",
+    "First duplicate snapshot: O(7) = 105 > 100, forcing repeated residues",
+    "Waiting area: (1/2) x 48 x 180 = 4320 student-minutes; 4320 / 240 = 18 minutes average",
+    "Overtaking cost: 100 places / 5 completions per minute = 20 minutes",
+    "Safety rule: modulus M must exceed the maximum active interval, or issue must be capped below M"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "ticket counter wraparound",
+    "queues and waiting lines",
+    "concurrent programming and synchronization",
+    "distributed system ordering",
+    "queuing formula and locks",
+    "modular arithmetic audit"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-30T01:11:35Z",
+  "references": [
+    {
+      "authors": "Mellor-Crummey, J. M.; Scott, M. L.",
+      "database": "acm digital library",
+      "source": "ACM Transactions on Computer Systems",
+      "source_site": "https://dl.acm.org",
+      "title": "Algorithms for Scalable Synchronization on Shared-Memory Multiprocessors",
+      "url": "https://doi.org/10.1145/103727.103729",
+      "year": 1991
+    },
+    {
+      "authors": "Lamport, L.",
+      "database": "acm digital library",
+      "source": "Communications of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "A New Solution of Dijkstra's Concurrent Programming Problem",
+      "url": "https://doi.org/10.1145/361082.361093",
+      "year": 1974
+    },
+    {
+      "authors": "Lamport, L.",
+      "database": "acm digital library",
+      "source": "Communications of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+      "url": "https://doi.org/10.1145/359545.359563",
+      "year": 1978
+    },
+    {
+      "authors": "Kendall, D. G.",
+      "database": "project euclid",
+      "source": "The Annals of Mathematical Statistics",
+      "source_site": "https://projecteuclid.org",
+      "title": "Stochastic Processes Occurring in the Theory of Queues and Their Analysis by the Method of the Imbedded Markov Chain",
+      "url": "https://doi.org/10.1214/aoms/1177728975",
+      "year": 1953
+    },
+    {
+      "authors": "Little, J. D. C.",
+      "database": "informs",
+      "source": "Operations Research",
+      "source_site": "https://pubsonline.informs.org",
+      "title": "A Proof for the Queuing Formula: L = λW",
+      "url": "https://doi.org/10.1287/opre.9.3.383",
+      "year": 1961
+    },
+    {
+      "authors": "Jackson, J. R.",
+      "database": "informs",
+      "source": "Operations Research",
+      "source_site": "https://pubsonline.informs.org",
+      "title": "Networks of Waiting Lines",
+      "url": "https://doi.org/10.1287/opre.5.4.518",
+      "year": 1957
+    },
+    {
+      "authors": "Dice, D.; Kogan, A.",
+      "database": "springer",
+      "source": "Euro-Par 2019: Parallel Processing",
+      "source_site": "https://link.springer.com",
+      "title": "TWA – Ticket Locks Augmented with a Waiting Array",
+      "url": "https://doi.org/10.1007/978-3-030-29400-7_24",
+      "year": 2019
+    },
+    {
+      "authors": "Dice, D.; Kogan, A.",
+      "database": "acm digital library",
+      "source": "Proceedings of the Fourteenth EuroSys Conference 2019",
+      "source_site": "https://dl.acm.org",
+      "title": "Compact NUMA-Aware Locks",
+      "url": "https://doi.org/10.1145/3302424.3303984",
+      "year": 2019
+    },
+    {
+      "authors": "Schwarz, R.; Mattern, F.",
+      "database": "springer",
+      "source": "Distributed Computing",
+      "source_site": "https://link.springer.com",
+      "title": "Detecting Causal Relationships in Distributed Computations: In Search of the Holy Grail",
+      "url": "https://doi.org/10.1007/BF02277859",
+      "year": 1994
+    },
+    {
+      "authors": "Dijkstra, E. W.",
+      "database": "acm digital library",
+      "source": "Communications of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "Solution of a Problem in Concurrent Programming Control",
+      "url": "https://doi.org/10.1145/365559.365617",
+      "year": 1965
+    },
+    {
+      "authors": "Coffman, E. G., Jr.; Elphick, M. J.; Shoshani, A.",
+      "database": "acm digital library",
+      "source": "ACM Computing Surveys",
+      "source_site": "https://dl.acm.org",
+      "title": "System Deadlocks",
+      "url": "https://doi.org/10.1145/356586.356588",
+      "year": 1971
+    },
+    {
+      "authors": "Hoare, C. A. R.",
+      "database": "acm digital library",
+      "source": "Communications of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "Monitors: An Operating System Structuring Concept",
+      "url": "https://doi.org/10.1145/355620.361161",
+      "year": 1974
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A canteen queue looks too simple to hide a computer science problem. A student arrives, presses a button, and receives a numbered ticket. A display later calls that number. The student steps forward, receives lunch, and leaves. Written as a flowchart, the routine has only a few boxes. One box issues the next number. One decision asks whether the counter has passed 99. One arrow sends the counter back to 00. Another box calls the oldest waiting number. Each box is easy to explain to a class. The difficulty appears only when the boxes run together during a rush.\n\nThe two-digit counter is attractive for ordinary reasons. It fits a small display. It is easy to read across a noisy room. It also feels generous, because one hundred numbers seem like more than a school queue could need. That feeling contains the error examined here. One hundred is not compared with the right quantity. The relevant comparison is not with the number of students served in a day. It is with the number of tickets that can be alive at the same moment. A counter can issue 240 tickets safely if old tickets retire before their numbers return. It can also fail after only 101 tickets if the first holder is still waiting when the number comes round again.\n\nThis distinction is familiar in computing, although the clothing changes. A ticket lock gives each waiting process a number and admits the process whose number matches the serving counter [1]. Lamport's bakery algorithm likewise uses numbers to impose an order on competitors for a critical section [2]. Logical clocks attach increasing numbers to events so that order can be discussed without a shared physical clock [3]. In each design, the number is not decoration. It is the evidence that one competitor arrived before another. If two active competitors carry the same evidence, the ordering rule loses the information it was meant to preserve.\n\nQueueing theory makes the same point from the service side. Kendall's notation separates the arrival process, the service process, the number of servers, and related choices such as capacity and discipline [4]. Those choices matter here because a fast issue rate and a slower service rate create a growing stock of outstanding tickets. Little's law relates the average number in a system to the arrival rate and the average time spent there [5]. A long wait therefore tends to mean many live tickets, even when the daily total sounds modest. Jackson's work on networks of waiting lines further warns that a local counter cannot be judged apart from the flow feeding it [6].\n\nThe declared invented composite in this article is deliberately plain. Classes are released together, so tickets are issued at 20 per minute for 12 minutes. Two serving points together complete 5 students per minute. Service follows the hidden order in which tickets were issued. Nobody leaves, loses a ticket, swaps places, or receives priority. The printer shows only the issue sequence modulo 100. These rules are not measurements from a real canteen. They form a small exact model in which every duplicate can be counted and every waiting time can be checked by hand.\n\nThe central result can be stated before the details. At the end of minute 6, 120 tickets have been issued and 30 students have been served. The 90 outstanding tickets display 30 to 99 and then 00 to 19, so no active display is repeated. One minute later, 140 tickets have been issued and only 35 students have been served. The outstanding sequence runs from 35 to 139. Its printed form runs from 35 to 99, then from 00 to 39. Displays 35 through 39 therefore occur twice among students who are all still waiting. Nothing has broken mechanically. The printer, the counter, and the serving points have each followed the flowchart. The failure is a mismatch between a finite name space and the size of the live set.\n\nThat mismatch has a fairness consequence, not merely a cosmetic one. When staff call 35, two students can honestly step forward. If the later student is served first, that student jumps over the 100 places separating sequence 135 from sequence 35. At 5 completions per minute, the earlier student waits an extra 20 minutes if every later call is also displaced in the same way, and at least loses the place that the ticket was supposed to protect. The problem is therefore an ordering failure. It resembles the loss of first-come, first-served admission that queue-based locks were designed to prevent [1][7].\n\nThe research question is therefore precise: at what live-set size does a two-digit counter stop naming one waiting student, and which repair restores that naming without hiding the queue? The gap is that flowchart checks usually inspect the counter sequence alone, not the interval of tickets still active. The contribution of this article is a new approach to that check, sizing the counter from the maximum outstanding interval and testing each repair against uniqueness, order readability and displaced waiting. The article proceeds as an audit rather than as a complaint about two digits. The theoretical background separates uniqueness, order, and service capacity. The approach defines the hidden sequence, the printed display, and the tests applied to the flowchart. The development follows the rush minute by minute, counts the duplicated displays at the peak, and compares repairs that a school could actually adopt. The conclusion gives a sizing rule that can be checked before a counter is bought or programmed. Throughout, the invented numbers are treated as a declared composite, never as field evidence."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A queue discipline is a promise about who goes next. First-come, first-served service promises that an earlier arrival is not overtaken by a later arrival, apart from explicit exceptions such as priority classes. Kendall's notation is useful because it forces the designer to name the arrival pattern, service pattern, number of servers, capacity, population, and discipline instead of saying only that there is a queue [4]. In the present model the discipline is strict order by hidden issue sequence. The printed ticket is supposed to make that order visible. The audit asks whether the visible label still carries enough information to enforce the promise.\n\nTwo different properties must not be confused. The first is uniqueness among active tickets. No two waiting students should hold the same display if staff identify students by display alone. The second is order readability. Given two different displays, staff or software should be able to tell which one is older. A system can satisfy the first property and still make the second awkward near a wrap. For example, displays 98 and 03 may be unique, yet a naive numeric comparison says that 03 is smaller and therefore earlier. The correct reading depends on knowing that the counter has crossed the boundary. Uniqueness is about collisions. Order readability is about interpreting distance around a circle.\n\nModular arithmetic describes the printer exactly. If the hidden sequence is s and the modulus is M, the display is s modulo M. Two sequences receive the same display exactly when their difference is a multiple of M. With M equal to 100, sequence 35 and sequence 135 both print as 35. The collision is harmless if sequence 35 has already been served and its ticket discarded. It is harmful only when both sequences belong to the active set. This is why the daily total is the wrong test. A total of 240 issues contains many repeated displays, but repetition across separated periods is normal reuse. The audit must intersect the repeated displays with the set of tickets still waiting.\n\nThe active set is governed by flow. Let A(t) be the number issued by time t and D(t) the number completed by time t. The outstanding count is A(t) minus D(t), assuming nobody abandons the queue. Under strict order, the active hidden sequences form one consecutive interval. Its length is the outstanding count. A consecutive interval of length at most 100 can contain each residue modulo 100 at most once. An interval of length 101 must contain a repeated residue by the pigeonhole principle. The threshold is therefore sharp. One hundred active tickets can still be unique, although they use every display. The one hundred and first active ticket forces a duplicate.\n\nLittle's law explains how such an interval grows in ordinary language [5]. If students arrive for tickets faster than the canteen completes service, waiting time and the number in the system rise together. The law is an average relation, so it does not replace the exact minute-by-minute count used later. It does, however, prevent a common design mistake. A manager may estimate that each student waits only a few minutes and conclude that few tickets are live. If tickets are issued at 20 per minute, even a five-minute wait corresponds to about 100 students in the system. Speed of issue multiplies waiting time into a large active set.\n\nTicket algorithms in operating systems expose the same structure without the lunch trays. In a ticket lock, a process atomically takes the next ticket and waits until the serving counter reaches that value [1]. Fairness follows because tickets increase and the serving counter advances through them in order. Dice and Kogan's ticket-lock variant likewise gives long-term waiters an assigned waiting place derived from their ticket value, rather than letting them compete anew at every release [7]. Modern queue locks still treat admission order as a design property that may be traded against performance only deliberately [8]. A canteen display that repeats an active number makes that trade accidentally, without gaining any service capacity in return.\n\nLamport's bakery algorithm adds a useful contrast [2]. Processes choose a number larger than the numbers they observe, and ties are broken by process identity. The pair formed by number and identity gives a total order. The canteen ticket has no second component. Two holders of display 35 are indistinguishable to a call based on the display alone. Adding an epoch letter, a class code, or a cycle colour would imitate the missing tie-breaker. The repair is therefore not mysterious. Either enlarge the name space, add a distinguishing component, or prevent the active set from reaching the collision threshold.\n\nLogical clocks sharpen the ordering side of the problem [3]. A timestamp is useful when comparisons preserve the order that matters. Around a finite circle, comparison needs a window assumption. If active sequences span less than half the modulus, the shorter circular distance can usually be interpreted with a known direction. Once the span approaches or exceeds half the circle, a display that looks far behind may instead be far ahead after a wrap. Schwarz and Mattern's survey of causal relationships shows how much care distributed systems need when local numbers are asked to represent order [9]. The canteen version is simpler, but the lesson survives. A small label can order a small live window. It cannot order an arbitrarily large one.\n\nMutual exclusion and deadlock provide boundary concepts rather than direct explanations. Dijkstra formulated the problem of ensuring that only one competitor uses a critical section at a time [10]. A serving point is similar, because one student is served while others wait. Coffman, Elphick and Shoshani characterised deadlock through conditions including mutual exclusion, hold and wait, no preemption, and circular wait [11]. The duplicated ticket is not automatically a deadlock. Service can continue if staff choose one holder, ask for another identifier, or consult a hidden list. The failure is ambiguity and possible unfairness, not necessarily a frozen system. Naming it precisely matters because the repair for ambiguity is cheaper than the repair for deadlock.\n\nHoare's monitors offer another comparison [12]. A monitor coordinates waiting processes through condition queues, and signalling selects a waiter according to the implementation rules. If the signal named only a value shared by two waiters, the abstraction would leak. The canteen call is a human signal with the same weakness. It names a residue class instead of a person. Good design either makes the name unique among waiters or keeps an authoritative ordered list behind the display. The flowchart audit therefore checks the label, the live interval, and the call rule together.\n\nFairness also has a time dimension that a single snapshot can hide. A duplicated display may be resolved correctly once by a careful staff member and incorrectly the next time by a busier one. The design therefore creates variance in treatment even when its average behaviour looks acceptable. Queue-based admission mechanisms were developed partly to remove that variance from contention, replacing repeated competition with an ordered waiting structure [7][8]. In the canteen, variance appears as confidence, proximity to the counter, and willingness to argue. Those traits have no legitimate place in a first-come, first-served discipline. An audit that counts duplicates but ignores who wins the dispute understates the harm. The correct standard is stronger. The ticket itself should settle the order without requiring a contest at the counter."
+    },
+    {
+      "title": "Approach",
+      "text": "The audit uses a declared invented composite with fixed rates and no random variation. Ticket issue runs at 20 per minute from minute 0 to minute 12, giving 240 tickets. Service completion runs at 5 per minute from minute 0 until the queue clears. The two serving points are represented by their combined completion rate, because the question concerns ticket identity rather than the division of work between counters. Students remain in the system until served. There are no priority tickets, no-shows, reprints, or manual overrides in the base case. These exclusions are not claims about real schools. They isolate the counter wrap from other causes of disorder.\n\nEach ticket has a hidden sequence s, beginning at 0. The printed display is d equals s modulo 100, shown with two digits. A ticket is active after issue and before completion. At an end-of-minute snapshot, the issued count and completed count determine the active interval. Because service is strict first-come, first-served, completed tickets are exactly the lowest hidden sequences. If 140 tickets have been issued and 35 completed, the active sequences are 35 through 139 inclusive. That interval has 105 members. Its displays can be listed by splitting at the wrap, which makes duplicate counting exact rather than simulated.\n\nThe procedure follows five steps: define the data source as the declared composite, state the inclusion and exclusion criteria for active tickets, apply a fixed analysis protocol to each snapshot, compare repairs under the same rates, and review boundary cases at the wrap. This method keeps every count reproducible from the stated rates. Four tests are applied. The uniqueness test asks whether any display occurs more than once in the active interval. The threshold test asks when the active interval first exceeds the modulus. The call test asks what happens when staff announce a duplicated display and the later holder is served first. The repair test asks whether a proposed change restores uniqueness, preserves order readability, and avoids merely moving the queue to an uncounted place. A repair that hides waiting outside the ticket system may still be useful, but the audit records that displacement instead of calling it a capacity gain.\n\nThe minute snapshots use end-of-minute accounting. During each of the first 12 minutes, 20 tickets are issued and 5 students are completed, so the outstanding count grows by 15 per minute. After minute 12, issue stops and the outstanding count falls by 5 per minute. The peak is therefore 180 at minute 12. Clearing those 180 students at 5 per minute takes 36 minutes, so the last completion occurs at minute 48. This is a fluid, deterministic account. It does not claim that a real student is completed exactly on a minute boundary. The snapshots are chosen because the duplicate threshold can be proved from counts alone.\n\nWaiting burden is checked with area rather than with a sampled average. The outstanding count rises linearly from 0 to 180 over 12 minutes and then falls linearly to 0 over 36 minutes. The area under that triangle is one half times 48 times 180, or 4320 student-minutes. Dividing by 240 students gives an average of 18 minutes in the system under the fluid model. The average outstanding count over the full 48 minutes is 90. Throughput is 240 divided by 48, or 5 per minute. The product of throughput and average time is 90, matching Little's law [5]. This consistency check guards against an arithmetic slip in the peak or clearing time.\n\nA contrast case separates total issue from active span. Suppose the same 240 tickets are issued at 4 per minute for 60 minutes while service can complete 5 per minute. The queue never builds a large active interval in the fluid model, because issue is slower than service. Displays still repeat after 100 issues, but the earlier holder has long been served. No active duplicate occurs. The contrast proves that a daily total above 100 is not by itself a defect. Conversely, a burst of only 101 tickets with no completions would already duplicate display 00. Burstiness and service lag, not the calendar total, create the hazard.\n\nSensitivity checks vary one feature at a time. A faster service rate delays or prevents the threshold crossing. A slower issue rate spreads the same total over a longer period. An issue cap pauses new tickets when the active count reaches a chosen limit. A three-digit counter raises the modulus to 1000. An epoch letter multiplies the name space by the number of letters used. A hidden authoritative list keeps the two-digit display but stops using it as the sole identifier. Each option is judged by uniqueness, order readability, operational burden, and whether total waiting is honestly unchanged.\n\nThe method has clear limits. Real arrivals are uneven, service times vary, students abandon queues, and staff improvise. A stochastic model in Kendall's tradition could estimate the probability that the active interval exceeds 100 under random arrivals and service [4]. That estimate would be valuable for sizing a real installation. It is not needed to prove the flowchart defect, because one exact feasible trace already produces duplicate active tickets. The invented composite is therefore used as a counterexample and sizing exercise, not as a measurement of any school. No student was observed, and no canteen was timed.\n\nBoundary cases are checked separately because flowchart errors often hide at the wrap. The audit inspects the transition from display 99 to display 00, the moment when exactly 100 tickets are active, and the next issue that makes 101 active. It also inspects the first call after a wrap, when numeric order and circular order disagree. These cases mirror software boundary testing, where off-by-one errors cluster at limits. A design that passes a quiet morning test may still fail at the boundary that matters. Recording the boundary behaviour in the flowchart prevents each staff member from inventing a private rule. The rule must say which display is oldest, when a number may be reused, and what extra identifier is checked if two holders appear."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first minutes look reassuring, which is why the defect can pass a casual test. At the end of minute 5, 100 tickets have been issued and 25 students have been served. The active sequences are 25 through 99. Every display from 25 to 99 is present once, and displays 00 to 24 have already retired. A tester who stops at the first wrap sees the counter return to 00 on the next ticket and may call the design correct. At the end of minute 6, 120 tickets have been issued and 30 served. The active interval is 30 through 119, printed as 30 to 99 followed by 00 to 19. There are 90 active tickets and still no duplicate. The system is, however, only 11 active tickets away from the forced collision threshold.\n\nMinute 7 crosses that threshold. Issue reaches 140, completions reach 35, and the active interval becomes 35 through 139. The first 65 active tickets print as 35 to 99. The remaining 40 print as 00 to 39. The overlap is 35 to 39. Five displays are duplicated, involving ten students. This is the first snapshot at which a call by number alone is ambiguous. The exact crossing inside the minute depends on the ordering of individual issues and completions. The snapshot proof does not need that detail. Once 105 consecutive sequences are active, at least five residues must repeat, and the interval endpoints identify them.\n\nThe peak is much worse than the first crossing. At minute 12, all 240 tickets have been issued and 60 students have been served. The active interval is 60 through 239, a total of 180 students. It can be split into sequences 60 to 99, 100 to 199, and 200 to 239. Their displays are 60 to 99, 00 to 99, and 00 to 39. Displays 00 to 39 occur twice, displays 40 to 59 occur once, and displays 60 to 99 occur twice. Thus 80 of the 100 displays are duplicated at the peak. Only 20 displays identify a single waiting student. A display board that looks complete is therefore mostly ambiguous.\n\nThis count also corrects a tempting underestimate. The excess of active tickets over the modulus is 80, and in this interval that excess equals the number of duplicated displays. The equality holds because the active interval is shorter than twice the modulus, so no display occurs three times. If the active interval reached 201, at least one display would occur three times. The general rule is that an interval of length L over a modulus M contains either the floor or the ceiling of L divided by M copies of each residue, with the exact pattern set by the starting point. Designers should not wait for triple duplicates before acting. The first duplicate already breaks identification by display.\n\nThe call test shows the human consequence. Suppose staff call 35 shortly after minute 7. Sequence 35 has waited since early in the rush. Sequence 135 has only just received a ticket. Both students hold a ticket printed 35. If staff serve the nearer or more confident student, sequence 135 may be served first. That student overtakes 100 sequence places. At 5 completions per minute, 100 places correspond to 20 minutes of service capacity. The earlier student does not merely experience a confusing moment at the counter. The student loses the protection that first-come, first-served service was supposed to provide, a protection that ticket locks encode directly in their admission rule [1].\n\nEven a fair-minded staff member cannot repair the ambiguity from the ticket alone. Asking who arrived first invites dispute and rewards memory or assertiveness. Checking a separate list works, but then the list, not the printed number, is the real identifier. Looking at ticket colour, paper wear, or handwriting is improvisation. The flowchart omitted a distinguishing field, so the missing information must be recovered from outside the flowchart. That is the audit finding in operational form. A system that needs an unrecorded side channel to decide order has not implemented the order it displays.\n\nOrder readability fails before uniqueness in one respect. At minute 6 there is no duplicate, yet displays 00 to 19 belong to newer students than displays 30 to 99. A new staff member who sorts numerically would call 00 before 30 and reverse the intended order. The correct rule is circular order beginning after the last served display. That rule requires knowing the current serving point and the direction of travel around the circle. Logical clock comparisons face an analogous need for a stated interpretation rule [3][9]. A two-digit display can be read correctly by trained staff while the active span is below 100. Training, however, is part of the system and should be written into the flowchart rather than assumed.\n\nThe waiting-time account shows why the active span became so large. Issue exceeded service by 15 students per minute for 12 minutes. The resulting triangle of outstanding students has area 4320 student-minutes. The average student spends 18 minutes in the fluid system, and the last student is completed at minute 48. These figures are intentionally stark. They make the arithmetic visible and represent a pre-issued ticket rush rather than a claim about a normal lunch break. A milder rush would cross the threshold later or not at all. The sizing rule remains the same, because it depends on the maximum active interval that the school is willing to allow.\n\nA three-digit counter is the simplest repair. With displays from 000 to 999, the modulus becomes 1000. The peak active interval of 180 uses 180 distinct displays, and the full issue of 240 never wraps. Order is also plain numeric order for the whole rush. The cost is a wider display and slightly longer tickets. No extra decision is imposed on students. For a software counter, this repair is usually trivial. For a mechanical printer, it may require replacement. Either way, the audit criterion is clear. The modulus must exceed the largest active interval that can occur, with margin for abnormal days.\n\nAn epoch letter is a cheaper repair when two digits must remain. Printing A00 to A99, then B00 to B99, then C00 to C99 gives 300 names. The 240-ticket rush fits without reuse. At the peak, the active interval spans parts of three epochs but every full label is unique. Staff must call the letter as well as the number. If the letter is small, faded, or omitted in speech, the ambiguity returns. This is the bakery algorithm lesson in miniature [2]. A tie-breaker works only when it is carried through every comparison and announcement.\n\nAn issue cap attacks the active interval instead of the name space. Suppose new tickets pause whenever 90 tickets are outstanding. The cap is reached at minute 6, when 120 tickets have been issued and 30 served. After that, tickets can be issued only as completions free places, at 5 per minute. The remaining 120 tickets take 24 minutes to issue, so the last ticket appears at minute 30 rather than minute 12. Service still finishes at minute 48 if the serving points never idle. Total waiting is not magically reduced. Some waiting moves from holding a ticket to waiting for a ticket. The benefit is honest control of the live set. The cost is a visible pre-queue that must itself be fair.\n\nA hidden authoritative sequence is the software repair. The system can store sequence 135 internally while printing 35, then call students by a fuller identifier or verify the ticket against the stored order. This resembles a ticket lock whose internal counters are wider than any human display [1][7]. It works if staff actually use the verification step. It fails if the printed residue remains the only thing checked at the counter. The audit therefore distinguishes between storing order and enforcing order. A database field that nobody consults during a dispute does not restore fairness.\n\nPriority and no-show rules complicate the interval argument without rescuing the counter. If some students receive priority, active sequences are no longer served in one strict interval, and duplicates can persist in more complex patterns. If a student leaves and later returns with an old ticket, a display may collide even when the current active count is below 100. Reprints create the same risk. These are reasons to add expiry, epoch, or verification rules. They are not reasons to dismiss the base case. The base case shows failure under the kindest assumptions, before real-world exceptions are added.\n\nTwo serving points do not change the identity problem. Jackson's network viewpoint might model ticket issue, payment, and food collection as connected queues [6]. Splitting service can raise the completion rate and shrink the active interval. It can also create two call streams that announce the same display for different counters. Unless the counters share one ordered list, parallel service adds another ambiguity. Monitors and condition queues face the same requirement in software form [12]. Parallelism helps capacity only when admission order remains coordinated.\n\nThe design rule that emerges is short enough to put on the flowchart. Estimate or bound the maximum number of tickets that can be active together. Choose a modulus larger than that bound, or cap issue below the modulus, or add an epoch component that is always announced. Then state the circular reading rule for the period after a wrap. A counter chosen from the daily total alone is underspecified. A counter chosen from the live interval is an engineered component.\n\nSensitivity to service rate shows how close a seemingly safe canteen can be to the threshold. If completions rise from 5 to 8 per minute while issue remains 20 per minute for 12 minutes, the outstanding count still grows by 12 per minute. The peak becomes 144, and 44 displays are duplicated. Faster service helps, but not enough. If completions reach 12 per minute, growth falls to 8 per minute and the peak is 96, so no duplicate occurs in the fluid model. The break-even completion rate is 20 minus 100 divided by 12, about 11.67 per minute. A school that plans for 12 completions per minute has almost no margin. One absent server, one payment failure, or one class released early can push the active interval over 100. Sizing by the average day is therefore fragile. The modulus or the issue cap should be chosen for a bad day that the school still intends to handle fairly.\n\nThe repairs also differ in how they fail. A three-digit counter fails only if the active interval approaches 1000, far beyond the present rush. An epoch letter fails socially when the letter is not announced, even though the printed label is unique. An issue cap fails at the pre-queue if students waiting for tickets are not themselves ordered. A hidden sequence fails when staff skip verification under pressure. These failure modes matter for choosing among repairs that all pass the arithmetic test. The best repair is the one whose required human action is hardest to forget. Printing a fuller identifier on the ticket and calling that full identifier keeps the safeguard inside the routine. Relying on memory, side lists, or dispute resolution leaves the safeguard outside it."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The two-digit canteen counter fails in the invented rush not because 240 is a large daily total, but because 180 tickets are active at once. The first duplicate appears when the active interval reaches 105 sequences at minute 7. Five displays then belong to two waiting students each. At the peak, 80 displays are duplicated. Calling a number alone cannot identify the student who should be served next. Serving the later holder first breaks first-come, first-served order by 100 places, worth 20 minutes at the stated completion rate.\n\nThe safe condition is exact. With modulus 100, active tickets must form an interval of at most 100 consecutive sequences if displays are to remain unique. A practical design should keep a margin below that limit, because arrivals bunch, service stalls, and old tickets return. Little's law warns that fast issue turns even moderate waiting into a large live set [5]. Kendall's notation reminds the designer to specify arrivals, service, capacity, and discipline together [4]. Ticket locks and the bakery algorithm show that ordered admission depends on numbers that remain distinguishable among competitors [2][1].\n\nThree repairs pass the audit. A three-digit counter enlarges the modulus beyond the rush. An epoch letter adds the missing distinguishing component, provided staff announce it every time. An issue cap bounds the active interval, while honestly moving some waiting to the pre-ticket stage. A hidden sequence also works when verification at the counter uses it. What does not pass is a flowchart that prints residues, calls residues, and hopes that the live set stays small.\n\nThe broader lesson is modest but transferable. Finite labels are safe only inside a stated live window. Sequence numbers, slot numbers, room codes, and ticket displays all reuse names eventually. Reuse is not the defect. Reuse while the earlier holder is still active is the defect. A flowchart audit should therefore ask one question before approving any counter. How many holders can be alive together, and is that number smaller than the name space that must tell them apart?\n\nFor classroom use, the flowchart can be redrawn with the safeguard made explicit. One decision box asks whether issuing another ticket would make the active count reach the chosen cap. Another box prints the epoch letter or the third digit. A third box states that staff call the full label, not only its last two digits. Students can then test the redrawn flowchart at 99, 100 and 101 active tickets. That exercise teaches modular arithmetic, queue discipline, and boundary testing in one concrete setting. It also shows why an algorithm that looks correct box by box can fail when rates and live sets are considered together.\n\nThe audit leaves one measurement task for any real installation. Count the largest number of tickets outstanding during the busiest plausible rush, including delays and returned tickets. Compare that count with the name space before choosing the display. If the count cannot be bounded with confidence, enlarge the name space or cap issue. The arithmetic in this article is exact for its declared composite, but the rule is general. A ticket number is a promise of place. The promise holds only while the number still names one waiting student.\n\nThat final comparison should be repeated whenever the rush changes. A new class timetable, a second ticket machine, or a slower payment step can raise the live interval without changing the printed counter. The counter will not warn anyone when its name space becomes too small. It will simply print 35 again. Auditing the live set, rather than trusting the familiar display, is what turns that silent repetition into a design decision made in advance.\n\nThat contribution is deliberately narrow. It does not claim that every school needs three digits, nor that a two-digit counter is always unsafe. It claims only that the decision must be made from the live interval, with the threshold and the repair stated before the rush begins."
+    }
+  ],
+  "slug": "canteen-ticket-counter-hundred-wrap-duplicate-active-number-ordering-audit-computer-science",
+  "tables": [
+    {
+      "caption": "End-of-minute snapshots in the declared invented composite: 20 tickets issued per minute for 12 minutes and 5 students completed per minute.",
+      "rows": [
+        [
+          "Minute",
+          "Issued",
+          "Completed",
+          "Outstanding",
+          "Active sequences",
+          "Duplicate displays"
+        ],
+        [
+          "5",
+          "100",
+          "25",
+          "75",
+          "25-99",
+          "0"
+        ],
+        [
+          "6",
+          "120",
+          "30",
+          "90",
+          "30-119",
+          "0"
+        ],
+        [
+          "7",
+          "140",
+          "35",
+          "105",
+          "35-139",
+          "5 (35-39)"
+        ],
+        [
+          "12",
+          "240",
+          "60",
+          "180",
+          "60-239",
+          "80"
+        ],
+        [
+          "48",
+          "240",
+          "240",
+          "0",
+          "none",
+          "0"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite rates; no real canteen was measured."
+    },
+    {
+      "caption": "Duplicated displays at the peak, minute 12, when sequences 60 to 239 are active.",
+      "rows": [
+        [
+          "Active sequences",
+          "Printed displays",
+          "Copies of each display"
+        ],
+        [
+          "60-99",
+          "60-99",
+          "2 when combined with 160-199"
+        ],
+        [
+          "100-199",
+          "00-99",
+          "see combined count"
+        ],
+        [
+          "200-239",
+          "00-39",
+          "2 when combined with 100-139"
+        ],
+        [
+          "Combined result",
+          "00-39 and 60-99 duplicated; 40-59 single",
+          "80 duplicated, 20 single"
+        ]
+      ],
+      "source": "Author's exact residue count modulo 100 from the declared invented composite; no real canteen was measured."
+    },
+    {
+      "caption": "Repairs compared against the peak of 180 outstanding tickets in the declared invented composite.",
+      "rows": [
+        [
+          "Repair",
+          "Name space or cap",
+          "Unique at peak 180?",
+          "Main cost"
+        ],
+        [
+          "Two digits only",
+          "100 displays",
+          "No: 80 duplicated",
+          "Ambiguous calls"
+        ],
+        [
+          "Epoch letter plus two digits",
+          "300 labels (A-C)",
+          "Yes",
+          "Letter must always be announced"
+        ],
+        [
+          "Three digits",
+          "1000 displays",
+          "Yes",
+          "Wider display and tickets"
+        ],
+        [
+          "Issue cap at 90 outstanding",
+          "At most 90 active",
+          "Yes",
+          "Waiting moves before ticket issue"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite; no real canteen was measured."
+    }
+  ],
+  "title": "When 35 Is Called Twice: Auditing a Hundred-Number Ticket Counter and Duplicate Active Tickets in a School Canteen Queue"
+}
