@@ -1,0 +1,303 @@
+{
+  "abstract": "The objective of this article is to audit emergency preemption at a traffic signal when the controller truncates pedestrian clearance to give an approaching emergency vehicle an early green. The method treats the crossing flowchart as a timed state machine and applies it to a declared invented composite intersection with an 18.0 metre crossing, a 1.2 metre per second design walking speed, a 7 second Walk interval, a 15 second pedestrian clearance interval, a 4 second yellow interval and a 2 second all-red interval. The results show that vehicle clearance can remain intact while pedestrian clearance fails: a person who entered lawfully just before the preemption request still needs 15 seconds to cross, receives only the 6 seconds of yellow plus all-red before conflicting traffic is released, and therefore faces a worst-case clearance deficit of 9 seconds, or 10.8 metres of unfinished crossing. A guarded transition that dwells until the remaining pedestrian time fits inside yellow plus all-red removes the deficit, costs at most 9 extra seconds, and costs 4.7 seconds on average when requests arrive uniformly across Walk and clearance. The conclusion is that pedestrian clearance truncation should be modelled as an explicit timed guard in the preemption flowchart, with detector distance sized for the guarded transition rather than for the truncated one.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "bncc": "EM13MAT315",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite timings.",
+    "author_contributions": "The author conceived the traffic signal preemption audit, performed the exact calculations and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite timing, crossing width, walking speed, scenario value and guard criterion is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals or personal data were involved. The intersection, timings and pedestrian are a declared invented composite created for this audit; no real intersection, pedestrian or emergency vehicle was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Pedestrian clearance need = 18.0 metres / 1.2 metres per second = 15.0 seconds",
+    "Provided time under truncation = 4 seconds yellow + 2 seconds all-red = 6 seconds",
+    "Worst-case deficit = 15.0 - 6 = 9.0 seconds; unfinished distance = 9.0 x 1.2 = 10.8 metres",
+    "Deficit during clearance = max(0, 9 - elapsed clearance seconds), reaching zero after 9 seconds of clearance",
+    "Mean guarded delay = (7 x 9 + 40.5) / 22 = 103.5 / 22 = 4.7 seconds for uniform requests across Walk and clearance",
+    "Detector distance = 14 metres per second x 15 seconds guarded transition = 210 metres, against 14 x 6 = 84 metres truncated"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "traffic signal preemption",
+    "pedestrian clearance",
+    "emergency vehicle",
+    "statecharts",
+    "timed automata",
+    "model checking"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T19:16:44Z",
+  "references": [
+    {
+      "authors": "Federal Highway Administration",
+      "database": "fhwa",
+      "source": "Federal Highway Administration",
+      "source_site": "https://highways.dot.gov",
+      "title": "Manual on Uniform Traffic Control Devices for Streets and Highways, 11th Edition: Preemption Control of Traffic Control Signals",
+      "url": "https://highways.dot.gov/newsroom/fhwa-releases-new-traffic-control-device-manual-updates-improve-safety-pedestrians",
+      "year": 2023
+    },
+    {
+      "authors": "Federal Highway Administration; National Highway Traffic Safety Administration",
+      "database": "fhwa",
+      "source": "Federal Highway Administration",
+      "source_site": "https://permanent.fdlp.gov",
+      "title": "Traffic Signal Preemption for Emergency Vehicles: A Cross-Cutting Study",
+      "url": "https://permanent.fdlp.gov/gpo150740/dot_3655_DS1.pdf",
+      "year": 2006
+    },
+    {
+      "authors": "National Committee on Uniform Traffic Control Devices",
+      "database": "ncutcd",
+      "source": "National Committee on Uniform Traffic Control Devices",
+      "source_site": "https://ncutcd.org",
+      "title": "Pedestrian Change Interval with Preemption: Proposal for Changes to the Manual on Uniform Traffic Control Devices",
+      "url": "https://ncutcd.org/wp-content/uploads/meetings/2024B/Recommended_Changes/24A-PED-02.pdf",
+      "year": 2024
+    },
+    {
+      "authors": "Urbanik, T.; Tanaka, A.; Lozner, B.; Lindstrom, E.; Lee, K.; Quayle, S.; Beaird, S.; Tsoi, S.; Ryus, P.; Gettman, D.; Sunkari, S.; Balke, K.; Bullock, D.",
+      "database": "national academies press",
+      "source": "Transportation Research Board",
+      "source_site": "https://nap.nationalacademies.org",
+      "title": "Signal Timing Manual, Second Edition",
+      "url": "https://doi.org/10.17226/22097",
+      "year": 2015
+    },
+    {
+      "authors": "Truong, L. T.; Kutadinata, R.; Espada, I.; Robinson, T.; Burdan, J.; Costa, F.; Lin, E.",
+      "database": "australasian transport research forum",
+      "source": "Australasian Transport Research Forum",
+      "source_site": "https://www.researchgate.net",
+      "title": "Walking Speeds for Timing of Pedestrian Walk and Clearance Intervals",
+      "url": "https://www.researchgate.net/publication/329936095_Walking_speeds_for_timing_of_pedestrian_walk_and_clearance_intervals",
+      "year": 2018
+    },
+    {
+      "authors": "Sobie, C.; Smaglik, E.; Sharma, A.; Kading, A.; Kothuri, S.; Koonce, P.",
+      "database": "sage journals",
+      "source": "Transportation Research Record",
+      "source_site": "https://journals.sagepub.com",
+      "title": "Managing User Delay with a Focus on Pedestrian Operations",
+      "url": "https://doi.org/10.3141/2558-03",
+      "year": 2016
+    },
+    {
+      "authors": "Gholami, A.; Tian, Z.",
+      "database": "asce",
+      "source": "Journal of Transportation Engineering, Part A: Systems",
+      "source_site": "https://ascelibrary.org",
+      "title": "Multicriteria-Based Guideline for Pedestrian Timing Accommodation in Signal Coordination",
+      "url": "https://doi.org/10.1061/JTEPBS.0000023",
+      "year": 2017
+    },
+    {
+      "authors": "Harel, D.",
+      "database": "elsevier",
+      "source": "Science of Computer Programming",
+      "source_site": "https://www.sciencedirect.com",
+      "title": "Statecharts: A Visual Formalism for Complex Systems",
+      "url": "https://doi.org/10.1016/0167-6423(87)90035-9",
+      "year": 1987
+    },
+    {
+      "authors": "Alur, R.; Dill, D. L.",
+      "database": "elsevier",
+      "source": "Theoretical Computer Science",
+      "source_site": "https://www.sciencedirect.com",
+      "title": "A Theory of Timed Automata",
+      "url": "https://doi.org/10.1016/0304-3975(94)90010-8",
+      "year": 1994
+    },
+    {
+      "authors": "Clarke, E. M.; Grumberg, O.; Peled, D. A.",
+      "database": "mit press",
+      "source": "MIT Press",
+      "source_site": "https://mitpress.mit.edu",
+      "title": "Model Checking",
+      "url": "https://mitpress.mit.edu/9780262032704/model-checking/",
+      "year": 1999
+    },
+    {
+      "authors": "Leveson, N. G.",
+      "database": "addison-wesley",
+      "source": "Addison-Wesley",
+      "source_site": "https://ocw.mit.edu",
+      "title": "Safeware: System Safety and Computers",
+      "url": "https://ocw.mit.edu/courses/16-863j-system-safety-spring-2016/pages/syllabus/",
+      "year": 1995
+    },
+    {
+      "authors": "Philipps, J.; Schmidt, A.",
+      "database": "technical university of munich",
+      "source": "Technische Universitaet Muenchen",
+      "source_site": "https://wwwbroy.cs.tum.edu",
+      "title": "Traffic Flow by Data Flow",
+      "url": "https://wwwbroy.cs.tum.edu/~philipps/pub/TUM-I9718.pdf",
+      "year": 1997
+    },
+    {
+      "authors": "Kothuri, S. M.; Kading, A.; Smaglik, E. J.; Sobie, C.",
+      "database": "transportation research and education center",
+      "source": "Transportation Research and Education Center",
+      "source_site": "https://pdxscholar.library.pdx.edu",
+      "title": "Improving Walkability Through Control Strategies at Signalized Intersections",
+      "url": "https://doi.org/10.15760/trec.156",
+      "year": 2017
+    },
+    {
+      "authors": "Yu, C.; Ma, W.; Han, K.; Yang, X.",
+      "database": "elsevier",
+      "source": "Transportation Research Part B: Methodological",
+      "source_site": "https://www.sciencedirect.com",
+      "title": "Optimization of Vehicle and Pedestrian Signals at Isolated Intersections",
+      "url": "https://doi.org/10.1016/j.trb.2016.12.015",
+      "year": 2017
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A school flowchart for a traffic light usually reads as a tidy loop. Show green to one street, wait, show yellow, show red, then give green to the crossing street and repeat. Written as boxes and arrows, the loop looks complete because every box has an exit and every arrow lands somewhere sensible. The difficulty begins when an event arrives that the loop did not schedule. An emergency vehicle approaching on the red street asks the controller to abandon the current phase early, and the flowchart must decide, in the middle of a timed interval, which promises made to other road users may be broken and which must be kept. That decision is the subject of this audit.\n\nPreemption is the transfer of normal signal operation to a special control mode, typically for trains, boats, light rail and emergency vehicles [1]. For emergency vehicles the purpose is plain: display green ahead of the approaching vehicle, hold conflicting approaches at red, and shorten response time without creating a second collision at the intersection itself [2]. Field experience reported by the Federal Highway Administration associates emergency preemption with faster response and, at some sites, fewer intersection crashes involving emergency vehicles [2]. Those benefits are real, and nothing in this article argues against preemption as such. The question is narrower and more mechanical. When the request arrives while a pedestrian is lawfully inside the crossing, what does the transition actually guarantee to that pedestrian?\n\nThe governing rule draws a sharp line between vehicles and pedestrians. During the transition into preemption, the yellow change interval and any following red clearance interval shall not be shortened or omitted, whereas a pedestrian Walk interval or pedestrian change interval may be shortened or omitted [1]. In other words, the vehicle side of the flowchart carries a hard dwell-time guard, while the pedestrian side carries a permission to truncate. A controller can therefore satisfy the vehicle rule exactly, display every required second of yellow and all-red, and still release conflicting traffic while a pedestrian who entered on Walk is in the middle of the road. Legality of the truncation and physical completeness of the crossing are two different properties, and a flowchart audit should test both.\n\nThat distinction has recently become a live policy question. A 2024 proposal to the National Committee on Uniform Traffic Control Devices argues that truncating the pedestrian change interval during preemption can expose vulnerable road users, especially people with vision or mobility disabilities, when their indication ends mid-crossing so that green can be prepared for an approaching emergency vehicle [3]. The proposal does not claim that every truncation injures someone. It claims that unlimited truncation is a design choice with a foreseeable failure mode, and that the choice deserves explicit limits rather than silent inheritance from a default flowchart [3]. This article supplies the missing arithmetic for that claim in a small, fully declared case.\n\nThe problem can be stated as a question about invariants. A traffic signal flowchart is normally checked for a vehicle invariant: conflicting vehicle movements must never hold green, or green and yellow, at the same time. Does the same flowchart also preserve a pedestrian invariant, namely that a person who entered during Walk receives enough time, at the design walking speed, to reach the far kerb before conflicting traffic is released? If the answer is no, how large is the shortfall, how does it depend on the instant at which the preemption request arrives, and what is the smallest change to the flowchart that restores the invariant? How much delay does that change impose on the emergency vehicle, in the worst case and on average? Those are the questions answered here.\n\nThe contribution is a novel timed audit rather than a new control product, and it offers a new approach to reviewing preemption flowcharts before they are installed. The same audit can be taught with the flowchart itself, because every state, clock and guard in the model corresponds to a box, a timer or a decision diamond that a student can draw. That teachability is not incidental. A safety property that can only be checked inside proprietary controller firmware will be checked rarely, whereas a property expressed as one inequality between remaining pedestrian time and yellow plus all-red can be checked on the timing sheet, in a design review, or in a classroom exercise about algorithms and flowcharts. First, the article separates two properties that are often merged under the single word safety: preservation of vehicle clearance intervals and preservation of pedestrian clearance time. Second, it derives the pedestrian deficit as a closed-form function of request timing, showing that the worst case is set by the last lawful entrant rather than by the average pedestrian. Third, it proposes a guarded preemption transition, expressible as one extra decision diamond in the flowchart, and prices that guard in seconds of emergency delay and metres of detector distance. The approach is deliberately elementary. A reader who can follow a flowchart with decisions, which is the curricular setting from which the theme is drawn, can reproduce every number with subtraction and division.\n\nThree boundaries should be kept in view from the start. The intersection is a declared invented composite, not a measured site, so the results are exact for the stated timings and illustrative beyond them. The audit evaluates the transition logic, not driver behaviour, siren audibility or the willingness of a pedestrian to hurry, none of which a controller may assume. Finally, the article treats the design walking speed as a promise made by the timing plan; whether that promise is generous enough for slower walkers is examined as a sensitivity case, not folded silently into the main result."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Signal timing begins with the allocation of right-of-way over time. The Signal Timing Manual describes timing as an objectives-based design activity in which green time is distributed among competing vehicle, pedestrian, bicycle and transit movements, with preferential treatment for emergency vehicles handled as an advanced concept rather than as an afterthought [4]. Within that allocation, each interval has a distinct job. Green grants movement, yellow warns that the grant is ending, all-red clears vehicles already inside the conflict area, Walk invites pedestrians to start, and the pedestrian change interval, shown as a flashing hand, tells pedestrians already crossing to finish while telling those at the kerb not to start. Confusing these jobs is the first step toward a faulty flowchart, because an interval that is spare time for vehicles may be working time for a pedestrian.\n\nPedestrian clearance time follows from distance divided by walking speed. If the crossing is 18.0 metres wide and the design speed is 1.2 metres per second, the clearance requirement is 15.0 seconds, before any allowance for start-up hesitation or kerb ramps. Empirical work on walking speeds at signalised intersections found an overall fifteenth-percentile crossing speed of about 1.25 metres per second, close to the 1.2 metres per second often adopted for timing Walk and clearance intervals [5]. The same study observed that people who had already passed the middle of the road when the indication changed tended to walk more slowly over the remaining distance [5]. That observation matters for preemption, because truncation acts precisely on the second half of a crossing, where assuming a sudden increase in speed is least justified.\n\nPedestrian time is also operationally expensive, which explains the temptation to borrow it. At coordinated intersections, required pedestrian time for crossing the main street can exceed the green time that side-street vehicles need, forcing a choice between accommodating pedestrian time in every cycle and extending the phase only when a pedestrian call is present. Research on pedestrian operations shows that signal plans favourable to pedestrians must be selected against explicit volume and delay criteria, because green given to one movement is green withheld from another [6]. Guidance for accommodating pedestrian timing in signal coordination likewise weighs cycle length, volumes and transition method before deciding where the pedestrian seconds come from [7]. Preemption truncation is an extreme version of the same borrowing. Instead of negotiating seconds across a cycle, it takes the remaining pedestrian seconds at once and spends them on emergency response. An audit should therefore report both sides of the exchange: seconds saved for the emergency vehicle and seconds removed from the pedestrian.\n\nThe computer science framing is a state machine with clocks. A flowchart of the crossing has discrete states, such as north-south green with Walk, north-south green with flashing hand, yellow, all-red and east-west green under preemption. Transitions fire on timer expiry or on external events such as a preemption request. Harel's statecharts extended conventional state diagrams with hierarchy, concurrency and broadcast communication precisely because flat diagrams become unmanageable for complex reactive systems [8]. Even in this small case, concurrency is present: the vehicle signal, the pedestrian signal and the preemption request evolve in parallel, and the correctness condition couples them. Drawing only the vehicle loop hides the pedestrian region of the statechart, which is where the failure lives.\n\nTime is not decoration on the diagram. Alur and Dill's theory of timed automata formalises systems in which transitions are guarded by clock constraints and states carry invariants that bound how long the system may dwell [9]. In that vocabulary, the yellow interval is a state with a minimum dwell of 4 seconds, the all-red interval has a minimum dwell of 2 seconds, and the pedestrian clearance interval is a promise that conflicting green will not appear until a clock started at the end of Walk reaches 15 seconds. Truncation deletes that clock constraint on one transition. Once the flowchart is written this way, the audit question becomes checkable: is there a reachable path on which east-west green is entered while the pedestrian clock still shows unfinished crossing time for a lawful entrant?\n\nModel checking supplies the general method for such questions. Clarke, Grumberg and Peled present model checking as the automated verification of temporal properties over a state-transition model, with counterexamples returned when a property fails [10]. This article does not need a software model checker, because the state space is tiny and the counterexample can be constructed by hand. The discipline still matters. A property must be stated before it is tested, the model must include the event that stresses it, and a single reachable counterexample is enough to refute a universal claim such as the claim that the flowchart always lets lawful pedestrians finish. Conversely, repairing the flowchart requires showing that the repaired transition removes every such path, not merely the one that was exhibited first.\n\nSystem safety theory adds a warning about where responsibility sits. Leveson's Safeware argues that safety is a property of the whole system and its control structure, not of isolated components that each meet their local specification [11]. A preemption unit can meet its specification by requesting green promptly, a controller can meet its specification by truncating pedestrian intervals as permitted, and a pedestrian signal can meet its specification by displaying the flashing hand, while the combined system still places a person in front of released traffic. The failure is an interaction failure. That is why the audit is performed at the level of the combined flowchart, with vehicle, pedestrian and preemption regions considered together, rather than by inspecting each device in isolation.\n\nTwo invariants organise the analysis. The vehicle invariant requires that conflicting vehicle movements never receive overlapping permission and that yellow and all-red dwells are never shortened during preemption entry [1]. The pedestrian invariant requires that anyone who entered during Walk can complete the crossing at design speed before conflicting traffic receives green. The first invariant is protected by an explicit standard. The second is protected only by the normal timing plan, and the preemption permission removes that protection. The theoretical claim of this article is that the second invariant should be represented in the flowchart as a guard of the same kind as the first, even if policy ultimately decides that some bounded truncation is acceptable. A guard that is written down can be priced, debated and tested. A truncation that happens by omission cannot."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is a declared composite audit. One invented intersection is specified completely, the normal timing plan is fixed, the preemption flowchart is written as a set of states and guarded transitions, and every quantity of interest is calculated exactly from those declarations. No field data were collected and no real intersection, pedestrian or emergency vehicle was observed. This design follows the logic of a bench test: because all inputs are stated, any reader can change one input, such as crossing width or walking speed, and recompute the result without access to proprietary controller software.\n\nThe composite intersection has two vehicle phases. North-south traffic receives 32 seconds of green, followed by 4 seconds of yellow and 2 seconds of all-red. East-west traffic receives 28 seconds of green, followed by the same 4 seconds of yellow and 2 seconds of all-red, giving a 72 second cycle. Pedestrians crossing the east-west street walk parallel to north-south green. Their Walk interval lasts 7 seconds at the start of that green, and their clearance interval lasts 15 seconds, so pedestrian timing occupies the first 22 seconds of the 32 second north-south green and finishes with a 10 second buffer before yellow. The crossing width is 18.0 metres and the design walking speed is 1.2 metres per second, which makes the 15 second clearance interval exact rather than rounded. The emergency vehicle travels east-west, so preemption must terminate north-south green early and bring east-west to green.\n\nThe flowchart under audit is the truncating design. In normal operation it cycles through the phases above. If a preemption request arrives during north-south green, the controller immediately ends Walk or the flashing hand, displays yellow for the full 4 seconds, displays all-red for the full 2 seconds, and then displays east-west green, which it holds until the emergency vehicle has passed. Vehicle clearance is therefore preserved exactly, in line with the standard for transition into preemption [1]. Pedestrian clearance is not preserved; whatever remained of the flashing hand is discarded. This is the design whose pedestrian invariant is tested. Specifying traffic controllers as readable state diagrams and then verifying behavioural properties against the specification is an established case-study pattern in formal methods [12], and the present audit follows that pattern at hand-calculation scale.\n\nThe test pedestrian is the last lawful entrant. This choice is the crux of the method and deserves emphasis. A pedestrian who entered at the start of Walk has had the whole Walk interval to make progress and is comparatively safe. A pedestrian who stepped off the kerb in the final second of Walk, entirely lawfully, has the full 18.0 metres still to cover when clearance begins. Signal timing is normally designed for that person, because the Walk indication is an invitation that remains valid until it ends. Work on pedestrian signal control similarly treats the clearance interval as the time that must protect people already committed to the crossing, including slower walkers, rather than as spare green that can be reassigned without consequence [13]. The audit therefore tracks the last lawful entrant and asks how much crossing time that person receives before east-west green.\n\nThree quantities are computed for each possible request instant. The first is remaining pedestrian need, meaning the seconds the last lawful entrant still requires at design speed. The second is provided time, meaning the seconds between the request and east-west green under the truncating flowchart, which is always 6 seconds because yellow and all-red are preserved. The third is the deficit, defined as remaining need minus provided time when that difference is positive, and zero otherwise. Deficit is also converted into metres by multiplying by design speed, which expresses the shortfall as unfinished crossing distance at the moment conflicting traffic is released. Request instants are sampled across Walk and clearance, and the deficit function is then derived in closed form so that sampling does not hide the worst case.\n\nThe repaired design is evaluated with the same ledger. In the guarded flowchart, a preemption request does not immediately force yellow. Instead, the controller enters a preemption-pending state, ends Walk so that no new pedestrian starts, and dwells in north-south green until the remaining pedestrian clearance fits inside the coming yellow plus all-red. Only then does it display yellow and all-red and release east-west traffic. The extra delay imposed on the emergency vehicle equals the deficit that truncation would have created, which makes the trade-off exact rather than rhetorical. Average delay is computed under a uniform distribution of request instants across the 22 seconds of Walk plus clearance, and detector distance is computed by multiplying transition time by an assumed emergency approach speed of 14 metres per second.\n\nSensitivity cases test the boundaries of the result. Walking speed is varied to 0.8 and 1.4 metres per second to represent slower and brisker pedestrians, crossing width is varied to show how deficit scales with street width, and the effect of a median refuge that splits the crossing into two stages is calculated. Optimisation studies of vehicle and pedestrian signals show that two-stage crossings and refuge capacity change the timing problem materially [14], so the refuge case is treated as a design alternative rather than a footnote. Inclusion criteria for scenarios were that they remain within the declared state machine and change one parameter at a time. Scenarios involving driver non-compliance, pedestrian running, or emergency vehicles stopping at the intersection were excluded, because a controller guarantee should not depend on rescue behaviour by the people it endangers. The analysis protocol, criteria and exclusions are stated here so that the calculations in the next section can be checked step by step."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first result is that the truncating flowchart passes the vehicle test and fails the pedestrian test at the same time. Yellow is displayed for 4 seconds and all-red for 2 seconds on every preemption entry, so no vehicle clearance interval is shortened. Conflicting vehicle movements never overlap. Yet the last lawful pedestrian entrant needs 15.0 seconds from the end of Walk and, if the request arrives at that moment, receives only the 6 seconds of yellow plus all-red before east-west green. The deficit is 9.0 seconds. At 1.2 metres per second, that pedestrian has covered 7.2 metres when conflicting traffic is released and still has 10.8 metres to walk, which places the person beyond the middle of an 18.0 metre crossing, in the lanes that east-west traffic is about to use. The evidence shows a clean separation between the two invariants: one is preserved by construction, the other is violated by construction.\n\nTable 1 summarises the timing ledger, and Table 2 traces the deficit across request instants. The pattern in Table 2 is instructive. If the request arrives during Walk, the deficit is constant at 9.0 seconds, because truncation ends Walk immediately and the last person to have entered, just before the request, still needs the full crossing time. If the request arrives during clearance, the deficit falls by one second for every second of clearance already elapsed, reaching zero once 9 seconds of clearance have passed, because the remaining need then fits inside yellow plus all-red. After that point truncation is harmless to the design-speed pedestrian, since the vehicle clearance intervals incidentally provide all the pedestrian time still required. The dangerous window is therefore the first 16 seconds of pedestrian timing: 7 seconds of Walk plus the first 9 seconds of clearance. A request in the remaining 6 seconds of clearance, or in the 10 second buffer after clearance, creates no deficit at all.\n\nThis shape has a practical consequence for how preemption logs should be read. Counting preemption events alone says little about pedestrian exposure, because only requests inside the dangerous window truncate anyone, and requests near the end of that window truncate by less than a second. The relevant measure is the distribution of request instants relative to pedestrian phase timing, weighted by deficit. An intersection where emergency requests usually arrive during the buffer may operate for years without incident under a truncating design, while an identical flowchart at an intersection where requests correlate with pedestrian peaks may truncate by several seconds every week. The flowchart is the same; the exposure is a property of the joint timing of two independent processes. That is precisely the kind of interaction effect that component-level inspection misses [11].\n\nThe guarded flowchart removes the deficit in every case, and its cost is exactly the deficit it removes. In the worst case the emergency vehicle waits 9.0 extra seconds while the controller dwells in north-south green with Walk already ended, so no new pedestrian enters during the dwell. The total transition from request to east-west green is then 15.0 seconds instead of 6.0 seconds. Averaged over request instants distributed uniformly across Walk and clearance, the extra delay is 4.7 seconds, because the 7 seconds of Walk each contribute a 9 second deficit and the clearance window contributes a triangular deficit that integrates to 40.5 second-seconds over its 15 second span. These figures indicate the true price of the pedestrian invariant in this composite: not an open-ended delay, but a bounded delay with a known maximum and a computable mean.\n\nDetector distance converts that price into infrastructure. An emergency vehicle approaching at 14 metres per second, about 50 kilometres per hour, covers 84 metres during the 6 second truncated transition and 210 metres during the 15 second guarded transition. If detection occurs 150 metres from the stop line, the vehicle arrives about 10.7 seconds after the request. Under truncation it finds green already displayed, provided the pedestrian problem is ignored. Under the guard it arrives about 4.3 seconds before green and must slow or stop, unless detection is moved further upstream or the request is issued earlier by a connected-vehicle system. The finding reframes the design problem: protecting pedestrian clearance is partly a sensing-range problem. A jurisdiction that wants both early green and complete pedestrian clearance must buy the time with detector distance, because the seconds cannot be taken from the pedestrian without creating the deficit.\n\nSensitivity analysis shows how the deficit scales. At a brisker 1.4 metres per second, the 18.0 metre crossing needs about 12.9 seconds, so the worst deficit falls to about 6.9 seconds. At 0.8 metres per second, representing a slower walker, an older person or a person using a mobility aid, the crossing needs 22.5 seconds. That person is not fully protected even by the normal timing plan, since the 15 second clearance plus the 10 second buffer plus yellow and all-red total 31 seconds from the end of Walk, which is enough in normal operation, but truncation at the end of Walk would leave a deficit of 16.5 seconds against the 6 seconds provided. Walking-speed research warns that design speeds near the fifteenth percentile still leave a substantial minority walking more slowly [5], and pedestrian timing guidance has repeatedly had to balance that minority against vehicle delay [6][7]. Preemption truncation multiplies the disadvantage of the slower walker, because it removes the buffer that normal operation quietly provides.\n\nCrossing width scales the problem linearly. A 12.0 metre crossing at design speed needs 10.0 seconds of clearance and has a worst deficit of 4.0 seconds. A 24.0 metre crossing needs 20.0 seconds and has a worst deficit of 14.0 seconds. Wide arterials, which are also the streets most likely to carry emergency routes and preemption equipment, therefore generate the largest pedestrian deficits under truncation. A median refuge changes the structure rather than merely the scale. If the 18.0 metre crossing is split into two 9.0 metre stages with a genuine waiting area, each stage needs 7.5 seconds at design speed, and the worst deficit for a pedestrian committed to one stage falls to 1.5 seconds. Two-stage crossing design is a recognised way to reconcile pedestrian and vehicle timing at wide intersections [14], and here it also acts as preemption insurance, because the pedestrian's exposure is bounded by the stage rather than by the whole street.\n\nSeveral alternative repairs deserve comparison with the guard. One option is partial truncation with a floor, for example guaranteeing at least 10 seconds of pedestrian time after the request, which would cap the deficit at 5.0 seconds in this composite while capping emergency delay at 4.0 seconds. That is a policy compromise, not a restoration of the invariant, and it should be described honestly as accepting a bounded exposure. A second option is to suppress the pedestrian phase entirely on approaches where preemption is frequent, replacing it with a refuge-based or grade-separated crossing, which removes the conflict by removing the pedestrian movement. A third option is earlier detection, as calculated above, which preserves both invariants by moving the request instant outside the dangerous window. A fourth option, flashing operation or all-red hold while the emergency vehicle approaches, protects the pedestrian only if conflicting traffic is actually held, which is equivalent to the guard with a different display. Among these, the guard is the smallest change to the flowchart: one decision diamond asking whether remaining pedestrian time exceeds yellow plus all-red, and a dwell loop while the answer is yes.\n\nThe audit also clarifies what a conflict monitor can and cannot do. A conflict monitor detects forbidden combinations of vehicle indications and forces flashing operation when they occur. It would not detect the failure described here, because the vehicle indications are never in conflict; east-west green with a pedestrian still in the crossing is a permitted display combination under truncation. Monitoring therefore has to include timed properties, not only instantaneous output combinations. In timed-automata terms, the monitor needs a clock for pedestrian clearance and a rule that east-west green may not be entered while that clock is below its bound and a pedestrian phase was active [9]. Model checking the combined statechart would find the counterexample automatically once the pedestrian invariant is written as a temporal property [10], which is an argument for writing the invariant down even in jurisdictions that choose bounded truncation.\n\nLimitations bound the claim. The composite uses one crossing width, one design speed and fixed intervals, while real controllers use actuated phases, pedestrian recall settings, leading pedestrian intervals and coordination offsets that shift the dangerous window. Emergency approach speed is assumed constant, although drivers slow for intersections even with preemption. Pedestrian behaviour is modelled as steady walking at design speed, although some people hurry, some freeze and some turn back, and none of those responses should be relied upon. The uniform distribution of request instants is a transparent assumption, not a measured arrival process. None of these limitations affects the central identity, which is arithmetic: whenever remaining pedestrian need exceeds yellow plus all-red at the request instant, truncation creates a deficit equal to the difference. The limitations affect how often that condition occurs and how much it matters at a particular site, which are empirical questions for local data.\n\nThe results support a reporting standard for preemption design. For each preempted approach, the timing sheet should state crossing width, design walking speed, Walk and clearance intervals, yellow and all-red intervals, the resulting worst-case pedestrian deficit under truncation, the guarded transition time, and the detector distance required to deliver green on arrival without truncation. Those seven numbers make the trade-off visible to engineers, emergency services and the public. They also convert a hidden flowchart omission into an explicit decision, which is the point at which democratic and professional judgement can legitimately operate. A decision to truncate by up to 9 seconds, taken openly with detector and refuge alternatives priced, is different from the same truncation inherited silently from a default diagram."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this article was to audit emergency preemption at a traffic signal when pedestrian clearance is truncated to release conflicting traffic early. The method treated the crossing flowchart as a timed state machine and applied it to a declared composite intersection with an 18.0 metre crossing, 1.2 metres per second design walking speed, 7 seconds of Walk, 15 seconds of pedestrian clearance, 4 seconds of yellow and 2 seconds of all-red. The main result is that vehicle clearance and pedestrian clearance are separate invariants. The truncating flowchart preserves yellow and all-red exactly, yet leaves the last lawful pedestrian entrant with a worst-case deficit of 9.0 seconds, or 10.8 metres of unfinished crossing, when east-west traffic receives green.\n\nThe guarded transition proposed here restores pedestrian clearance with one additional decision in the flowchart: dwell in the current green, with Walk ended, until remaining pedestrian time fits inside yellow plus all-red. Its cost is bounded and computable, at most 9.0 extra seconds for the emergency vehicle in this composite and 4.7 seconds on average across uniform request instants during Walk and clearance. Detector distance must grow accordingly, from 84 metres to 210 metres at an approach speed of 14 metres per second, if green is to be waiting on arrival without taking time from the pedestrian. Wider crossings increase the deficit linearly, slower walkers increase it sharply, and a median refuge that halves the exposed stage reduces the worst deficit to 1.5 seconds.\n\nThe conclusion is that pedestrian clearance truncation should never be an invisible side effect of a preemption flowchart. It should be written as an explicit timed guard, priced in seconds of emergency delay and metres of detector distance, and reported on the timing sheet for every preempted approach. Jurisdictions may still choose bounded truncation, earlier detection, refuge islands or full guarding, but the choice should be made with the deficit arithmetic in view. A flowchart that decides who is served first at a crossing also decides, whether it says so or not, whose promised seconds may be taken away. Making that decision explicit is the contribution of this audit, and it is a decision that the simplest flowchart, read carefully with its clocks attached, is already equipped to express.\n\nThe novel element is not the observation that truncation can strand a pedestrian, which practitioners have raised in committee [3], but the reduction of that observation to a single guard with an exact price. Earlier treatments discuss pedestrian timing accommodation across a coordinated cycle [7] or pedestrian priority as an operational plan selected by volume thresholds [6]. The present audit instead isolates the preemption transition itself, where the decision is taken in one second and its consequences are borne by one identifiable person, the last lawful entrant. That isolation is what makes the deficit function, the dangerous window of 16 seconds, and the detector-distance requirement derivable without simulation. A new approach to reviewing preemption timing sheets follows directly: check the pedestrian clock with the same seriousness as the vehicle conflict matrix, and refuse to sign a sheet where the deficit column is blank.\n\nFuture work should replace the uniform request distribution with logged request instants from real corridors, measure how often requests fall inside the dangerous window, and test whether earlier detection through connected vehicles moves requests out of that window in practice. Field measurement of walking speeds during preemption events would also test the steady-speed assumption, although no ethical design may depend on pedestrians hurrying. Until such data exist, the safe default for a new flowchart is the guard. Emergency response and pedestrian clearance are both life-safety claims, and the arithmetic in this article shows that they conflict only when detection is late or the crossing is wide. Where they do conflict, the conflict should be settled by an explicit, recorded decision with the deficit stated in seconds and metres, not by a silent omission in a diagram."
+    }
+  ],
+  "slug": "traffic-light-emergency-preemption-pedestrian-clearance-truncation-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Timing ledger for the declared invented composite intersection.",
+      "rows": [
+        [
+          "Interval or quantity",
+          "Value",
+          "Reading"
+        ],
+        [
+          "Crossing width",
+          "18.0 metres",
+          "Distance the pedestrian must cover"
+        ],
+        [
+          "Design walking speed",
+          "1.2 metres per second",
+          "Speed promised by the timing plan"
+        ],
+        [
+          "Walk interval",
+          "7 seconds",
+          "Entry invitation at start of north-south green"
+        ],
+        [
+          "Pedestrian clearance interval",
+          "15 seconds",
+          "18.0 divided by 1.2"
+        ],
+        [
+          "Yellow interval",
+          "4 seconds",
+          "Never shortened during preemption entry"
+        ],
+        [
+          "All-red interval",
+          "2 seconds",
+          "Never shortened during preemption entry"
+        ],
+        [
+          "Provided time after request",
+          "6 seconds",
+          "Yellow plus all-red under truncation"
+        ],
+        [
+          "Worst-case pedestrian deficit",
+          "9 seconds",
+          "15 seconds needed minus 6 seconds provided"
+        ],
+        [
+          "Unfinished crossing at release",
+          "10.8 metres",
+          "9 seconds at 1.2 metres per second"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite timings; no real intersection was measured."
+    },
+    {
+      "caption": "Pedestrian deficit by preemption request instant under the truncating flowchart.",
+      "rows": [
+        [
+          "Request instant",
+          "Remaining need",
+          "Provided",
+          "Deficit"
+        ],
+        [
+          "During Walk",
+          "15 seconds",
+          "6 seconds",
+          "9 seconds"
+        ],
+        [
+          "At start of clearance",
+          "15 seconds",
+          "6 seconds",
+          "9 seconds"
+        ],
+        [
+          "3 seconds into clearance",
+          "12 seconds",
+          "6 seconds",
+          "6 seconds"
+        ],
+        [
+          "6 seconds into clearance",
+          "9 seconds",
+          "6 seconds",
+          "3 seconds"
+        ],
+        [
+          "9 seconds into clearance",
+          "6 seconds",
+          "6 seconds",
+          "0 seconds"
+        ],
+        [
+          "12 seconds into clearance",
+          "3 seconds",
+          "6 seconds",
+          "0 seconds"
+        ],
+        [
+          "After clearance, in buffer",
+          "0 seconds",
+          "6 seconds",
+          "0 seconds"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite timings; last lawful entrant tracked at design speed."
+    }
+  ],
+  "title": "Emergency Preemption at a Traffic Signal: Auditing Pedestrian Clearance Truncation with Statecharts and Timed Automata"
+}
