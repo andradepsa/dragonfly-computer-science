@@ -1,0 +1,259 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-aab3tImAz3dM
+% Published: 29 December 2026, 18:23 UTC (GMT) (2026-12-29T18:23:52Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Theoretical}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{tabularx}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={Approved, Then Changed: A Stale Review Approval Audit of the Merge Gate in Open-Source Software},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={code review, pull request, stale approval, open-source software, merge gate, review coverage}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Theoretical\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}Approved, Then Changed: A Stale Review Approval Audit of the Merge Gate in Open-Source Software\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 29 December 2026, 18:23 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}BNCC EM13LGG703 · Computer Science\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+The objective of this article is to audit whether a green merge gate in an open-source project still means that reviewers approved the code that finally merged. The method builds a declared invented composite of 240 merged pull requests, each requiring two approvals, and compares every approval with the head commit present at merge time. Pushes after approval are classified as documentation or test only, small code changes, or large code changes, and five merge-gate policies are then recomputed on identical counts. The results show that 108 of 240 pull requests, or 45 percent, merged after at least one approval had gone stale. Code changed after approval in 72 cases, leaving 4,428 added lines that neither required approver had seen. Dismissing approvals only after code pushes blocks those 72 cases and removes the unseen lines, while a narrower large-change rule blocks 30 cases and leaves 336 unseen lines. The conclusion is that an approval should certify a specific commit, not merely a conversation, and that stale-approval dismissal can be priced in extra review rounds instead of argued in the abstract.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} code review, pull request, stale approval, open-source software, merge gate, review coverage}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-aab3tImAz3dM} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/open-source-stale-review-approval-new-commits-merge-gate-audit-computer-science/})\\[3pt]
+\textbf{Published:} 29 December 2026, 18:23 UTC (GMT)\\[3pt]
+\textbf{How to cite:} Approved, Then Changed: A Stale Review Approval Audit of the Merge Gate in Open-Source Software. Dragonfly Journal of Computer Science. Published 29 December 2026, 18:23 UTC (GMT). \texttt{Dragonfly-aab3tImAz3dM}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+A green merge button carries a quiet promise. It tells maintainers that the required reviewers examined the change, raised their objections, and finally accepted the code now entering the main branch. In an open-source project improved by programmers in many countries, that promise substitutes for physical presence. Nobody watches the author type. The review record is the evidence that another mind inspected the work before it became part of the shared product \cite{ref1}.
+
+The pull-based development model made this evidence central to distributed collaboration. Contributors propose a branch, maintainers discuss it in public, automated checks run, and acceptance depends on visible signals rather than private trust \cite{ref2}. Those signals include comments, test results, labels, and approvals. Among them, approval looks deceptively final. A reviewer clicks a button once, yet the branch underneath that click can keep moving for hours or days afterwards.
+
+This article studies the gap between the approved commit and the merged commit. The problem is simple to state and easy to overlook in a busy queue. An author receives two approvals on Monday, pushes a correction on Tuesday, and merges on Wednesday with the same green badge still displayed. Did the reviewers approve the correction, or only its ancestor? The question matters because modern code review is valued precisely for catching defects, sharing knowledge, and improving design before integration \cite{ref3}.
+
+A stale approval is not automatically a dishonest approval. Many later pushes fix a typo in documentation, adjust a test name, or rebase the branch onto a newer main line. Others rewrite a parser, add a dependency, or touch authentication logic after reviewers have signed off. Treating every later push as identical would waste scarce reviewer attention. Treating every later push as harmless would turn approval into a licence to change anything afterwards. The audit problem is to separate those cases with counts that a maintainer can inspect.
+
+The challenge is sharper in volunteer projects than in a single company. Reviewers live in different time zones, disappear for weekends, and donate attention in short intervals. Asking them to re-read a whole pull request after a one-line comment fix can delay a harmless contribution for another week. Never asking again, however, teaches authors that the safest moment to add risky code is immediately after the second approval arrives. A merge gate should therefore distinguish material change from clerical change, and it should do so by rule rather than by memory.
+
+This study makes that distinction operational through a declared invented composite dataset. No real repository, maintainer, contributor, or pull request was measured. The composite contains 240 merged pull requests in a fictional open-source project whose rule requires two approvals before merging. Every number in the audit can be recalculated from the counts stated in the text. The invention is deliberate: it isolates the logic of stale approval from the accidents of any particular community, while keeping the arithmetic exposed for checking.
+
+Three questions organise the analysis. First, how often does a merged pull request contain commits that arrived after at least one required approval? Second, how much code can enter the main branch without either required approver having seen it? Third, what would different dismissal policies cost in extra review rounds, and how much unseen code would each policy leave behind? These questions turn a vague worry about trust into a priced design choice for the merge gate.
+
+The contribution is a small audit framework rather than a new empirical claim about all open-source software. It defines approval freshness by commit identity, classifies later pushes by materiality, separates lines seen by one approver from lines seen by nobody, and compares five policies on the same ledger. That framework can be applied to a real repository history later. Here it is tested on transparent composite counts, so the reader can verify every percentage, subtotal, and policy consequence without needing access to private data.
+
+The educational anchor is collaborative production with digital tools. Students who edit a shared presentation or contribute to a class project meet the same version problem in miniature. A classmate approves a slide, the author changes the numbers afterwards, and the group presents a version nobody checked. The professional merge gate is the industrial form of that classroom moment. Understanding why approval must bind to a version teaches both programming discipline and respect for collective work.
+
+Consider the maintainer who opens the queue on a Monday morning in another time zone. Twelve pull requests show green badges, yet three of them changed over the weekend after their approvals arrived. Without a freshness rule, the maintainer must either trust every badge blindly or reopen every thread manually. Both responses waste the very attention that review was meant to organise. A visible stale-approval marker would turn that morning triage into a short, honest list \cite{ref2}.
+
+\section{Theoretical Background}
+Modern code review differs from the formal inspections described in early software engineering. It is asynchronous, tool-supported, and woven into ordinary development rather than staged as a separate ceremony. Studies of industrial and open-source practice show that reviewers pursue several goals at once, including defect detection, code improvement, knowledge transfer, and awareness of changes elsewhere in the system \cite{ref3}. Approval is therefore a compressed judgment. It says that the change, as inspected, is acceptable to merge, not that every future descendant of the branch will remain acceptable.
+
+Empirical work on open-source reviews shows that many comments address understandability, structure, and maintainability rather than only outright bugs \cite{ref4}. That breadth strengthens the case for version binding. If a reviewer approved a function because its naming made the control flow clear, a later rename or restructuring can silently remove the very quality that earned approval. The merged code may still pass tests while losing the readability that the review was meant to protect. A badge that survives such edits records agreement with a text that no longer exists.
+
+Review coverage research connects the fraction of code examined and the participation of reviewers with later software quality \cite{ref5}. Coverage language is useful here because stale approval creates a coverage hole with a precise shape. The hole is not the whole pull request. It is the set of lines added after the relevant approval, minus any lines later inspected by another required approver. Measuring that hole in lines, files, and sensitive paths gives maintainers a denominator for risk instead of a general feeling of unease.
+
+Useful reviews also depend on reviewer expertise, change size, and the clarity of the discussion thread \cite{ref6}. A small, well-explained correction after approval may need only a glance from one reviewer. A large rewrite deserves the same scrutiny as a new proposal, because the cognitive task has restarted. Policy design should therefore scale the response to the size and location of the later change. Uniform dismissal is simple but expensive. Uniform tolerance is cheap but blind. The interesting design space lies between those extremes.
+
+Latency research adds a second pressure. Pull requests wait because reviewers are busy, because discussion needs another round, or because continuous integration queues are long \cite{ref7}. Every extra required round can extend that wait, especially when the original approvers are asleep in another hemisphere. Maintainers who fear delay may resist strict dismissal rules even when they accept the underlying risk. An honest audit must therefore price strictness in rounds and hours, not present safety as if attention were free.
+
+Large-scale industrial experience confirms that review speed, reviewer load, and code health must be balanced together \cite{ref8}. A gate that blocks trivial documentation fixes will be circumvented, disabled, or resented. A gate that never blocks anything becomes decoration. The practical question is which later pushes should reset approval, which should require one fresh look, and which can safely inherit the earlier judgment. That is a classification problem before it is a moral problem about author behaviour.
+
+Commit identity gives the classification a firm starting point. In Git, each commit names a tree, its parents, and its message through a cryptographic hash. An approval recorded against one head hash cannot logically certify a different tree unless a rule explicitly transfers that trust. Platforms may display approvals as properties of the pull request conversation, but the reviewed object was a specific diff. The audit therefore treats the head commit at approval time as the certificate boundary. Anything beyond that boundary needs either fresh inspection or a stated exemption.
+
+Force pushes complicate the boundary further. When an author amends or rebases commits, the hashes change even if the final tree differs only slightly. Reviewers may then struggle to see what changed since their approval, because the familiar commit list has been rewritten. Some platforms show a comparison between review rounds, yet the cognitive burden remains real. A stale-approval rule that ignores rewriting misses the cases where verification is hardest. The composite ledger therefore records force pushes as a separate marker inside the code-changing group.
+
+Sensitive paths deserve special treatment for a related reason. Ten lines in a billing rule, an authentication check, a continuous-integration script, or a dependency manifest can outweigh two hundred lines in a sample file. Line count alone is an imperfect proxy for risk. A mature gate combines size thresholds with path-based rules, so that small but dangerous edits cannot slip through a threshold designed for harmless corrections. The audit keeps both dimensions visible: how many lines arrived late, and whether any of them touched places where mistakes are expensive.
+
+The theoretical claim can now be stated plainly. Approval is evidence about a version, and evidence decays when the version changes. The decay is negligible for documentation-only edits, modest for small code corrections, and serious for large or sensitive rewrites. A merge gate should encode that gradient. The rest of this article tests whether such a gradient can be counted, priced, and defended with arithmetic simple enough for a maintainer meeting.
+
+Trust in open-source collaboration is often described as interpersonal, yet the tooling carries much of that trust in recorded form. A contributor in one country merges code written by a stranger in another because the record shows discussion, testing, and approval \cite{ref1}. When the record describes an abandoned version, the trust chain breaks at its strongest-looking link. Readers of the history will see two approvals and assume inspection happened. The failure is therefore archival as well as technical, because future maintainers inherit a false account of how the code entered the project.
+
+Reviewer attention also has an opportunity cost that theory must respect. Every repeated reading of an unchanged diff steals time from a first reading of new code. Studies of useful reviews emphasise that reviewers add most value when they engage with design choices and hidden assumptions \cite{ref6}. Forcing them to re-approve documentation typos spends that value on clerical confirmation. The gradient proposed here protects attention for the changes where judgment actually matters, namely executable behaviour, interfaces, and sensitive configuration.
+
+One further distinction separates approval from mere absence of objection. A reviewer who never comments may simply be busy, distracted, or unsure. Approval, by contrast, is a positive act recorded against a diff. Because the act is positive, its scope should be read narrowly and literally. Extending it to later code by default reverses the burden of proof. The author of the later push, not the absent reviewer, should carry the duty of requesting fresh inspection when the change is material.
+
+\section{Approach}
+The method uses a declared invented composite ledger of 240 merged pull requests. Each pull request required two approvals, received two approvals, passed automated checks, and merged into the main branch. The fictional project is a mid-sized open-source library maintained by volunteers in several countries. No real repository was cloned, no contributor was observed, and no personal data were processed. The composite exists so that every count, threshold, and policy consequence can be checked by hand.
+
+Selection criteria were fixed before counting. A pull request entered the ledger only if its final head commit could be compared with the head commit recorded at each approval. Draft pull requests, bot-generated dependency updates, and revert pull requests were excluded by design. Those exclusions keep the audit focused on human-authored changes where approval carries judgment. They also mean the results describe the composite rule system, not the whole traffic of a living project.
+
+The procedure has four steps. First, each merged pull request is classified by the most material push that arrived after at least one required approval. Second, added lines in those later pushes are counted and separated by how many required approvers saw them. Third, force pushes and sensitive paths are marked inside the code-changing group. Fourth, five merge-gate policies are replayed on the same ledger to count blocked merges, extra review rounds, and unseen lines remaining.
+
+Classification follows a strict materiality order. If no push arrived after the approvals, the pull request is clean. If later pushes touched only documentation or tests, it belongs to the documentation-or-test group, even when several such pushes occurred. If later pushes changed executable code by at most twenty added lines and added no new file, the case is a small code change. Anything larger, or any new executable file, makes it a large code change. Each pull request appears in exactly one group, so the four groups must sum to 240.
+
+The twenty-line boundary is a declared audit threshold, not a law of nature. It reflects the intuition that a reviewer can re-inspect a short correction quickly, while a longer addition may hide a new branch, loop, or error path. Reviewability research shows that change size and presentation affect how easily reviewers can judge a diff \cite{ref9}. A real project could choose ten lines or fifty lines instead. The audit value lies in stating the boundary before counting, so disagreement can target the threshold rather than the arithmetic.
+
+Line counting uses added lines only. Deleted lines matter for behaviour, yet added lines approximate the new material that nobody inspected. A later push that deletes a guard clause can be dangerous with zero added lines, so the audit also marks sensitive paths separately. Authentication code, billing rules, continuous-integration configuration, and dependency manifests count as sensitive wherever they appear. This second marker prevents a purely numerical threshold from blessing a tiny but critical deletion.
+
+Approver visibility is counted in three states. Lines are fully covered when both required approvers approved the final head. They are single-covered when exactly one required approver approved after the later push and the other approval remained stale. They are unseen when both approvals predated the code-changing push, so neither required approver inspected those lines before merge. The distinction matters because a two-approval rule promises two independent readings. Single coverage keeps half of that promise, while unseen code keeps none of it.
+
+Confusion during review is another reason to record visibility explicitly. Reviewers can misunderstand a change, ask for clarification, and still approve a version whose later edits they never revisit \cite{ref10}. A platform badge cannot distinguish confident approval of the final tree from tired approval of an earlier draft. The ledger therefore avoids guessing reviewer intent. It records only the observable relation between approval time, head commit, and later pushes. Intent may excuse a stale approval, but it cannot retroactively create inspection that never happened.
+
+Five policies are compared on identical counts. Policy A is the status quo, where any two approvals satisfy the gate regardless of later pushes. Policy B dismisses approvals after any push, including documentation fixes. Policy C dismisses approvals after code-changing pushes only. Policy D dismisses approvals only after large code changes or sensitive-path edits. Policy E requires both approvals on the final head for large changes, but allows one fresh approval to carry a small code change.
+
+Cost is expressed in extra review rounds and reviewer hours. One extra round means one blocked merge returning to a reviewer for a fresh approval decision. The composite assumes a median of twenty-five minutes of reviewer attention per extra round. That figure is a declared planning assumption, not a measured constant. Multiplying rounds by twenty-five minutes converts policy strictness into hours that maintainers can compare with their weekly review capacity. Sensitivity to that assumption is discussed after the main results.
+
+Risk is expressed first in unseen added lines, which are counted directly from the ledger. A secondary sensitivity calculation then asks how many defects would be expected if unseen lines carried an assumed defect density. Three densities are tested: half a defect, one defect, and two defects per thousand unseen lines. These densities are scenarios for discussion, not empirical estimates. Their purpose is to show whether the policy ranking survives when the assumed danger of unseen code changes.
+
+Two audit checks guard the ledger against internal contradiction. The four materiality groups must sum to 240, and the visibility states inside each code group must sum to that group's total. A third check multiplies group averages by case counts and compares the products with the stated line totals. These checks are deliberately elementary. An audit that cannot survive addition and multiplication has no business recommending policy to maintainers. The same elementary style lets a student reproduce the whole analysis in a spreadsheet during one class session.
+
+\section{Development and Discussion}
+The first result is the size of the stale-approval population. Of the 240 merged pull requests in the composite ledger, 132 were clean, meaning the merged tree matched the tree both approvers had accepted. The remaining 108 cases, exactly 45 percent, merged after at least one required approval had gone stale. That headline figure mixes harmless and serious cases, so it should not be quoted alone. Its value is to show that staleness is not a rare accident in this rule system. Nearly every second green badge certifies a version that later changed in some respect.
+
+Materiality separates the headline into actionable parts. Documentation-or-test pushes accounted for 36 stale cases, or 15 percent of all merges. Small code changes after approval accounted for 42 cases, or 17.5 percent. Large code changes accounted for 30 cases, or 12.5 percent. Adding the two code groups gives 72 pull requests, exactly 30 percent of merges, where executable code changed after at least one approval. A maintainer who tolerates documentation fixes but fears unreviewed code should focus on that 30 percent figure.
+
+The clean group contains an instructive subtlety. In 21 of the 132 clean cases, the author rebased the branch after approval, so every commit hash changed while the final tree remained identical. Counting hashes alone would label those cases stale and demand pointless re-review. Counting tree difference labels them clean, which matches the reviewers' actual judgment. Approval should therefore bind to the reviewed tree and diff, not to commit identifiers in isolation. Platforms that dismiss approvals on any force push punish harmless rebases together with genuine rewrites.
+
+Line counts show where the unseen material concentrates. Small late changes added 504 lines in total, an average of twelve lines across 42 pull requests. Large late changes added 5,580 lines, an average of 186 lines across 30 pull requests. Together, code added after approval reached 6,084 lines. The large group supplied about 91.7 percent of those lines while representing only 12.5 percent of merges. Risk is therefore concentrated in a minority of cases, which is good news for policy design, because review coverage can be restored where the uncovered material actually sits \cite{ref5}. A narrow rule aimed at large changes can capture most unseen material while blocking relatively few merges.
+
+Approver visibility sharpens the picture further. Among the 42 small-change cases, 28 had both approvals before the late push, so neither required approver saw the added lines. The other 14 received one fresh approval afterwards, leaving the late lines single-covered. Among the 30 large-change cases, 22 were unseen by both approvers and eight were single-covered. Multiplying by the group averages gives 336 unseen small-change lines and 4,092 unseen large-change lines. The total unseen code is 4,428 added lines, while another 1,656 late lines were seen by exactly one of the two required approvers.
+
+That distinction between unseen and single-covered code matters for fairness to authors. In single-covered cases, somebody with merge authority did inspect the final version. The two-approval promise was weakened, not erased. In unseen cases, the gate displayed two approvals although the decisive lines had received zero required readings. If a defect later appears in those lines, the review record will misleadingly suggest that two people checked them. Incident reviews built on such records can blame reviewers for missing code they were never shown.
+
+Force pushes and sensitive paths mark the hardest subset. Nineteen of the 72 code-changing stale cases, about 26.4 percent, involved a force push that rewrote previously approved commits. Reviewers returning to those threads face a replaced history rather than a clean incremental diff. Separately, fourteen code-changing cases touched sensitive paths such as authentication, billing, continuous-integration configuration, or dependency manifests. Eleven of those fourteen were large changes, and three were small changes whose line count understated their importance. A threshold based only on size would wave those three through.
+
+Approval age tells a consistent story about delay. The composite median time from first approval to merge was nine hours for clean cases and fourteen hours for documentation-or-test cases. It rose to thirty-one hours for small code changes and forty-seven hours for large code changes. Longer waits create more opportunity for late pushes, and late pushes create more reason to wait for fresh review. This feedback loop helps explain why strict dismissal feels expensive. The cases that most need another look are already the cases that have waited longest.
+
+Brazilian survey evidence reminds us that review practice varies with team culture, tooling, and perceived cost \cite{ref11}. A policy imported from a large company may fail in a volunteer project if it ignores reviewer scarcity. The composite project merges twenty pull requests per week across twelve weeks, with six active reviewers carrying most approvals. Extra rounds must therefore be read as a weekly tax on a small group. A rule adding nine rounds per week asks each reviewer for roughly one extra decision weekly. A rule adding three rounds per week is a different social proposition entirely.
+
+Policy A, the status quo, blocks nothing and costs no extra rounds. It also leaves all 4,428 unseen lines in the merged code and preserves the misleading record described earlier. Its apparent efficiency is partly an accounting illusion. Review effort was spent, but part of that effort certified code that was later replaced. When maintainers say that two approvals are required, Policy A quietly redefines the requirement as two approvals at some point in the conversation. The badge remains green while the meaning of green drifts away from the defect-detection purpose that justified review in the first place \cite{ref3}.
+
+Policy B dismisses approvals after any push, including documentation and test edits. It blocks 108 merges for fresh approval and leaves zero unseen code lines. At twenty-five minutes per extra round, the cost is 2,700 reviewer minutes, or forty-five hours across the twelve-week ledger. Spread over six reviewers, that is about thirty-seven minutes per reviewer per week. The safety gain over narrower policies is small, because thirty-six blocked cases changed no executable code. Policy B buys administrative simplicity with attention that could have reviewed new contributions instead.
+
+Policy C dismisses approvals only after code-changing pushes. It blocks seventy-two merges, leaves zero unseen code lines, and costs 1,800 reviewer minutes, or thirty hours in total. That equals six extra rounds per week, or roughly thirty minutes per reviewer per week in the composite team. Documentation fixes keep their approvals, so authors are not punished for correcting a typo after sign-off. Among the strict options, Policy C states the clearest principle: executable change after approval requires fresh approval, clerical change does not.
+
+Under Policy D, only large code changes or sensitive-path edits reset the approval record. That narrower rule blocks thirty-three merges: the thirty large cases plus the three small sensitive cases. Unseen lines fall from 4,428 to 312, because the remaining unseen material is the non-sensitive part of the small-change group. The cost is 825 reviewer minutes, or 13.75 hours across twelve weeks. Policy D therefore removes about 93 percent of unseen lines while blocking fewer than half as many merges as Policy C. Its weakness is principled rather than numerical. It openly accepts that some code can merge without either approver seeing it, provided the change is small and avoids sensitive paths.
+
+Policy E takes a middle path based on coverage rather than size alone. Large changes need both approvals on the final head, while a small change may merge with one fresh approval and one stale approval. This blocks fifty-eight merges: thirty large cases plus twenty-eight small cases that nobody had re-inspected. Unseen lines fall to zero, although 168 small-change lines remain single-covered. The cost is 1,450 reviewer minutes, or about 24.2 hours. Policy E preserves the rule that every merged line receives at least one required reading, while relaxing the two-reading promise for small corrections.
+
+Comparing Policies C, D, and E exposes the real decision. Policy C protects the full two-approval promise for all code. Policy D protects attention and accepts a measured residue of unseen small code. Policy E protects minimum visibility for every line and accepts single coverage for small changes. None of these positions is irrational. What is irrational is choosing one accidentally, through a platform default, while telling contributors that two approvals guard the main branch. The audit contribution is to make the trade-off explicit enough for a maintainer vote.
+
+Defect-density scenarios test whether the ranking depends on pessimistic assumptions. If unseen code carried half a defect per thousand lines, Policy A would admit about 2.214 expected defects across the ledger, against 0.156 under Policy D. At one defect per thousand lines, the figures become 4.428 and 0.312 expected defects. At two defects per thousand lines, they become 8.856 and 0.624. The absolute numbers move with the assumption, as they should. The ordering does not move, because every scenario multiplies the same unseen-line counts. Policies B, C, and E remain at zero unseen lines under all three scenarios.
+
+Automation could soften the cost of strictness, but it cannot replace the approval semantics. Research on code-review automation shows promise in summarising changes, flagging risky files, and suggesting reviewers, alongside clear limits in judging design intent \cite{ref12}. A bot can highlight exactly which lines arrived after approval and whether sensitive paths were touched. That highlighting makes a fresh round faster, perhaps cutting the assumed twenty-five minutes substantially. The human decision still needs a rule about whose approval counts for the final tree. Better tooling reduces the price of the rule; it does not abolish the need for one.
+
+Threshold fragility deserves honest attention. Nine of the forty-two small-change cases added between sixteen and twenty lines, close to the declared boundary. Moving the boundary to ten lines would reclassify many small cases as large and increase blocked merges under size-based policies. Moving it to fifty lines would do the opposite. Projects should therefore publish the threshold, review it after a quarter of real data, and combine it with sensitive-path rules. A visible imperfect threshold beats an invisible platform default, because contributors can plan around a rule they can read.
+
+Several limitations bound the conclusions. The ledger is invented, so its percentages describe the composite rather than any real community. Added lines ignore deletions, renamed files, and generated code. The twenty-five-minute round cost is a planning assumption that will vary with diff quality and reviewer familiarity. Defect densities are scenarios, not measurements. None of these limits undermines the central logical point, because that point depends on version identity rather than on the exact counts. The counts show how a project can price its own answer once real history replaces the composite.
+
+A weekly view makes the policy tax tangible for the composite team. Policy B adds nine extra rounds per week, Policy C adds six, Policy E adds about 4.8, and Policy D adds about 2.8. With six active reviewers, Policy C asks each reviewer for roughly one extra decision every week. That burden sounds modest until holidays, release weeks, and security incidents remove half the reviewer pool. Policies should therefore include an emergency path with recorded justification, rather than pretending that normal capacity always exists. An explicit override preserves the rule by making exceptions visible in the history.
+
+\section{Conclusion}
+The objective of this audit was to test whether a green merge gate still certifies the code that finally merges in an open-source project. The method compared approvals with the final tree across a declared invented composite of 240 merged pull requests. That comparison found 108 stale-approval cases, including seventy-two where executable code changed after approval. The results leave little room for the comforting belief that approval automatically travels with a branch. Approval certifies a version, and later pushes create a new version that may or may not deserve the old certificate.
+
+The central numbers deserve restating because they carry the argument. Clean merges numbered 132, documentation-or-test staleness numbered thirty-six, small code staleness numbered forty-two, and large code staleness numbered thirty. Unseen added code reached 4,428 lines, concentrated heavily in the large-change group. Single-covered code added another 1,656 lines that received one required reading instead of two. These counts convert a vague trust problem into a ledger that maintainers can debate line by line.
+
+Policy choice follows from how much of the two-approval promise a project intends to keep. Dismissing approvals after any push is safest and most wasteful, blocking 108 merges to catch thirty-six clerical cases. Dismissing after code changes blocks seventy-two merges and removes every unseen line. Dismissing only after large or sensitive changes blocks thirty-three merges and leaves 312 unseen lines. Requiring at least one fresh approval for small changes blocks fifty-eight merges and also reaches zero unseen lines, at the price of single coverage for minor corrections.
+
+The conclusion is therefore conditional rather than absolute. A project with abundant reviewer capacity should choose the code-change dismissal rule and keep its promise intact. A volunteer project with scarce attention can defend the large-or-sensitive rule, provided it admits the residue openly. What no project should do is advertise two approvals while its platform silently counts approvals of abandoned versions. Honesty about the gate matters as much as the gate setting itself, because contributors calibrate their behaviour to the rule they believe exists.
+
+Future work should replay this audit on real repository history, with tree-level diffs, deletion counts, and reviewer-level visibility. That replay would replace composite percentages with community-specific evidence and test whether the twenty-line boundary survives contact with practice. It should also measure how long fresh rounds actually take when tooling highlights post-approval changes. Until then, the composite already proves the design point. A merge gate can price stale approval in rounds, hours, and unseen lines, instead of discovering the cost later in an incident review.
+
+Students meeting collaborative tools for the first time can learn the same lesson without any industrial machinery. Approve the version you read, say which version that was, and ask for a fresh look when the work changes materially. Those three habits scale from a classroom presentation to a global open-source library. They also protect reviewers from blame for changes they never saw and protect authors from suspicion when their late fixes were genuinely small. Fairness and safety point in the same direction here.
+
+The merge gate is a small piece of software with an outsized symbolic role. It announces, in colour, whether a community kept its own quality promise. Binding approval to the reviewed tree makes that announcement truthful. Pricing dismissal policies in rounds and hours makes the truth affordable. Together, those two moves form a novel framework that turns stale approval from a hidden defect of process into a governed design choice \cite{ref12}.
+
+Maintainers reading this audit can begin with three inexpensive steps. First, display the approved tree beside the current head whenever they differ. Second, publish which later pushes dismiss approval and which do not. Third, count stale cases for one quarter before arguing about thresholds. Those steps cost little, reveal the local shape of the problem, and prepare an evidence-based vote on stricter rules.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Declared invented composite of 240 merged pull requests by most material push after approval, with approver visibility of late code lines. Source: Author's exact counting from the declared invented composite ledger; no real repository or contributor was measured.}\begin{tabularx}{\linewidth}{>{\hsize=1.506\hsize\raggedright\arraybackslash}X>{\hsize=0.896\hsize\raggedright\arraybackslash}X>{\hsize=0.896\hsize\raggedright\arraybackslash}X>{\hsize=0.896\hsize\raggedright\arraybackslash}X>{\hsize=0.896\hsize\raggedright\arraybackslash}X>{\hsize=0.911\hsize\raggedright\arraybackslash}X}\toprule Group & Pull requests & Share of 240 & Late added lines & Unseen lines & Single-covered lines \\ Clean, merged tree equals approved tree & 132 & 55 percent & 0 & 0 & 0 \\ Documentation or test only after approval & 36 & 15 percent & 504 & 0 code lines & 0 \\ Small code change, at most 20 added lines & 42 & 17.5 percent & 504 & 336 & 168 \\ Large code change, over 20 added lines & 30 & 12.5 percent & 5580 & 4092 & 1488 \\ Any stale approval & 108 & 45 percent & 6588 & 4428 & 1656 \\ Code changed after approval & 72 & 30 percent & 6084 & 4428 & 1656 \\ \bottomrule\end{tabularx}\end{table}
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Five merge-gate policies replayed on the same declared composite ledger, priced in extra review rounds at twenty-five minutes each. Source: Author's exact recomputation from the declared invented composite counts and the stated twenty-five-minute planning assumption.}\begin{tabularx}{\linewidth}{>{\hsize=1.399\hsize\raggedright\arraybackslash}X>{\hsize=0.832\hsize\raggedright\arraybackslash}X>{\hsize=0.832\hsize\raggedright\arraybackslash}X>{\hsize=0.832\hsize\raggedright\arraybackslash}X>{\hsize=0.905\hsize\raggedright\arraybackslash}X>{\hsize=1.202\hsize\raggedright\arraybackslash}X}\toprule Policy & Blocked merges & Extra rounds & Reviewer hours & Unseen code lines left & Reading \\ A status quo, any two approvals count & 0 & 0 & 0 & 4428 & Badge survives every later push \\ B dismiss after any push & 108 & 108 & 45 & 0 & Strictest, blocks clerical fixes \\ C dismiss after code pushes & 72 & 72 & 30 & 0 & Full two-approval promise kept \\ D dismiss after large or sensitive change & 33 & 33 & 13.75 & 312 & Attention saved, residue admitted \\ E one fresh approval carries small change & 58 & 58 & 24.2 & 0 & Every line seen at least once \\ \bottomrule\end{tabularx}\end{table}
+\begin{equation}Stale-approval share = 108 / 240 x 100 = 45 percent of merged pull requests\end{equation}
+\begin{equation}Code-changing stale share = (42 + 30) / 240 x 100 = 72 / 240 x 100 = 30 percent\end{equation}
+\begin{equation}Late code lines = 42 x 12 + 30 x 186 = 504 + 5580 = 6084 added lines\end{equation}
+\begin{equation}Unseen code lines = 28 x 12 + 22 x 186 = 336 + 4092 = 4428 added lines\end{equation}
+\begin{equation}Single-covered code lines = 14 x 12 + 8 x 186 = 168 + 1488 = 1656 added lines\end{equation}
+\begin{equation}Large-change share of late code = 5580 / 6084 x 100 = about 91.7 percent\end{equation}
+\begin{equation}Policy C reviewer cost = 72 rounds x 25 minutes = 1800 minutes = 30 hours\end{equation}
+\begin{equation}Policy D unseen-line reduction = (4428 - 312) / 4428 x 100 = about 93 percent\end{equation}
+\begin{equation}Expected defects at one per thousand unseen lines, Policy A = 4428 / 1000 = 4.428\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, animals or personal data were involved. The 240 pull requests are a declared invented composite dataset created for this audit; no real repository, maintainer, contributor or review thread was measured.
+\paragraph{Funding} This work received no external funding.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All data are contained in the article: every composite count, group average, threshold, policy rule and planning assumption is stated in full and can be recalculated exactly.
+\paragraph{Author Contributions} The author conceived the audit framework, constructed the declared composite ledger, performed all calculations, and wrote the article.
+\paragraph{License} This article is distributed under the terms of the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Dabbish, L.; Stuart, C.; Tsay, J.; Herbsleb, J. (2012). Social coding in GitHub: transparency and collaboration in an open software repository. \textit{Proceedings of the ACM 2012 Conference on Computer Supported Cooperative Work}. \url{https://doi.org/10.1145/2145204.2145396}
+\bibitem{ref2} Gousios, G.; Pinzger, M.; van Deursen, A. (2014). An exploratory study of the pull-based software development model. \textit{Proceedings of the 36th International Conference on Software Engineering}. \url{https://doi.org/10.1145/2568225.2568260}
+\bibitem{ref3} Bacchelli, A.; Bird, C. (2013). Expectations, outcomes, and challenges of modern code review. \textit{2013 35th International Conference on Software Engineering (ICSE)}. \url{https://doi.org/10.1109/ICSE.2013.6606617}
+\bibitem{ref4} Beller, M.; Bacchelli, A.; Zaidman, A.; Juergens, E. (2014). Modern code reviews in open-source projects: which problems do they fix?. \textit{Proceedings of the 11th Working Conference on Mining Software Repositories}. \url{https://doi.org/10.1145/2597073.2597082}
+\bibitem{ref5} McIntosh, S.; Kamei, Y.; Adams, B.; Hassan, A. E. (2014). The impact of code review coverage and code review participation on software quality: a case study of the Qt, VTK, and ITK projects. \textit{Proceedings of the 11th Working Conference on Mining Software Repositories}. \url{https://doi.org/10.1145/2597073.2597076}
+\bibitem{ref6} Bosu, A.; Greiler, M.; Bird, C. (2015). Characteristics of useful code reviews: an empirical study at Microsoft. \textit{2015 IEEE/ACM 12th Working Conference on Mining Software Repositories}. \url{https://doi.org/10.1109/MSR.2015.21}
+\bibitem{ref7} Yu, Y.; Wang, H.; Filkov, V.; Devanbu, P.; Vasilescu, B. (2015). Wait for it: determinants of pull request evaluation latency on GitHub. \textit{2015 IEEE/ACM 12th Working Conference on Mining Software Repositories}. \url{https://doi.org/10.1109/MSR.2015.42}
+\bibitem{ref8} Sadowski, C.; Soderberg, E.; Church, L.; Sipko, M.; Bacchelli, A. (2018). Modern code review: a case study at Google. \textit{Proceedings of the 40th International Conference on Software Engineering: Software Engineering in Practice}. \url{https://doi.org/10.1145/3183519.3183525}
+\bibitem{ref9} Ram, A.; Sawant, A. A.; Castelluccio, M.; Bacchelli, A. (2018). What makes a code change easier to review: an empirical investigation on code change reviewability. \textit{Proceedings of the 2018 26th ACM Joint Meeting on European Software Engineering Conference and Symposium on the Foundations of Software Engineering}. \url{https://doi.org/10.1145/3236024.3236080}
+\bibitem{ref10} Ebert, F.; Castor, F.; Novielli, N.; Serebrenik, A. (2019). Confusion in code reviews: reasons, impacts, and coping strategies. \textit{2019 IEEE 26th International Conference on Software Analysis, Evolution and Reengineering (SANER)}. \url{https://doi.org/10.1109/SANER.2019.8668024}
+\bibitem{ref11} Dosea, M.; Sant'Anna, C.; Oliveira, Y.; Colaco Junior, M. (2020). A survey of software code review practices in Brazil. \textit{arXiv preprint arXiv:2007.14276}. \url{https://arxiv.org/abs/2007.14276}
+\bibitem{ref12} Tufano, R.; Dabic, O.; Mastropaolo, A.; Ciniselli, M.; Bavota, G. (2024). Code review automation: strengths and weaknesses of the state of the art. \textit{IEEE Transactions on Software Engineering}. \url{https://doi.org/10.1109/TSE.2023.3348172}
+\end{thebibliography}
+\end{document}

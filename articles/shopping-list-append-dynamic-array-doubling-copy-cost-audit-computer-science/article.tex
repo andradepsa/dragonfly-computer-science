@@ -1,0 +1,262 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-SEGg2BKS9xQK
+% Published: 29 December 2026, 18:29 UTC (GMT) (2026-12-29T18:29:34Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Theoretical}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{tabularx}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={Room for One More Item: Auditing Dynamic-Array Growth, Copy Cost, and Spare Capacity in a Shopping List},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={shopping list, dynamic array, growth factor, amortized analysis, algorithms, data structures}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Theoretical\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}Room for One More Item: Auditing Dynamic-Array Growth, Copy Cost, and Spare Capacity in a Shopping List\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 29 December 2026, 18:29 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}BNCC EM13MAT405 · Computer Science\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+The objective of this article is to audit how a shopping list program keeps room for one more item when its dynamic array grows. The method traces a declared invented composite sequence of 120 appends, starting with capacity 4, under five growth policies: exact fit, plus eight slots, growth factor 1.5, doubling, and preallocation. The results show that exact fit copies 7,134 elements and reallocates 116 times, whereas doubling copies only 124 elements across 5 reallocations and ends with 8 spare slots. Growth by eight slots copies 900 elements, factor 1.5 copies 314 elements but leaves 42 spare slots, and preallocation copies none while requiring the final size in advance. Amortized analysis explains why every constant growth factor above one bounds total copying, while fixed increments let copying grow quadratically. The conclusion is that spare capacity is not waste by default: it is prepaid room that converts frequent copying into rare, bounded reallocation. A sound shopping list should therefore grow geometrically, reserve capacity when a trustworthy size estimate exists, and shrink only with a wide safety margin. These algorithms and data structures lessons apply whenever append operations must accept new items without erasing old ones.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} shopping list, dynamic array, growth factor, amortized analysis, algorithms, data structures}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-SEGg2BKS9xQK} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/shopping-list-append-dynamic-array-doubling-copy-cost-audit-computer-science/})\\[3pt]
+\textbf{Published:} 29 December 2026, 18:29 UTC (GMT)\\[3pt]
+\textbf{How to cite:} Room for One More Item: Auditing Dynamic-Array Growth, Copy Cost, and Spare Capacity in a Shopping List. Dragonfly Journal of Computer Science. Published 29 December 2026, 18:29 UTC (GMT). \texttt{Dragonfly-SEGg2BKS9xQK}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+A beginner shopping list program looks almost too simple to audit. The user types rice, beans, coffee, and soap, and each new item appears below the earlier ones. Nothing already stored disappears when another product arrives. That visible promise, accepting new items without erasing old ones, hides a storage problem underneath the screen. The program must keep every earlier entry reachable while still finding room for the next entry, whose arrival time and final count are usually unknown \cite{ref1}.
+
+The usual implementation stores the items in a dynamic array, also called a resizable array or array list. Such a structure keeps two different numbers that novices often merge into one. Size counts the items that logically exist, whereas capacity counts the slots reserved in the current memory block. When size is smaller than capacity, appending writes into the next spare slot. When size equals capacity, the block is full, so the program allocates a larger block, copies every stored element, releases the old block, and only then writes the newcomer \cite{ref2}.
+
+This audit asks a precise question about that hidden move. How much copying does each growth rule cause, how many reallocations occur, and how much spare capacity remains at the end? The problem matters because two programs can show identical shopping lists while doing wildly different amounts of invisible work. One may copy a handful of references during an entire session. Another may recopy almost the whole list after nearly every keystroke, yet still look correct in a short classroom demonstration.
+
+The catalogue theme behind this article is a shopping list program that accepts new items without erasing old ones. Earlier audits of that theme can examine aliases, backups, duplicate names, or removal errors. The novel contribution here is different: it isolates the growth policy itself and prices it exactly. The original angle treats spare slots as an economic decision, comparing copied elements, reallocation count, worst single append, peak slots during a move, and final unused room under one declared scenario.
+
+Three claims are tested rather than assumed. First, growing by a fixed number of slots should feel economical because little room is wasted, yet its copying may still become expensive. Second, doubling should waste some room while keeping total copying surprisingly small. Third, preallocating the exact final capacity should eliminate copying, but only by using knowledge that a real shopper rarely supplies in advance. Each claim can be settled by arithmetic once the starting capacity, append count, and growth rule are declared.
+
+The stakes grow beyond groceries. Logs, message queues, sensor readings, playlists, and transaction histories all append records whose final count is uncertain. A growth rule that is harmless for twelve items can dominate running time for twelve million records. Conversely, a rule that reserves too much room can pressure memory on a small device. Computer science therefore needs both sides of the ledger, time and space, stated together instead of praising speed while ignoring empty slots \cite{ref2}.
+
+Amortized analysis supplies the language for that ledger. It bounds the total cost of a whole sequence of operations, then divides that bound across the sequence. A single append may be expensive when it triggers a move, but expensive appends become rarer under geometric growth. Tarjan formalized this style of reasoning for data structures whose occasional housekeeping would otherwise look prohibitive \cite{ref3}. The shopping list is a friendly doorway into that serious idea.
+
+The article proceeds as a theoretical audit, not as a benchmark of any commercial application. Every number comes from a declared invented composite scenario that readers can recompute by hand. No shopper, phone, receipt, or program log was measured. That transparency is deliberate: exact counts expose the mechanism without pretending that one machine timing would generalize to every language runtime, allocator, or cache.
+
+A useful mental image is a shelf that must be replaced whenever it fills. Carrying every jar to a shelf with one extra space is absurd once the collection grows. Carrying them to a shelf twice as large feels wasteful on the day of the move, because half the new shelf stands empty. Yet that empty half is exactly what postpones the next carrying day. The audit turns that household intuition into counts, so the feeling of waste can be compared with the labour it prevents.
+
+Beginners often meet append before they meet capacity, because high-level languages hide the block management. Python documentation presents append simply as adding an item to the end of a list \cite{ref1}. That simplicity is a genuine achievement of library design. It also means a student can write correct programs while holding a false model of cost, imagining that each addition touches only the new item. Exposing the occasional relocation repairs that model without complicating the programming interface.
+
+The question is therefore educational as well as technical. A shopping list is concrete enough for a school student to trace on paper, yet rich enough to reveal geometric series, amortized bounds, memory trade-offs, and interface design. Few examples connect a familiar action, adding one more product, to a proof technique used across advanced data structures. That bridge from catalogue theme to theory is the reason this small program deserves a full audit.
+
+\section{Theoretical Background}
+A fixed array offers constant-time access by index because each slot has the same width. The address of a position follows from the starting address plus the index multiplied by that width. This regularity is the source of both its strength and its rigidity. A block cannot simply stretch into neighbouring memory, because another object may already live there. Growth therefore means relocation whenever spare room runs out, even though the logical order of items stays unchanged \cite{ref2}\cite{ref4}.
+
+Size and capacity must never be confused during that relocation. Size is the count of valid items, so valid indexes run from zero to size minus one. Capacity may be larger, and the slots beyond size are reserved emptiness rather than hidden products. Reading those spare slots as if they were items is a logic error. Writing the next appended item into the first spare slot is exactly what the reservation exists to permit \cite{ref5}\cite{ref6}.
+
+Amortized analysis was introduced to judge sequences whose costs are uneven. Tarjan described averaging over time for operations that occasionally perform expensive restructuring \cite{ref3}. Sleator and Tarjan used related amortized reasoning for list update and paging rules, comparing an online rule against an optimal offline rule over the same request sequence \cite{ref7}. Although those problems differ from array growth, they share the central insight: a costly step can be acceptable when earlier cheap steps have prepaid for it.
+
+Three proof styles recur in textbooks. Aggregate analysis sums the actual cost of an entire sequence and divides by the number of operations. The accounting method charges each append a fixed fee and stores surplus credit for future copying. The potential method attaches a numerical potential to the structure state, so cheap appends raise potential and a reallocation spends it. All three certify the same geometric-growth bound, differing mainly in bookkeeping \cite{ref2}\cite{ref6}.
+
+The geometric series is the mathematical heart of the bound. If capacities double, the copied sizes are powers of two, and each term exceeds the sum of all earlier terms by one. Copying therefore stays below twice the final size, no matter how long the sequence runs. Adding one write per append keeps total element operations below three per append in the classic doubling model. The expensive final move looks dramatic alone, yet it is dominated by the many cheap appends that preceded it \cite{ref2}\cite{ref5}.
+
+Any constant growth factor greater than one gives the same asymptotic comfort, with different constants. A factor near one copies more often but leaves a smaller fraction of the block empty. A larger factor copies less often while risking more unused room after each move. This is why real libraries choose different factors instead of obeying one universal constant. The choice trades memory footprint, allocator behaviour, cache pressure, and worst-case pause against one another \cite{ref8}\cite{ref4}.
+
+Fixed increments behave differently, and the difference is not a matter of taste. Adding eight slots each time still forces a move after every eight appends, and each move copies a longer list than the previous move. The copied sizes form an arithmetic progression, whose sum grows quadratically with the final size. Small waste per block cannot rescue that total. Exact-fit growth is the extreme case, moving on almost every append once the initial room is consumed.
+
+Research on resizable arrays pushes beyond the simple doubling compromise. Brodnik and coauthors presented structures whose extra space grows only with the square root of the size, while operations remain constant time \cite{ref9}. Tarjan and Zwick later characterized optimal resizable arrays, separating storage space from temporary space needed during growth or shrinkage \cite{ref8}. Those results show that spare capacity can be reduced far below a constant fraction, although the constructions are more intricate than a beginner list requires.
+
+Shrinking deserves the same care as growing. If a list halves its block as soon as it becomes half full, alternating append and removal near the boundary can trigger a move on every operation. Textbooks avoid that thrashing by shrinking only at one-quarter full, leaving a wide hysteresis band after each resize \cite{ref5}\cite{ref4}. The lesson is that thresholds need separation: the state after a resize should be far from both the next growth trigger and the next shrink trigger.
+
+Implementation documentation confirms that capacity is a deliberate interface, not an accident. Java ArrayList promises amortized constant-time addition while leaving its exact growth policy unspecified, and it offers explicit capacity reservation before bulk insertion \cite{ref10}. Go slices expose length and capacity separately, and appending beyond capacity allocates a new underlying array \cite{ref11}. Recent work on dynamic arrays in concurrent hash maps likewise notes predictable memory access and resizing overhead as practical concerns \cite{ref12}.
+
+The accounting method makes the prepaid-room metaphor numerically explicit for doubling. Charge each append three coins: one pays for writing the new element, and two remain stored as credit. When a block of size k fills, the k elements inserted since the previous move have banked exactly enough credit to copy all 2k elements then present, under the standard invariant. No coin is created during the expensive step. The apparent bargain was financed gradually by earlier appends that looked almost free \cite{ref2}\cite{ref6}.
+
+The potential method reaches the same destination through a state function. For doubling, a common potential is twice the size minus the capacity. A cheap append raises size by one, so potential rises by two while actual cost is one, giving amortized cost three. A resizing append copies k elements and writes one, but potential falls sharply because capacity doubles. Actual cost plus potential change again equals three. The algebra shows that fullness itself stores the means to pay for escape from fullness.
+
+Cache behaviour adds a practical reason to prefer contiguous blocks despite relocation. Neighbouring references tend to arrive in the same cache lines during scans, so checking every product, summing prices, or searching for milk is fast. A linked list would avoid copying during append, but each node may live elsewhere in memory and carry pointer overhead. Dynamic arrays accept occasional bulk movement in exchange for dense layout during the far more common traversals. Recent hash-map evidence reinforces the value of that locality \cite{ref12}.
+
+Allocator behaviour complicates any purely mathematical ranking of growth factors. Freed blocks may be reused for later allocations, split for smaller requests, or retained by the runtime. A factor such as 1.5 can allow a future block to fit into space released by earlier blocks sooner than doubling can, depending on allocator policy. That possibility is one reason libraries differ. The present audit isolates element copies and slot counts, leaving allocator reuse as a declared exclusion rather than smuggling it into the totals.
+
+Overflow and failure handling form another boundary around growth. Computing a new capacity must check multiplication overflow before allocation, especially for huge arrays. If allocation fails, the old block must remain valid so the list is not destroyed by an unsuccessful append. Java and Go implementations guard these edges inside the library, which is another argument for using tested containers instead of hand-written resizing in production code \cite{ref10}\cite{ref11}. Correct growth includes failing safely, not only succeeding cheaply.
+
+\section{Approach}
+The audit uses one declared invented composite scenario throughout the main comparison. A shopping list starts empty with capacity 4, then receives exactly 120 appended items, one at a time. No item is removed, inserted in the middle, sorted, or edited during the main trace. Those exclusions are intentional, because the research question concerns append growth alone. Later sensitivity checks vary the final size and discuss removal separately, without contaminating the headline counts.
+
+Five policies receive the identical append sequence. Exact fit grows capacity by one slot whenever the block is full. Fixed growth adds eight slots at each reallocation. Proportional growth multiplies capacity by 1.5, rounding upward to a whole slot. Doubling multiplies capacity by two. Preallocation reserves capacity 120 before the first append, representing a trustworthy size estimate supplied in advance. The first four policies begin at capacity 4, while preallocation begins at its reserved size.
+
+The cost model counts element operations in deliberately plain units. Writing the newly appended item costs one operation. Copying one existing element during reallocation costs one operation. Allocation itself, address arithmetic, and releasing the old block are recorded through the reallocation count rather than converted into invented time units. This separation keeps every total checkable and avoids pretending that a copy, a system call, and a cache miss share one universal price across machines.
+
+Six criteria are reported for each policy. Total copies measure repeated movement of old items. Reallocation count measures how often a new block is needed. Total element operations add the 120 unavoidable writes to the copies. Final capacity and spare slots measure retained room after the last append. Worst single append adds one write to the largest copy burst, exposing the longest pause hidden inside an average. Peak slots add old and new capacities during the largest move, approximating transient storage before the old block is released.
+
+The selection criteria favour exactness over theatrical scale. A final size of 120 is large enough for the policies to separate clearly, yet small enough for readers to verify each capacity sequence. Starting capacity 4 resembles a tiny initial reservation and avoids special pleading about empty arrays. The factor 1.5 represents a common middle course between timid and aggressive growth. Plus eight represents the intuitive fixed-step rule that many beginners propose when they first meet resizing.
+
+Each trace follows the same procedure step by step. Before an append, compare size with capacity. If a spare slot exists, write there and increase size by one. If no spare slot exists, compute the new capacity from the policy, copy all current elements, count one reallocation, then write the new item. The procedure repeats until size reaches 120. Because the rule is deterministic, another reader applying the same steps must obtain the same counts.
+
+Two independent checks guard the arithmetic. First, every capacity sequence is summed directly, so copied elements equal the sizes present at each reallocation. Second, closed-form sums check the arithmetic and geometric progressions where they apply. Exact fit copies the integers from 4 to 119. Fixed growth copies every eighth size from 4 to 116. Doubling copies 4, 8, 16, 32, and 64. Agreement between trace and formula is required before any interpretation begins.
+
+A sensitivity analysis then extends the same rules to 1,000 appends. That larger scenario is also invented and declared, serving only to show how gaps widen with scale. A boundary discussion examines shrinking after removals, using a quarter-full threshold to prevent thrashing. Finally, practical guidance translates the counts into design advice for beginner programs, library users, and memory-constrained settings. No external dataset is needed, because the object of study is a deterministic algorithm rather than shopper behaviour.
+
+Rounding rules are stated because proportional growth rarely lands on whole slots. Factor 1.5 uses the ceiling of one and a half times the old capacity, so capacity 9 becomes 14 rather than 13. That single extra slot changes later copy sizes and must not be left to reader guesswork. Doubling and fixed increments need no rounding from the chosen start. Preallocation uses exactly 120 slots, neither padded nor trimmed, so its zero-copy result cannot be confused with a hidden reserve.
+
+The audit also distinguishes reallocations from allocations in plain language. Every policy except preallocation starts with one initial block of capacity 4. A reallocation is each later replacement of that block. Counting replacements rather than total blocks keeps attention on disruption during the append sequence. Readers who prefer total blocks can add one to each reported reallocation count, except preallocation, whose single reserved block is also its only block. No ranking changes under that alternative convention.
+
+Interpretation follows rules fixed before the results are discussed. A policy is not declared better merely because one criterion wins. Copies, reallocations, spare room, worst append, and peak slots are read together, because a real system may care about any of them. Asymptotic claims require the sensitivity scenario or a formula, never extrapolation from 120 alone. Practical advice must respect the exclusions: no timing, allocator, cache, or removal behaviour was measured in the main trace.
+
+Citation practice mirrors the same discipline. Documentation supports interface claims, textbooks support standard analysis, and research papers support claims about optimal space. The invented traces support only arithmetic consequences of their declared rules. Keeping those evidence types separate prevents a common audit failure, where a correct calculation quietly borrows authority from a famous reference that never examined the scenario. Each number below can be traced either to the declared trace or to a cited general result.
+
+The method follows the aggregate style of amortized analysis, summing actual costs over the whole sequence before judging any single append \cite{ref2}. That choice matches the audit question, which concerns total copying and retained room rather than the timing of one operation. Worst-append and peak-slot criteria are reported alongside the totals, so the aggregate view never hides the pauses or transient storage that a sequence average might otherwise conceal from designers and students alike.
+
+\section{Development and Discussion}
+The results separate the five policies far more sharply than their identical final lists suggest. Exact fit copies 7,134 elements, reallocates 116 times, and finishes with capacity 120 and no spare slot. Its total element operations reach 7,254 once the 120 writes are included. Divided across appends, that is 60.45 operations per append, and the worst single append costs 120 operations. The policy looks thrifty in space while quietly repeating almost the entire history again and again.
+
+Fixed growth by eight slots improves the picture without changing its character. It copies 900 elements across 15 reallocations, ends at capacity 124, and leaves only 4 spare slots. Total element operations equal 1,020, or 8.5 per append. That is roughly eight times better than exact fit at this size, yet the copied sizes still form an arithmetic progression. As the list lengthens, each block of eight new appends must pay for copying an ever longer prefix, so the average keeps rising.
+
+Growth factor 1.5 copies 314 elements across 9 reallocations and ends with capacity 162. The 42 spare slots are 25.9 percent of the final block, a visible memory cost. In exchange, total element operations fall to 434, or about 3.62 per append. Its worst append copies 108 elements before writing the newcomer, costing 109 operations. The policy therefore buys much cheaper growth than fixed increments, while retaining noticeably more empty room than doubling happens to leave at this particular final size.
+
+Doubling copies only 124 elements across 5 reallocations, because moves occur at sizes 4, 8, 16, 32, and 64. It ends with capacity 128 and 8 spare slots, just 6.25 percent of the block. Total element operations equal 244, about 2.03 per append, and the worst append costs 65 operations. The final spare count is partly luck, since stopping at 65 items would have left 63 spare slots. Even in that unlucky stopping point, however, the copied total would remain bounded by the geometric argument.
+
+Preallocation is the limiting ideal rather than a fair contestant. Reserving capacity 120 copies nothing, reallocates zero times, leaves no spare slot, and costs exactly one write per append. Its weakness is epistemic, not mathematical: somebody must know or estimate 120 before shopping begins. Reserve too little and geometric growth resumes from a larger base, which is harmless. Reserve far too much and empty slots may sit unused for the whole session. A trustworthy estimate is valuable precisely because it converts uncertainty into one allocation \cite{ref10}\cite{ref11}.
+
+Peak transient storage tells a subtler story than final capacity. During the last move, exact fit briefly holds blocks of 119 and 120 slots, totalling 239. Fixed growth peaks at 240 slots, factor 1.5 at 270, and doubling at only 192. Preallocation never exceeds its single 120-slot block. A memory-constrained device must survive the peak, not merely the tidy final state. Aggressive growth can therefore be safer for copying while still demanding a larger temporary landing zone at some sizes.
+
+The evidence also corrects a common classroom misreading of amortized constant time. It does not promise that every append is fast. Doubling still contains an append costing 65 operations in this trace, and a million-item list would contain a move copying about half a million elements. The guarantee concerns the sequence total, not each individual pause. Interactive software with strict frame deadlines may need incremental copying or chunked storage, even when its amortized bound is excellent \cite{ref9}\cite{ref8}.
+
+Scaling to 1,000 appends shows why asymptotic class matters more than small-size impressions. Exact fit copies 499,494 elements, fixed growth copies 62,500, factor 1.5 copies 2,454, and doubling copies 1,020. The ratio between exact fit and doubling grows from about 58 to about 490. Nothing about the shopper changed; only the sequence lengthened. A rule chosen because it felt tidy for a dozen groceries becomes indefensible for a warehouse inventory feed.
+
+Bytes make the spare-room trade concrete without changing the ranking. If each slot holds one eight-byte reference, doubling ends with 64 spare bytes in the main scenario. Factor 1.5 leaves 336 spare bytes, fixed growth leaves 32, and exact fit leaves none. Those bytes exclude allocator headers and the item objects themselves. For text items stored by reference, copying moves references rather than duplicating strings, so the copy counts remain meaningful even when product names vary in length.
+
+Removal introduces a second boundary that append-only reasoning can miss. Suppose a doubled list holds 65 items in capacity 128, then removals reduce size to 64. Shrinking immediately to capacity 64 would make the next append copy 64 elements into capacity 128 again. Alternating removal and append could repeat that expensive dance indefinitely. Waiting until size falls to 32, one-quarter of capacity, before halving to 64 creates a buffer zone. After shrinking, 32 appends are needed before growth, and 16 removals before another shrink \cite{ref5}\cite{ref4}.
+
+Library design reflects these compromises rather than a single optimum. Java leaves ArrayList growth unspecified beyond amortized constant-time addition, preserving freedom to tune implementations \cite{ref10}. Go exposes capacity because slice appends may or may not allocate, and programmers sometimes need to control sharing of the underlying array \cite{ref11}. Dynamic arrays inside concurrent hash maps add cache locality and resizing overhead to the same decision, showing that contiguous storage remains attractive beyond toy examples \cite{ref12}.
+
+For a beginner shopping list, the practical recommendation is modest. Use the language list type and let it grow geometrically; do not hand-roll exact-fit resizing to save a few slots. If a file, recipe, or previous order gives a credible item count, reserve that capacity once before appending. If memory must be returned after a large list shrinks, use an explicit trim operation where the library provides one, rather than shrinking after every removal. Measure only when profiling shows reallocation as a real hotspot.
+
+The audit has clear limits that keep its conclusions honest. It counts element copies, not allocator time, cache misses, garbage collection, or string allocation. It assumes contiguous storage and append-only growth in the main trace. Linked lists avoid relocation but sacrifice index access and locality, while chunked arrays soften pauses at the cost of extra bookkeeping. Advanced resizable arrays reduce spare space dramatically, yet their complexity is rarely justified for a household list \cite{ref9}\cite{ref8}.
+
+A milestone view shows when the policies begin to diverge. At 12 items, exact fit has already copied 60 elements, fixed growth has copied 4, factor 1.5 has copied 19, and doubling has copied 12. At 32 items, the totals are 630, 108, 51, and 28 respectively. At 64 items, they reach 2,670, 364, 123, and 60. The ordering is stable long before the final size, so the conclusion does not depend on a cherry-picked stopping point at 120.
+
+Stopping-point luck still matters for spare capacity, and the audit should not hide it. Doubling ends the main trace with only 8 spare slots because 120 is close to 128. Had shopping stopped at 65 items, capacity would still be 128, leaving 63 spare slots, almost half the block. Factor 1.5 at 65 items would hold capacity 72, leaving only 7 spare slots, although it would have copied more elements by then. Final waste is therefore a snapshot, while the copy bound is a sequence property.
+
+That distinction explains why judging growth by one screenshot misleads. A photograph of empty slots cannot show how many future appends those slots will absorb, nor how many copies they have already prevented. Conversely, a photograph of a perfectly full exact-fit block hides the repeated carrying that produced its tidiness. Sound evaluation needs the film, not the photograph: capacities over time, copies accumulated, and the distance to the next forced move. Amortized analysis is precisely a disciplined way to watch the film \cite{ref3}.
+
+Energy and responsiveness give the counts meaning beyond abstract operations. Every copied reference is memory traffic, and memory traffic consumes time and power even when it is too fast to notice once. On a phone maintaining many lists, repeated copying can contribute to jank and battery drain, although this audit does not measure either effect. The safe inference is directional: policies that copy thousands of extra elements create more work for hardware than policies that copy dozens, all else equal.
+
+Concurrency would add hazards that the single-threaded trace deliberately excludes. If another thread reads the list while reallocation copies it, the implementation must publish the new block safely and keep the old block alive until readers finish. Concurrent dynamic arrays therefore need synchronization or careful memory ordering beyond the growth arithmetic. Castro and coauthors examine dynamic arrays in a concurrent hash-map setting, where resizing overhead interacts with contention and cache behaviour \cite{ref12}. A household list rarely needs that machinery, but servers do.
+
+Chunked storage offers a middle path for latency-sensitive appends. Instead of one block, the list keeps a directory of fixed-size chunks and allocates a fresh chunk when the last one fills. Appending then copies nothing, although indexing needs a division and a directory lookup, and scans cross chunk boundaries. Deques and ropes use related ideas. The trade is instructive: eliminating relocation pauses costs structural simplicity, so the best structure depends on which operation must never stall.
+
+Teaching can exploit the trace without requiring advanced notation first. Students can simulate capacity 4 with counters, mark each reallocation, and graph cumulative copies for the five policies. The exact-fit curve bends upward, fixed growth bends more gently, and geometric policies flatten toward straight lines with small slopes. Only after seeing those shapes need the teacher name amortized analysis. The shopping list thus becomes a laboratory for the difference between arithmetic and geometric growth, grounded in objects students already understand.
+
+\section{Conclusion}
+This audit set out to price the room-making hidden inside a familiar append operation. Five rules faced the same 120-item composite trace from capacity 4, so their copy totals, move counts, leftover slots, and hardest single append can be compared without changing the data. Exact fit, fixed steps, two proportional factors, and advance reservation each reveal a different bargain between memory held in reserve and labour spent relocating earlier entries.
+
+The counts are stark. Growing by one slot recopies 7,134 elements in 116 moves, while doubling moves 124 elements in 5 reallocations and finishes with 8 slots free. Eight-slot steps copy 900 elements, factor 1.5 copies 314 while retaining 42 free slots, and reserving ahead copies nothing when the final count is genuinely known. Sequence-level analysis explains why proportional rules stay bounded and fixed steps drift into quadratic copying \cite{ref3}\cite{ref2}.
+
+The conclusion is that spare capacity is not waste by default. It is prepaid room that converts frequent copying into rare, bounded reallocation. A sound shopping list should grow geometrically, reserve capacity when a trustworthy size estimate exists, and shrink only with a wide safety margin against thrashing. Preallocation is best when knowledge is real, doubling is a strong default when it is not, and exact fit is a false economy.
+
+These algorithms and data structures lessons extend wherever append operations accept new items without erasing old ones. Logs, queues, playlists, and inventories all face the same choice between empty slots and repeated movement. The mature answer is rarely to eliminate spare room completely. It is to choose how much room to prepay, prove what that choice costs over a sequence, and remember that the occasional expensive append still deserves respect in latency-sensitive design \cite{ref8}\cite{ref12}.
+
+Three design rules summarize the practical guidance. First, never grow a general-purpose list by one slot at a time once it can become long. Second, treat reservation as information: use it when a count is trustworthy, and let geometric growth handle genuine uncertainty. Third, separate growth and shrink thresholds widely, so ordinary oscillation near a boundary cannot force repeated relocation. These rules are simple enough for beginners and consistent with the behaviour of mature libraries \cite{ref10}\cite{ref11}.
+
+Future work could measure allocator reuse, cache misses, and pause distributions across language runtimes, but such measurements would answer a different question. The present contribution is the exact ledger for a declared scenario and the reasoning that connects it to general bounds. That ledger is enough to reject false economies, explain prepaid room, and choose a sane default. A list that welcomes one more item should not secretly recarry every old item to make space for it.
+
+The broader moral is that emptiness can be a form of preparation. Spare slots look idle in a snapshot, yet they absorb future arrivals, space out expensive moves, and keep a simple interface honest at scale. Judging them requires counting what they prevent, not only what they occupy. Once that accounting is done, geometric growth stops looking wasteful and starts looking like insurance purchased in small, predictable instalments by every ordinary append that finds room waiting for it. That is the quiet bargain behind a list that never turns a new item away. That bargain deserves respect.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Exact growth audit for 120 appends from initial capacity 4, except preallocation at capacity 120. Source: Author's exact calculation from the declared invented composite scenario; no real shopper or program was measured.}\begin{tabularx}{\linewidth}{>{\hsize=0.991\hsize\raggedright\arraybackslash}X>{\hsize=0.991\hsize\raggedright\arraybackslash}X>{\hsize=0.991\hsize\raggedright\arraybackslash}X>{\hsize=0.991\hsize\raggedright\arraybackslash}X>{\hsize=0.991\hsize\raggedright\arraybackslash}X>{\hsize=1.044\hsize\raggedright\arraybackslash}X}\toprule Policy & Copies & Reallocations & Final capacity & Spare slots & Operations per append \\ Exact fit (+1) & 7134 & 116 & 120 & 0 & 60.45 \\ Fixed growth (+8) & 900 & 15 & 124 & 4 & 8.50 \\ Growth factor 1.5 & 314 & 9 & 162 & 42 & 3.62 \\ Doubling (factor 2) & 124 & 5 & 128 & 8 & 2.03 \\ Preallocation & 0 & 0 & 120 & 0 & 1.00 \\ \bottomrule\end{tabularx}\end{table}
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Sensitivity of copied elements when the same declared rules receive 1,000 appends from capacity 4. Source: Author's exact calculation from the declared invented composite sensitivity scenario.}\begin{tabularx}{\linewidth}{>{\hsize=0.881\hsize\raggedright\arraybackslash}X>{\hsize=0.928\hsize\raggedright\arraybackslash}X>{\hsize=0.959\hsize\raggedright\arraybackslash}X>{\hsize=0.959\hsize\raggedright\arraybackslash}X>{\hsize=1.273\hsize\raggedright\arraybackslash}X}\toprule Policy & Copies at 120 appends & Copies at 1000 appends & Final capacity at 1000 & Reading \\ Exact fit (+1) & 7134 & 499494 & 1000 & Quadratic copying dominates \\ Fixed growth (+8) & 900 & 62500 & 1004 & Still quadratic, smaller constant \\ Growth factor 1.5 & 314 & 2454 & 1233 & Geometric growth, more spare room \\ Doubling (factor 2) & 124 & 1020 & 1024 & Geometric growth, fewest copies \\ \bottomrule\end{tabularx}\end{table}
+\begin{equation}Exact fit copies = 4 + 5 + ... + 119 = (4 + 119) x 116 / 2 = 7134\end{equation}
+\begin{equation}Fixed growth copies = 4 + 12 + ... + 116 = 15 x (4 + 116) / 2 = 900\end{equation}
+\begin{equation}Factor 1.5 copies = 4 + 6 + 9 + 14 + 21 + 32 + 48 + 72 + 108 = 314\end{equation}
+\begin{equation}Doubling copies = 4 + 8 + 16 + 32 + 64 = 124; operations per append = (120 + 124) / 120 = 2.03\end{equation}
+\begin{equation}Geometric bound: copies < n x g / (g - 1) for constant growth factor g > 1, so total work is O(n)\end{equation}
+\begin{equation}Spare fraction for factor 1.5 = 42 / 162 = 0.259, or 25.9 percent of the final block\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, animals or personal data were involved. The 120-append and 1,000-append traces are declared invented composite scenarios created for this audit; no real shopper, list, phone or program log was measured.
+\paragraph{Funding} This work received no external funding.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All data are contained in the article: starting capacity, append counts, growth policies, rounding rule, cost model, criteria and every reported count are stated in full and can be recalculated exactly.
+\paragraph{Author Contributions} The author conceived the dynamic-array growth audit, performed the exact calculations and wrote the article.
+\paragraph{License} This article is distributed under the CC BY 4.0 license.
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Python Software Foundation (2022). Data Structures. \textit{Python 3.10.2 documentation}. \url{https://docs.python.org/release/3.10.2/tutorial/datastructures.html}
+\bibitem{ref2} Cormen, T. H.; Leiserson, C. E.; Rivest, R. L.; Stein, C. (2022). Introduction to Algorithms. \textit{The MIT Press}. \url{https://mitpressbookstore.mit.edu/book/9780262046305}
+\bibitem{ref3} Tarjan, R. E. (1985). Amortized Computational Complexity. \textit{SIAM Journal on Algebraic and Discrete Methods}. \url{https://doi.org/10.1137/0606031}
+\bibitem{ref4} Morin, P. (2013). Open Data Structures. \textit{Athabasca University Press}. \url{https://opendatastructures.org/}
+\bibitem{ref5} Sedgewick, R.; Wayne, K. (2011). Algorithms. \textit{Addison-Wesley Professional}. \url{https://algs4.cs.princeton.edu/code/edu/princeton/cs/algs4/ResizingArrayStack.java}
+\bibitem{ref6} Goodrich, M. T.; Tamassia, R.; Goldwasser, M. H. (2013). Data Structures and Algorithms in Python. \textit{Wiley}. \url{https://cs.slu.edu/~goldwamh/publications/}
+\bibitem{ref7} Sleator, D. D.; Tarjan, R. E. (1985). Amortized efficiency of list update and paging rules. \textit{Communications of the ACM}. \url{https://doi.org/10.1145/2786.2793}
+\bibitem{ref8} Tarjan, R. E.; Zwick, U. (2024). Optimal resizable arrays. \textit{SIAM Journal on Computing}. \url{https://doi.org/10.1137/23M1575792}
+\bibitem{ref9} Brodnik, A.; Carlsson, S.; Demaine, E. D.; Munro, J. I.; Sedgewick, R. (1999). Resizable Arrays in Optimal Time and Space. \textit{Lecture Notes in Computer Science}. \url{https://doi.org/10.1007/3-540-48447-7_4}
+\bibitem{ref10} Oracle and/or its affiliates (2023). ArrayList.java. \textit{OpenJDK}. \url{https://raw.githubusercontent.com/openjdk/jdk/890adb6410dab4606a4f26a942aed02fb2f55387/src/java.base/share/classes/java/util/ArrayList.java}
+\bibitem{ref11} Gerrand, A. (2011). Go Slices: usage and internals. \textit{The Go Blog}. \url{https://go.dev/blog/slices-intro}
+\bibitem{ref12} Castro, A.; Areias, M.; Rocha, R. (2025). Performance Evaluation of Separate Chaining for Concurrent Hash Maps. \textit{Mathematics}. \url{https://doi.org/10.3390/math13172820}
+\end{thebibliography}
+\end{document}
