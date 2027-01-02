@@ -1,0 +1,357 @@
+{
+  "abstract": "The objective of this article is to audit what repeated coarse location releases reveal when a flashlight application holds a location permission it does not need. The method is exact counting on a declared invented city of one hundred square kilometres, with two thousand households per square kilometre, a one-kilometre baseline cell, thirty-metre Gaussian position error, and thirty nightly releases. The result is that repetition sharpens coarseness through three channels. The nightly mode names the home cell, leaving two thousand households plausible. Boundary crossings estimate distance to a cell edge with a standard error of about 8.3 metres from thirty releases. Randomly shifted grids intersect into an expected sixty-five-metre square containing about eight households. Enlarging the cell and fixing the grid slow the sharpening but do not remove the home-cell mode. The conclusion is that coarse location must be judged as a sequence, not as one rounded coordinate, and that a flashlight should simply be refused location access.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "bncc": "EM13LGG701",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by calculation from the declared invented composite scenario.",
+    "author_contributions": "The author conceived the repeated coarse-location audit, performed the calculations, and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: the city size, household density, cell sizes, error scale, boundary distances, release counts, and formulas are stated in full and every result can be recalculated from them.",
+    "ethics": "No human participants, animals, or personal data were involved. The flashlight application, user, home, and city are a declared invented composite scenario; no real application, telephone, or household was observed.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Home-cell information for cell side L in a 10 km city: bits = log2((10/L) squared); L = 1 km gives log2(100) = 6.64 bits",
+    "Households per cell at density 2000 per square kilometre: H = 2000 L squared; L = 1 km gives 2000 households",
+    "Share of a cell within 60 m of a boundary: 1 - ((1000L - 120)/(1000L)) squared; L = 1 km gives 22.6 percent",
+    "Boundary crossing probability at distance d with sigma = 30 m: p = 1 - Phi(d/30); d = 30 m gives p = 0.1587",
+    "Expected crossings in 30 nights at d = 30 m: 30 x 0.1587 = 4.76, and P(at least one) = 1 - (1-p)^30 = 0.994",
+    "Distance standard error by the delta method: sd(d) = sqrt(p(1-p)/n) / phi(d/sigma)/sigma; d = 30 m, n = 30 gives 8.3 m",
+    "Boundary band households: band 16 m wide across 1000 m at 2000 households per square kilometre gives 0.016 x 2000 = 32 households",
+    "Random-offset intersection expected width for cell length 1000 m and n releases: 2000/(n+1) metres; n = 30 gives 64.5 m",
+    "Random-offset rectangle after 30 releases: 0.0645 squared = 0.00416 square kilometres, times 2000 gives about 8 households",
+    "Geo-indistinguishability planar Laplace mean radius: 2/epsilon; epsilon = 2 per kilometre gives a mean radius of 1 km"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "flashlight application location permission least privilege coarse cell audit computer science",
+    "repeated coarse location release nightly mode home cell inference household anonymity set",
+    "grid boundary crossing frequency Gaussian error distance estimation metre standard error",
+    "random grid offset intersection shrinking interval rectangle exact constraint accumulation",
+    "geo-indistinguishability differential privacy calibrated noise composition repeated release",
+    "spatial cloaking k-anonymity location privacy adversary posterior contraction"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-30T04:12:53Z",
+  "references": [
+    {
+      "authors": "Felt, A.; Chin, E.; Hanna, S.; Song, D.; Wagner, D.",
+      "database": "crossref",
+      "source": "Proceedings of the 18th ACM Conference on Computer and Communications Security",
+      "source_site": "https://doi.org",
+      "title": "Android permissions demystified",
+      "url": "https://doi.org/10.1145/2046707.2046779",
+      "year": 2011
+    },
+    {
+      "authors": "Beresford, A.; Stajano, F.",
+      "database": "crossref",
+      "source": "IEEE Pervasive Computing",
+      "source_site": "https://doi.org",
+      "title": "Location privacy in pervasive computing",
+      "url": "https://doi.org/10.1109/mprv.2003.1186725",
+      "year": 2003
+    },
+    {
+      "authors": "de Montjoye, Y.; Hidalgo, C.; Verleysen, M.; Blondel, V.",
+      "database": "crossref",
+      "source": "Scientific Reports",
+      "source_site": "https://doi.org",
+      "title": "Unique in the Crowd: The privacy bounds of human mobility",
+      "url": "https://doi.org/10.1038/srep01376",
+      "year": 2013
+    },
+    {
+      "authors": "Golle, P.; Partridge, K.",
+      "database": "crossref",
+      "source": "Lecture Notes in Computer Science",
+      "source_site": "https://doi.org",
+      "title": "On the Anonymity of Home/Work Location Pairs",
+      "url": "https://doi.org/10.1007/978-3-642-01516-8_26",
+      "year": 2009
+    },
+    {
+      "authors": "Sweeney, L.",
+      "database": "crossref",
+      "source": "International Journal of Uncertainty, Fuzziness and Knowledge-Based Systems",
+      "source_site": "https://doi.org",
+      "title": "k-Anonymity: A Model for Protecting Privacy",
+      "url": "https://doi.org/10.1142/S0218488502001648",
+      "year": 2002
+    },
+    {
+      "authors": "Gruteser, M.; Grunwald, D.",
+      "database": "crossref",
+      "source": "Proceedings of the 1st International Conference on Mobile Systems, Applications and Services",
+      "source_site": "https://doi.org",
+      "title": "Anonymous Usage of Location-Based Services Through Spatial and Temporal Cloaking",
+      "url": "https://doi.org/10.1145/1066116.1189037",
+      "year": 2003
+    },
+    {
+      "authors": "Duckham, M.; Kulik, L.",
+      "database": "crossref",
+      "source": "Lecture Notes in Computer Science",
+      "source_site": "https://doi.org",
+      "title": "A Formal Model of Obfuscation and Negotiation for Location Privacy",
+      "url": "https://doi.org/10.1007/11428572_10",
+      "year": 2005
+    },
+    {
+      "authors": "Dwork, C.; McSherry, F.; Nissim, K.; Smith, A.",
+      "database": "crossref",
+      "source": "Lecture Notes in Computer Science",
+      "source_site": "https://doi.org",
+      "title": "Calibrating Noise to Sensitivity in Private Data Analysis",
+      "url": "https://doi.org/10.1007/11681878_14",
+      "year": 2006
+    },
+    {
+      "authors": "Andrés, M.; Bordenabe, N.; Chatzikokolakis, K.; Palamidessi, C.",
+      "database": "crossref",
+      "source": "Proceedings of the 2013 ACM SIGSAC Conference on Computer and Communications Security",
+      "source_site": "https://doi.org",
+      "title": "Geo-indistinguishability",
+      "url": "https://doi.org/10.1145/2508859.2516735",
+      "year": 2013
+    },
+    {
+      "authors": "Shokri, R.; Theodorakopoulos, G.; Le Boudec, J.; Hubaux, J.",
+      "database": "crossref",
+      "source": "2011 IEEE Symposium on Security and Privacy",
+      "source_site": "https://doi.org",
+      "title": "Quantifying Location Privacy",
+      "url": "https://doi.org/10.1109/sp.2011.18",
+      "year": 2011
+    },
+    {
+      "authors": "Krumm, J.",
+      "database": "crossref",
+      "source": "Lecture Notes in Computer Science",
+      "source_site": "https://doi.org",
+      "title": "Inference Attacks on Location Tracks",
+      "url": "https://doi.org/10.1007/978-3-540-72037-9_8",
+      "year": 2007
+    },
+    {
+      "authors": "Primault, V.; Boutet, A.; Mokhtar, S.; Brunie, L.",
+      "database": "crossref",
+      "source": "IEEE Communications Surveys and Tutorials",
+      "source_site": "https://doi.org",
+      "title": "The Long Road to Computational Location Privacy: A Survey",
+      "url": "https://doi.org/10.1109/comst.2018.2873950",
+      "year": 2019
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A flashlight application has one of the simplest jobs on a telephone. It turns a light on, it turns a light off, and neither action needs to know where the telephone is. That mismatch between function and permission is why the flashlight has become a standard example in discussions of application permissions. Studies of mobile permissions show that users often cannot tell which requests a function genuinely requires [1]. Location is especially sensitive because a place repeated at night is rarely just a place. It is evidence about where a person sleeps, and therefore about home [2].\n\nThe usual defence is coarsening. The application does not receive a street address, a doorway, or a precise pair of coordinates. It receives only a large cell on a map, perhaps one kilometre square. Inside that square, the argument goes, the user could be anywhere. A single coarse cell does hide a great deal, and this article does not deny that protection. The question is what happens when the same coarse answer is released again and again. Repetition changes the object being protected. It also changes what an observer can infer.\n\nHuman mobility traces are known to be highly distinctive, even after names and exact coordinates are removed. A small number of spatio-temporal points can single out a person in a large mobility data set [3]. Home and work locations are particularly identifying because the pair is stable and rarely shared by many people [4]. Those findings concern traces that are richer than one nightly cell. They nevertheless warn against judging each release in isolation. Privacy loss accumulates across releases, and a mechanism that looks blunt once may become sharp through repetition.\n\nThis article examines three ways repetition sharpens a coarse location. The first is the mode, meaning the cell that appears most often at night. The mode names a home cell even when every individual release is coarse. The second is boundary leakage. If a noisy position estimate is rounded into a grid cell, occasional crossings into a neighbouring cell reveal how close home is to that boundary. The third is offset leakage. If the grid is shifted randomly at each release, the intersection of the released cells shrinks around the true position. Each mechanism is simple enough to count exactly.\n\nThe contribution of this article is a new framework for auditing coarse location as a repeated-release system rather than as a single rounded coordinate. The framework separates cell size, boundary distance, grid stability, release count, and household density. It then asks what an observer learns from the whole sequence. That separation matters because common remedies act on different terms. Enlarging the cell changes area and household count. Fixing the grid removes offset leakage. Removing noise before rounding removes boundary leakage. Refusing the permission removes the entire channel, which remains the correct answer for a flashlight.\n\nThe scenario is declared and invented. No real application, telephone, user, household, or city was observed. The invented city is ten kilometres by ten kilometres, with two thousand households per square kilometre. The invented home stays still at night, and the application releases one coarse cell per night for thirty nights. The baseline cell is one kilometre square. The position estimate before rounding has Gaussian error with a standard deviation of thirty metres in each coordinate. These numbers are audit inputs, not measurements of any platform. Every result can be recalculated from them.\n\nThree questions organise the audit. First, how much does the nightly mode alone reveal at different cell sizes? Second, how precisely can boundary crossings locate a home inside its cell? Third, which design changes actually stop the sharpening, and which merely slow it? The answers are unfavourable to casual coarsening. A one-kilometre cell still contains two thousand invented households, so it is far from an address. Yet thirty noisy releases can estimate distance to a nearby boundary with a standard error below ten metres. Randomly shifting the grid is worse still, because thirty cells intersect in a strip only about sixty-five metres wide on average.\n\nThe flashlight framing is deliberate. A navigation application may have a real reason to request location, and then the design problem is genuine. A flashlight has no such reason, so it exposes the pure cost of a permission. If coarse location were harmless, granting it to a flashlight would be a venial sin. The audit shows that it is not harmless when releases repeat. The novel point is not that location is private, which is well established. The novel point is the exact arithmetic by which rounding, noise, and grid movement each convert repetition into precision.\n\nA worked miniature makes the mechanism visible before any formalism. Imagine two neighbouring cells, west and east, divided by a straight avenue. A home sits thirty metres west of that avenue. Most nights, the released cell is the western one, exactly as a coarse-location promise would suggest. About one night in six, however, the noisy estimate falls east of the avenue. The eastern cell is then released instead. A casual reader sees occasional error. An observer who counts sees a ratio, and the ratio encodes thirty metres. The error is the message. That single observation motivates the whole audit, because it shows that accuracy and privacy can pull in opposite directions. A more accurate position estimate, rounded more confidently, can leak more through its rare disagreements than a cruder estimate would."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Permission systems were designed to let users grant access capability by capability. Research on Android permissions showed that many applications requested more than their function required, and that permission labels did not reliably communicate risk [1]. Later work on usable privacy reached a similar conclusion from the user side. People could not easily predict what a permission would allow over time [1]. A coarse location permission sounds modest because the word coarse describes one answer. It does not describe a month of answers, their timing, or their combination with a map of households.\n\nLocation privacy research has long distinguished identity from place. A trace may carry no name and still reveal home, work, medical visits, and habits [2]. The home location is a quasi-identifier, because it can be joined with other records. That idea parallels the older database notion of k-anonymity. In k-anonymity, each released record should be indistinguishable from at least k minus one others on the identifying attributes [5]. A cell containing two thousand households appears to satisfy a generous version of that idea. The appearance depends on treating the cell as the only released attribute.\n\nSpatial cloaking generalises a point into a region so that several users share the region [6]. Cloaking was developed for location-based services, where a server needs an approximate area to answer a query. Its protection rests on the region and on the population inside it. If the same user issues many queries, however, the regions form a sequence. Sequences can be linked by timing, by habit, and by the simple fact that people sleep in one place. Cloaking one query does not cloak the pattern formed by thirty queries.\n\nObfuscation models make the trade-off explicit. Duckham and Kulik modelled location obfuscation as a negotiation between the quality of the answer and the privacy of the user [7]. In that framing, a larger region buys privacy at the price of usefulness. The present audit adds a dimension that a single negotiation can miss. Usefulness is assessed per release, but privacy loss is assessed over the sequence. A flashlight gains no usefulness from any release, so even a small accumulated loss has nothing to offset it.\n\nDifferential privacy supplies a stricter language for repeated release. Its central promise is that the output distribution changes only slightly when one person's data changes [8]. Noise is calibrated to sensitivity, and composition theorems account for repeated queries. Geo-indistinguishability adapts that promise to location. It requires that nearby locations produce similar output distributions, with the similarity weakening as distance grows [9]. Under that definition, a deterministic grid cell is a poor mechanism near a boundary. Two homes one metre apart, on opposite sides of a line, produce completely different cells with certainty.\n\nThat boundary discontinuity is the theoretical heart of this article. Rounding looks like noise because it discards detail inside a cell. Mathematically, rounding is not noise at all. It is a deterministic partition of space. Every point inside a cell maps to the same symbol, and every point across the line maps to another symbol. If the input to rounding is exact and fixed, repetition adds nothing. If the input is a noisy estimate, repetition samples the noise. The frequency of crossing the line then measures distance to the line. The grid has converted a privacy mechanism into a measuring instrument.\n\nQuantifying location privacy therefore requires an adversary model, not only a cell size [10]. Shokri and co-authors formalised location privacy through the adversary's posterior belief after observing released data [10]. That is the right standard here. The observer begins with a city of one hundred square kilometres. After seeing the nightly mode, the observer believes in one square kilometre. After counting boundary crossings, the observer believes in a narrow band near one edge. After intersecting randomly shifted cells, the observer believes in a small rectangle. Each step is a posterior contraction, and each can be measured in area, households, or metres.\n\nInference attacks on location tracks show that such contractions are practical, not merely formal [11]. Krumm demonstrated that home and identity can be inferred from apparently anonymous tracks [11]. Surveys of computational location privacy stress that protection must be evaluated against background knowledge and repeated observation [12]. Background knowledge in the invented scenario is modest. The observer knows the grid, the noise scale, the release schedule, and the household density. The observer does not know the user's name. The audit asks how far that modest knowledge goes.\n\nThree quantities must not be confused. The first is resolution, meaning the size of one released cell. The second is precision, meaning how narrowly the sequence locates the home. The third is identifiability, meaning how many households remain plausible. Coarsening directly controls only resolution. Repetition can improve precision far beyond resolution, as the boundary and offset calculations will show. Identifiability then falls because a narrow band inside a dense cell contains fewer households than the cell itself. A claim that location is only approximate usually reports resolution and ignores the other two.\n\nHousehold density cuts both ways. In a dense city, a one-kilometre cell contains many households, which protects the user. In a sparse area, the same cell may contain a handful of homes. A fixed cell size therefore gives unequal privacy to different users. Adaptive cloaking tries to enlarge regions until enough users are included [6]. That helps identifiability for a single release. It does not by itself stop boundary frequency or offset intersection, because both attacks use geometry rather than population count. Population and geometry are separate defences, and both must be checked.\n\nTiming is also information. A cell released at three in the morning is more likely to be home than a cell released at noon. The invented protocol releases one cell per night, which is the most revealing schedule. Real applications may sample irregularly, in the background, or only while in use. Irregular sampling reduces the count but does not change the direction of the effect. Fewer releases mean wider uncertainty, as the standard-error calculations will show. The relevant design variable is the total number of releases an observer can accumulate, including across updates, backups, and data sharing.\n\nFinally, the flashlight itself matters to the theory. Privacy engineering often asks how to release data safely when a service needs it. Here the service does not need it. The least-privilege principle says the permission should not exist in the application at all [1]. Coarsening is sometimes offered as a compromise that makes an unnecessary permission acceptable. The theory above suggests that compromise is unstable under repetition. The audit now turns that suggestion into counts.\n\nComposition is the formal name for the accumulation problem. In differential privacy, releasing two answers costs more privacy than releasing one, and the total cost can be bounded in advance [8]. Rounding rules rarely come with such a bound. Each release is defended separately, as if the observer forgot the previous ones. Observers do not forget, and neither do databases. Backups, analytics pipelines, advertising identifiers, and data breaches all preserve sequences that a permission dialog described one grant at a time. The gap between per-release reasoning and sequence reality is where coarse location fails. It is also why retention and sharing belong inside the privacy calculation. A cell deleted after one day and a cell stored for five years are different releases, even if their coordinates are identical.\n\nThere is a second theoretical distinction, between hiding a point and hiding a pattern. A point can be hidden inside a region. A pattern, such as sleeping in the same region every night, is a property of the sequence. Protecting the pattern requires either breaking the sequence, adding noise that survives composition, or not collecting the data. Cell size alone protects points. The flashlight case is extreme because the pattern is collected for no reason. In services with a genuine need, the same distinction still applies. Designers must state whether they are protecting a point, a pattern, or both, and must test the claim at the level they state it."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is an exact counting comparison on a declared invented scenario, following the adversary-centred standard of location privacy research [10]. The sample is not a sample of people. It is a set of declared audit configurations, each defined by cell size, boundary distance, grid behaviour, and release count. The source of every number is a stated formula applied to stated inputs. No application was installed, no telephone was measured, and no platform behaviour is claimed. This design isolates the geometry of repeated coarsening from the accidents of any one product.\n\nThe first step fixes the invented city. It measures ten kilometres by ten kilometres, giving one hundred square kilometres. Household density is two thousand households per square kilometre, uniformly spread. Uniform density is a simplification, and its effect is declared. Real density varies by neighbourhood, which would make some cells safer and others more exposed. Uniformity lets cell area convert directly into household count. It also lets information gain be expressed in bits, as the logarithm of the number of cells.\n\nThe second step varies cell size while holding the city fixed. The criteria are cell area, number of cells, households per cell, bits revealed by naming the home cell, and the share of the cell lying within sixty metres of a boundary. Cell sides are one hundred metres, five hundred metres, one kilometre, two kilometres, and five kilometres. The sixty-metre band is two standard deviations of the declared position error. Homes inside that band cross a boundary often enough to be measured. Homes deep inside a cell cross rarely, which is itself informative.\n\nThe third step models boundary leakage. Home is placed at distance d from one vertical boundary of its cell. Each night, the position estimate adds Gaussian error with standard deviation thirty metres. The released cell is the neighbouring cell exactly when the error exceeds d. That probability is the upper tail of the normal distribution. The protocol counts crossings in thirty, ninety, and three hundred sixty-five releases. A delta-method calculation converts uncertainty in the crossing frequency into uncertainty in the estimated distance. The analysis compares distances from zero to one hundred twenty metres.\n\nThe fourth step models offset leakage. The grid keeps a one-kilometre cell but shifts by a uniform random offset at each release. Each released cell is then an interval of length one thousand metres containing the home coordinate. The observer intersects all released intervals. The expected width of that intersection has a closed form, two thousand divided by n plus one metres, for n releases. The same calculation applies independently to the second coordinate. The resulting rectangle area and household count follow from the two widths.\n\nThe fifth step compares remedies under the same criteria. The remedies are refusing the permission, rounding the exact position on a fixed grid, enlarging the cell, suppressing boundary flips with hysteresis, adding calibrated noise in the geo-indistinguishability style [9], and releasing fewer samples. Each remedy is judged by what it does to the mode, to boundary frequency, and to offset intersection. A remedy that fixes one channel while leaving another open is marked as partial. The review also asks whether the remedy preserves any function, which for a flashlight is a trick question. No remedy needs to preserve location utility, because there is none.\n\nSelection of the baseline deserves a note. One kilometre is a round number, not a claim about any operating system. Thirty metres of error is likewise an audit input, chosen to be small relative to the cell. That ratio is the point. When error is much smaller than the cell, most releases agree, and the rare disagreements carry precise information. If error were comparable to the cell, crossings would be common and less informative about exact distance. Sensitivity checks therefore vary distance, release count, and cell size rather than trusting one configuration.\n\nThe procedure has limits, and they are stated before the results. The home does not move, the user carries the telephone every night, and the observer sees every release. Those assumptions favour the observer. Against that, the observer has no name, no address book, no second data set, and no daytime trace. Real adversaries may have more, as mobility research shows [3]. The audit therefore measures a floor for one channel, not a ceiling for all inference. Where a result depends on an assumption, the discussion says so.\n\nData handling is trivial because there is no personal data. Every input is declared in this section, and every output is arithmetic. That transparency is part of the method. A reader who prefers a different density, error scale, or release count can substitute it into the same formulas. The conclusions that survive substitution are structural. Repetition sharpens, boundaries measure, and shifting grids intersect. The conclusions that change are numerical, and they are presented as numbers rather than as slogans.\n\nTwo sensitivity checks guard against the baseline numbers driving the conclusion. First, the error scale is halved and doubled in reasoning. Halving the error to fifteen metres narrows the measurable boundary band but sharpens distance estimates inside it. Doubling the error to sixty metres widens the band and makes crossings common, which blurs exact distance while exposing more homes. Either way, a band exists and frequency measures position within it. Second, the density is varied in reasoning. At two hundred households per square kilometre, a one-kilometre cell contains only two hundred households, and the boundary band contains about three. At twenty thousand per square kilometre, the same band contains about three hundred twenty. Density changes identifiability by orders of magnitude. It does not change the geometry of sharpening at all."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first result concerns the mode alone. In the invented city of one hundred square kilometres, a one-kilometre cell divides the city into one hundred cells. Naming the home cell therefore reveals about 6.64 bits of location information. It reduces the plausible area from one hundred square kilometres to one. At two thousand households per square kilometre, two thousand households remain plausible. That is real protection against identifying a doorway. It is not protection against knowing the neighbourhood, the school catchment, or the likely commute. The evidence shows that coarse is a relative term, and one kilometre is coarse only compared with a coordinate.\n\nCell size trades area against usefulness in a steep curve. A five-hundred-metre cell contains five hundred invented households and reveals about 8.64 bits. A one-hundred-metre cell contains only twenty households and reveals about 13.29 bits. At that size, the word coarse is doing dishonest work. A two-kilometre cell contains eight thousand households and reveals about 4.64 bits. A five-kilometre cell contains fifty thousand households but divides the city into only four cells. The finding is that cell size must be judged against density and city size together. The same cell that hides a user in a dense district may expose a user in a sparse one, exactly as cloaking research warned [6].\n\nThe mode becomes more certain with repetition, even though each release is identical in form. If the home cell is released most nights, thirty releases make the mode obvious. Occasional travel nights become outliers rather than confusion. An observer does not need every release to be home. The observer needs the most frequent night cell, and frequency is robust to a few absences. This is the simplest sharpening mechanism, and it needs no mathematics beyond counting. It also shows why background sampling is more dangerous than in-use sampling. A flashlight used at a campsite reveals a campsite. A flashlight sampling nightly reveals home.\n\nBoundary leakage is the second result, and it is sharper. Suppose home is thirty metres from the eastern boundary of its one-kilometre cell. With thirty-metre Gaussian error, the probability that a nightly estimate crosses that boundary is about 0.159. In thirty nights, the expected number of crossings is about 4.76. The probability of at least one crossing is about 99.4 percent. Those crossings are not noise to be discarded. Their frequency estimates the distance. Inverting the normal tail turns a count of neighbouring-cell releases into a measurement in metres.\n\nThe precision of that measurement is the uncomfortable part. At a true distance of thirty metres, thirty releases estimate the distance with a standard error of about 8.3 metres. Ninety releases reduce the standard error to about 4.8 metres. A year of nightly releases reduces it to about 2.4 metres. At the boundary itself, where crossings occur half the time, thirty releases give a standard error of about 6.9 metres. Even at sixty metres from the boundary, where crossings are rarer, thirty releases give about 15.1 metres. The result demonstrates that a one-kilometre release can carry metre-scale information about position relative to a known line.\n\nDistance also governs whether the channel opens at all. At ninety metres from the boundary, the crossing probability falls to about 0.00135 per night. Thirty nights then have only about a 4.0 percent chance of even one crossing. At one hundred twenty metres, the chance falls below one tenth of one percent. Homes deep inside a cell are therefore protected from this channel. The protection is unevenly distributed by geometry. In a one-kilometre cell, about 22.6 percent of the area lies within sixty metres of some boundary. Roughly one home in five sits in the measurable band, under the uniform assumption. In a five-hundred-metre cell, that share rises to about 42.2 percent. Smaller cells expose more homes to boundary measurement, compounding their smaller household count.\n\nAbsence of crossings is information too. If thirty releases never leave the home cell, the observer learns that home is probably not near a boundary. That negative evidence trims the plausible region toward the cell interior. It does not locate the home precisely, but it shrinks the area. Privacy analysis that counts only positive events misses this. The posterior contracts either way, which is why the adversary-centred measure matters [10]. A mechanism must be judged by the distribution of outcomes, not by the most common outcome alone.\n\nTwo boundaries give two coordinates. A home near a corner can be measured against both an eastern and a northern line. The plausible region becomes a small square near the corner rather than a long band. A home near one edge but far from the others is located along one axis and only bounded along the other. Even a band is a large reduction. A band sixteen metres wide across a one-kilometre cell covers 0.016 square kilometres. At the invented density, that band contains about thirty-two households. The cell promised two thousand households of cover. The sequence delivers about thirty-two. That ratio, roughly sixty to one, is the quantitative core of the audit.\n\nOffset leakage is the third result, and it is worse. Some designs shift the grid randomly so that no fixed boundary can be learned. The intention is understandable, but the geometry punishes it. Each shifted cell is an interval of length one thousand metres containing the home coordinate. Intersecting two such intervals leaves an expected width of about 667 metres. Five releases leave about 333 metres. Ten releases leave about 182 metres. Thirty releases leave about sixty-five metres. The formula is two thousand divided by n plus one, so the width falls without limit as releases accumulate. Randomising the grid converts a partition into a sequence of overlapping windows, and windows intersect.\n\nIn two dimensions, the intersection is a rectangle. After thirty shifted releases, its expected sides are about sixty-five metres each. Its area is about 0.0042 square kilometres. At two thousand households per square kilometre, about eight households remain plausible. A design that began by promising a square kilometre ends by naming a handful of homes. This finding should retire a tempting intuition. Random offsets feel like added noise, but they are not noise in the differential-privacy sense [8]. They are exact constraints, and exact constraints accumulate. Geo-indistinguishability avoids this by making the output distribution itself smooth in the true location [9].\n\nThe remedies can now be compared honestly. Refusing the permission is complete. A flashlight with no location access releases no cell, no mode, no crossings, and no intersections. Rounding an exact position on a fixed grid is also stable under repetition, because the same cell is released every night. That still reveals the home cell, so it solves sharpening but not the mode. It also requires the platform, not the application, to do the rounding before access. If the application sees the exact position and merely promises to round it, the protection is a promise, not a mechanism.\n\nEnlarging the cell helps the mode and shrinks the boundary band share. A five-kilometre cell leaves fifty thousand households and puts only about 4.7 percent of homes within sixty metres of a boundary. For a service that genuinely needs a region, that may be a fair trade. For a flashlight, it still grants a permission with no function. Hysteresis, meaning a rule that suppresses flips near a boundary, attacks the crossing channel directly. If the released cell changes only after the estimate moves well past the line, crossing frequency no longer measures distance cleanly. Hysteresis must be designed carefully, because the suppression rule itself can leak state. It is a mitigation, not a proof.\n\nCalibrated noise is the principled remedy when location must be released. Geo-indistinguishability adds planar Laplace noise whose scale is set by a privacy parameter [9]. With a parameter of two per kilometre, the mean noise radius is one kilometre. That is a large error, and it shows the honest price of a formal guarantee. Weaker parameters give smaller error and weaker protection. The important point is composition. A formal mechanism states how protection degrades over thirty releases. A rounding rule usually states nothing, and the degradation is discovered later by an adversary.\n\nReleasing fewer samples slows every channel. Cutting thirty releases to five widens the boundary standard error and leaves a wider offset intersection. It does not change the direction of the effect. Retention limits matter for the same reason. If releases are deleted quickly and never shared, the observer's count stays small. If they are backed up, sold, or breached, the count is whatever accumulated. Permission design should therefore ask not only what is released, but how many times, to whom, and for how long. Those questions are absent from a simple coarse-versus-precise toggle.\n\nThe discussion must also face the strongest counterargument. Two thousand households is a large anonymity set, and eight households is a worst case under favourable assumptions. Many users move, travel, share telephones, or deny background access. Many applications sample rarely. All of that reduces real exposure. None of it rescues the design principle. A permission granted for no function, whose protection depends on the user being atypical, is badly designed. The audit's assumptions are declared precisely so that readers can discount them. Discounting by half still leaves a band, a mode, and an intersection.\n\nThere is also a fairness result hidden in the geometry. Users near boundaries receive less privacy than users at cell centres. Users in sparse areas receive less privacy than users in dense areas. Users with stable routines receive less privacy than users who travel. A single toggle labelled approximate location gives these users the same promise and different protection. Location privacy surveys have repeatedly flagged this gap between nominal and actual protection [12]. An honest interface would state the release count and retention, not only the cell size. Better still, it would not ask a flashlight for location at all.\n\nThe novel framework can be summarised as four checks. Check the mode, because repetition names the home cell. Check the boundary, because noisy rounding measures distance to a line. Check the offset, because shifting grids intersect. Check the count, because every channel strengthens with releases. A design that passes all four checks may claim that coarse location is protective. A design that checks only cell size has not audited the system it actually built. That is the contribution this article offers to permission design, beyond the flashlight example that motivated it.\n\nA concrete sequence shows how an observer would actually proceed. Suppose thirty nightly releases contain twenty-five western cells and five eastern cells. The crossing frequency is five thirtieths, or about 0.167. Inverting the normal tail with a thirty-metre error scale gives a distance near twenty-nine metres. The observer now draws a band roughly twenty-nine metres west of the avenue, with uncertainty under ten metres. Property records, satellite images, or a walk along the avenue can do the rest. None of those steps requires breaking encryption or stealing a password. The data were released by design, under a permission labelled approximate. The evidence shows that the label described the cell and omitted the count, and the count was where the precision lived.\n\nHysteresis deserves a closer look because it is the remedy most likely to be implemented casually. A simple rule keeps releasing the previous cell until the estimate moves some margin past the boundary. That suppresses small flips, but the state of the rule becomes part of the output. When a flip finally occurs, it signals a larger excursion than before. An observer who knows the rule can still model the process, now as a state machine rather than a coin toss. The estimation becomes harder, not impossible. Proper design would simulate the adversary against the exact rule, over the exact release count, before deployment. That is the adversary-centred discipline the literature recommends [10]. A remedy that has not been attacked on paper should not be trusted in production.\n\nPlatform design can remove much of this burden from individual applications. The operating system can round before access, keep one fixed grid for all applications, and refuse background location to categories that cannot justify it. It can also show release counts in permission dashboards, so that approximate stops being a one-time adjective. Those measures align the interface with the mathematics. They also protect users who cannot be expected to reason about normal tails at a permission prompt. Usable-privacy research has shown for years that prompts alone do not produce informed choices [1]. The system, not the prompt, must carry the protection."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective was to audit what repeated coarse location releases reveal when a flashlight application holds a location permission it does not need. The method counted exact outcomes in a declared invented city, with a one-kilometre baseline cell and thirty nightly releases. The result is that repetition sharpens coarseness through three distinct channels. The nightly mode names the home cell. Boundary crossings estimate distance to a cell edge with metre-scale standard error. Randomly shifted grids intersect into a rectangle containing only a handful of invented households. Each channel follows from stated formulas, consistent with the adversary-centred view of location privacy [10] and with warnings from mobility research [3].\n\nThe conclusion is practical. Coarse location should be judged as a sequence, not as a single rounded coordinate. Designers should check the mode, the boundary, the offset, and the release count before calling a permission harmless. Platforms should round before access, keep grids fixed, suppress boundary flips, and state retention plainly. Where location is genuinely needed, calibrated noise in the geo-indistinguishability tradition gives an honest, composable guarantee [9]. Where location is not needed, as with a flashlight, the correct protection is refusal. No cell size makes an unnecessary permission necessary.\n\nThe broader lesson extends beyond telephones. Any system that repeatedly releases a rounded, bucketed, or categorised value should ask what the sequence reveals. Salary bands, age brackets, coarse timestamps, and rounded sensor readings all share the same structure. A bucket hides a value once. A sequence of buckets, especially near a boundary, can measure the value it was meant to hide. The four checks proposed here travel well. Find the mode, examine the boundary, test the offset, and count the releases. Systems that pass those checks earn their privacy claim. Systems that skip them are relying on the observer not counting, which is the weakest assumption in privacy engineering.\n\nFuture work could extend the audit to daytime traces, shared households, and adaptive cloaking under repeated release. It could also model observers who combine cells with property records or social data. Those extensions would strengthen the observer, not weaken the conclusion. The present audit already shows enough. A square kilometre sounds like anonymity. Thirty square kilometres, released one per night, can be an address in waiting."
+    }
+  ],
+  "slug": "flashlight-coarse-location-grid-home-inference-repeated-night-fix-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Cell size in the declared invented city of 100 square kilometres at 2000 households per square kilometre.",
+      "rows": [
+        [
+          "Cell side",
+          "Cells in city",
+          "Cell area (km2)",
+          "Households per cell",
+          "Bits naming home cell",
+          "Within 60 m of boundary"
+        ],
+        [
+          "100 m",
+          "10000",
+          "0.01",
+          "20",
+          "13.29",
+          "100%"
+        ],
+        [
+          "500 m",
+          "400",
+          "0.25",
+          "500",
+          "8.64",
+          "42.2%"
+        ],
+        [
+          "1 km",
+          "100",
+          "1",
+          "2000",
+          "6.64",
+          "22.6%"
+        ],
+        [
+          "2 km",
+          "25",
+          "4",
+          "8000",
+          "4.64",
+          "11.6%"
+        ],
+        [
+          "5 km",
+          "4",
+          "25",
+          "50000",
+          "2.00",
+          "4.7%"
+        ]
+      ],
+      "source": "Author's declared invented composite; no real application, user, household, or city was observed."
+    },
+    {
+      "caption": "Boundary crossing leakage for a home at distance d from a cell edge, with 30-metre Gaussian error.",
+      "rows": [
+        [
+          "Distance d",
+          "Crossing probability",
+          "Expected in 30 nights",
+          "P(at least one in 30)",
+          "Distance SE, 30 releases",
+          "Distance SE, 365 releases"
+        ],
+        [
+          "0 m",
+          "0.5000",
+          "15.00",
+          "100%",
+          "6.9 m",
+          "2.0 m"
+        ],
+        [
+          "15 m",
+          "0.3085",
+          "9.26",
+          "100%",
+          "7.2 m",
+          "2.1 m"
+        ],
+        [
+          "30 m",
+          "0.1587",
+          "4.76",
+          "99.4%",
+          "8.3 m",
+          "2.4 m"
+        ],
+        [
+          "45 m",
+          "0.0668",
+          "2.00",
+          "87.4%",
+          "11 m",
+          "3.2 m"
+        ],
+        [
+          "60 m",
+          "0.0228",
+          "0.68",
+          "49.9%",
+          "15.1 m",
+          "4.3 m"
+        ],
+        [
+          "90 m",
+          "0.00135",
+          "0.04",
+          "4.0%",
+          "not estimable",
+          "not estimable"
+        ]
+      ],
+      "source": "Author's calculations from the stated normal-tail formula for the declared invented scenario."
+    },
+    {
+      "caption": "Random grid offset intersection and remedy comparison under thirty nightly releases.",
+      "rows": [
+        [
+          "Design",
+          "Expected width after 30",
+          "Households remaining",
+          "Mode leak",
+          "Boundary leak",
+          "Verdict"
+        ],
+        [
+          "Refuse permission",
+          "no release",
+          "all 200000",
+          "none",
+          "none",
+          "complete"
+        ],
+        [
+          "Fixed grid, exact rounding",
+          "1000 m cell",
+          "2000",
+          "home cell",
+          "none",
+          "partial"
+        ],
+        [
+          "Fixed grid, noisy estimate",
+          "16 m band near edge",
+          "about 32 in band",
+          "home cell",
+          "distance measured",
+          "partial"
+        ],
+        [
+          "Random offset each release",
+          "64.5 m square",
+          "about 8",
+          "home area",
+          "intersection shrinks",
+          "worse"
+        ],
+        [
+          "5 km fixed cell",
+          "5000 m cell",
+          "50000",
+          "large region",
+          "4.7% in band",
+          "partial"
+        ],
+        [
+          "Calibrated geo-noise, epsilon 2/km",
+          "mean radius 1000 m",
+          "distribution-based",
+          "smoothed",
+          "smoothed",
+          "formal guarantee"
+        ]
+      ],
+      "source": "Author's calculations from the stated intersection formula and remedy rules for the declared invented scenario."
+    }
+  ],
+  "title": "A Square Kilometre, Thirty Times: How Repeated Coarse Location Cells Sharpen into a Home Address"
+}
