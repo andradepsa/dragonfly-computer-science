@@ -1,0 +1,379 @@
+{
+  "abstract": "The objective of this article is to audit how sharing one counter name between nested loops changes a program that should draw one hundred squares in a ten by ten grid. The method applies a novel counter-alias framework to a declared invented scenario, tracing five designs that differ in counter ownership, reset behaviour, and read timing, and judging them by count, placement, label, and termination criteria. The result shows three distinct failures: Python-style range iteration completes one hundred squares but places all of them in one cell with ninety-nine percent redundant stroke, C-style counter reset never terminates for a target above five squares, and C-style execution without reset draws one square followed by ninety-five empty outer iterations. The conclusion is that nested loop counters must be owned separately or saved and restored, and that distinct-cell and label probes detect the fault more reliably than the final picture alone in classroom tracing, debugging, and program audit practice.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "bncc": "EM13MAT405",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by calculation and trace enumeration from the declared invented composite scenario.",
+    "author_contributions": "The author conceived the hundred squares nested loop shared counter alias placement audit, performed the calculations, and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: the invented grid parameters, five program designs, traces, outcome measures, and detection probes are stated in full and every result can be recalculated from them.",
+    "ethics": "No human participants, animals, or personal data were involved. The squares, grid, programs, counter designs, traces, and drawings are a declared invented composite scenario; no real learner, classroom, device, program, or drawing was observed.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Intended origin of square i: x = 24 x (i mod 10), y = 24 x floor(i / 10), for i = 0 to 99",
+    "Intended totals: 100 squares, 400 sides, 100 x 4 x 20 = 8000 units of stroke, label sum 0 + ... + 99 = 4950",
+    "Python-style shared counter: placement cell = M - 1 = 3 for every square, label sum = N x (M - 1) = 100 x 3 = 300",
+    "Coverage collapse: 1 distinct cell / 100 intended cells = 1 percent; unique ink 80 / 8000 = 1 percent",
+    "Redundant stroke under placement collapse: 8000 - 80 = 7920 units, which is 99 percent of total stroke",
+    "C-style reset design: counter at outer test = M + 1 = 5 on every pass after the first, so progress measure 100 - 5 = 95 never decreases",
+    "Reset termination condition: terminates after one square only if N <= M + 1; for M = 4, N = 5 terminates and N = 6 does not",
+    "No-reset design: 1 productive outer iteration and N - M - 1 = 95 empty outer iterations; side deficit 400 - 4 = 396 sides"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "hundred squares nested loop shared counter alias placement audit",
+    "counter aliasing iterator survival placement collapse termination loop",
+    "nested loop variable roles tracing progress measure invariant",
+    "unique ink ratio distinct cells label sum detection probe",
+    "introductory programming misconceptions variables computational thinking",
+    "turtle drawing loop counter ownership save restore repair"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-30T03:23:24Z",
+  "references": [
+    {
+      "authors": "Wing, J. M.",
+      "database": "crossref",
+      "source": "Communications of the ACM",
+      "source_site": "https://doi.org",
+      "title": "Computational Thinking",
+      "url": "https://doi.org/10.1145/1118178.1118215",
+      "year": 2006
+    },
+    {
+      "authors": "Grover, S.; Pea, R.",
+      "database": "crossref",
+      "source": "Educational Researcher",
+      "source_site": "https://doi.org",
+      "title": "Computational Thinking in K-12",
+      "url": "https://doi.org/10.3102/0013189x12463051",
+      "year": 2013
+    },
+    {
+      "authors": "Qian, Y.; Lehman, J.",
+      "database": "crossref",
+      "source": "ACM Transactions on Computing Education",
+      "source_site": "https://doi.org",
+      "title": "Students' Misconceptions and Other Difficulties in Introductory Programming",
+      "url": "https://doi.org/10.1145/3077618",
+      "year": 2017
+    },
+    {
+      "authors": "Robins, A.; Rountree, J.; Rountree, N.",
+      "database": "crossref",
+      "source": "Computer Science Education",
+      "source_site": "https://doi.org",
+      "title": "Learning and Teaching Programming: A Review and Discussion",
+      "url": "https://doi.org/10.1076/csed.13.2.137.14200",
+      "year": 2003
+    },
+    {
+      "authors": "Du Boulay, B.",
+      "database": "crossref",
+      "source": "Journal of Educational Computing Research",
+      "source_site": "https://doi.org",
+      "title": "Some Difficulties of Learning to Program",
+      "url": "https://doi.org/10.2190/3lfx-9rrf-67t8-uvk9",
+      "year": 1986
+    },
+    {
+      "authors": "Sorva, J.",
+      "database": "crossref",
+      "source": "ACM Transactions on Computing Education",
+      "source_site": "https://doi.org",
+      "title": "Notional Machines and Introductory Programming Education",
+      "url": "https://doi.org/10.1145/2483710.2483713",
+      "year": 2013
+    },
+    {
+      "authors": "Sajaniemi, J.; Kuittinen, M.",
+      "database": "crossref",
+      "source": "Proceedings of the 2003 ACM Symposium on Software Visualization",
+      "source_site": "https://doi.org",
+      "title": "Program Animation Based on the Roles of Variables",
+      "url": "https://doi.org/10.1145/774833.774835",
+      "year": 2003
+    },
+    {
+      "authors": "McCracken, M.; Almstrum, V.; Diaz, D.; Guzdial, M.; Hagan, D.; Kolikant, Y. B.-D.; Laxer, C.; Thomas, L.; Utting, I.; Wilusz, T.",
+      "database": "crossref",
+      "source": "Working Group Reports from ITiCSE on Innovation and Technology in Computer Science Education",
+      "source_site": "https://doi.org",
+      "title": "A Multi-National, Multi-Institutional Study of Assessment of Programming Skills of First-Year CS Students",
+      "url": "https://doi.org/10.1145/572133.572137",
+      "year": 2001
+    },
+    {
+      "authors": "Venables, A.; Tan, G.; Lister, R.",
+      "database": "crossref",
+      "source": "Proceedings of the Fifth International Workshop on Computing Education Research",
+      "source_site": "https://doi.org",
+      "title": "A Closer Look at Tracing, Explaining and Code Writing Skills in the Novice Programmer",
+      "url": "https://doi.org/10.1145/1584322.1584336",
+      "year": 2009
+    },
+    {
+      "authors": "Resnick, M.; Maloney, J.; Monroy-Hernández, A.; Rusk, N.; Eastmond, E.; Brennan, K.; Millner, A.; Rosenbaum, E.; Silver, J.; Silverman, B.; Kafai, Y.",
+      "database": "crossref",
+      "source": "Communications of the ACM",
+      "source_site": "https://doi.org",
+      "title": "Scratch",
+      "url": "https://doi.org/10.1145/1592761.1592779",
+      "year": 2009
+    },
+    {
+      "authors": "Meerbaum-Salant, O.; Armoni, M.; Ben-Ari, M.",
+      "database": "crossref",
+      "source": "Computer Science Education",
+      "source_site": "https://doi.org",
+      "title": "Learning Computer Science Concepts with Scratch",
+      "url": "https://doi.org/10.1080/08993408.2013.832022",
+      "year": 2013
+    },
+    {
+      "authors": "Lye, S. Y.; Koh, J. H. L.",
+      "database": "crossref",
+      "source": "Computers in Human Behavior",
+      "source_site": "https://doi.org",
+      "title": "Review on Teaching and Learning of Computational Thinking through Programming: What Is Next for K-12?",
+      "url": "https://doi.org/10.1016/j.chb.2014.09.012",
+      "year": 2014
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A loop that draws one hundred squares is a standard first encounter with repetition in programming. The learner writes one square, notices that its four sides repeat, and then notices that the whole square repeats one hundred times. Two loops therefore appear, one nested inside the other. The outer loop should count squares. The inner loop should count sides. When both loops use the same counter name, the program still looks short, tidy, and almost correct. This article shows that the shared name can quietly change what the program means. The change depends on the language, on where the counter is read, and on whether the inner loop resets the counter.\n\nThe problem is small enough to trace by hand and rich enough to expose a general rule. A counter is not only a number that increases. It is also a piece of state with a lifetime, a scope, and a set of readers. If an inner loop overwrites that state, every later reader receives the inner loop's final value rather than the outer loop's current value. Computational thinking includes decomposing a task into repeatable parts, but decomposition fails when the parts secretly share state [1]. Research on computational thinking in school settings likewise stresses abstraction and automation as connected ideas, not as isolated syntax tricks [2]. A nested loop is therefore a test of whether the learner can keep two levels of repetition separate in the mind.\n\nMisconceptions about variables and control flow are a persistent difficulty in introductory programming [3]. Reviews of learning to program report that novices often hold fragile models of execution, especially when a name is reused in a new role [4]. The shared-counter square program is a clean example of that fragility. The code contains no exotic feature. It contains only assignment, comparison, increment, and drawing. Yet three plausible versions produce three different outcomes: one hundred squares overdrawn in one cell, an endless stream of squares in one cell, or one square followed by ninety-five empty outer iterations. The visible drawing alone may not reveal which failure occurred, because overdrawing hides repetition.\n\nThis article makes a novel contribution by treating counter reuse as an aliasing problem with measurable consequences. The contribution is a counter-alias framework for nested drawing loops. It separates four questions that are often merged in classroom discussion. First, does the outer iteration survive the inner loop? Second, what value does the shared counter hold when placement is computed? Third, how many distinct positions receive ink? Fourth, which simple probe detects the fault when the final picture looks plausible? These questions turn a naming habit into an auditable semantic claim. They also give teachers a precise vocabulary: iterator survival, read timing, placement alias, progress measure, and unique-ink ratio.\n\nThe declared invented scenario is deliberately plain. A program should draw one hundred squares in a ten by ten grid. Each square has side length twenty units. Neighbouring square origins are twenty-four units apart. The intended origin of square number i is column i modulo ten and row the integer part of i divided by ten, each multiplied by twenty-four. The inner loop draws four sides and turns after each side. No real classroom, learner, computer, drawing, or program execution was observed. Every number in this article follows by tracing the stated invented programs and by elementary counting. That restriction is a strength, because the argument does not depend on a particular machine or on a sample of students.\n\nThe central result can be stated before the details. In a Python-style range loop, reusing the counter name does not stop the outer loop, because the iterator remembers its own next value. The program completes one hundred squares. However, if placement is computed after the inner loop from the shared name, the placement always uses the final inner value, three. All one hundred squares land in cell three, at origin seventy-two, zero. Only one percent of the intended cells receive ink, and ninety-nine percent of the drawn stroke length is redundant overdrawing. The loop count is correct while the picture is wrong.\n\nIn a C-style loop, the same shared name is more destructive. If the inner loop resets the counter to zero and counts to four, it leaves the counter at four. The outer increment makes five. The outer test passes, the inner loop resets the counter again, and the outer counter can never advance beyond five at the test. The program does not terminate for a target of one hundred squares. If the inner loop does not reset the counter, the first square consumes the counter values zero to three and leaves four. Later outer iterations find the inner condition already false. They draw nothing. The result is one complete square and ninety-five empty outer iterations. One shared name thus produces nontermination in one design and near-total omission in another.\n\nThe article proceeds in four steps. The theoretical background explains variables as state, tracing as evidence, and loop invariants as progress claims. The approach defines five designs, exact placement rules, criteria, and probes. The development section traces the designs, proves the termination condition, computes coverage and ink measures, and compares detection methods. The conclusion states a practical rule for teaching and checking nested loops. The rule is short: give each loop level its own counter, or save and restore the outer value before any later read. The evidence for that rule is the subject of the pages that follow [1][2][3][4]."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Early studies of programming difficulty already warned that learners struggle to model what the machine does between visible statements [5]. A loop counter is a good example. The learner sees a name and a limit. The machine maintains a current value, updates it at specific moments, and reads it wherever the name appears. If two loops write to the same name, the machine does not know that the programmer intended two counters. It knows only one storage location or one binding. The intention exists in the programmer's head. The execution follows the shared state. Much of the difficulty in nested loops comes from that gap between intended roles and actual storage.\n\nA notional machine is the simplified model of execution that a learner uses to predict program behaviour [6]. For a single loop, the model can be simple: start, test, body, update, repeat. For nested loops, the model must also represent which loop owns which state. If the model treats the counter as a label attached to a loop rather than as a variable that can be overwritten, the learner will predict one hundred correctly placed squares. The prediction fails in different ways in different languages. That language dependence is instructive. It shows that the notional machine must include iterator state in one language and a single mutable counter in another. Syntax that looks equivalent can therefore carry different execution models.\n\nVariable roles offer another lens. A counter, a stepper, a temporary holder, and a most-recent holder behave differently even when all store integers [7]. In the correct square program, the outer counter and inner counter are both steppers, but they step at different rates and over different ranges. Reusing one name forces one variable to play two stepper roles at once. After the inner loop, the variable is also a most-recent holder of the final side index. If placement then reads it as the square index, a role confusion becomes a geometry error. Naming the roles makes the error discussable. The question is not merely whether the name is reused. The question is which role each read expects and which role the last write supplied.\n\nTracing skill is central because the fault is temporal. Multi-institutional studies of programming assessment found that reading and tracing code are distinct skills that many beginners have not mastered [8]. A trace table forces the learner to write the counter value at each read and write. In the shared-counter program, a trace exposes the exact moment of aliasing. The outer value enters the body, the inner loop replaces it, and placement reads the replacement. Without a trace, discussion stays at the level of appearance: the code looks symmetrical and the picture contains a square. With a trace, the discussion becomes exact: at the placement read, the counter equals three in the Python-style design and four in the C-style reset design. Those two numbers explain the whole picture.\n\nCloser analyses of tracing, explaining, and code writing show that these skills support one another but do not automatically transfer [9]. A learner may write a nested loop by pattern and still be unable to trace it. Conversely, a learner who traces a small case can often repair the pattern. The square program is well suited to that repair cycle because a small case preserves the structure. Five squares with four sides each already reveal placement aliasing in the Python-style design. The C-style reset design needs a target larger than five to reveal nontermination, which is itself a lesson about choosing test sizes. A test that is too small can certify a program that fails at the intended scale. Boundary choice is therefore part of correctness, not an afterthought.\n\nBlock-based and turtle environments make repetition visible through drawing. Scratch was designed so that learners could create interactive media while encountering programming ideas in a concrete form [10]. Studies of learning computer science concepts with Scratch show that loops and variables can be learned through such construction, although transfer requires explicit reflection [11]. Drawing one hundred squares belongs to that tradition. The picture gives immediate feedback, but feedback can mislead when overdrawing produces a clean square. A single visible square might mean one square drawn once, one hundred squares drawn in one place, or an endless process stopped by the user. The image is evidence, but it is not a complete execution record. Counts, positions, and termination must be checked separately.\n\nReviews of computational thinking education emphasise that concepts, practices, and perspectives develop together [12]. The shared-counter case joins all three. The concept is variable state. The practice is tracing and testing with probes. The perspective is that a program is an object that can be audited, not merely a picture that can be admired. This article follows that joined view. It treats the drawing as data, the counter as state, and the loop bound as a progress claim. Each claim receives a measure. Coverage counts distinct cells. Unique-ink ratio compares distinct stroke length with total stroke length. Label sum checks whether square indices survive to the point of use. A step bound checks termination without waiting forever.\n\nThree semantic distinctions organise the theory. The first is iterator survival. In a range-based loop, the sequence of outer values is held by an iterator object or equivalent mechanism. Rebinding the loop name inside the body does not change the next value the iterator will supply. In a C-style loop, there is no separate iterator. The counter variable itself is the progress state, so overwriting it overwrites progress. The second distinction is read timing. A read before the inner loop sees the outer value. A read after the inner loop sees the inner final value. Moving one placement statement across the inner loop can therefore change the picture completely. The third distinction is reset behaviour. An inner loop that initialises the shared counter erases outer progress on every pass. An inner loop that does not initialise it consumes the counter once and then refuses to run again.\n\nLoop invariants and progress measures give these distinctions a proof form. For the correct design, the outer invariant is that i squares have been placed in distinct cells before iteration i, for i from zero to one hundred. A progress measure such as one hundred minus i decreases by one each outer iteration. For the C-style reset design, the counter at the outer test is five on every pass after the first. The measure one hundred minus the counter stays at ninety-five and never decreases. Nontermination is then not a mystery or a machine fault. It is a direct consequence of a progress measure that the inner loop keeps restoring. For the Python-style design, progress is safe because the iterator advances, but the placement invariant fails because the read value is constant. Termination and correctness separate cleanly.\n\nThe theory also predicts which repairs work. Separate counters restore both progress and placement, because each loop owns its state. Save-and-restore also works, at the cost of two extra assignments per square and a temporary variable whose role must be explained. Moving placement before the inner loop repairs the Python-style picture but leaves any later label or logging read exposed to the inner final value. Renaming only the inner counter is the smallest semantic repair, although it changes one name in three places: initialisation, test, and update. Each repair can be judged by the same measures as the fault. A repair is complete only when square count, distinct positions, label values, and termination all match the intention. That four-part criterion prevents a visually pleasing picture from hiding a remaining state error [5][6][7][8][9][10][11][12]."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is a declared invented-scenario audit. No learner, classroom, device, or drawing program was observed. The sample is a set of five program designs that share the same intention and differ only in counter ownership, reset behaviour, and read timing. The source of every number is a hand-checkable trace of those designs under stated rules. This design choice follows the tracing tradition in programming education, where predicting execution step by step is treated as evidence about understanding [8][9]. The analysis compares each design against the same criteria, so differences in outcome can be attributed to counter semantics rather than to geometry or scale.\n\nThe intended picture is fixed first. The target is one hundred squares arranged as ten rows of ten. Square index i runs from zero to ninety-nine. Its column is i modulo ten. Its row is the integer part of i divided by ten. Its origin is twenty-four times the column and twenty-four times the row. Each square has side length twenty, so neighbouring squares leave a four-unit gap. The whole intended picture spans two hundred thirty-six units in each direction, from origin zero to the far edge at two hundred sixteen plus twenty. Each square contributes four sides and eighty units of stroke. The intended totals are four hundred sides, eight thousand units of stroke, one hundred distinct origins, and a label sum of four thousand nine hundred fifty.\n\nFive designs are then defined with exact pseudocode semantics. Design one is the correct separate-counter design. The outer counter i counts squares and the inner counter j counts sides. The placement calculation, performed after the inner loop, reads i, which the inner loop never writes. Design two is the Python-style shared-counter design. Both loops bind the name i through range iteration, first over one hundred values and then over four values. After the inner loop finishes, placement reads that same shared i. Design three is the C-style shared-counter design with reset. The outer loop initialises i to zero, tests i below one hundred, and increments i after each pass. The inner loop initialises the same i to zero, tests i below four, and increments i after each side. Once the side loop ends, the origin is derived from the shared counter i.\n\nDesign four is the C-style shared-counter design without reset. The outer loop is the same as in design three. The inner loop has no initialisation step; it only tests i below four and increments i after each side. Once more, the placement calculation reads i only after the inner loop has ended. Design five is the save-and-restore repair. Before the inner loop, the outer value is copied into a temporary variable. The inner loop may then reuse i. After the inner loop, i is restored from the temporary variable before placement. A sixth timing variant is examined in discussion rather than as a main design. In that variant, placement is computed before the inner loop, while labels or logs are still read after it. The variant tests whether moving one statement repairs the whole program or only the picture.\n\nThe protocol has six steps. Step one states the intention and its totals before any faulty design is traced. Step two traces the first three outer iterations of each design, recording the counter at outer entry, the number of sides drawn, the counter after the inner loop, the placement cell, and the counter at the next outer test. Step three extends the trace by induction or by a progress measure, rather than by writing one hundred rows. Step four computes outcome measures: completed squares, sides drawn, distinct placement cells, label sum, bounding box, total stroke, unique stroke, and termination. Step five applies detection probes that a teacher or learner could use without inspecting the code. Step six checks repairs against the same criteria and counts their extra state or assignments.\n\nSelection criteria for the designs were strict. Each design had to be a plausible learner program for the same task. Each had to differ from the correct design by a small, nameable change. Each had to be traceable without appeal to a particular compiler, editor, or drawing library. Language semantics were reduced to the two mechanisms that matter here: iterator-held progress and counter-held progress. That reduction is a deliberate abstraction. Real languages differ in scope rules, warnings, and loop forms, but the audit question survives those differences. Whenever an inner loop writes state that an outer loop or a later statement reads as its own, aliasing must be checked. The framework therefore transfers beyond the two named styles.\n\nThe data are the traces themselves. For terminating designs, the trace is complete and can be enumerated for all one hundred outer iterations. For the nonterminating design, the data are an invariant and a checkpoint. The invariant states the counter value at every outer test after the first. The checkpoint records the state after one hundred outer iterations, which is the moment when a correct program would have finished. Comparing a nonterminating design at that checkpoint is fair because it shows how much work has been done and why the loop still continues. A step bound is also defined. A correct program performs one hundred outer iterations and four hundred inner iterations. Any design that exceeds five hundred total loop iterations without finishing has failed the termination criterion for this task.\n\nFour criteria decide approval for each design. The count criterion requires exactly one hundred completed squares. The placement criterion requires one hundred distinct origins matching the intended grid. The label criterion requires the square indices read after the inner loop to be zero through ninety-nine, with sum four thousand nine hundred fifty. The termination criterion requires the program to finish within the step bound. A design must pass all four criteria to count as correct. Passing one criterion is explicitly not enough. That rule is the methodological heart of the audit, because the shared-counter fault is designed by accident to pass whichever single check the observer happens to choose. The Python-style design passes count and termination. The C-style reset design passes a casual square-existence check. The no-reset design terminates and contains one perfect square.\n\nDetection probes were chosen to be cheap and independent. The unique-cell probe counts distinct origins. The label-sum probe adds the indices read after the inner loop. The bounding-box probe measures the span of ink. The unique-ink probe compares distinct stroke length with total stroke length. The step-bound probe stops execution after five hundred loop iterations and asks whether the program finished. The inner-bound probe changes the inner limit from four to a different value in a copy of the program and watches whether placement moves, which would reveal coupling between side counting and square placement. The rename probe changes only the inner counter name and compares the picture. Each probe is reported as detecting or not detecting each fault, because a probe that works for one design may be blind to another.\n\nThe analysis also generalises from one hundred squares and four sides to N squares and M sides. General formulas show where the specific numbers come from and where the behaviour changes. The Python-style placement cell is M minus one, independent of the square being drawn. The C-style reset design terminates only when N is no greater than M plus one, and then after a single square. The no-reset design draws one square and then performs N minus M minus one empty outer iterations, when that quantity is positive. These formulas protect the conclusion from depending on a lucky choice of one hundred and four. They also give teachers a way to choose small examples that still reveal the fault, and to warn that a very small target can hide nontermination [3][6][7]."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first finding is that the correct design is the only main design that passes all four criteria. It completes one hundred squares, draws four hundred sides, places ink in one hundred distinct cells, reads labels zero through ninety-nine after the inner loop, and terminates within five hundred loop iterations. Its bounding box is two hundred thirty-six units square. Its total stroke and unique stroke are both eight thousand units, because no square overdraws another. This baseline matters because it proves that the task itself is coherent. The failures that follow are not caused by an impossible grid, an ambiguous placement rule, or a drawing library. They are caused by counter ownership. Every later number is a deviation from this baseline.\n\nThe Python-style shared-counter design shows the most deceptive result. It completes one hundred squares and terminates, so count and termination probes report success. The trace explains the hidden failure. On the first outer iteration, the iterator supplies zero and binds i to zero. The inner loop then binds i to zero, one, two, and three in turn. Placement reads i after the inner loop and therefore uses three. On the second outer iteration, the iterator supplies one, but the inner loop again leaves i at three. Placement again uses three. The same sequence repeats for every square. The outer iterator survives, but the name i no longer carries the outer value at the moment of use. Iterator survival and variable survival are different properties, and this design separates them perfectly.\n\nThe geometric consequence is total placement collapse. Every square is placed in cell three, whose column is three and whose row is zero. Its origin is seventy-two, zero. The intended one hundred cells shrink to one distinct cell, a coverage of one percent. Ninety-nine intended cells receive no ink. The bounding box shrinks from two hundred thirty-six units square to twenty units square. Total stroke remains eight thousand units, because four hundred sides are still drawn. Unique stroke is only eighty units, the perimeter of one square. The unique-ink ratio is therefore one percent. Seven thousand nine hundred twenty units of stroke, or ninety-nine percent, are redundant overdrawing. A learner who counts squares in the code, or who watches the program finish, can reasonably believe that the task succeeded. The picture contains a flawless square and no visible trace of the missing ninety-nine positions.\n\nThe label evidence tells the same story in numbers rather than geometry. The intended labels read after the inner loop sum to four thousand nine hundred fifty, with mean forty-nine point five. The shared-counter labels are one hundred copies of three. Their sum is three hundred and their mean is three. Their variance is zero, against a population variance of eight hundred thirty-three point two five for the intended labels. A constant label sequence is a strong diagnostic sign. It shows that the read value is being supplied by a loop whose final value never changes. In general, for N squares and M sides, the Python-style label sum is N times M minus one. For the present values, that formula gives one hundred times three, or three hundred. The formula also shows that increasing the number of squares makes the label error larger, even though the picture stays the same single square.\n\nThe C-style reset design produces a different failure: nontermination with placement collapse. The first outer iteration enters with i equal to zero. The inner loop resets i to zero, draws four sides, and leaves i at four. Placement uses cell four, at origin ninety-six, zero. The outer increment raises i to five. The outer test asks whether five is below one hundred and passes. The second outer iteration begins, and the inner loop immediately resets i to zero again. It draws four more sides, leaves i at four, placement again uses cell four, and the increment again produces five. From then on, every outer test sees exactly five. The progress measure, one hundred minus i, remains ninety-five forever. By induction, the loop never reaches its bound. This is a proof, not an observation from running the program for a long time.\n\nAt the checkpoint of one hundred outer iterations, the reset design has drawn one hundred squares and four hundred sides, matching the correct totals. It has nevertheless placed every square in cell four and is about to begin iteration one hundred one. Its label sum at the checkpoint is four hundred, from one hundred copies of four. Its unique stroke is eighty units and its unique-ink ratio is one percent, exactly as in the Python-style design. The similarity is instructive. Two different mechanisms, iterator rebinding and counter reset, converge on the same visible picture: one square. They differ in termination and in the constant cell, three against four. A teacher who sees only the picture cannot distinguish them. A trace of the counter at the outer test distinguishes them immediately, because one design advances through iterator values while the other repeats five.\n\nThe general termination condition sharpens the lesson about test size. For N squares and M sides, the reset design leaves the counter at M after the inner loop and at M plus one after the outer increment. If N is no greater than M plus one, the outer test fails and the program terminates after one square. If N is greater than M plus one, the test passes, the inner loop resets the counter, and the same state recurs forever. With M equal to four, a target of five squares terminates after one square, while a target of six squares never terminates. A learner who tests with five squares may conclude that the program merely draws too few squares. A learner who tests with six discovers nontermination. Small tests are valuable, but their boundaries must be chosen with the mechanism in mind. The critical boundary here is M plus two, the smallest target that exposes the endless loop.\n\nThe C-style no-reset design fails by omission rather than by excess. The outer loop enters with i equal to zero. The inner loop tests i below four, draws sides while incrementing i through one, two, three, and four, and then stops. Placement reads four, so the single complete square lands in cell four. The outer increment makes i equal to five. On the next outer iteration, the inner test asks whether five is below four. It is false, so no sides are drawn. Placement still reads the current counter, now five, but there is no new square to place. The outer loop continues through ninety-nine, performing ninety-five empty iterations after the first. It terminates when i reaches one hundred. The totals are one complete square, four sides, eighty units of stroke, and a side deficit of three hundred ninety-six sides, or ninety-nine percent of the intended sides.\n\nEmpty iterations are easy to miss because they leave no ink and raise no error. Ninety-five of the ninety-six outer iterations in the no-reset design draw nothing. That is ninety-eight point nine six percent of outer iterations. The program nevertheless runs to completion and produces a correct-looking square in a plausible cell. In general, for N greater than M plus one, the no-reset design performs one productive outer iteration and N minus M minus one empty outer iterations. The formula gives ninety-five for the present values. The design also shows why removing an initialisation is not a repair for shared-counter aliasing. Resetting causes nontermination. Not resetting causes omission. The fault is the sharing itself, not the presence or absence of one statement. Any repair must give the outer loop state that the inner loop cannot overwrite.\n\nThe save-and-restore design passes all four criteria. Before the inner loop, the outer value is copied to a temporary variable. The inner loop reuses i and leaves it at four in C-style counting, or at three in range-style counting. The restore step then returns i to the square index before placement. The result is one hundred squares, four hundred sides, one hundred distinct cells, the correct label sum, and termination. The cost is two extra assignments per square, or two hundred assignments in total, plus one temporary variable. Separate counters achieve the same result with no extra assignments and one additional counter variable. On economy alone, separate counters win. On teaching value, save-and-restore has a different merit: it makes the preservation of state explicit. It shows the learner exactly which value must survive the inner loop and when it must be restored.\n\nRead timing provides a subtler partial repair. If placement is computed before the inner loop in the Python-style design, the picture becomes correct. At that moment i still holds the outer iterator value, so each square is placed in its intended cell. However, any label, log entry, colour choice, or size choice read after the inner loop still receives three. The program would draw the right grid while reporting the wrong square number one hundred times. If a later feature used that label to select a colour from a list, every square would receive the colour for index three. Moving a statement can therefore repair one read while leaving the aliasing in place. The audit criteria catch this because label correctness is checked separately from placement. A complete repair must protect every read that expects the outer value, not only the read that determines the visible position.\n\nIn the C-style reset design, moving placement before the inner loop does not even repair the picture. Placement on the first iteration uses i equal to zero and selects cell zero. The inner loop then resets and advances i to four, the outer increment makes five, and placement on the second iteration uses cell five. Every later iteration also enters placement with i equal to five, because the inner loop keeps restoring the same cycle. The picture becomes one square in cell zero and endless overdrawing in cell five. Two distinct cells receive ink instead of one, but termination still fails. This contrast shows that read timing and iterator survival interact. The same statement move is a full picture repair in one semantics, a partial repair when later reads exist, and almost no repair in the other semantics. Advice about loop code must therefore name the execution model it assumes [6][9].\n\nDetection probes differ sharply in power, and the evidence supports using at least two independent probes. The square-count probe detects the no-reset design, which completes one square, but it misses the Python-style design and, at the checkpoint, the reset design. The termination probe detects the reset design through the step bound, but both other faulty designs terminate. The unique-cell probe detects all three faulty designs, because each places ink in one cell instead of one hundred. The label-sum probe also detects all three, giving three hundred, four hundred at the checkpoint, and a placement-read sequence dominated by empty iterations. The bounding-box probe detects all three in this grid, although it could miss a fault that scattered squares across the full span in wrong cells. The unique-ink probe detects overdrawing in the Python-style and reset designs, but the no-reset design has a unique-ink ratio of one hundred percent because its single square is drawn once. No single probe is sufficient for every failure mode.\n\nThe inner-bound and rename probes are causal rather than merely observational. Changing the inner limit in a copy of the Python-style program from four to five sides would move placement from cell three to cell four, even though side count should not determine square position. That movement proves coupling between the inner counter and placement. Renaming only the inner counter repairs all three faulty designs and restores the intended grid. A repair that follows from a single name change is strong evidence that the name sharing was the cause. These probes mirror good debugging practice: change one suspected mechanism, predict the effect, and compare. They also give learners agency. Instead of being told that the code is wrong, the learner can run a probe, observe a constant label or a moving placement cell, and infer the aliasing.\n\nSeveral limitations bound the claim. The scenario is invented and theoretical, so it estimates no frequency of the error among real learners. The semantics are reduced to two mechanisms and omit scope warnings, compiler diagnostics, block-based loop blocks that hide counters, and languages where loop variables are immutable or freshly bound each iteration. The grid placement rule is regular, which makes coverage easy to compute but may not match free drawing tasks. The measures assume that overdrawing the same square is redundant; in an animation, repeated drawing at one position could be intentional. These limitations do not weaken the semantic result. They mark where empirical study would be needed: how often learners reuse counter names, which probes they invent, and whether explicit role naming reduces the error. The present contribution is the audit framework and its exact consequences under stated rules [3][4][12].\n\nThe broader implication is that nested loops should be taught as state ownership, not only as repetition counts. Learners are often told that the inner loop runs four times for each outer iteration. That statement is true in the correct design and in the Python-style faulty design, yet the pictures differ completely. The missing statement is that the inner loop must not overwrite state that the outer loop or later statements still need. Once that statement is made explicit, counter naming stops being a style preference. Distinct names become a correctness device. Trace tables gain a purpose: they show who wrote the counter last and who reads it next. The one hundred squares task, often treated as a trivial exercise, becomes a compact laboratory for aliasing, invariants, progress measures, and probe design. That is the educational value of taking a small program seriously [1][2][10][11]."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this article was to audit what happens when the outer and inner loops of a one hundred squares program share one counter name. The method traced five declared invented designs under exact placement rules and judged them by count, placement, label, and termination criteria. The result shows three distinct failures from one naming choice. Python-style range iteration completes one hundred squares but places all of them in cell three, with one percent coverage and ninety-nine percent redundant stroke. C-style reset placement collapses to cell four and never terminates when the target exceeds five squares. C-style no-reset execution terminates after one square and ninety-five empty outer iterations.\n\nThe conclusion is that counter names in nested loops are a correctness issue, not a cosmetic one. Each loop level needs its own counter, or the outer value must be saved and restored before any later read. Moving placement before the inner loop is not a complete repair, because labels and other later reads can still receive the inner final value. Checking only the final picture is likewise insufficient, because overdrawing hides repetition and a single clean square can represent success, collapse, omission, or nontermination. At least two independent probes should be used, such as distinct-cell count together with label sum or a step bound.\n\nFor teaching, the practical rule is short enough to state in one breath. Name the square counter and the side counter differently, trace who writes each counter last, and check positions as well as counts. For program auditing, the counter-alias framework generalises the rule: identify shared state, record read timing, test the progress measure, and measure distinct outcomes rather than total activity. Future empirical work could measure how often learners reuse counter names and which probes help them repair the fault. The theoretical result already stands on its own. One shared name can turn one hundred intended squares into one visible square, and exact tracing shows precisely why [1][3][6][9][12]."
+    }
+  ],
+  "slug": "hundred-squares-nested-loop-shared-counter-alias-placement-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Five counter designs for the invented one hundred squares task, judged by count, placement, label, and termination criteria.",
+      "rows": [
+        [
+          "Design",
+          "Completed squares",
+          "Sides drawn",
+          "Distinct cells",
+          "Label sum read after inner loop",
+          "Termination"
+        ],
+        [
+          "Separate counters i and j",
+          "100",
+          "400",
+          "100",
+          "4950",
+          "Yes"
+        ],
+        [
+          "Python-style shared counter",
+          "100",
+          "400",
+          "1 (cell 3)",
+          "300",
+          "Yes"
+        ],
+        [
+          "C-style shared counter with reset",
+          "Unbounded; 100 at checkpoint",
+          "Unbounded; 400 at checkpoint",
+          "1 (cell 4)",
+          "400 at checkpoint",
+          "No"
+        ],
+        [
+          "C-style shared counter without reset",
+          "1",
+          "4",
+          "1 inked cell (cell 4)",
+          "Empty iterations read 5 to 99",
+          "Yes"
+        ],
+        [
+          "Save and restore outer counter",
+          "100",
+          "400",
+          "100",
+          "4950",
+          "Yes"
+        ]
+      ],
+      "source": "Author's declared invented composite; no real learner, classroom, device, program, or drawing was observed."
+    },
+    {
+      "caption": "First outer iterations traced for the three faulty shared-counter designs, showing counter value at entry, sides drawn, value after the inner loop, and placement cell.",
+      "rows": [
+        [
+          "Design and outer iteration",
+          "Counter at outer entry",
+          "Sides drawn",
+          "Counter after inner loop",
+          "Placement cell",
+          "Next outer state"
+        ],
+        [
+          "Python-style, iteration 1",
+          "0",
+          "4",
+          "3",
+          "3",
+          "Iterator supplies 1"
+        ],
+        [
+          "Python-style, iteration 2",
+          "1",
+          "4",
+          "3",
+          "3",
+          "Iterator supplies 2"
+        ],
+        [
+          "Python-style, iteration 3",
+          "2",
+          "4",
+          "3",
+          "3",
+          "Iterator supplies 3"
+        ],
+        [
+          "C-style reset, iteration 1",
+          "0",
+          "4",
+          "4",
+          "4",
+          "Test sees 5"
+        ],
+        [
+          "C-style reset, iteration 2",
+          "5",
+          "4",
+          "4",
+          "4",
+          "Test sees 5"
+        ],
+        [
+          "C-style reset, iteration 3",
+          "5",
+          "4",
+          "4",
+          "4",
+          "Test sees 5"
+        ],
+        [
+          "C-style no reset, iteration 1",
+          "0",
+          "4",
+          "4",
+          "4",
+          "Test sees 5"
+        ],
+        [
+          "C-style no reset, iteration 2",
+          "5",
+          "0",
+          "5",
+          "5 (nothing drawn)",
+          "Test sees 6"
+        ],
+        [
+          "C-style no reset, iteration 3",
+          "6",
+          "0",
+          "6",
+          "6 (nothing drawn)",
+          "Test sees 7"
+        ]
+      ],
+      "source": "Author's declared invented composite; traces follow the stated pseudocode semantics exactly."
+    },
+    {
+      "caption": "Detection probes compared across the three faulty designs; a probe marked yes reveals that fault, while no marks a blind spot.",
+      "rows": [
+        [
+          "Probe",
+          "Correct expected value",
+          "Python-style shared",
+          "C-style reset",
+          "C-style no reset"
+        ],
+        [
+          "Completed square count",
+          "100",
+          "100, not detected",
+          "100 at checkpoint, not detected",
+          "1, detected"
+        ],
+        [
+          "Distinct inked cells",
+          "100",
+          "1, detected",
+          "1, detected",
+          "1, detected"
+        ],
+        [
+          "Label sum after inner loop",
+          "4950",
+          "300, detected",
+          "400 at checkpoint, detected",
+          "Empty reads, detected"
+        ],
+        [
+          "Bounding box of ink",
+          "236 by 236 units",
+          "20 by 20, detected",
+          "20 by 20, detected",
+          "20 by 20, detected"
+        ],
+        [
+          "Unique-ink ratio",
+          "100 percent",
+          "1 percent, detected",
+          "1 percent, detected",
+          "100 percent, not detected"
+        ],
+        [
+          "Step bound of 500 loop iterations",
+          "Finishes within bound",
+          "Finishes, not detected",
+          "Exceeds bound, detected",
+          "Finishes, not detected"
+        ],
+        [
+          "Rename inner counter only",
+          "No change if already correct",
+          "Repairs grid, detected",
+          "Repairs grid, detected",
+          "Repairs grid, detected"
+        ]
+      ],
+      "source": "Author's declared invented composite; probe values computed from the same traces as Tables 1 and 2."
+    }
+  ],
+  "title": "One Hundred Squares in One Cell: Shared Counter Aliasing, Placement Collapse, and Termination Audit in Nested Drawing Loops"
+}
