@@ -1,0 +1,241 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-OQGfl6rGA91t
+% Published: 30 December 2026, 01:01 UTC (GMT) (2026-12-30T01:01:29Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Theoretical}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{tabularx}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={Eighteen on the Label, 214 in the Lockfile: Auditing Transitive Closure and Advisory Coverage in an Open-Source Project},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={transitive dependency, lockfile, dependency network, npm ecosystem, advisory coverage, software supply chain}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Theoretical\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}Eighteen on the Label, 214 in the Lockfile: Auditing Transitive Closure and Advisory Coverage in an Open-Source Project\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 30 December 2026, 01:01 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}BNCC EM13LGG703 · Computer Science\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+The objective of this article is to audit what a direct dependency count hides in an open-source project. The method uses a declared invented composite project whose manifest names 18 direct runtime dependencies, while its lockfile resolves 214 package instances at 186 unique names. The audit measures transitive closure by depth, duplicate versions, licence spread, advisory coverage, exclusive subtrees, and drift across three registry snapshots. The results show that 196 instances, or 91.6 percent of the installed closure, are transitive rather than direct. A direct-only review therefore covers 8.4 percent of installed instances and finds only 1 of 9 advisory-flagged instances. The direct count stayed at 18 across all three snapshots, yet the closure grew from 198 to 229 instances. Removing one direct dependency with a large exclusive subtree cut the closure by 16.4 percent, while removing another cut it by only 4.7 percent. The contribution is a closure ledger that reports direct, transitive, shared, duplicate, and advisory counts together. The conclusion is that dependency risk should be stated at lockfile scale, because the manifest label understates what users actually install and execute.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} transitive dependency, lockfile, dependency network, npm ecosystem, advisory coverage, software supply chain}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-OQGfl6rGA91t} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/open-source-eighteen-direct-dependencies-transitive-closure-lockfile-audit-computer-science/})\\[3pt]
+\textbf{Published:} 30 December 2026, 01:01 UTC (GMT)\\[3pt]
+\textbf{How to cite:} Eighteen on the Label, 214 in the Lockfile: Auditing Transitive Closure and Advisory Coverage in an Open-Source Project. Dragonfly Journal of Computer Science. Published 30 December 2026, 01:01 UTC (GMT). \texttt{Dragonfly-OQGfl6rGA91t}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+An open-source project can look small on its front page and large on a user's disk. The manifest lists the packages its maintainers chose directly. The lockfile lists every package instance that the resolver actually selected, including packages chosen by other packages. Those two lists answer different questions, yet project descriptions often quote only the first one. A claim such as "only eighteen dependencies" sounds like a statement about installed software. In a modern package ecosystem, it is usually a statement about one layer of a graph.
+
+The gap is not a clerical detail. Studies of the JavaScript package ecosystem show a dense, fast-changing network in which packages depend on many other packages \cite{ref1}. Even trivial packages are reused because they save effort and standardize small tasks \cite{ref2}. Each reuse decision imports not only a function, but also the reused package's own dependencies. Vulnerability research on npm dependency trees shows why that distinction matters for security analysis \cite{ref3}. A flaw can enter through a package that the project maintainers never named, never reviewed, and may never have heard of.
+
+This article examines that gap through one exact audit. The project is a declared invented composite, built to make every count checkable. Its manifest names 18 direct runtime dependencies. Its lockfile resolves 214 package instances. The central problem is that the smaller number is the one most likely to be quoted, while the larger number is the one that determines installation size, licence obligations, update work, and exposure to advisories. The audit asks how badly the label understates the closure, where the hidden instances sit, and which reporting rule would prevent the understatement.
+
+Three questions organize the analysis. First, how is the closure distributed by depth, and how much of it would a direct-only review miss? Second, which direct dependencies carry large exclusive subtrees, so that removing or upgrading one root changes the closure far more than removing another? Third, does the closure stay stable when the manifest does not change, or can registry drift enlarge the installed set while the advertised count remains fixed? Each question has an exact numerical answer inside the composite.
+
+The contribution is a novel closure ledger, a new framework for dependency claims. Instead of replacing one headline number with another, the ledger reports five counts together: direct dependencies, transitive instances, shared instances, duplicate-version instances, and advisory-flagged instances. It also separates exclusive subtrees from shared pools, because shared packages survive the removal of any single root. That separation turns a vague warning about transitive risk into a decision tool. Maintainers can see which root to upgrade, which root to remove, and which part of the closure no single decision can shrink.
+
+The scope is deliberately narrow. Development dependencies are excluded, because the claim under audit concerns what end users install at runtime. The composite has 47 contributors in 19 countries, matching the collaborative setting of the catalogue variant, but contributor geography is not the variable being tested. No real project, package, maintainer, or advisory was measured. Every package label, count, and snapshot in the audit was invented and is declared as such, so the arithmetic can be checked without exposing any real project to a false claim.
+
+A final introductory distinction concerns blame. A large transitive closure is not, by itself, evidence of careless maintenance. Reuse is the economic engine of open-source production, and a well-chosen direct dependency can save years of duplicated work. The audit therefore never treats closure size as a moral score. It treats closure size as a denominator that must accompany claims about review, security, and simplicity. A project may honestly choose a closure of 214 instances. It may not honestly describe that choice as eighteen packages without naming the layer it counted.
+
+The same understatement appears in software bills of materials. A bill of materials is supposed to enumerate the components inside a delivered product, so that a newly disclosed flaw can be matched against installed copies. If that enumeration stops at direct dependencies, the matching exercise inherits the manifest's blind spot. The composite makes the size of that blind spot exact: 196 of 214 instances would be absent from a direct-only bill of materials. Procurement teams, auditors, and users would then search a list that excludes 91.6 percent of the installed set, while believing the search was complete.
+
+\section{Theoretical Background}
+A dependency graph has packages as nodes and requirement relations as directed edges. The project root points to its direct dependencies. Each of those packages points to its own requirements, and the process continues until every requirement is satisfied or the resolver fails. The transitive closure is the full set of package instances reachable from the root. Depth is the shortest path length from the root, so direct dependencies sit at depth one and their requirements begin at depth two. Kikas and colleagues formalized how such package dependency networks are structured and how they evolve \cite{ref4}.
+
+Two counts that sound similar must be kept apart. A unique package name is an identity, such as a library with a single registered name. A package instance is one resolved version of that name inside a particular installation. The same name can appear at two versions when different parents demand incompatible ranges and the resolver keeps both copies. Counting names therefore understates installed copies, while counting instances matches what is downloaded, scanned, and executed. The composite contains 186 unique names but 214 instances, and that difference is itself an audit finding.
+
+Dependency networks also change over time even when a project stands still. Decan, Mens, and Grosjean compared dependency network evolution across seven packaging ecosystems and found growth and churn to be normal features \cite{ref5}. A manifest with version ranges delegates part of the selection to the registry state at install time. Caret and tilde ranges admit newer compatible releases, so the same manifest can resolve differently in January and in July. The lockfile exists precisely to freeze that choice. Without it, reproducibility depends on when the installation happened.
+
+Version ranges are therefore a policy, not a footnote. Dietrich and colleagues studied dependency versioning in the wild and documented varied, sometimes conflicting, maintainer strategies \cite{ref6}. A strict exact pin freezes one version and blocks silent drift, but it also blocks silent security fixes. A permissive range admits fixes and new transitive requirements together. Neither policy is free. The audit treats the range mix as part of the evidence, because the range mix explains why a stable direct count can hide a moving closure.
+
+Security exposure follows the closure, not the manifest. Zerouali and colleagues measured how security vulnerabilities affect the npm and RubyGems dependency networks \cite{ref7}. Ponta, Plate, and Sabetta described detection, assessment, and mitigation for vulnerabilities in open-source dependencies \cite{ref8}. Both lines of work imply the same reporting rule. An advisory scan that covers only direct dependencies answers a narrower question than users think it answers. Coverage must be stated as a fraction of the installed closure, with the denominator visible.
+
+Reachability adds a second filter, but it does not erase installation. Static analysis may show that some advisory-flagged code is never called from the project's entry points. That finding lowers urgency, yet the code still ships, still appears in licence inventories, and may still run through install scripts, plugins, or future call paths. Liu and colleagues showed that vulnerability propagation through npm dependency trees needs resolution-aware analysis rather than direct-dependency reasoning \cite{ref3}. The ledger therefore records advisory instances first and reachability second, never using reachability to delete instances from the count.
+
+Freshness is the third filter. A package can be free of known advisories and still be far behind its latest release, accumulating migration cost. Automated update proposals were designed to reduce that lag, and their effect depends on maintainer response \cite{ref9}. In the composite, freshness is recorded in three disjoint bands: at least one major version behind, behind only by minor or patch releases, or current. The bands separate urgent migration debt from routine lag. They also prevent a clean advisory scan from being misread as proof that the closure is modern.
+
+Finally, shared and exclusive instances behave differently under intervention. An exclusive instance is reachable through exactly one direct root, so removing that root removes the instance. A shared instance is reachable through two or more roots, so it survives any single removal. This distinction is the graph-theoretic core of the audit. It explains why two projects with the same direct count can respond very differently to the same cleanup effort, and why upgrade advice should name the root whose exclusive subtree carries the risk.
+
+The resolver deserves a theoretical note of its own. Resolution is constraint satisfaction over version ranges, peer requirements, and platform conditions. Its output is a specific set of instances, not a vague cloud of possibilities. That specificity is what makes lockfile auditing possible at all. Because the resolver commits to exact versions, the auditor can count exact instances, assign exact depths, and test exact counterfactuals. The manifest speaks in ranges and intentions. The lockfile speaks in commitments, and commitments are what users install.
+
+Exclusive attribution has a classical graph analogue. In flow-graph analysis, a node dominates another node when every path from the entry reaches the second node through the first. Exclusive instances behave like nodes dominated by a single direct root, with the project root as entry. Shared instances have at least two independent entry routes and therefore no single dominating root below the project itself. That analogy matters because dominator thinking is already familiar in compiler and program analysis. The ledger simply applies the same discipline to package graphs, where the entry points are the direct dependencies a project chose.
+
+Peer requirements complicate the picture in an instructive way. Some packages declare that the host project must supply a compatible copy of a framework, rather than bundling their own. Such declarations create edges that point back toward the root's choices, and a resolver may satisfy several peers with one shared instance. In the composite, peer satisfaction is one reason the shared pool reaches 48 instances. Sharing is therefore not always accidental duplication avoided. It is sometimes the intended architecture, which makes the shared pool a design feature to report rather than a defect to hide.
+
+\section{Approach}
+The method is an exact audit of a declared invented composite open-source project. The project is a runtime library with 47 contributors in 19 countries and 18 direct runtime dependencies in its manifest. Nine development dependencies exist in the scenario but are excluded from every count, because the audited claim concerns runtime installation. The main snapshot is the April lockfile, which resolves 214 package instances at 186 unique names. January and July snapshots provide the drift comparison. Every number was invented for this analysis and is stated in full.
+
+The first step is closure accounting. Each instance receives a depth equal to its shortest path from the project root. Instances are then classified as direct at depth one or transitive at depth two or deeper. The audit records 312 dependency edges in total, including the 18 edges from the root. The remaining 294 edges run between package instances. Dividing 294 by 214 gives an average of 1.37 declared requirements per installed instance, which shows that the closure is broad rather than a single long chain.
+
+The second step is identity accounting. Unique names are counted separately from instances, and names are grouped by how many versions of them appear. In the composite, 162 names appear once, 20 names appear twice, and 4 names appear three times. Those groups give 186 names and 214 instances. The 28 instances beyond the first copy of each name are the duplicate excess. Dependency smells research warns that such management artefacts accumulate in JavaScript projects and complicate maintenance \cite{ref10}, so the audit reports duplicate excess as its own ledger line.
+
+The third step is root attribution. For each transitive instance, the audit finds every direct root that can reach it. Instances with exactly one reaching root are exclusive to that root. Instances with two or more reaching roots form the shared pool. The six largest roots are labelled A to F, and the other twelve roots are grouped. This attribution supports exact removal counterfactuals. Removing a root deletes that root plus its exclusive instances, while shared instances remain because another root still requires them.
+
+The fourth step is risk flagging. Nine instances carry an invented advisory flag in the April snapshot. The flag means only that the scenario assigns the instance a known-vulnerability marker; no real advisory database was consulted. Each flagged instance also receives a reachability label from the scenario's entry points, with five reachable and four not reachable. Freshness bands are assigned to all 214 instances. Thirty-one instances are at least one major version behind, 57 are behind only by minor or patch releases, and 126 are current.
+
+The fifth step is intervention simulation. Two counterfactuals are calculated exactly. The removal counterfactual deletes root A in one case and root F in another, then recounts the closure. The upgrade counterfactual moves roots B and C to newer versions, with gross removals and gross additions stated separately before the net effect. Automated dependency update tools make such interventions routine, and empirical work on Dependabot shows that their value depends on how maintainers act on proposals \cite{ref11}. The simulation therefore reports net closure change, advisory change, and duplicate change together.
+
+The sixth step is effort accounting. A careful manual review of one instance is priced at 20 minutes in the scenario. That price is an assumption, declared openly, and it is applied uniformly so that coverage rules can be compared. Direct-only review, advisory-only review, a priority set of 43 instances, and full closure review are priced on the same basis. The priority set is built from disjoint ordered categories: 9 advisory instances, 24 further major-behind instances, and 10 further duplicate-excess instances. Technical leverage research on npm shows why such triage matters, because reused code can dwarf a project's own code \cite{ref12}.
+
+Three limits bound the method. First, the composite is invented, so its ratios illustrate a reporting failure rather than estimate any real project's exposure. Second, reachability labels are assigned by the scenario, not computed from real code, so they test accounting logic rather than static analysis accuracy. Third, the 20-minute review price is a transparent assumption, not a measured cost. None of these limits affects the internal arithmetic. Every percentage, ratio, and counterfactual follows exactly from the stated counts.
+
+A reproducibility check closes the method. Every table total can be rebuilt from the counts in the text without access to any external file. Depth layers sum to the closure, licence groups sum to the closure, freshness bands sum to the closure, and exclusive plus shared instances sum to the transitive total. Those four independent partitions of the same 214 instances cross-check one another. If any partition failed to sum correctly, the audit would contain an internal inconsistency. All four partitions agree, which is the composite's substitute for a replication package.
+
+Licence and snapshot accounting follow the same instance rule. Each instance contributes exactly one licence label, taken from its own resolved version rather than from the newest version of its name. Snapshot comparison holds the manifest fixed and varies only the registry state, so any closure change is attributable to range resolution rather than to maintainer edits. January, April, and July therefore form a controlled comparison inside the scenario. The direct count is the control variable, the closure is the outcome variable, and the range mix is the mechanism connecting them.
+
+Root labels are anonymized by design. Roots A to F stand for the six largest exclusive subtrees, and no real package name is attached to any label. That anonymity prevents readers from importing reputations of real libraries into an invented scenario. It also forces the argument to rest on subtree sizes, which are the quantities a maintainer can actually change. A named example would invite debate about whether that library is well maintained. The ledger question is prior to reputation: however good a root is, its exclusive subtree still counts toward the installed whole.
+
+\section{Development and Discussion}
+The April closure contains 214 instances, and only 18 of them are direct. Transitive instances number 196, which is 91.6 percent of the installed set. The closure is therefore 11.9 times larger than the manifest label. A reader who hears "eighteen dependencies" and pictures eighteen reviewed packages is picturing 8.4 percent of what will be installed. That single ratio is the audit's headline result, and it needs no statistical model. It follows from counting the lockfile instead of the manifest.
+
+Depth shows where the hidden instances sit. Depth one holds the 18 direct instances. Depth two holds 64 instances, depth three holds 78, depth four holds 38, and depth five holds 16. The largest layer is depth three, two steps beyond anything the maintainers named. Even a generous review that covered direct dependencies and their immediate requirements would reach only 82 instances, or 38.3 percent of the closure. The remaining 132 instances sit deeper, where no project document usually names them.
+
+Duplicate versions add a second layer of understatement. The 214 instances carry only 186 unique names, so 28 instances are extra copies of names already present. Twenty-four names appear at more than one version, which is 12.9 percent of all names. Instances belonging to those multi-version names number 52, or 24.3 percent of the closure. A name-based inventory would report 186 lines and silently merge copies that may differ in advisories, licences, and behaviour. Instance counting is therefore not pedantry. It is the difference between an inventory and a summary.
+
+Licence spread follows instances as well. The April closure contains 132 MIT instances, 38 Apache-2.0 instances, 18 ISC instances, 14 BSD-3-Clause instances, 6 BSD-2-Clause instances, and 6 instances under other licences. Those six groups sum to 214. The 18 direct dependencies use only three licence types in the scenario, while the closure uses six. A compliance check limited to direct dependencies would miss half the licence types actually shipped. The count of instances per licence also matters, because obligations attach to distributed copies, not to names in a manifest.
+
+Advisory coverage is where the understatement becomes a safety issue. Nine instances carry the scenario's advisory flag. Only one of them is direct, while eight are transitive. A direct-only scan therefore finds 11.1 percent of flagged instances and misses 88.9 percent. By depth, the flagged instances sit at depth one once, depth two twice, depth three three times, depth four twice, and depth five once. The deepest flagged instance is four steps away from any package the maintainers chose. No reading of the manifest alone would reveal it, which matches network-level vulnerability findings \cite{ref7}.
+
+Reachability softens urgency without restoring coverage. Five flagged instances are reachable from the project's entry points and four are not. The reachable five deserve immediate action. The other four still ship to users, still appear in scanners, and could become reachable after a routine refactor or a new plugin. Reporting only reachable advisories would cut the flagged count from nine to five and hide the installation fact. The ledger keeps both numbers visible, so triage can prioritize without pretending that unreachable code is absent.
+
+Freshness tells a similar story. Thirty-one instances are at least one major version behind the scenario registry's latest release. Only two of those 31 are direct, so a direct-only freshness check would miss 29 major-behind instances. Another 57 instances lag by minor or patch releases, and 126 are current. A project can therefore pass an advisory scan, quote a small direct count, and still carry substantial migration debt in layers nobody reviews. Freshness bands belong in the ledger beside advisory counts, not in a separate report that nobody joins to the headline claim.
+
+Root attribution shows that the 18 roots are not equal. Root A exclusively carries 34 transitive instances, root B carries 27, root C carries 21, root D carries 16, root E carries 12, and root F carries 9. The other twelve roots together carry 29 exclusive instances. Exclusive instances total 148, and the shared pool holds the remaining 48 transitive instances. The shared pool is 24.5 percent of the transitive set. Any cleanup plan that ignores sharing will overpromise, because nearly a quarter of transitive instances survive every single-root removal.
+
+Removal counterfactuals make the inequality concrete. Deleting root A removes A plus its 34 exclusive instances, cutting the closure from 214 to 179, a reduction of 16.4 percent. Deleting root F removes F plus its 9 exclusive instances, cutting the closure to 204, a reduction of only 4.7 percent. Both actions reduce the advertised direct count by exactly one, from 18 to 17. The label change is identical, while the installed change differs by a factor of 3.5. Direct counts cannot express that difference, but the closure ledger expresses it in one line per root.
+
+Upgrade counterfactuals show the same lesson with additions included. Upgrading roots B and C removes 26 instances gross and adds 7 new instances, for a net reduction of 19. The closure falls from 214 to 195, a reduction of 8.9 percent. Advisory-flagged instances fall from nine to six, and duplicate excess falls from 28 to 21. The direct count does not change at all during this intervention. A dashboard watching only the manifest would report that nothing happened, while the installed set became smaller, fresher, and less duplicated.
+
+Drift across snapshots is the strongest evidence against the label. The manifest named 18 direct dependencies in January, April, and July. The resolved closure nevertheless grew from 198 instances in January to 214 in April and 229 in July. That is growth of 31 instances, or 15.7 percent, with no change in the advertised count. Unique names grew from 176 to 195, duplicate excess grew from 22 to 34, and advisory-flagged instances grew from six to thirteen. Dependency network evolution makes such drift expected rather than exceptional \cite{ref5}. The range mix explains the mechanism: 11 direct dependencies use caret ranges, 4 use tilde ranges, 2 are exact pins, and 1 uses a wildcard.
+
+The wildcard root deserves special mention. A single permissive range can admit a new major version of a direct dependency, whose own requirements may then reshape several layers below. In the composite, the wildcard is only one of 18 ranges, yet the July closure is 31 instances larger than the January closure. The audit does not attribute all growth to that one root, because caret ranges also admit new transitive requirements. The point is narrower. Range policy is part of dependency risk, and a claim that omits ranges and lockfile state omits the mechanism that moves the closure.
+
+Effort accounting explains why direct-only review happens and why it should be labelled honestly. At 20 minutes per instance, reviewing the 18 direct dependencies costs 6.0 hours. Reviewing the full 214-instance closure costs 71.3 hours. The priority set of 43 instances costs 14.3 hours and covers every advisory instance, every major-behind instance, and part of the duplicate excess. Triage is therefore rational. What is not rational is describing a 6-hour direct review as if it covered the installed software. The ledger forces the coverage fraction into the same sentence as the effort claim.
+
+The priority set also shows how categories overlap. Nine instances carry advisory flags, and seven of them are also major-behind. The priority construction counts those seven once, then adds the 24 major-behind instances without advisory flags. It then adds 10 duplicate-excess instances not already counted, reaching 43. Without disjoint ordering, adding category totals would double-count overlaps and inflate the set. Exact accounting sounds elementary, yet category overlap is precisely where dependency dashboards often mislead, by summing flags that attach to the same instance.
+
+Three objections deserve answers. First, one might argue that transitive instances are the responsibility of intermediate maintainers, not of the project. Responsibility for fixing a flaw may indeed sit upstream, but exposure sits with the user who installs the closure, and the project chose the roots that pulled the closure in. Second, one might argue that large closures are normal in npm, so the ratio is unremarkable. Normality is exactly why reporting must change, because a normal hidden layer still carries advisories and licences. Third, one might argue that scanners already cover the closure. Many do, and the ledger complements them by fixing the public claim, not the scanner \cite{ref8}.
+
+A fourth objection concerns small projects. A maintainer of a tiny library may protest that closure auditing is enterprise overhead. The composite answers that protest with scale-free arithmetic. The ledger needs five counts, all of which a lockfile already contains, and no count requires reading package source code. A tiny project can publish its ledger in one line of its readme. The cost argument therefore fails at the reporting level, even though full manual review of every instance would indeed be expensive. Reporting the denominator is cheap. Reviewing the denominator is the expensive part, and the ledger keeps those two acts separate.
+
+The generalizable result is a reporting rule, not a ratio. Other projects will have other closures, other depths, and other shared pools. What transfers is the requirement that any dependency claim state its denominator: direct or closure, names or instances, flagged or reachable, snapshot date and lockfile state. A claim with a visible denominator can be checked. A claim without one can be technically true and practically false at the same time, which is the exact failure this audit measured. The composite's 11.9 ratio will differ elsewhere, but the accounting that produced it will not.
+
+The bill-of-materials consequence deserves its own paragraph. Suppose a new advisory is published for a package at depth four in the April closure. A user searching a direct-only inventory finds nothing and concludes that the installation is unaffected. A user searching the full 214-instance ledger finds the exact copy, its version, and the root that pulled it in. The difference is not search skill. It is inventory completeness, decided months earlier by which denominator the project chose to publish. Closure reporting is therefore incident-response infrastructure, not marketing hygiene \cite{ref3}.
+
+Sensitivity analysis checks the effort conclusion. If review took only 10 minutes per instance, direct-only review would cost 3.0 hours and full closure review would cost 35.7 hours. If review took 40 minutes, the figures would be 12.0 and 142.7 hours. The ratio between the two rules never changes, because both scale with the same price. That ratio is exactly the closure-to-label ratio of 11.9. Effort honesty therefore does not depend on guessing the right review price. It depends only on admitting which set was reviewed.
+
+What would honest reporting look like in practice? One sentence suffices: the project has 18 direct runtime dependencies resolving to 214 installed instances at 186 unique names, of which 48 are shared, 28 are duplicate excess, and 9 carry advisory flags, as of the April lockfile. That sentence is longer than "only eighteen dependencies" by roughly thirty words. In exchange, it tells a user what will be installed, tells an auditor what to scan, and tells a maintainer where intervention will bite. Brevity purchased by hiding the denominator is false economy.
+
+Contributor geography adds a trust dimension that the ledger also clarifies. Forty-seven contributors in 19 countries can review the project's own code and its 18 chosen roots with reasonable confidence. None of that distributed review automatically extends to 196 transitive instances maintained by strangers to the project. Open collaboration improves the layer the community can see. The ledger marks the boundary where community review ends and inherited trust begins, which is precisely the boundary a dependency claim should not blur.
+
+\section{Conclusion}
+The objective was to audit what a direct dependency count hides in an open-source project. The method counted a declared invented composite at lockfile scale, separating direct, transitive, shared, duplicate, advisory, and freshness categories. The results show 18 direct dependencies resolving to 214 installed instances, with 91.6 percent of the closure transitive. A direct-only review covered 8.4 percent of instances and found only 1 of 9 advisory-flagged instances. The closure also grew by 15.7 percent across three snapshots while the direct count never changed.
+
+The intervention results give the ledger its practical value. Removing root A cut the closure by 16.4 percent, removing root F cut it by 4.7 percent, and upgrading roots B and C cut it by 8.9 percent without changing the direct count. Those differences are invisible to manifest arithmetic and obvious in closure arithmetic. Maintainers who know exclusive subtrees and shared pools can choose interventions by installed effect rather than by label effect. That choice is the difference between tidying a manifest and reducing what users run.
+
+The contribution is the closure ledger itself: five counts reported together, with depth, duplication, advisory coverage, freshness, and snapshot date attached. Dependency-tree vulnerability research and open-source dependency mitigation work both point toward closure-scale analysis \cite{ref3}\cite{ref8}. This article adds the public-claim rule that follows from that research. No dependency number should be published without its denominator. Future work could apply the ledger to real lockfiles across ecosystems, compare shared-pool shares, and test whether ledger reporting changes maintainer upgrade choices. Until then, the safe sentence is the complete one: eighteen direct dependencies, two hundred fourteen installed instances, and the date on which that was true.
+
+Two limitations should accompany any use of these results. The composite ratios are illustrative, so no reader should quote 11.9 as an ecosystem average. The review price is assumed, so the hour figures compare rules rather than predict budgets. What survives both limitations is the accounting identity itself: installed instances equal direct plus transitive, and any claim about the whole must count the whole. That identity is exact in every ecosystem, every language, and every lockfile format, which is why the ledger rule travels further than the composite that demonstrated it.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Installed package instances by depth in the declared invented composite April lockfile. Source: Author's exact calculation from the declared invented composite lockfile; no real project or package was measured.}\begin{tabularx}{\linewidth}{>{\hsize=0.996\hsize\raggedright\arraybackslash}X>{\hsize=0.996\hsize\raggedright\arraybackslash}X>{\hsize=0.996\hsize\raggedright\arraybackslash}X>{\hsize=1.013\hsize\raggedright\arraybackslash}X}\toprule Depth from root & Instances & Share of closure & Cumulative instances \\ 1 (direct) & 18 & 8.4 percent & 18 \\ 2 & 64 & 29.9 percent & 82 \\ 3 & 78 & 36.4 percent & 160 \\ 4 & 38 & 17.8 percent & 198 \\ 5 & 16 & 7.5 percent & 214 \\ Total closure & 214 & 100.0 percent & 214 \\ \bottomrule\end{tabularx}\end{table}
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Closure drift across three registry snapshots with an unchanged manifest of 18 direct dependencies. Source: Author's exact calculation from the declared invented composite snapshots; snapshot months and counts are invented.}\begin{tabularx}{\linewidth}{>{\hsize=1.072\hsize\raggedright\arraybackslash}X>{\hsize=0.986\hsize\raggedright\arraybackslash}X>{\hsize=0.986\hsize\raggedright\arraybackslash}X>{\hsize=0.986\hsize\raggedright\arraybackslash}X>{\hsize=0.986\hsize\raggedright\arraybackslash}X>{\hsize=0.986\hsize\raggedright\arraybackslash}X}\toprule Snapshot & Direct & Closure instances & Unique names & Duplicate excess & Advisory-flagged \\ January & 18 & 198 & 176 & 22 & 6 \\ April & 18 & 214 & 186 & 28 & 9 \\ July & 18 & 229 & 195 & 34 & 13 \\ January to July change & 0 & +31 (+15.7 percent) & +19 & +12 & +7 \\ \bottomrule\end{tabularx}\end{table}
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Review coverage rules priced at 20 minutes per instance in the declared invented composite. Source: Author's exact scenario calculation from the declared invented composite; the 20-minute review price is a declared assumption.}\begin{tabularx}{\linewidth}{>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X>{\hsize=1.000\hsize\raggedright\arraybackslash}X}\toprule Review rule & Instances & Closure share & Advisory found & Review hours \\ Direct only & 18 & 8.4 percent & 1 of 9 & 6.0 \\ Advisory only & 9 & 4.2 percent & 9 of 9 & 3.0 \\ Priority set & 43 & 20.1 percent & 9 of 9 & 14.3 \\ Full closure & 214 & 100.0 percent & 9 of 9 & 71.3 \\ \bottomrule\end{tabularx}\end{table}
+\begin{equation}Transitive share = 196 / 214 = 0.916, or 91.6 percent of installed instances\end{equation}
+\begin{equation}Closure-to-label ratio = 214 / 18 = 11.9 installed instances per direct dependency\end{equation}
+\begin{equation}Direct-only advisory coverage = 1 / 9 = 0.111, or 11.1 percent of flagged instances\end{equation}
+\begin{equation}Removing root A: 214 - (1 + 34) = 179 instances, a reduction of 35 / 214 = 16.4 percent\end{equation}
+\begin{equation}Upgrading roots B and C: 214 - 26 + 7 = 195 instances, a net reduction of 19 / 214 = 8.9 percent\end{equation}
+\begin{equation}Snapshot drift = (229 - 198) / 198 = 31 / 198 = 0.157, or 15.7 percent closure growth at a fixed direct count\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, animals, or personal data were involved. The open-source project, 47 contributors, 18 direct dependencies, 214 lockfile instances, advisory flags, and three snapshots are a declared invented composite dataset; no real project, package, maintainer, or advisory was measured.
+\paragraph{Funding} This work received no external funding.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All data are contained in the article: every composite dependency count, depth count, duplicate count, licence count, advisory count, freshness band, subtree size, snapshot count, and review price is stated in full and can be recalculated exactly.
+\paragraph{Author Contributions} The author conceived the transitive closure audit, performed the exact calculations, and wrote the article.
+\paragraph{License} This article is distributed under the CC BY 4.0 license.
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Wittern, E.; Suter, P.; Rajagopalan, S. (2016). A Look at the Dynamics of the JavaScript Package Ecosystem. \textit{Proceedings of the 13th International Conference on Mining Software Repositories}. \url{https://doi.org/10.1145/2901739.2901743}
+\bibitem{ref2} Abdalkareem, R.; Nourry, O.; Wehaibi, S.; Mujahid, S.; Shihab, E. (2017). Why Do Developers Use Trivial Packages? An Empirical Case Study on npm. \textit{Proceedings of the 2017 11th Joint Meeting on Foundations of Software Engineering}. \url{https://doi.org/10.1145/3106237.3106267}
+\bibitem{ref3} Liu, C.; Chen, S.; Fan, L.; Chen, B.; Liu, Y.; Peng, X. (2022). Demystifying the Vulnerability Propagation and Its Evolution via Dependency Trees in the NPM Ecosystem. \textit{Proceedings of the 44th International Conference on Software Engineering}. \url{https://doi.org/10.1145/3510003.3510142}
+\bibitem{ref4} Kikas, R.; Gousios, G.; Dumas, M.; Pfahl, D. (2017). Structure and Evolution of Package Dependency Networks. \textit{2017 IEEE/ACM 14th International Conference on Mining Software Repositories (MSR)}. \url{https://doi.org/10.1109/MSR.2017.55}
+\bibitem{ref5} Decan, A.; Mens, T.; Grosjean, P. (2019). An Empirical Comparison of Dependency Network Evolution in Seven Software Packaging Ecosystems. \textit{Empirical Software Engineering}. \url{https://doi.org/10.1007/s10664-017-9589-y}
+\bibitem{ref6} Dietrich, J. B.; Pearce, D. J.; Stringer, J.; Tahir, A.; Blincoe, K. (2019). Dependency Versioning in the Wild. \textit{2019 IEEE/ACM 16th International Conference on Mining Software Repositories (MSR)}. \url{https://doi.org/10.1109/MSR.2019.00061}
+\bibitem{ref7} Zerouali, A.; Mens, T.; Decan, A.; De Roover, C. (2022). On the Impact of Security Vulnerabilities in the npm and RubyGems Dependency Networks. \textit{Empirical Software Engineering}. \url{https://doi.org/10.1007/s10664-022-10154-1}
+\bibitem{ref8} Ponta, S. E.; Plate, H.; Sabetta, A. (2021). Detection, Assessment and Mitigation of Vulnerabilities in Open Source Dependencies. \textit{Empirical Software Engineering}. \url{https://doi.org/10.1007/s10664-020-09830-x}
+\bibitem{ref9} Mirhosseini, S.; Parnin, C. (2017). Can Automated Pull Requests Encourage Software Developers to Upgrade Out-of-Date Dependencies?. \textit{2017 32nd IEEE/ACM International Conference on Automated Software Engineering (ASE)}. \url{https://doi.org/10.1109/ASE.2017.8115621}
+\bibitem{ref10} Jafari, A. J.; Costa, D. E.; Abdalkareem, R.; Shihab, E.; Tsantalis, N. (2021). Dependency Smells in JavaScript Projects. \textit{IEEE Transactions on Software Engineering}. \url{https://doi.org/10.1109/TSE.2021.3106247}
+\bibitem{ref11} He, R.; He, H.; Zhang, Y.; Zhou, M. (2023). Automating Dependency Updates in Practice: An Exploratory Study on GitHub Dependabot. \textit{IEEE Transactions on Software Engineering}. \url{https://doi.org/10.1109/TSE.2023.3278129}
+\bibitem{ref12} Samaana, H.; Costa, D. E.; Abdellatif, A.; Shihab, E. (2025). Opportunities and Security Risks of Technical Leverage: A Replication Study on the NPM Ecosystem. \textit{Empirical Software Engineering}. \url{https://doi.org/10.1007/s10664-025-10648-8}
+\end{thebibliography}
+\end{document}
