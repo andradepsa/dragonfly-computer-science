@@ -1,0 +1,348 @@
+{
+  "abstract": "The objective of this article is to audit what merge policies do to a household shopping list edited offline on two phones. The method is exact enumeration on a declared invented composite scenario, applying five merge policies to all sixty-four ordered pairs of concurrent add and remove operations over a four-item universe, scoring each policy against a serial-order oracle, and varying assumed intention and conflict rates in a sensitivity analysis. The result is that add-wins and remove-wins observed-remove policies preserve all fifty-six unambiguous intentions and differ only on the eight same-item conflicts, while whole-list last-writer-wins preserves thirty-two and union and intersection preserve thirty-four each. The conclusion is that convergence guarantees agreement between phones but not agreement with user intention, so the add-wins or remove-wins choice must be made deliberately and disclosed. Metadata for principled semantics costs only about thirty-two and a half kibibytes per year under declared household assumptions, so economy does not justify naive merging. The article contributes a complete operation-pair census that separates destroyed undisputed intentions from genuine semantic conflicts.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "bncc": "EM13MAT405",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact enumeration and calculation from the declared invented composite scenario.",
+    "author_contributions": "The author conceived the offline shopping list merge-policy audit, performed the calculations, and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: the initial list, item universe, operation menus, merge policies, oracle rule, intention fractions, conflict probabilities, usage rates, tag size, and formulas are stated in full and every result can be recalculated from them.",
+    "ethics": "No human participants, animals, or personal data were involved. The household, phones, shopping list, and synchronisation episodes are a declared invented composite scenario; no real household, device, application, or service was observed or tested.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Operation census: 8 operations per phone, 8 x 8 = 64 ordered concurrent pairs",
+    "Ambiguous pairs: 4 items x 2 phone orders = 8; 8/64 = 12.5 percent",
+    "Unambiguous pairs: 64 - 8 = 56; observed-remove policies match the oracle in 56/56 = 100 percent",
+    "Last-writer-wins whole list: 32/56 = 57.1 percent of unambiguous intentions preserved",
+    "Union and intersection merge: 34/56 = 60.7 percent of unambiguous intentions preserved each",
+    "Expected add-wins mistakes per 100 conflicts: 100 x (1 - q), where q is the deliberate re-addition fraction",
+    "Expected remove-wins mistakes per 100 conflicts: 100 x q",
+    "At least one conflict in 200 episodes: 1 - (1 - s)^200; s = 0.01 gives 86.6 percent",
+    "Expected conflicts in 200 episodes: 200 x s; s = 0.05 gives 10 expected conflicts",
+    "Retained addition tags per year: 20 x 52 = 1040 tags; 1040 x 32 bytes = 33280 bytes = 32.5 KiB",
+    "Ten-year retained tags without garbage collection: 10 x 32.5 KiB = 325 KiB"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "shopping list offline synchronisation observed-remove set add-wins remove-wins audit computer science",
+    "conflict-free replicated data type strong eventual consistency convergence intention semantics",
+    "concurrent add remove same item ambiguity serial oracle operation pair census",
+    "last-writer-wins union intersection merge lost update resurrection failure modes",
+    "deliberate re-addition fraction sensitivity expected mistakes conflict frequency household",
+    "addition tags tombstones metadata cost causal stability garbage collection list program"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-30T04:47:02Z",
+  "references": [
+    {
+      "authors": "Gilbert, S.; Lynch, N.",
+      "database": "crossref",
+      "source": "ACM SIGACT News",
+      "source_site": "https://doi.org",
+      "title": "Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services",
+      "url": "https://doi.org/10.1145/564585.564601",
+      "year": 2002
+    },
+    {
+      "authors": "Terry, D. B.; Theimer, M. M.; Petersen, K.; Demers, A. J.; Spreitzer, M. J.; Hauser, C. H.",
+      "database": "crossref",
+      "source": "Proceedings of the 15th ACM Symposium on Operating Systems Principles",
+      "source_site": "https://doi.org",
+      "title": "Managing Update Conflicts in Bayou, a Weakly Connected Replicated Storage System",
+      "url": "https://doi.org/10.1145/224056.224070",
+      "year": 1995
+    },
+    {
+      "authors": "DeCandia, G.; Hastorun, D.; Jampani, M.; Kakulapati, G.; Lakshman, A.; Pilchin, A.; Sivasubramanian, S.; Vosshall, P.; Vogels, W.",
+      "database": "crossref",
+      "source": "Proceedings of the 21st ACM Symposium on Operating Systems Principles",
+      "source_site": "https://doi.org",
+      "title": "Dynamo: Amazon's Highly Available Key-Value Store",
+      "url": "https://doi.org/10.1145/1294261.1294281",
+      "year": 2007
+    },
+    {
+      "authors": "Vogels, W.",
+      "database": "crossref",
+      "source": "Communications of the ACM",
+      "source_site": "https://doi.org",
+      "title": "Eventually Consistent",
+      "url": "https://doi.org/10.1145/1435417.1435432",
+      "year": 2009
+    },
+    {
+      "authors": "Shapiro, M.; Preguiça, N.; Baquero, C.; Zawirski, M.",
+      "database": "crossref",
+      "source": "Stabilization, Safety, and Security of Distributed Systems, Lecture Notes in Computer Science",
+      "source_site": "https://doi.org",
+      "title": "Conflict-Free Replicated Data Types",
+      "url": "https://doi.org/10.1007/978-3-642-24550-3_29",
+      "year": 2011
+    },
+    {
+      "authors": "Bieniusa, A.; Zawirski, M.; Preguiça, N.; Shapiro, M.; Baquero, C.; Balegas, V.; Duarte, S.",
+      "database": "arxiv",
+      "source": "arXiv",
+      "source_site": "https://arxiv.org",
+      "title": "An Optimized Conflict-Free Replicated Set",
+      "url": "https://arxiv.org/abs/1210.3368",
+      "year": 2012
+    },
+    {
+      "authors": "Preguiça, N.; Baquero, C.; Shapiro, M.",
+      "database": "arxiv",
+      "source": "Encyclopedia of Big Data Technologies, Springer",
+      "source_site": "https://arxiv.org",
+      "title": "Conflict-Free Replicated Data Types (CRDTs)",
+      "url": "https://arxiv.org/abs/1805.06358",
+      "year": 2018
+    },
+    {
+      "authors": "Gomes, V. B. F.; Kleppmann, M.; Mulligan, D. P.; Beresford, A. R.",
+      "database": "crossref",
+      "source": "Proceedings of the ACM on Programming Languages",
+      "source_site": "https://doi.org",
+      "title": "Verifying Strong Eventual Consistency in Distributed Systems",
+      "url": "https://doi.org/10.1145/3133933",
+      "year": 2017
+    },
+    {
+      "authors": "Lloyd, W.; Freedman, M. J.; Kaminsky, M.; Andersen, D. G.",
+      "database": "crossref",
+      "source": "Proceedings of the 23rd ACM Symposium on Operating Systems Principles",
+      "source_site": "https://doi.org",
+      "title": "Don't Settle for Eventual: Scalable Causal Consistency for Wide-Area Storage with COPS",
+      "url": "https://doi.org/10.1145/2043556.2043593",
+      "year": 2011
+    },
+    {
+      "authors": "Kleppmann, M.; Beresford, A. R.",
+      "database": "crossref",
+      "source": "IEEE Transactions on Parallel and Distributed Systems",
+      "source_site": "https://doi.org",
+      "title": "A Conflict-Free Replicated JSON Datatype",
+      "url": "https://doi.org/10.1109/TPDS.2017.2697382",
+      "year": 2017
+    },
+    {
+      "authors": "Almeida, P. S.; Shoker, A.; Baquero, C.",
+      "database": "crossref",
+      "source": "Journal of Parallel and Distributed Computing",
+      "source_site": "https://doi.org",
+      "title": "Delta State Replicated Data Types",
+      "url": "https://doi.org/10.1016/j.jpdc.2017.08.003",
+      "year": 2018
+    },
+    {
+      "authors": "Attiya, H.; Burckhardt, S.; Gotsman, A.; Morrison, A.; Yang, H.; Zawirski, M.",
+      "database": "crossref",
+      "source": "Proceedings of the 2016 ACM Symposium on Principles of Distributed Computing",
+      "source_site": "https://doi.org",
+      "title": "Specification and Complexity of Collaborative Text Editing",
+      "url": "https://doi.org/10.1145/2933057.2933090",
+      "year": 2016
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A shopping list program that accepts new items without erasing the old ones sounds like a beginner exercise. It becomes a distributed systems problem the moment the same list lives on two phones. One person removes milk at the market because a carton is already in the cart. Another person, offline at home, adds milk again for the weekend. When the phones reconnect, some rule must decide whether milk is on the list. That decision is not a detail of the interface. It is the semantics of the program, and it will be applied silently, at scale, and without asking either person what was meant.\n\nThe underlying tension is old and well documented. During a network partition, a system cannot simultaneously guarantee linearizable consistency, availability on every non-failing replica, and tolerance of the partition itself [1]. A household list chooses availability without thinking about it. Nobody accepts a shopping application that refuses to record milk because a server is unreachable. Weakly connected replicated storage was designed for exactly this situation, accepting writes anywhere and reconciling later [2]. Large-scale stores made the same choice for shopping carts, preferring an always-writable cart whose divergent versions are merged rather than a cart that blocks [3]. Eventual consistency names the resulting bargain: replicas may disagree for a while, provided they converge when updates stop arriving [4].\n\nConvergence, however, is only half of the promise. Two phones can converge perfectly on the wrong list. Conflict-free replicated data types, or CRDTs, guarantee that replicas receiving the same updates reach the same state deterministically [5]. They do not guarantee that the state matches what either user intended. For a set, the designer must still choose what a concurrent add and remove of the same element mean. The observed-remove set, usually shortened to OR-set, answers with add-wins semantics. A removal deletes only the additions the remover had already observed. A concurrent addition, carrying a fresh unique tag, survives the removal. The opposite choice, remove-wins, lets the removal defeat even additions it never saw.\n\nThis article audits that choice on a declared invented composite scenario. The scenario is a household shopping list synchronised between two phones, with a small item universe chosen so that every possible pair of concurrent operations can be enumerated exactly. The contribution is a complete census, rather than a sample, of what five merge policies do to those operation pairs. The policies are add-wins, remove-wins, last-writer-wins on the whole list, plain union of the two visible lists, and plain intersection. A serial-order oracle separates the pairs whose intended outcome is unambiguous from the pairs where intention itself depends on an ordering nobody observed. That separation is the novel element of the audit. It shows precisely where merge semantics stop being engineering and start being a value judgement about whose action should prevail.\n\nThree questions organise the analysis. First, how often do naive merge rules destroy an operation whose intended effect was not in dispute at all? Second, on the genuinely disputed operations, what does each policy systematically favour, and how does that favouritism translate into expected mistakes under different assumptions about user intention? Third, what does the metadata that makes the principled policies possible actually cost at household scale? The third question matters because tombstones and unique tags are often presented as the price of correctness. If that price is trivial for a family list, then choosing a naive merge cannot be defended on grounds of economy. It can only be defended, if at all, as a deliberate semantic preference.\n\nThe answers are sharper than intuition suggests. Both observed-remove policies reproduce the unambiguous intended outcome in every one of the fifty-six unambiguous operation pairs. Last-writer-wins on the whole list succeeds in only thirty-two of those fifty-six pairs, and union and intersection each succeed in thirty-four. The two principled policies disagree with each other on exactly the eight ambiguous pairs, which is twelve and a half percent of the census. On those pairs neither policy is more correct in the abstract. Add-wins is wrong exactly when the re-addition was not a deliberate new need. Remove-wins is wrong exactly when it was. The metadata needed to support either policy, under declared household usage assumptions, amounts to about thirty-two and a half kibibytes per year of retained tags. Semantics, not storage, is the binding constraint.\n\nThe rest of the article proceeds as follows. The theoretical background explains partitions, eventual consistency, causal observation, and the observed-remove construction. The approach defines the invented scenario, the operation census, the oracle, the five policies, and the sensitivity analysis over intention and conflict frequency. The development and discussion reports the census results, compares the policies, examines failure modes that the census cannot see, and derives design guidance for list programs that synchronise. The conclusion restates the central finding. A merge rule for a shopping list is a policy about people, expressed in the vocabulary of sets, and it should be chosen and disclosed as such.\n\nA concrete timeline makes the abstraction visible. At nine in the morning both phones show milk and eggs. At ten, one phone is in a market with no signal, and its owner removes milk because a carton is already in the cart. At the same hour, the other phone is at home, where its owner adds milk for a weekend recipe and also adds bread. In the evening both phones reconnect. A correct merge must certainly keep bread, because nobody disputed it. It must make some decision about milk, because two intentions collided without either author knowing. It must keep eggs, because nobody touched them. Policies that fail this timeline on bread or eggs are not expressing a philosophy of conflict. They are simply losing data, and the census counts exactly how often each candidate policy does so across every possible pair of operations."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A replica is a copy of shared data that can be read and updated locally. Replication buys availability and low latency, because a phone in a basement market need not contact a server to record that eggs are needed. The cost is divergence. While two replicas are disconnected, each accumulates updates the other has not seen. When communication resumes, the replicas must reconcile. Gilbert and Lynch proved that this dilemma cannot be designed away during a partition [1]. If both sides must keep answering, then at least one side must answer from state that does not include the other side's latest write. The only remaining freedom is how the divergence is later resolved, and what users are shown in the meantime.\n\nEarly weakly connected systems already recognised that conflict resolution is application semantics, not storage mechanics. Bayou let each write carry a dependency check and an application-supplied merge procedure [2]. The storage layer detected that a write's assumptions no longer held. The application decided what the write should mean in the new context. That division of labour is instructive for a shopping list. A generic synchronisation library can detect that milk was concurrently added and removed. It cannot know whether the addition was a fresh need, a duplicate tap, or a stale entry copied from last week. Any rule it applies anyway is an application decision that has been frozen into infrastructure.\n\nDynamo made the availability-first choice at industrial scale and described the shopping cart as a motivating case [3]. A cart that rejects additions during failures loses sales, whereas a cart that accepts additions and merges later may occasionally resurrect a removed item. The designers explicitly preferred resurrection over loss for that application. The preference was economic, not mathematical. Vogels generalised the point for eventually consistent systems [4]. Convergence is a guarantee about replicas agreeing with each other. It says nothing, by itself, about agreement with the user's intention. Confusing those two agreements is the most common error in discussions of synchronisation, and a two-phone shopping list exhibits it in miniature.\n\nCRDTs discipline the convergence half of the problem. Shapiro and colleagues defined the family and its strong eventual consistency guarantee in 2011 [5]. A state-based CRDT keeps its state in a join-semilattice, so merging is commutative, associative, and idempotent. An operation-based CRDT instead requires concurrent operations to commute. Either way, replicas that have received the same updates hold the same state, regardless of delivery order or duplication. This is a genuine and valuable guarantee. It eliminates a whole class of divergence bugs in which the final list depends on which phone happened to synchronise first. What it does not eliminate is the need to define, for each data type, what concurrent operations mean when they target the same element.\n\nThe observed-remove set is the canonical set CRDT with both addition and removal. Bieniusa and colleagues presented the construction and an optimised variant that reduces metadata [6]. Each addition of an element creates a unique tag, sometimes called a dot. The element is present when at least one of its tags has not been removed. A removal deletes exactly the tags for that element that the removing replica had observed. Tags created concurrently elsewhere are not observed, so they are not deleted, and the element survives. This is add-wins semantics, and it falls out of the tag mechanism rather than being bolted on. Remove-wins semantics requires a different construction, in which a removal also defeats concurrent tags. Both are legitimate CRDT designs. They encode opposite answers to the same question.\n\nCausality is the concept that separates the two answers. An operation observes another when the second was already reflected in the replica state before the first was issued. Lamport's happens-before relation, used throughout the CRDT literature, formalises this ordering [7]. If the person removing milk had already seen the weekend addition, then the removal is causally after the addition and should defeat it under any sane policy. If the removal and the addition were concurrent, neither author knew about the other. There is no fact of the matter, inside the data, about which intention was later or stronger. Timestamps appear to supply such a fact, but a phone clock records when a device believed an action happened. It does not record whether the action was deliberate, informed, or even performed by the person holding the phone.\n\nFormal verification strengthens confidence in the mechanism without touching the policy question. Gomes and colleagues machine-checked strong eventual consistency for several CRDTs, including the observed-remove set [8]. A verified OR-set will converge, and its add-wins behaviour will be exactly the behaviour specified. Verification cannot certify that add-wins is what a household wants. That gap between proved convergence and chosen semantics is where this audit operates. The census below therefore treats the two observed-remove policies as equally correct mechanisms and measures instead what each one does to intentions, including intentions that the mechanism cannot represent.\n\nCausal consistency offers a related but distinct guarantee. Lloyd and colleagues showed that wide-area stores can preserve causal dependencies while remaining available and low-latency [9]. In list terms, causal delivery ensures that a removal is never applied before the addition it observed. That ordering property is necessary for observed-remove semantics to mean anything. Without it, a replica might apply a removal, then receive the older addition, and resurrect the item through a delivery artefact rather than through a policy choice. Distinguishing resurrection by policy from resurrection by disorder matters for debugging. The first is a design decision to be debated. The second is a bug to be fixed.\n\nRicher data types inherit the same decision in less visible forms. Kleppmann and Beresford gave a JSON datatype whose concurrent modifications merge without losing updates [10]. Inside such a document, a shopping list stored as a map from item names to quantities still needs a rule for concurrent deletion and modification of the same key. The rule may be buried in library defaults. Almeida and colleagues addressed a different axis, the size of synchronisation messages, with delta-state CRDTs that ship small state fragments instead of whole states [11]. Delta dissemination reduces bandwidth. It does not reduce the semantic commitment. Finally, Attiya and colleagues proved that replicated list protocols incur metadata overhead at least linear in the number of deletions, for a large class of designs [12]. Metadata growth is therefore not an implementation accident. It is a structural cost of remembering enough history to merge correctly, and the audit quantifies it at household scale rather than assuming it is prohibitive.\n\nThe distinction between observed and concurrent operations also explains why deletion is harder than addition in replicated systems. Addition is naturally monotonic: once an item has been added, remembering that fact forever is safe, if sometimes unwanted. Deletion is anti-monotonic: it asks the system to forget, while other replicas may still be acting on the memory. Every replicated set design is therefore a theory of forgetting. A grow-only set never forgets and cannot represent removal at all. A two-phase set forgets permanently, so a removed item can never be added again, which is wrong for groceries that recur weekly. The observed-remove set forgets selectively, deleting exactly the additions the remover had seen, and permitting later or concurrent additions to revive the element. Remove-wins designs forget aggressively, allowing a removal to reach into concurrent history it never observed. The shopping list is a forgiving testbed for these theories because its items legitimately disappear and return. A design that cannot represent return will eventually be circumvented by users renaming items, and the renamed duplicates will defeat deduplication downstream.\n\nTimestamps deserve separate treatment because they are the most common substitute for causal reasoning. A last-writer-wins register is a legitimate CRDT when the value being stored is genuinely a function of recency, such as the latest measured temperature [7]. A shopping list is not such a value. The list at any moment is an accumulation of many intentions, not a single reading. Applying last-writer-wins to the whole list treats an accumulation as a reading and discards all but one contributor. Applying it per item is less destructive, but still delegates same-item conflicts to clock quality. Phone clocks are usually synchronised to network time, yet they can be manually set, drift while offline, or jump when a time zone boundary is crossed during travel. None of those events carries information about groceries. A policy whose outcome depends on them will occasionally produce results that no user can explain, and unexplained results are corrosive to trust in shared data."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is exact enumeration on a declared invented composite scenario, followed by sensitivity analysis over the assumptions that enumeration cannot settle. No real household, phone, application, or synchronisation service was observed. The scenario was constructed so that every quantity reported from the census is a count of explicitly defined cases, reproducible by hand or by a short program. Assumptions that are not counts, such as how often a re-addition is deliberate, are varied across ranges instead of being fixed at a single invented value. This separation between counted facts and assumed parameters is the main methodological safeguard of the article.\n\nThe invented list begins synchronised on two phones. Its initial contents are milk and eggs. The item universe contains four items: milk, eggs, bread, and rice. Two items start present and two start absent, so that additions and removals can each target a present or an absent item. While disconnected, each phone performs exactly one operation. An operation is either adding one of the four items or removing one of the four items, giving eight possible operations per phone. Adding an item that is already present represents re-adding it, for example for the weekend. Removing an absent item represents a redundant removal, for example clearing a stale entry. Both are realistic interface actions, and excluding them would hide exactly the cases where policies differ.\n\nThe sample for the census is the full Cartesian product of the two operation menus. Eight operations on the first phone combined with eight operations on the second phone give sixty-four ordered pairs. Ordered pairs are used because the phones are distinguishable, even when a policy treats them symmetrically. Each pair is a complete concurrent history: a shared initial state, one unobserved operation on each side, and then a merge. The census is small enough to inspect exhaustively and rich enough to contain every qualitative relationship between two set operations. Those relationships are operations on different items, identical operations, operations in the same direction on the same item, and the critical case of opposite operations on the same item.\n\nThe selection of an oracle is the step that makes the census interpretable, following the observed-remove semantics defined in the literature [5][6]. For each pair, the oracle applies the two operations serially in both possible orders to the initial set. When both orders produce the same final set, the intended outcome is unambiguous, because every sequential explanation of the two intentions agrees. When the orders produce different final sets, the pair is ambiguous. No merge policy can be faulted for choosing one of the two serial outcomes, and none can be praised for correctness on such a pair. It can only be described as favouring the addition or favouring the removal. This oracle is deliberately modest. It does not claim to know what users meant. It claims only to know when the question has a unique answer at all.\n\nFive merge policies are compared against the oracle. Add-wins observed-remove keeps an element when any of its addition tags was not observed by a removal. Remove-wins observed-remove lets a removal defeat concurrent addition tags as well as observed ones. Last-writer-wins on the whole list discards one phone's entire list and keeps the list of the phone whose operation carries the later timestamp. In the census the second phone is taken as later, and symmetry makes the choice of later phone immaterial to the counts. Union merge keeps every item visible on either phone. Intersection merge keeps only items visible on both phones. The last three policies are included because they are what simple synchronisation code actually does when no replicated data type is used. They represent copying the newest file, merging by taking everything, and merging by taking only the common part.\n\nThe analysis procedure has four steps. First, each policy is applied to all sixty-four pairs and scored against the oracle on the unambiguous subset. Second, the ambiguous subset is examined separately, recording for each policy whether the disputed item ends present or absent. Third, a sensitivity analysis converts policy favouritism into expected mistakes. Let q denote the assumed fraction of concurrent re-additions that express a deliberate new need, with the remaining fraction being stale or accidental. Add-wins then errs on the complementary fraction of conflicts, and remove-wins errs on the fraction q, with q varied from twenty to eighty percent. Fourth, conflict frequency and metadata growth are estimated under declared household parameters. The frequency analysis assumes two hundred synchronisation episodes and per-episode conflict probabilities from one to ten percent. The metadata analysis assumes twenty additions and eighteen removals per week, thirty-two bytes retained per addition tag, and no garbage collection, so that the estimate is an upper bound rather than a typical value.\n\nSeveral criteria govern interpretation. A policy that fails on unambiguous pairs is destroying undisputed intentions, which is a defect under any value system. A policy that succeeds on all unambiguous pairs and differs only on ambiguous pairs is expressing a preference, which must be judged against user intention rather than against logic. Expected-mistake figures are conditional on the assumed value of q and are never reported as measurements. Metadata figures are conditional on the declared usage rates and tag size. The protocol also records its own limits. One operation per phone cannot represent quantity changes, item renaming, or sequences in which a user reacts to a partial synchronisation. Those limits are addressed in the discussion, where the census results are compared with the behaviour of richer list programs. The source of every number in the next section is either the sixty-four-pair census or an explicitly stated assumption, and the tables identify which is which.\n\nTwo further checks protect the census from artefacts. The first check is symmetry. Because the phones are distinguishable only by label, swapping the two operations in any pair should not change the verdict for symmetric policies, and the enumeration was verified to respect that expectation. Last-writer-wins is the deliberate exception, since its definition breaks symmetry by timestamp, and the census fixes the second phone as later so that the asymmetry is explicit rather than hidden. The second check is completeness of the operation menu. Adding or removing each of four items exhausts the single-operation possibilities for a set over that universe. There is no ninth operation that a phone could perform on the set as modelled. Quantities, renaming, and reordering are outside the model, and the discussion treats them as extensions rather than pretending the census covers them.\n\nThe invented parameters were chosen to be ordinary rather than extreme. Twenty additions and eighteen removals per week describe an active household list that turns over roughly its whole contents each week. Thirty-two bytes per retained tag allows room for a replica identifier, a counter, and overhead in a compact encoding. Two hundred synchronisation episodes approximate a year of near-daily sharing between two phones. None of these values is presented as typical of any real population. Each is a declared dial, and the sensitivity tables show how conclusions move when the dials turn. The qualitative conclusions are stable across the ranges examined. Naive policies destroy undisputed intentions at high rates for structural reasons that no parameter choice repairs. Observed-remove policies confine disagreement to genuine conflicts for structural reasons that no parameter choice undermines. Only the ranking of add-wins against remove-wins flips, and it flips exactly where intention assumptions say it should."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first result is a clean separation between mechanism and preference. Of the sixty-four ordered operation pairs, fifty-six have a unique serial outcome and eight are ambiguous. The ambiguous pairs are exactly the same-item conflicts: one phone adds an item while the other removes that same item, for each of the four items and in both phone orders. Eight divided by sixty-four is twelve and a half percent. Every other combination, including identical operations and operations on different items, has an intended outcome that both serial orders agree on. The evidence therefore shows that genuine semantic conflict is a minority of concurrent activity, even in a deliberately tiny universe where collisions are easy. In a longer real list, operations on different items would dominate further, and the ambiguous fraction would shrink.\n\nOn the fifty-six unambiguous pairs, both observed-remove policies score perfectly. Add-wins reproduces the oracle outcome in fifty-six of fifty-six pairs, and remove-wins does the same. This finding demonstrates that the tag mechanism is doing real work. It preserves additions made on either phone, honours removals of observed items, and ignores redundant operations, all without knowing which phone synchronised last. The two policies disagree with each other on exactly the eight ambiguous pairs and nowhere else. Their entire difference is concentrated where intention is genuinely underdetermined by the data. That concentration is the strongest argument for using a principled replicated set at all. It confines the unavoidable value judgement to the cases where a judgement is unavoidable.\n\nThe naive policies fail in instructive ways. Last-writer-wins on the whole list matches the oracle in only thirty-two of fifty-six unambiguous pairs, or about fifty-seven percent. Its failure mode is wholesale. When the later phone added bread and the earlier phone removed eggs, keeping only the later list resurrects eggs, even though nobody disputed the removal. One timestamp comparison silently discards an unrelated intention. Union merge matches thirty-four of fifty-six pairs, about sixty-one percent, because it can never honour a removal that the other phone has not seen. Every removed item that remains visible anywhere comes back. Intersection merge also matches thirty-four of fifty-six, by the mirror argument. It can never honour an addition that only one phone has seen, so every genuinely new item is deleted by the merge that was supposed to propagate it.\n\nThese numbers expose a common misunderstanding about simple synchronisation. Union feels safe because nothing is lost, and intersection feels safe because nothing unwanted survives. The census shows that each is safe for exactly one direction of operation and destructive for the other. A household that mostly adds items and rarely removes them will experience union as reliable and intersection as broken. A household that treats the list as a set of obligations to be cleared will experience the reverse. Neither experience reveals a generally correct rule. Both reveal a match or mismatch between a frozen policy and a pattern of use. Last-writer-wins is worse than either on unambiguous pairs, because it destroys intentions in both directions depending on clock order. Its only virtue is simplicity, and the census prices that simplicity at twenty-four destroyed outcomes out of fifty-six undisputed cases.\n\nOn the eight ambiguous pairs, each policy shows its allegiance without exception. Add-wins leaves the disputed item present in eight of eight conflicts. Remove-wins leaves it absent in eight of eight. Union agrees with add-wins on conflicts, and intersection agrees with remove-wins, although both naive policies fail elsewhere for unrelated reasons. Last-writer-wins leaves the item present in four of eight conflicts, determined entirely by which phone acted later. That split is sometimes mistaken for neutrality. It is not neutrality about intention. It is delegation of the decision to device clocks, which know nothing about whether the re-addition was deliberate. A fast clock on the removing phone makes removals win. A fast clock on the adding phone makes additions win. The policy outcome can flip when a phone is replaced, without any user changing their mind about groceries.\n\nSensitivity analysis converts allegiance into expected mistakes. Suppose a fraction q of concurrent re-additions are deliberate new needs, while the rest are stale entries, duplicate taps, or items copied forward without thought. Add-wins is then wrong on one hundred times one minus q of every hundred conflicts. Remove-wins is wrong on one hundred times q. At q equal to twenty percent, add-wins produces eighty mistakes per hundred conflicts and remove-wins produces twenty. At q equal to fifty percent, both produce fifty, and the choice between them is a coin toss in expectation. At q equal to eighty percent, the ranking reverses, with add-wins at twenty mistakes and remove-wins at eighty. The result shows that no amount of implementation quality can settle the policy choice. Only knowledge about what re-adding means in a particular household can settle it, and that knowledge lives outside the data structure.\n\nConflict frequency determines how much this choice matters in practice. Under the declared assumption of two hundred synchronisation episodes, a one percent per-episode conflict probability already gives an expected two conflicts and an eighty-six point six percent chance of at least one conflict. At three percent, the expected number is six conflicts and the chance of at least one is about ninety-nine point eight percent. At five and ten percent, the expected counts are ten and twenty conflicts respectively. These are assumptions, not measurements, but they discipline intuition. Even rare conflicts are nearly certain to occur over a year of shared list use. A policy that mishandles them will eventually mishandle a real item in front of a real user. The user will then form a theory about the application, usually that synchronisation cannot be trusted, and may stop using the shared list altogether.\n\nMetadata cost, by contrast, is negligible at household scale. At twenty additions per week, a year creates one thousand and forty addition tags. Retaining every tag at an assumed thirty-two bytes each costs thirty-three thousand two hundred and eighty bytes, or about thirty-two and a half kibibytes. Ten years of complete retention costs about three hundred and twenty-five kibibytes. Removals create nine hundred and thirty-six tombstone records per year under the declared rate, of the same order of magnitude. These figures are upper bounds, because causal stability allows old tags to be discarded once every replica has observed the relevant removals, and optimised observed-remove designs reduce the retained metadata further [6]. The evidence therefore removes economy as a justification for naive merging in this setting. A family list can afford the tags. What it cannot afford is a merge rule whose allegiance nobody chose.\n\nThe census has limits, and naming them strengthens rather than weakens the conclusion. Real lists have quantities, so adding milk may mean increasing a count from one carton to two, which calls for a counter rather than a set. Real items have identity problems, since milk, whole milk, and a misspelled variant may or may not be the same element. Real users perform sequences of operations, react to partial information, and sometimes edit the same item repeatedly while offline. Real synchronisation is mediated by servers that may impose their own ordering, retention, and account rules. None of these complications rescues the naive policies. Each one adds further cases in which whole-list replacement, union, or intersection destroys an undisputed intention. The census is a lower bound on naive-policy damage, constructed from the simplest possible concurrent histories.\n\nDesign guidance follows directly. First, a synchronising list program should use a replicated set with explicit add-wins or remove-wins semantics, rather than merging visible lists. Second, the chosen semantics should be disclosed in language users understand, such as stating that an item added again while offline will reappear after synchronisation. Third, where the application can detect a same-item conflict, it should consider surfacing it instead of silently applying the policy, at least when the item is expensive or the conflict is rare. Surfacing every conflict would recreate the coordination burden that availability was meant to avoid. Surfacing none of them hides a value judgement inside infrastructure, which is the failure this audit documents. Fourth, quantities and item identity should be modelled explicitly, because set semantics applied to counted or renamed items will manufacture conflicts that users never had.\n\nA final comparison clarifies the stakes. In the Dynamo shopping cart, resurrection was the preferred failure because a resurrected item can be removed again at checkout, while a lost item is a lost sale [3]. A household list has a similar asymmetry, but weaker. A resurrected carton of milk costs a moment of confusion or a duplicate purchase. A silently deleted item costs a missing ingredient and possibly a second trip. That asymmetry argues for add-wins as the default for grocery lists, provided re-additions are usually deliberate. The argument is empirical and local, not logical and universal. A shared list of allergens to avoid, medication to stop, or guests who must not be invited could rationally choose remove-wins, because resurrection there is the dangerous direction. The data structure cannot know which list it is holding. The designer must decide, and the decision deserves the same care as any other product promise.\n\nThe per-item variant of last-writer-wins deserves a fairer hearing than the whole-list variant received. If each item carries its own timestamped presence flag, then concurrent operations on different items no longer destroy each other. Bread added on one phone and eggs removed on the other both survive, because the merge compares timestamps item by item. Such a design would match the oracle on all fifty-six unambiguous pairs in this census, tying the observed-remove policies. Its weakness appears only on the eight conflicts, where the later clock wins regardless of deliberateness, and in a subtler case the census cannot show. Suppose milk is removed on Monday, the removal synchronises, and milk is re-added on Wednesday for the weekend. Per-item timestamps handle this correctly, because the addition is genuinely later. Suppose instead that a phone with a fast clock removes milk, and the removal reaches the other phone after a deliberate re-addition with an earlier clock reading. The removal wins although it was issued in ignorance of the addition. Observed-remove semantics distinguishes these histories by causality. Timestamp semantics cannot, because both histories present the same pair of clock readings.\n\nUser interface design can narrow the gap between policy and intention. When a person re-adds an item that is already present, the application could ask whether the intention is more of the item, the item again later, or a duplicate to ignore. When a person removes an item, the application could record whether the removal means bought, no longer needed, or bought elsewhere. These distinctions, captured at the moment of action, are exactly the intention information that merge policies later lack. Capturing them costs interface complexity and user attention, so it should be reserved for items where mistakes are expensive. For ordinary groceries, a disclosed add-wins default with an easy undo is probably the better bargain. The undo itself, however, must be a new operation that observes the merged state, not a rollback of history. Rolling back one replica's history would break the convergence guarantees that made synchronisation safe [5][8].\n\nThere is also a lesson here for teaching programming. The catalogue exercise behind this article asks for a list program that accepts new items without erasing the old ones. On a single machine, that requirement is about not reinitialising a variable. On two machines, the same sentence becomes a specification of merge semantics, and students who meet it early learn that data structures carry policy. A classroom version of the census is feasible in one lesson. Students enumerate operation pairs for a three-item list, implement union and intersection merges, and watch both fail. They then implement addition tags and discover that the failures vanish except where intentions truly collide. That discovery, that some conflicts have no correct answer inside the data, is among the most transferable ideas in computer science. It recurs in version control, collaborative editing, replicated databases, and any system where independent actors modify shared state [10][12]."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this audit was to determine what merge policies do to a synchronising shopping list when two phones edit it offline. The census result is unambiguous about mechanisms. Observed-remove policies, whether add-wins or remove-wins, preserved every one of the fifty-six undisputed intentions in the sixty-four-pair enumeration. Whole-list last-writer-wins preserved thirty-two, and union and intersection preserved thirty-four each. Naive merging is therefore not a harmless simplification. It destroys intentions that nobody disputed, at rates above thirty-nine percent in this deliberately small universe [5][6].\n\nThe remaining choice is a preference, and the sensitivity analysis shows how to make it honestly. Add-wins and remove-wins differ only on the eight same-item conflicts, where each is wrong exactly when user intention runs against its allegiance. If deliberate re-addition is common, add-wins minimises expected mistakes. If re-addition is usually stale, remove-wins does. Conflict frequency assumptions show that the choice will be exercised in practice, while metadata calculations show that principled semantics cost only tens of kibibytes per year at household scale [6][12]. Economy does not excuse silence about the policy.\n\nThe conclusion is that a shopping list program accepts new items without erasing old ones only when its merge semantics were designed to do so. Convergence guarantees that two phones will agree. It does not guarantee that they will agree on the list either person meant [4][5]. Designers should therefore choose add-wins or remove-wins deliberately, disclose the choice in plain language, and surface same-item conflicts when the cost of a silent decision is high. The milk that came back is not a synchronisation glitch. It is a policy, working exactly as built, whether or not anyone remembers building it.\n\nFor the beginner program that inspired the scenario, the practical advice is short. Keep the old items by merging histories rather than visible lists. Give each addition an identity, let removals delete the additions they observed, and decide in advance whether a concurrent re-addition should survive. Write that decision where users can read it. The resulting program is barely longer than the naive version, and its behaviour can be explained in one sentence. That explainability is the real deliverable. A list whose merge rule can be stated plainly can be trusted, debugged, and changed deliberately when a household's habits change. A list whose rule is an accident of timestamps or set operations will keep surprising its users, one resurrected or vanished item at a time.\n\nThree practical tests can verify whether a real list application embodies these principles. The first test disconnects two devices, adds different items on each, reconnects them, and checks that both items survive. The second test removes an item on one device while leaving the other untouched, then checks that the removal survives synchronisation instead of being resurrected by the untouched copy. The third test performs the same-item conflict deliberately, adding on one device what is removed on the other, and checks that the outcome matches the disclosed policy every time, in both synchronisation orders. An application that passes the first two tests has a sound merge mechanism. An application that also passes the third, with a policy its documentation states in plain language, has made its value judgement honestly. An application that fails any of them is asking users to trust a rule that its own behaviour contradicts.\n\nThe broader claim of this article is modest but general. Wherever independent actors modify shared state without coordination, some conflicts will be genuine, and no algorithm can resolve genuine conflicts by logic alone. Algorithms can, however, confine disagreement to those conflicts, preserve every undisputed intention, and make the residual policy explicit and testable. That is what observed-remove semantics achieves for a shopping list, and it is the standard against which simpler merges should be measured. The census numbers give that standard a concrete price: perfect preservation of undisputed intentions, disagreement confined to twelve and a half percent of concurrent histories, and metadata measured in kibibytes per year. Against that price, silent data loss is not a simplification. It is a defect with good public relations [4][5]."
+    }
+  ],
+  "slug": "shopping-list-offline-or-set-add-wins-remove-wins-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Merge policies scored against the serial-order oracle on the invented sixty-four-pair operation census.",
+      "rows": [
+        [
+          "Policy",
+          "Unambiguous preserved",
+          "Share",
+          "Disputed item present",
+          "Interpretation"
+        ],
+        [
+          "Add-wins observed-remove",
+          "56 of 56",
+          "100%",
+          "8 of 8",
+          "preference confined to conflicts"
+        ],
+        [
+          "Remove-wins observed-remove",
+          "56 of 56",
+          "100%",
+          "0 of 8",
+          "preference confined to conflicts"
+        ],
+        [
+          "Last-writer-wins whole list",
+          "32 of 56",
+          "57.1%",
+          "4 of 8",
+          "clock order destroys intentions"
+        ],
+        [
+          "Union of visible lists",
+          "34 of 56",
+          "60.7%",
+          "8 of 8",
+          "removals never honoured unseen"
+        ],
+        [
+          "Intersection of visible lists",
+          "34 of 56",
+          "60.7%",
+          "0 of 8",
+          "additions never honoured unseen"
+        ]
+      ],
+      "source": "Author's exact enumeration of all ordered concurrent operation pairs in the declared invented scenario; no real list or application was observed."
+    },
+    {
+      "caption": "Expected mistakes per hundred same-item conflicts, by assumed deliberate re-addition fraction q.",
+      "rows": [
+        [
+          "Deliberate fraction q",
+          "Add-wins mistakes",
+          "Remove-wins mistakes",
+          "Better policy",
+          "Interpretation"
+        ],
+        [
+          "20%",
+          "80",
+          "20",
+          "remove-wins",
+          "re-addition usually stale"
+        ],
+        [
+          "40%",
+          "60",
+          "40",
+          "remove-wins",
+          "stale still more common"
+        ],
+        [
+          "50%",
+          "50",
+          "50",
+          "neither",
+          "expectation is a coin toss"
+        ],
+        [
+          "60%",
+          "40",
+          "60",
+          "add-wins",
+          "deliberate now more common"
+        ],
+        [
+          "80%",
+          "20",
+          "80",
+          "add-wins",
+          "re-addition usually deliberate"
+        ]
+      ],
+      "source": "Author's sensitivity calculations from declared invented intention fractions; q is an assumption, not a measurement."
+    },
+    {
+      "caption": "Conflict exposure over two hundred synchronisation episodes, by assumed per-episode conflict probability.",
+      "rows": [
+        [
+          "Conflict probability",
+          "Expected conflicts",
+          "At least one conflict",
+          "Interpretation"
+        ],
+        [
+          "1%",
+          "2",
+          "86.6%",
+          "rare but likely over a year"
+        ],
+        [
+          "3%",
+          "6",
+          "99.8%",
+          "effectively certain to occur"
+        ],
+        [
+          "5%",
+          "10",
+          "over 99.99%",
+          "policy exercised repeatedly"
+        ],
+        [
+          "10%",
+          "20",
+          "over 99.99%",
+          "policy is a routine experience"
+        ]
+      ],
+      "source": "Author's sensitivity calculations from declared invented episode count and conflict probabilities; probabilities are assumptions, not measurements."
+    },
+    {
+      "caption": "Retained metadata for observed-remove semantics under declared household usage assumptions.",
+      "rows": [
+        [
+          "Quantity",
+          "Per year",
+          "Ten years",
+          "Interpretation"
+        ],
+        [
+          "Addition tags created",
+          "1040",
+          "10400",
+          "one tag per addition"
+        ],
+        [
+          "Removal records",
+          "936",
+          "9360",
+          "one record per removal"
+        ],
+        [
+          "Retained tag storage",
+          "32.5 KiB",
+          "325 KiB",
+          "upper bound before collection"
+        ],
+        [
+          "Visible list size",
+          "about 12 items",
+          "about 12 items",
+          "metadata dwarfs content, trivially"
+        ]
+      ],
+      "source": "Author's calculations from declared invented rates of twenty additions and eighteen removals per week and thirty-two bytes per retained tag, with no garbage collection."
+    }
+  ],
+  "title": "The Milk That Came Back: Add-Wins and Remove-Wins Semantics in an Offline Shopping List"
+}
