@@ -1,0 +1,261 @@
+{
+  "abstract": "The objective of this article is to audit the smoothing constant alpha in a temperature-sensor program that decides whether a fan should run. The method applies exponential smoothing with alpha values of 1.00, 0.50, 0.20, 0.10 and 0.05 to declared invented composite traces sampled every ten seconds. The traces cover a noisy plateau, a warming step, a steady ramp, a single spike and an initialisation error. The results show that raw readings switch falsely sixty times on the plateau and waste 7.5 watt-hours. Alpha equal to 0.20 cuts plateau amplitude to about 0.07 degrees and recognises warming after forty seconds. Alpha equal to 0.10 needs seventy seconds, while alpha equal to 0.05 needs one hundred and forty seconds and lags the ramp by 1.90 degrees. Alpha equal to 0.50 reacts faster but lets one five-degree spike start the fan. The conclusion is that alpha near 0.20 balances calmness, delay, ramp lag and spike resistance under the declared conditions. Designers should therefore specify alpha together with sampling interval and time constant, test all four trace types, seed the estimate carefully and guard against impossible spikes before smoothing.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "bncc": "EM13MAT405",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite traces.",
+    "author_contributions": "The author conceived the audit, defined the composite model, performed all calculations and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite trace definition, alpha value, threshold, formula and scenario result is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals or personal data were involved. All temperature traces, the fan rating and every scenario are a declared invented composite teaching model; no real room, sensor, fan or occupant was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Exponential smoothing update: s = alpha x + (1 - alpha) s_previous",
+    "Filtered noise standard deviation factor: sqrt(alpha / (2 - alpha)); alpha 0.20 gives sqrt(0.20 / 1.80) = 0.333",
+    "Alternating plateau amplitude: 0.60 alpha / (2 - alpha); alpha 0.20 gives 0.067 degrees",
+    "Step gap decay: gap after n samples = 3.0 (1 - alpha)^n; crossing 28.0 requires (1 - alpha)^n <= 0.5",
+    "Ramp steady lag: 0.10 (1 - alpha) / alpha degrees; alpha 0.20 gives 0.40 degrees",
+    "Spike peak: 27.0 + 5 alpha degrees; alpha 0.20 gives exactly 28.0 degrees",
+    "Time constant: tau = -10 / ln(1 - alpha) seconds; alpha 0.20 gives about 45 seconds",
+    "False plateau energy for raw rule: 45 watts x 600 seconds / 3600 = 7.5 watt-hours"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "exponential smoothing",
+    "temperature sensor",
+    "fan control",
+    "alpha parameter",
+    "noise and lag",
+    "embedded filtering"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T19:46:41Z",
+  "references": [
+    {
+      "authors": "Roberts, S. W.",
+      "database": "taylor francis",
+      "source": "Technometrics",
+      "source_site": "https://www.tandfonline.com",
+      "title": "Control Chart Tests Based on Geometric Moving Averages",
+      "url": "https://doi.org/10.1080/00401706.1959.10489860",
+      "year": 1959
+    },
+    {
+      "authors": "Holt, C. C.",
+      "database": "elsevier",
+      "source": "International Journal of Forecasting",
+      "source_site": "https://www.sciencedirect.com",
+      "title": "Forecasting Seasonals and Trends by Exponentially Weighted Moving Averages",
+      "url": "https://doi.org/10.1016/j.ijforecast.2003.09.015",
+      "year": 2004
+    },
+    {
+      "authors": "Winters, P. R.",
+      "database": "crossref",
+      "source": "Management Science",
+      "source_site": "https://pubsonline.informs.org",
+      "title": "Forecasting Sales by Exponentially Weighted Moving Averages",
+      "url": "https://doi.org/10.1287/mnsc.6.3.324",
+      "year": 1960
+    },
+    {
+      "authors": "Gardner, E. S.",
+      "database": "wiley",
+      "source": "Journal of Forecasting",
+      "source_site": "https://onlinelibrary.wiley.com",
+      "title": "Exponential Smoothing: The State of the Art",
+      "url": "https://doi.org/10.1002/for.3980040103",
+      "year": 1985
+    },
+    {
+      "authors": "Crowder, S. V.",
+      "database": "taylor francis",
+      "source": "Technometrics",
+      "source_site": "https://www.tandfonline.com",
+      "title": "A Simple Method for Studying Run-Length Distributions of Exponentially Weighted Moving Average Charts",
+      "url": "https://stat.cmu.edu/technometrics/80-89/VOL-29-04/v2904401.pdf",
+      "year": 1987
+    },
+    {
+      "authors": "Lucas, J. M.; Saccucci, M. S.",
+      "database": "taylor francis",
+      "source": "Technometrics",
+      "source_site": "https://www.tandfonline.com",
+      "title": "Exponentially Weighted Moving Average Control Schemes: Properties and Enhancements",
+      "url": "https://www.stat.cmu.edu/technometrics/90-00/vol-32-01/v3201023.pdf",
+      "year": 1990
+    },
+    {
+      "authors": "Hyndman, R. J.; Koehler, A. B.; Snyder, R. D.; Grose, S.",
+      "database": "elsevier",
+      "source": "International Journal of Forecasting",
+      "source_site": "https://www.sciencedirect.com",
+      "title": "A State Space Framework for Automatic Forecasting Using Exponential Smoothing Methods",
+      "url": "https://doi.org/10.1016/S0169-2070(01)00110-8",
+      "year": 2002
+    },
+    {
+      "authors": "Gardner, E. S.",
+      "database": "elsevier",
+      "source": "International Journal of Forecasting",
+      "source_site": "https://www.sciencedirect.com",
+      "title": "Exponential Smoothing: The State of the Art - Part II",
+      "url": "https://doi.org/10.1016/j.ijforecast.2006.03.005",
+      "year": 2006
+    },
+    {
+      "authors": "Kalman, R. E.",
+      "database": "crossref",
+      "source": "Journal of Basic Engineering",
+      "source_site": "https://asmedigitalcollection.asme.org",
+      "title": "A New Approach to Linear Filtering and Prediction Problems",
+      "url": "https://doi.org/10.1115/1.3662552",
+      "year": 1960
+    },
+    {
+      "authors": "Smith, S. W.",
+      "database": "crossref",
+      "source": "California Technical Publishing",
+      "source_site": "https://www.dspguide.com",
+      "title": "The Scientist and Engineer's Guide to Digital Signal Processing",
+      "url": "https://www.dspguide.com/",
+      "year": 1997
+    },
+    {
+      "authors": "Morales, C. R.; Rangel de Sousa, F.; Brusamarello, V.; Fernandes, N. C.",
+      "database": "pubmed central",
+      "source": "Sensors",
+      "source_site": "https://pmc.ncbi.nlm.nih.gov",
+      "title": "Evaluation of Deep Learning Methods in a Dual Prediction Scheme to Reduce Transmission Data in a WSN",
+      "url": "https://doi.org/10.3390/s21217375",
+      "year": 2021
+    },
+    {
+      "authors": "Andrasto, T.; Ristanto, R. D.; Sukamta, S.; Aufa, A.; Hafidz, C. M.; Sandyawan, B.; Alfarisi, A. F.",
+      "database": "iop publishing",
+      "source": "IOP Conference Series: Earth and Environmental Science",
+      "source_site": "https://iopscience.iop.org",
+      "title": "Method EWMA (Exponentially Weighted Moving Average) as a Filter to Fine and Remove Noise on Time Series Data",
+      "url": "https://doi.org/10.1088/1755-1315/1203/1/012012",
+      "year": 2023
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The catalogue variant behind this article is a temperature sensor sending readings to a program. The program decides whether a fan should run. That small decision hides a classic computing problem. A raw sensor reading jumps around even when the room itself barely changes. A fan that obeys every jump starts and stops without mercy. A fan that waits for calm evidence may start too late. Between those two failures sits one humble number called alpha. This article audits that number. Alpha is the weight given to the newest reading inside an exponential smoothing filter. The remaining weight stays with the previous smoothed value. A large alpha trusts the present moment. A small alpha trusts accumulated history. Neither trust is free.\n\nThe audit question is therefore precise rather than decorative. Which alpha values calm a noisy plateau without hiding a real warming event for too long? The answer depends on sampling interval, noise size, threshold position and the cost of delay. A single magic alpha cannot serve every room. Yet a declared model can expose the trade-off in numbers that anyone can recount. Exponential weighting has a long history in monitoring and forecasting [1]. Its early control-chart use already treated recent observations as more informative than older ones [1]. Forecasting reviews later organised the same recursion into a broad family of methods [2]. The fan program is a modest descendant of that lineage. It does not forecast sales or control a factory process. It estimates a present temperature from imperfect readings. Then it compares that estimate with one switching line. The estimate is the product.\n\nThe fan state is only its visible consequence. Auditing alpha therefore means auditing the estimate before judging the appliance. Three failures matter most in this setting. The first failure is chatter, meaning rapid switching caused by noise near the line. The second failure is lag, meaning slow recognition of a genuine temperature change. The third failure is spike capture, meaning one wild reading drags the estimate across the line. A good alpha reduces the first and third failures. The same alpha necessarily worsens the second failure. That tension is the whole subject. Comfort adds a fourth consideration because people feel delay rather than equations. Energy adds a fifth consideration because false running consumes electricity without cooling anyone. Wear adds a sixth consideration because repeated starts stress motors and relays. The declared composite model in this article prices those effects with simple exact arithmetic.\n\nNo real room was measured for the calculations. No real sensor, fan or occupant appears anywhere in the evidence. Every trace is invented, stated openly and designed for hand checking. That honesty matters because a teaching model must never masquerade as field data. The model uses one reading every ten seconds. The fan switches on only when the smoothed value rises strictly above 28.0 degrees. Four alpha values receive detailed treatment, namely 0.50, 0.20, 0.10 and 0.05. The raw reading serves as the limiting case with alpha equal to one. Four invented traces test different weaknesses of the filter. A noisy plateau tests chatter below the switching line. A sudden warming step tests recognition delay. A steady ramp tests the permanent lag during gradual heating. A single large spike tests resistance to one corrupted reading.\n\nTogether, those traces separate smoothing benefits from smoothing costs. They also prevent a common rhetorical trick in filter discussions. That trick shows only a calm output curve and calls the result accuracy. Calmness alone proves very little. A frozen estimate is perfectly calm and perfectly useless. The audit therefore reports delay beside noise reduction in every comparison. It also reports the sampling interval beside every alpha value. Alpha without a time interval is an incomplete specification. The same alpha means fast forgetting at one sample per second. It means slow forgetting at one sample per minute. Many beginner programs copy alpha from an example without copying its timing. That copied constant then behaves like a different filter altogether. Naming the interval is thus part of the audit result.\n\nThe central finding can be stated before the detailed evidence. Alpha equal to 0.20 offers the balanced point inside this declared model. It cuts the plateau noise amplitude from 0.60 degrees to about 0.07 degrees. It recognises the warming step after four samples, or forty seconds. It keeps a five-degree single spike exactly at the line without crossing it. Alpha equal to 0.10 is calmer still but needs seventy seconds on the step. Alpha equal to 0.05 needs one hundred and forty seconds and lags a ramp badly. Alpha equal to 0.50 reacts quickly but lets the spike start the fan. The raw rule chatters on the plateau and wastes energy there. Those results support a conditional recommendation rather than a universal constant. Choose alpha from a declared time constant and a declared sampling interval. Then test plateau, step, ramp and spike behaviour before trusting the fan. The contribution of this article is a new framework for choosing alpha through four adversarial traces.\n\nThat framework extends ordinary smoothing guidance with switching, energy and boundary evidence. The remaining sections build that recommendation from first principles."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Exponential smoothing begins with a recursive estimate rather than a stored window. Each update blends the newest reading with the previous estimate. The blend is written as s equals alpha times x plus one minus alpha times the old s. Here x denotes the fresh sensor reading. The symbol s denotes the smoothed temperature estimate. Alpha lies between zero and one for ordinary smoothing behaviour. Alpha equal to one discards history completely. Alpha near zero changes the estimate by tiny steps. Unfolding the recursion reveals geometrically decaying weights on past readings. The newest reading receives weight alpha. The previous reading receives alpha multiplied by one minus alpha. Older readings receive still smaller weights in geometric progression. Roberts described exactly this geometric weighting for control-chart tests [1].\n\nHolt extended exponential weighting toward trends and seasonal patterns [3]. Winters applied exponentially weighted moving averages to sales forecasting [4]. Those origins differ from fan control, yet the recursion is identical. Gardner reviewed the resulting family and its many variants [2]. The shared mathematics allows results to travel between application areas. One travelling result concerns noise variance under independent readings. If raw noise variance is fixed, filtered variance shrinks by alpha divided by two minus alpha. The standard deviation therefore shrinks by the square root of that factor. Alpha equal to 0.50 leaves about fifty-eight percent of the raw standard deviation. Alpha equal to 0.20 leaves about thirty-three percent. Alpha equal to 0.10 leaves about twenty-three percent. Alpha equal to 0.05 leaves about sixteen percent. Those percentages assume independent noise from sample to sample.\n\nCorrelated noise weakens the benefit because consecutive errors repeat each other. A slowly drifting sensor bias passes through the filter almost unchanged. Smoothing treats jitter, not calibration error. That distinction protects the audit from overclaiming. A second travelling result concerns run length and detection delay. Crowder studied how long exponentially weighted charts take to signal a shift [5]. Lucas and Saccucci analysed properties and enhancements of such control schemes [6]. Their setting was statistical process control rather than room comfort. Still, the core trade-off matches the fan problem closely. Smaller weights suppress false signals from ordinary variation. Smaller weights also postpone recognition of a real shift. Detection theory gives that postponement a measurable shape. A step change approaches the new level through a decaying exponential gap.\n\nEach sample multiplies the remaining gap by one minus alpha. Crossing time therefore grows roughly like one divided by alpha for small alpha. The exact crossing sample follows from a logarithm, not from intuition. State-space theory later placed exponential smoothing inside a broader model family [7]. Hyndman and coauthors showed equivalent state-space forms for many smoothing methods [7]. Gardner then updated the state of the art for the whole field [8]. That framework clarifies what simple smoothing assumes about the world. It assumes a level that wanders without a persistent trend term. A ramp violates that assumption in a predictable direction. During steady warming, the estimate trails behind the true value. The steady lag equals the per-sample rise multiplied by one minus alpha over alpha. Faster ramps therefore punish small alpha values severely. Adding a trend state would attack that specific weakness.\n\nHolt-style trend smoothing exists precisely for such drifting levels [3]. The fan audit nevertheless keeps the simple filter under examination. Simplicity is the reason beginners reach for this filter first. One stored number and two multiplications implement the whole method. Memory cost stays constant regardless of running time. Computation cost stays constant for every new reading. Those virtues matter on small microcontrollers with tight budgets. Kalman filtering offers the optimal linear relative of this recursion [9]. Its gain adapts according to estimated state and measurement uncertainty [9]. Fixed alpha can be read as a frozen Kalman gain for a simple model. That reading explains both its strength and its rigidity. When noise statistics stay stable, a frozen gain performs respectably. When conditions change, the frozen gain cannot reconsider its trust.\n\nDigital signal processing texts treat the same recursion as a first-order low-pass filter [10]. Low-pass language emphasises frequency rather than forecasting horizons. Rapid alternation is high-frequency content and gets attenuated strongly. Slow warming is low-frequency content and passes with delay. The alternating plateau in this audit is almost pure high-frequency noise. Its filtered amplitude shrinks by alpha divided by two minus alpha. That factor is stricter than the standard-deviation factor for random noise. Deterministic alternation and random jitter must not be confused. The audit reports both quantities separately for that reason. Time-constant language connects alpha with physical seconds. A continuous exponential decay reaches about sixty-three percent after one time constant. Matching the discrete recursion gives alpha equal to one minus the exponential of minus interval over tau. Tau here denotes the desired time constant in seconds.\n\nThis conversion makes alpha portable across sampling rates. A forty-five second time constant gives alpha near 0.20 at ten-second sampling. The same time constant gives alpha near 0.74 at sixty-second sampling. Copying 0.20 into the slower program would stretch tau beyond four minutes. That single example justifies the audit insistence on declared timing. Initialisation forms another quiet theoretical issue. The first smoothed value must come from somewhere. Starting at zero degrees would poison early decisions for many samples. Starting at the first reading is simple and usually safer. Starting at a known setpoint biases early estimates toward expectation. The chosen start decays with the same geometric factor as any error. Small alpha therefore remembers a bad start for a long time. Warm-up handling belongs in any honest filter specification.\n\nThreshold logic interacts with filtering in one more subtle way. A strict greater-than rule treats equality as off. A greater-or-equal rule treats equality as on. Boundary cases in this model land exactly on the line twice. The audit declares the strict rule before presenting results. Changing that rule would change two verdicts without changing alpha. Specification completeness thus includes the comparison operator itself. Hysteresis or deadband logic could complement smoothing in a fuller design. Those mechanisms attack chatter through separated switching lines. Smoothing attacks chatter through estimate quality instead. The mechanisms solve related problems at different layers. Combining both can help, although each added mechanism needs its own audit. This article isolates smoothing so its individual contribution stays visible.\n\nIsolation is a methodological choice, not a claim that smoothing acts alone in products."
+    },
+    {
+      "title": "Approach",
+      "text": "The approach uses a declared invented composite model with exact arithmetic throughout. No participant, room, sensor or fan was observed at any point. Every number can be recalculated from the definitions stated here. The sampling interval is ten seconds between consecutive readings. The switching line is 28.0 degrees Celsius. The fan turns on only when the smoothed estimate strictly exceeds that line. The fan rating is forty-five watts whenever it runs. Alpha values under audit are 1.00, 0.50, 0.20, 0.10 and 0.05. Alpha equal to 1.00 represents the unsmoothed raw-reading rule. Each trace begins from a stated initial smoothed value. That convention removes hidden warm-up differences between alpha values. The first trace is a noisy plateau lasting one hundred and twenty samples. Its true temperature stays constant at 27.8 degrees.\n\nReadings alternate between 28.4 degrees and 27.2 degrees. The alternation therefore swings 0.60 degrees around the true value. The initial smoothed value equals the true plateau value. Twenty minutes of plateau behaviour follow from those definitions. Switch counts, false running time and false energy come from that trace. The second trace is a sudden warming step. True temperature jumps from 26.5 degrees to 29.5 degrees. Readings equal the true value without added noise after the jump. The initial smoothed value equals 26.5 degrees at the jump moment. Recognition delay counts samples until the estimate first exceeds 28.0 degrees. A matching cooling step uses the reverse jump for symmetry checking. The third trace is a steady warming ramp. True temperature rises by 0.10 degrees at every sample.\n\nThat rise equals 0.60 degrees per minute at the declared interval. The audit measures steady lag after initial transients fade. Lag appears both in degrees and in equivalent samples of delay. The fourth trace is a single corrupted spike. Baseline readings hold steady at 27.0 degrees. One reading jumps to 32.0 degrees and then normality returns. The spike therefore adds five degrees for exactly one sample. Peak smoothed value and false-start duration come from that trace. A fifth check examines initialisation error decay. The estimate starts at 20.0 degrees inside a constant 27.8 degree room. Remaining error after twenty samples is reported for each alpha. That check exposes warm-up memory without mixing it into trace verdicts. Sensor-network research also uses exponential smoothing for temperature prediction tasks [11].\n\nMorales and coauthors compared prediction schemes for reducing wireless sensor transmissions [11]. Their context rewards prediction accuracy under energy constraints. The fan context rewards decision quality under delay constraints. Shared mathematics still makes their smoothing discussion relevant here. Recent filter studies likewise apply the exponentially weighted average against noisy series [12]. Andrasto and coauthors used that method to refine and remove noise [12]. The present audit adds switching consequences to that noise-removal view. Metrics were chosen before comparing alpha values. Plateau performance uses filtered amplitude, switch count and false energy. Step performance uses crossing sample and crossing delay in seconds. Ramp performance uses steady lag in degrees. Spike performance uses peak estimate and false-start samples. Noise performance uses the theoretical standard-deviation factor.\n\nMemory performance uses the equivalent time constant in seconds. No single metric crowns a winner by itself. A candidate alpha must avoid catastrophic failure on every trace. That pass-fail framing mirrors how occupants experience the device. One dramatic failure outweighs several modest numerical victories. Exact formulas accompany every reported quantity. Step crossing uses the decaying-gap equation solved with logarithms. Ramp lag uses the steady-state trailing formula. Plateau amplitude uses the alternating-input steady state. Spike peak uses one direct substitution into the recursion. Energy uses wattage multiplied by false running hours. Rounding appears only at presentation, never inside the comparisons. Boundary equality receives explicit treatment wherever it occurs.\n\nThe strict greater-than rule decides those boundary cases. Sensitivity discussion then asks how verdicts move under changed assumptions. Noise size, threshold distance, ramp speed and sampling interval all vary there. That sensitivity pass prevents overfitting conclusions to one invented room. Limitations are declared inside the development section rather than hidden. Independent noise, perfect calibration and instant fan response are modelling simplifications. Each simplification is named beside the result it could affect. The approach therefore produces conditional guidance with visible seams. Conditional guidance is the honest output for a composite teaching model. Reproducibility receives one further safeguard in the audit protocol. Every trace definition fits inside a short paragraph of plain language. A student with a spreadsheet can rebuild each sequence without special software. A student with pencil arithmetic can verify the boundary cases directly.\n\nThat accessibility suits the programming context named in the catalogue. The underlying skill concerns implementing algorithms from ordinary language descriptions. Alpha selection turns that implementation skill into an evidence skill. Learners must state assumptions before trusting output. They must also compare candidate constants against adversarial inputs. Adversarial thinking separates testing from mere demonstration. A demonstration picks inputs that flatter the chosen design. A test picks inputs that threaten the chosen design. Plateau, step, ramp and spike traces each threaten a different alpha region. No candidate survives all four threats without some compromise. Recognising compromise as the expected outcome is itself a learning result. The audit also separates estimate quality from decision quality. A smoother estimate can still produce a worse decision through delay.\n\nA noisier estimate can still produce a timely decision through speed. Decision quality depends on threshold position relative to both effects. Reporting only estimation error would hide that interaction completely. Root-mean-square error alone would crown the smallest alpha unfairly. Switch counts and crossing delays restore the missing decision view. That dual reporting is deliberate throughout the development section."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The plateau trace delivers the clearest verdict first. Raw readings cross the switching line on every high sample. Sixty of the one hundred and twenty samples sit above the line. The fan therefore toggles at nearly every ten-second boundary. False running time reaches ten minutes across the twenty-minute plateau. At forty-five watts, that false running consumes 7.5 watt-hours. The energy waste is small in isolation but the switching wear is not. Relay clicks every ten seconds would announce the design failure audibly. Alpha equal to 0.50 transforms that behaviour completely. Its steady alternating amplitude is 0.20 degrees around 27.8 degrees. The estimate peaks at exactly 28.0 degrees in the steady cycle. The strict rule keeps the fan off at that equality point. A greater-or-equal rule would restart the chatter problem at half strength.\n\nSpecification of the comparison operator thus carries real consequences. Alpha equal to 0.20 shrinks plateau amplitude to about 0.067 degrees. Its peak estimate reaches only about 27.87 degrees. A comfortable margin of roughly 0.13 degrees guards the line. Alpha equal to 0.10 peaks near 27.83 degrees on the plateau. Alpha equal to 0.05 peaks near 27.82 degrees. Plateau calmness beyond alpha 0.20 buys margin that the room may not need. The extra margin is purchased with delay elsewhere. Random-noise arithmetic tells a parallel story with different factors. Raw noise with standard deviation 0.60 degrees is the reference case. Alpha 0.50 leaves a filtered standard deviation near 0.35 degrees. Alpha 0.20 leaves almost exactly 0.20 degrees. Alpha 0.10 leaves about 0.14 degrees.\n\nAlpha 0.05 leaves about 0.10 degrees. Those values assume independent jitter between consecutive readings. Real sensors may produce correlated errors through thermal inertia. Correlation would shrink every benefit listed in that sequence. The ranking of alpha values would survive, but margins would narrow. Step recognition reverses the plateau ranking exactly as theory predicts. The raw rule recognises warming at the first hot sample. Alpha 0.50 also crosses after one sample, reaching 28.0 degrees plus a margin. Its first estimate equals 28.0 degrees exactly under the stated jump. Wait, that equality deserves careful recounting rather than casual acceptance. Starting from 26.5, one blend toward 29.5 with alpha 0.50 gives 28.0. The strict rule therefore keeps the fan off after sample one. Sample two lifts the estimate to 28.75 degrees and starts the fan.\n\nAlpha 0.50 recognition delay is thus twenty seconds, not ten. That correction illustrates why boundary arithmetic belongs in the audit. Alpha 0.20 crosses on sample four, giving forty seconds of delay. Its estimate reaches about 28.18 degrees at that crossing sample. Alpha 0.10 crosses on sample seven, giving seventy seconds. Alpha 0.05 crosses on sample fourteen, giving one hundred and forty seconds. Each halving of alpha roughly doubles the recognition delay. Occupants entering a hot room would feel the slowest settings clearly. Two minutes of still air after a genuine jump is a visible product flaw. Forty seconds reads as thoughtful confirmation rather than indifference. The cooling step mirrors those delays by symmetry of the recursion. A fan that starts late also stops late after conditions improve. Late stopping wastes energy while late starting costs comfort.\n\nBoth directions therefore belong in any balanced alpha choice. Ramp behaviour punishes small alpha even more severely than step behaviour. The declared ramp rises 0.10 degrees per sample. Alpha 0.50 trails the true temperature by 0.10 degrees in steady state. Alpha 0.20 trails by 0.40 degrees. Alpha 0.10 trails by 0.90 degrees. Alpha 0.05 trails by 1.90 degrees. That last lag means the fan starts when the room nears 29.9 degrees. A threshold printed as 28.0 then misleads everyone reading the specification. Effective threshold, not nominal threshold, governs lived experience. Alpha 0.20 shifts the effective ramp threshold to about 28.4 degrees. That shift is noticeable yet defensible as noise insurance. Alpha 0.10 shifts it toward 28.9 degrees under the same ramp.\n\nSlower real ramps would shrink every lag proportionally. A ramp of 0.01 degrees per sample cuts all lags tenfold. Ramp speed therefore decides how much alpha the room can afford. Afternoon sun through glass can warm small rooms surprisingly fast. Overnight cooling usually moves far more gently. One fixed alpha must compromise between those regimes. Spike resistance restores some advantage to smaller alpha values. The five-degree spike lifts the raw rule straight to 32.0 degrees. Alpha 0.50 peaks at 29.5 degrees and starts the fan falsely. Its estimate stays above the line for two samples. Twenty seconds of false running follow from one bad reading. Alpha 0.20 peaks at exactly 28.0 degrees. The strict rule again prevents a false start at equality.\n\nThat boundary survival is luck tied to the chosen spike size. A six-degree spike would push alpha 0.20 to 28.2 degrees. Spike guards should therefore not rely on alpha alone. Alpha 0.10 peaks at 27.5 degrees with half a degree of margin. Alpha 0.05 peaks at 27.25 degrees. Robust designs often reject physically impossible jumps before smoothing. A rate limit or median pre-filter handles spikes at the right layer. Smoothing then handles ordinary jitter without carrying the whole defence. Layered defence beats heroic parameter tuning in this setting. Initialisation memory adds one more cost to very small alpha. Starting 7.8 degrees below a constant room leaves visible error after twenty samples. Alpha 0.50 erases that error almost completely within those samples. Alpha 0.20 leaves about 0.09 degrees of residual error.\n\nAlpha 0.10 leaves about 0.95 degrees. Alpha 0.05 leaves about 2.80 degrees. A device restarted after a power cut could misread the room for minutes. Seeding the estimate with the first reading avoids that trap. Warm-up samples could also run with temporarily larger alpha. Either remedy must be specified rather than left to implementer taste. Time-constant translation gathers these results into portable form. Alpha 0.50 at ten-second sampling equals a tau near fourteen seconds. Alpha 0.20 equals a tau near forty-five seconds. Alpha 0.10 equals a tau near ninety-five seconds. Alpha 0.05 equals a tau near one hundred and ninety-five seconds. Those tau values travel safely to other sampling intervals. The alpha values themselves do not travel safely at all.\n\nDocumentation should therefore record tau, interval and alpha together. Code comments naming only alpha invite silent behaviour changes during refactoring. A sampling-rate change in maintenance would alter comfort without touching the constant. That failure mode is common precisely because nothing looks broken. Sensitivity checks show where the balanced verdict could move. Doubling plateau noise to 1.20 degrees would endanger alpha 0.50 immediately. Its alternating amplitude would reach 0.40 degrees and cross the line. Alpha 0.20 amplitude would reach about 0.13 degrees and stay safe. Moving the true plateau closer to the line also erodes margins. A plateau at 27.95 degrees leaves almost no room for any estimate ripple. Deadband logic becomes attractive under that tighter geometry. Faster ramps push the recommendation toward larger alpha. Slower ramps and larger spikes push it toward smaller alpha.\n\nThe audit conclusion is thus a region, not a point. Alpha between 0.10 and 0.20 suits the declared conditions. Alpha 0.20 wins when delay and ramp lag matter most. Alpha 0.10 wins when spike margin matters most. Alpha 0.05 fails the delay and ramp tests too heavily. Alpha 0.50 fails the spike test and sits on a plateau boundary. The raw rule fails every calmness test while winning every speed test. Energy accounting summarises only part of that judgement. Raw false running costs 7.5 watt-hours per plateau episode. Smoothed rules cost zero false energy on the same plateau. Late stopping after cooling returns a smaller energy penalty. Forty extra seconds at forty-five watts costs only 0.5 watt-hours. Comfort and wear dominate energy at this appliance scale.\n\nLarger fans or longer episodes would rebalance that accounting. The method scales even when the verdict changes. Limitations deserve the same prominence as the headline numbers. Independent noise flatters the variance-reduction formulas. Perfect calibration ignores sensor offset, which smoothing cannot repair. Instant fan response ignores motor spin-up and air mixing time. A single threshold ignores humidity, occupancy and personal preference. Invented traces cannot estimate how often each regime occurs. Those limits bound the recommendation to design guidance. Field logging would be required before claiming performance in any real building. The audit still earns its keep before hardware exists. It catches boundary traps, timing traps and lag traps on paper. Paper corrections cost nothing beside recalled products or annoyed occupants.\n\nThat preventive role is the practical value of the exercise. Cited evidence supports reading these numbers as decision evidence rather than curve aesthetics. Run-length research shows detection delay grows as smoothing weight falls [5]. Control-scheme analysis likewise balances false signals against shift sensitivity [6]. Sensor-network prediction work adds energy pressure to the same balance [11]. Noise-removal applications confirm the recursion still earns practical use [12]. The fan results align with each of those independent perspectives. Alignment across domains strengthens confidence in the qualitative trade-off. Exact alpha choice remains local because costs differ across domains. A factory alarm may prize false-signal suppression above comfort delay. A bedroom fan reverses that priority during a hot night. A greenhouse vent may fear overshoot more than either extreme. Cost asymmetry, not mathematics alone, selects the operating point.\n\nThe audit framework makes that asymmetry explicit before choosing. One further scenario clarifies the asymmetry with numbers. Suppose false starts annoy occupants ten times more than late starts. Alpha 0.10 then beats alpha 0.20 despite seventy-second recognition. Suppose late starts annoy occupants ten times more instead. Alpha 0.50 enters contention, although its spike failure still needs a guard. Suppose spike readings arrive weekly from loose wiring. A pre-filter becomes mandatory under every alpha candidate. Suppose the sensor sits in direct sunlight each afternoon. Placement repair outranks every filtering refinement combined. Those suppositions show why parameter tuning cannot replace system thinking. The estimate is one component inside a physical and human loop. Sensor placement shapes the input before alpha ever acts.\n\nAir mixing shapes the true temperature after the fan starts. Occupant tolerance shapes the cost assigned to each delay. Auditing alpha in isolation is useful only as a first layer. Later layers should examine placement, airflow and preference evidence. Each layer can overturn the previous layer recommendation. That layered humility distinguishes an audit from a sales claim. Implementation details form the next layer worth examining. Floating-point arithmetic handles these magnitudes without difficulty. Fixed-point arithmetic on tiny controllers needs scaling care. Rounding the estimate to one decimal before comparison changes boundary behaviour. Alpha 0.20 plateau peak 27.87 would display as 27.9 degrees. Display rounding must never silently become decision rounding. Separate internal precision from presentation precision in code.\n\nLogging the raw reading beside the estimate aids later diagnosis. Without raw logs, spike events vanish into smoothed history. With raw logs, maintainers can distinguish noise, spikes and real warming. Storage cost for two numbers every ten seconds stays trivial. Diagnostic value of that pairing far exceeds its storage cost. Alerting on repeated spikes can reveal failing hardware early. The filter then supports maintenance instead of masking decay. That secondary benefit argues for keeping raw data visible. Hidden smoothing that erases evidence creates future mysteries. Transparent smoothing that preserves evidence creates maintainable systems. The distinction matters beyond fans, across embedded sensing generally. Every smoothing stage should declare what it removes and what it delays. Removal without delay accounting is only half a specification.\n\nDelay without removal accounting is equally incomplete. The four-trace audit forces both halves into the open."
+    },
+    {
+      "title": "Conclusion",
+      "text": "Alpha is a trust dial between the newest reading and remembered history. Turning it down calms the estimate and delays every genuine recognition. Turning it up speeds recognition and admits more noise into decisions. The declared composite audit priced both directions with exact arithmetic. Raw readings chattered through sixty false starts on the noisy plateau. They also wasted 7.5 watt-hours during twenty invented minutes. Alpha 0.50 calmed the plateau only to an exact boundary. It also let one five-degree spike start the fan falsely. Alpha 0.05 stayed calm everywhere but recognised warming after one hundred and forty seconds. Its ramp lag reached 1.90 degrees under the declared heating rate. Alpha 0.10 balanced calmness against a seventy-second step delay. Alpha 0.20 recognised the step in forty seconds with plateau margin intact. Its ramp lag of 0.40 degrees remained visible yet defensible.\n\nThe spike peak landed exactly on the line without crossing under the strict rule. Those results make alpha 0.20 the balanced choice for the stated conditions. The recommendation is conditional rather than universal. It assumes ten-second sampling and noise near the declared size. It assumes a forty-five second time constant matches occupant patience. Different rooms may justify alpha anywhere inside the tested middle region. Designers should therefore specify tau and sampling interval beside alpha [10]. They should test plateau, step, ramp and spike traces before release. They should seed the estimate from the first reading or declare warm-up behaviour. They should guard against impossible spikes before the smoothing stage. They should state whether equality switches the fan on or off. Each of those specifications prevents a failure demonstrated in this audit. Forecasting theory explains why the recursion behaves as observed [2].\n\nControl-chart research explains the false-signal and delay trade-off [6]. Sensor-network studies confirm smoothing remains useful under energy limits [11]. Recent noise-filter work supports the same humble recursion in new settings [12]. The fan program inherits all of that knowledge through one line of code. Respecting the line means auditing its constant rather than copying it. A copied alpha without its timing is an accident waiting for maintenance. A chosen alpha with declared traces is an engineering decision. The difference between those two states is the contribution of this article. Small programs deserve the same evidentiary care as large systems. Their failures repeat every ten seconds in somebody's room. Careful arithmetic before deployment keeps those repetitions benign. The fan should start because the room is hot. It should never start because arithmetic was left unexamined.\n\nFuture work could log real rooms under consent and compare trace frequencies. Such logging would test whether plateau, ramp or spike regimes dominate. It would also measure occupant tolerance instead of assuming it. Adaptive alpha could then respond to detected regime changes. Adaptation would need its own audit against oscillation and surprise. A trend-aware variant could reduce ramp lag while preserving plateau calm. That variant should face the same four traces before adoption. Hysteresis could join smoothing once each mechanism is understood separately. Combined mechanisms must prove their interaction stays predictable. None of those extensions invalidates the present conditional result. They refine a baseline that is now stated with numbers. Baselines matter because improvement claims need a reference point. Alpha 0.20 at ten-second sampling is that reference point here.\n\nIts forty-second step delay and 0.40 degree ramp lag define the bar. Any smarter filter should beat that bar on stated traces. Beating it on one trace while failing another is not progress. The audit discipline therefore outlives the particular constant chosen. Specify the traces, declare the costs and recount the boundaries. That habit protects occupants from confident but unexamined code. It also protects programmers from constants copied without context. One humble number deserved this scrutiny because it acts constantly. Constant action multiplies small errors into daily experience. Careful choice turns the same multiplication toward comfort."
+    }
+  ],
+  "slug": "temperature-sensor-fan-exponential-smoothing-alpha-lag-noise-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Alpha audit across declared composite traces sampled every ten seconds with a strict 28.0 degree switching line.",
+      "rows": [
+        [
+          "Alpha",
+          "Plateau peak",
+          "Step delay",
+          "Ramp lag",
+          "Spike peak"
+        ],
+        [
+          "1.00 raw",
+          "28.40 degrees",
+          "10 seconds",
+          "0.00 degrees",
+          "32.00 degrees"
+        ],
+        [
+          "0.50",
+          "28.00 degrees",
+          "20 seconds",
+          "0.10 degrees",
+          "29.50 degrees"
+        ],
+        [
+          "0.20",
+          "27.87 degrees",
+          "40 seconds",
+          "0.40 degrees",
+          "28.00 degrees"
+        ],
+        [
+          "0.10",
+          "27.83 degrees",
+          "70 seconds",
+          "0.90 degrees",
+          "27.50 degrees"
+        ],
+        [
+          "0.05",
+          "27.82 degrees",
+          "140 seconds",
+          "1.90 degrees",
+          "27.25 degrees"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite traces; no real room, sensor or fan was measured."
+    },
+    {
+      "caption": "Noise reduction, memory and warm-up cost by alpha under the declared model.",
+      "rows": [
+        [
+          "Alpha",
+          "Filtered noise SD",
+          "Time constant",
+          "Error after 20 samples"
+        ],
+        [
+          "0.50",
+          "0.35 degrees",
+          "14 seconds",
+          "0.00 degrees"
+        ],
+        [
+          "0.20",
+          "0.20 degrees",
+          "45 seconds",
+          "0.09 degrees"
+        ],
+        [
+          "0.10",
+          "0.14 degrees",
+          "95 seconds",
+          "0.95 degrees"
+        ],
+        [
+          "0.05",
+          "0.10 degrees",
+          "195 seconds",
+          "2.80 degrees"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite model and standard exponential smoothing formulas."
+    }
+  ],
+  "title": "One Dial Between Jitter and Delay: An Alpha Audit of Exponential Smoothing for a Temperature-Sensor Fan"
+}
