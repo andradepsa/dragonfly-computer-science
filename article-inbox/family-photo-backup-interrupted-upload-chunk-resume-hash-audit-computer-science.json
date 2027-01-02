@@ -1,0 +1,307 @@
+{
+  "abstract": "The objective of this article is to audit interrupted family photo backup before a phone change, separating bytes sent, chunks acknowledged, and a hash manifest committed after verification. The method applies a novel framework to a declared invented sample of 240 photographs totalling 960 megabytes in 960 chunks, with 40 interruptions and 12 silently corrupted chunks, comparing restart, sent-byte resume, acknowledged resume, and acknowledged resume with manifest verification. The result is that restarting retransmits an expected 80 megabytes, trusting sent bytes silently loses an expected 20 megabytes, acknowledged resume retransmits 20 megabytes, and manifest verification costing about 0.03 megabytes detects all 12 corruptions while deduplication saves 96 megabytes. The conclusion is that completion must be declared only after verified commitment, never from a progress bar alone, and that families should restore and open at least one photograph from the backup before erasing, selling, or resetting the old phone, because that single restore test checks the manifest, the stored chunks, and the readable image together in one observable act.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "bncc": "EM13LGG701",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by calculation from the declared invented composite scenario.",
+    "author_contributions": "The author conceived the interrupted upload chunk resume audit, performed the calculations, and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: the invented sample size, archive size, chunk size, interruption count, duplicate rate, corruption count, and modelling assumptions are stated in full and every result can be recalculated from them.",
+    "ethics": "No human participants, animals, or personal data were involved. The family, photographs, phone, chunks, interruptions, duplicate rate, corruption count, and backup service are a declared invented composite scenario; no real family, phone, photograph, account, or service was observed.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Rule A retransmission: 40 interruptions x 2 MB expected discarded progress = 80 MB; efficiency = 960 / 1040 = 0.923, or 92.3 percent",
+    "Rule B missing bytes: 40 interruptions x 0.5 MB expected unreceived remainder = 20 MB, or 20 / 960 = 0.021, about 2.1 percent of the archive",
+    "Rule C retransmission: 40 interruptions x 0.5 MB expected unacknowledged remainder = 20 MB; efficiency = 960 / 980 = 0.980, or 98.0 percent",
+    "Manifest size: 960 hashes x 32 bytes = 30720 bytes, about 0.03 MB",
+    "Acknowledgement overhead: 960 acknowledgements x 128 bytes = 122880 bytes, about 0.12 MB",
+    "Deduplication saving: 96 duplicate chunks x 1 MB = 96 MB, or 96 / 960 = 0.100, exactly 10.0 percent of the archive",
+    "Upload time at 10 megabits per second: 960 MB x 8 / 10 = 768 seconds, or 12.8 minutes",
+    "Combined proposed total: 864 MB unique + 20 MB retransmission + 12 MB repair + 0.15 MB overhead = 896.15 MB sent"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "family photo backup interrupted upload chunk resume audit",
+    "acknowledged chunk resume sent bytes false completion",
+    "hash manifest verification silent corruption backup",
+    "chunk size retransmission acknowledgement overhead trade-off",
+    "deduplication manifest duplicate chunk saving backup",
+    "verified backup completion restore test phone change"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-30T02:35:36Z",
+  "references": [
+    {
+      "authors": "Koushik, C. S. N.; Choubey, S. B.; Choubey, A.; Sinha, G. R.",
+      "database": "crossref",
+      "source": "Data Deduplication Approaches",
+      "source_site": "https://doi.org",
+      "title": "Study of data deduplication for file chunking approaches",
+      "url": "https://doi.org/10.1016/B978-0-12-823395-5.00008-2",
+      "year": 2021
+    },
+    {
+      "authors": "Nagwanshi, K. K.",
+      "database": "crossref",
+      "source": "Data Deduplication Approaches",
+      "source_site": "https://doi.org",
+      "title": "File chunking approaches",
+      "url": "https://doi.org/10.1016/B978-0-12-823395-5.00014-8",
+      "year": 2021
+    },
+    {
+      "authors": "Feng, D.",
+      "database": "crossref",
+      "source": "Data Deduplication for High Performance Storage System",
+      "source_site": "https://doi.org",
+      "title": "Chunking Algorithms",
+      "url": "https://doi.org/10.1007/978-981-19-0112-6_3",
+      "year": 2022
+    },
+    {
+      "authors": "Manogar, E.; Abirami, S.",
+      "database": "europepmc",
+      "source": "Research Square",
+      "source_site": "https://europepmc.org",
+      "title": "A smart hybrid content defined chunking algorithm for data deduplication in cloud storage",
+      "url": "https://doi.org/10.21203/rs.3.rs-376128/v1",
+      "year": 2022
+    },
+    {
+      "authors": "Udayashankar, S.; Baba, A.; Al-Kiswany, S.",
+      "database": "arxiv",
+      "source": "arXiv",
+      "source_site": "https://arxiv.org",
+      "title": "Accelerating Data Chunking in Deduplication Systems using Vector Instructions",
+      "url": "https://arxiv.org/abs/2508.05797",
+      "year": 2025
+    },
+    {
+      "authors": "Udayashankar, S.; Al-Kiswany, S.",
+      "database": "arxiv",
+      "source": "arXiv",
+      "source_site": "https://arxiv.org",
+      "title": "Vectorized Sequence-Based Chunking for Data Deduplication",
+      "url": "https://arxiv.org/abs/2505.21194",
+      "year": 2025
+    },
+    {
+      "authors": "Alexeev, B.; Percival, C.; Zhang, Y. X.",
+      "database": "arxiv",
+      "source": "arXiv",
+      "source_site": "https://arxiv.org",
+      "title": "Chunking Attacks on File Backup Services using Content-Defined Chunking",
+      "url": "https://arxiv.org/abs/2504.02095",
+      "year": 2025
+    },
+    {
+      "authors": "Sharma, P.",
+      "database": "crossref",
+      "source": "TechRxiv",
+      "source_site": "https://doi.org",
+      "title": "Hybrid Hashing and Chunking: Enhancing Data Deduplication Efficiency with Syndrome-Based Hashing and Content-Defined Chunking",
+      "url": "https://doi.org/10.36227/techrxiv.174235449.92548031/v1",
+      "year": 2025
+    },
+    {
+      "authors": "Zhao, M.; Chen, H.",
+      "database": "europepmc",
+      "source": "Entropy",
+      "source_site": "https://europepmc.org",
+      "title": "Identity-Based Provable Data Possession with Designated Verifier from Lattices for Cloud Computing",
+      "url": "https://doi.org/10.3390/e27070753",
+      "year": 2025
+    },
+    {
+      "authors": "Du, R.; Wang, Z.; Shen, J.",
+      "database": "europepmc",
+      "source": "Scientific Reports",
+      "source_site": "https://europepmc.org",
+      "title": "Certificateless data integrity auditing with sparse Merkle trees for the cloud-edge environment",
+      "url": "https://doi.org/10.1038/s41598-025-14041-9",
+      "year": 2025
+    },
+    {
+      "authors": "Witanto, E. N.; Stanley, B.; Lee, S. G.",
+      "database": "europepmc",
+      "source": "Sensors",
+      "source_site": "https://europepmc.org",
+      "title": "Distributed Data Integrity Verification Scheme in Multi-Cloud Environment",
+      "url": "https://doi.org/10.3390/s23031623",
+      "year": 2023
+    },
+    {
+      "authors": "Li, X.; Yi, Z.; Li, R.; Wang, X. A.; Li, H.; Yang, X.",
+      "database": "europepmc",
+      "source": "Sensors",
+      "source_site": "https://europepmc.org",
+      "title": "SM2-Based Offline/Online Efficient Data Integrity Verification Scheme for Multiple Application Scenarios",
+      "url": "https://doi.org/10.3390/s23094307",
+      "year": 2023
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A family photo backup often fails in an ordinary way. The phone leaves the home network, the battery saver stops the application, or someone closes the upload screen before the progress bar reaches the end. Nothing dramatic has happened to the photographs themselves. Yet the family may later discover that the copy in the cloud is incomplete, because the old phone was reset or replaced on the strength of a reassuring percentage. The central question of this article is therefore precise. When an upload is interrupted, which bytes may safely be treated as already backed up, and which bytes must be sent again?\n\nThe catalogue variant behind this study is the backup of family photographs before changing phones. The new angle is an audit of interrupted upload resume, separating bytes sent, chunks acknowledged by the server, and a manifest committed after hash verification. This distinction matters because a progress bar usually reports only the first of these three states. Data deduplication research treats a file as a sequence of chunks whose identity can be checked before transfer [1]. File chunking approaches differ in how those boundaries are chosen, and that choice changes both storage and retransmission behaviour [2]. A backup audit must therefore name the chunk, the acknowledgement, and the proof of completion separately.\n\nConsider a declared invented composite scenario, used throughout this article and not observed from any real family or service. A phone holds 240 family photographs totalling 960 megabytes, for a mean of 4 megabytes per photograph. The upload uses chunks of 1 megabyte, giving 960 chunks in the simplified archive stream. Forty interruptions occur during the transfer, caused in the scenario by network loss, application closure, and battery saving. Twelve chunks also suffer silent corruption in an invented fault injection, meaning that their received bytes differ from the original bytes without an obvious transport error. Every number that follows can be recalculated from these stated assumptions.\n\nFour resume rules are compared on exactly the same invented interruptions. Rule A restarts the current photograph from zero after every interruption. Rule B resumes from the last byte the client believes it sent, without waiting for server acknowledgement. Rule C resumes from the last chunk the server acknowledged. Rule D, the proposed rule, resumes from the last acknowledged chunk and refuses to mark the backup complete until a hash manifest verifies every chunk. The contribution of this article is a novel framework that prices each rule in retransmitted megabytes, missing megabytes, undetected corruptions, and false declarations of completion, rather than praising resume in the abstract.\n\nThe difference between sending and acknowledgement is easy to underestimate. A client can place bytes into a network buffer and honestly report that they left the phone, while the server never receives them because the connection drops a moment later. Chunking algorithms are usually discussed for deduplication efficiency, but their boundaries also define the smallest unit that can be acknowledged and resumed [3]. Content-defined chunking in cloud storage makes boundaries depend on the data itself, which helps when insertions shift later bytes [4]. For family photographs, which are rarely edited during backup, fixed chunks are simpler to audit, and simplicity is itself a safety property.\n\nA second confusion concerns completion. A backup is not complete when the last byte is sent, nor even when the last chunk is acknowledged, if nobody has checked that the acknowledged bytes are the right bytes. Provable data possession schemes exist precisely because possession of data by a remote server is a claim that can be challenged and verified. Ordinary family backup does not need cryptographic challenge protocols, but it does need the same logical separation between claim and proof. A hash manifest supplies that proof at a cost measured in kilobytes, as the calculations below will show.\n\nThis article proceeds as follows. The theoretical background explains chunking, deduplication, acknowledgement, hash manifests, and integrity auditing. The approach defines the invented sample, the coding criteria, and the four decision rules with explicit denominators. The development and discussion section reports the arithmetic, compares chunk sizes, and examines failure cases such as duplicate chunks, stale manifests, and a phone replaced too early. The conclusion states a practical rule that a family can understand. Do not erase the old phone because a bar reached one hundred percent; erase it only after the backup reports verified completion.\n\nThe stakes are asymmetric, and that asymmetry explains why a small interface ambiguity deserves a full audit. An unnecessary retransmission costs minutes and mobile data, both recoverable. A false declaration of completion can cost the only copy of photographs that cannot be taken again, including images of people, places, and events that no longer exist in the same form. Backup design therefore should not optimise average speed alone. It should minimise the probability of the irreversible error first, and only then reduce retransmission, request count, and waiting time within that safety constraint. Every rule compared below is judged in that order."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Chunking divides a large object into smaller units that can be transferred, stored, deduplicated, and verified independently. In fixed-size chunking, boundaries fall every stated number of bytes, so the position of a chunk is known from its index alone. In content-defined chunking, a rolling hash over the data decides where boundaries fall, so inserting bytes near the start does not shift every later boundary. Studies of data deduplication for file chunking approaches compare these strategies by deduplication ratio, computational cost, and boundary stability [1]. For an interrupted upload, boundary stability has an additional meaning, because the client and server must agree on which unit is being resumed.\n\nFile chunking approaches also differ in the granularity they choose. Small chunks deduplicate better and waste less work after an interruption, because the unit that must be repeated is smaller. Large chunks reduce the number of requests, acknowledgements, hashes, and manifest entries. A survey of file chunking approaches therefore presents chunk size as a trade-off, not as a free improvement in either direction [2]. The same trade-off appears in resume behaviour. If an interruption discards half of the chunk in flight on average, then doubling the chunk size doubles the expected retransmission per interruption, while halving the number of acknowledgement messages.\n\nChunking algorithms in deduplication systems must also compute fingerprints quickly enough that the check does not cost more than the transfer it saves. A fingerprint, usually a cryptographic hash, names a chunk by its content rather than by its position. Two chunks with the same fingerprint are treated as the same chunk, which allows the server to say that it already holds those bytes. Work on chunking algorithms for high performance storage emphasises that fingerprint computation and lookup dominate the cost when chunks become small [3]. On a phone, that cost appears as battery use and heat, so an audit should count requests and hashes, not only megabytes saved.\n\nContent-defined chunking has been adapted to cloud storage through hybrid algorithms that try to keep boundaries stable while limiting chunk size variation. A smart hybrid content defined chunking algorithm for data deduplication in cloud storage illustrates this search for a balance between deduplication and overhead [4]. Photographs complicate the picture, because compressed image data look almost random and offer few repeated internal patterns. Duplicate chunks in a family archive usually come from whole duplicate files, burst sequences saved twice, screenshots copied between folders, or the same photograph received through a messaging application. Deduplication therefore helps at the level of repeated chunks, but it cannot compress a unique photograph below its own size.\n\nPerformance research shows that chunking itself can be accelerated. Accelerating data chunking in deduplication systems using vector instructions demonstrates that boundary detection can be made much faster with suitable hardware operations [5]. Vectorized sequence-based chunking for data deduplication pursues the same goal through a different algorithmic route [6]. These results matter for backup design because they weaken the excuse that small chunks are necessarily too slow. The remaining costs are then network requests, server acknowledgement latency, and manifest management, which are exactly the costs priced in this article. Speed of chunking and safety of resume are separate properties, and neither one implies the other.\n\nChunking also creates an attack and failure surface that a careful audit should not ignore. Chunking attacks on file backup services using content-defined chunking show that predictable boundaries and deduplication responses can leak information about data held by others [7]. A family backup is not usually the target of such an attack, but the lesson generalises. Any mechanism that lets a client ask whether the server already holds a chunk also reveals something through the answer. For the present audit, the practical consequence is modest. Deduplication checks should be authenticated, rate limited, and never treated as proof that a particular family's backup is complete.\n\nHashing approaches try to combine chunk identity with efficient lookup. Hybrid hashing and chunking proposals combine syndrome-based hashing with content-defined chunking to improve deduplication efficiency [8]. Whatever the hashing scheme, the logical role of the hash in this article is narrower and stronger. A hash in a manifest is a commitment to exact bytes. If the server recomputes the hash of a stored chunk and obtains a different value, the chunk is not the chunk that was backed up, however confident the progress bar looked. That single check converts silent corruption from an invisible risk into a countable, repairable event.\n\nIntegrity auditing research formalises this separation between storing data and proving that stored data remain intact. Identity-based provable data possession schemes allow a verifier to challenge a cloud server about data it claims to hold [9]. Certificateless data integrity auditing with sparse Merkle trees extends the idea to cloud-edge environments, where proofs must remain compact [10]. A Merkle tree hashes pairs of chunk hashes upward into one root value, so a single root can commit to a whole archive. For 960 chunks, the tree has about ten levels, because two raised to the tenth power is 1024. Verifying one chunk then needs about ten sibling hashes, not the whole manifest.\n\nDistributed integrity verification schemes address the case where data are spread across several providers or sites. A distributed data integrity verification scheme in a multi-cloud environment checks that copies held in different places remain consistent with the original [11]. Efficient data integrity verification schemes for multiple application scenarios pursue the same goal with lower computational cost [12]. A family rarely audits multiple clouds, but a family often has copies in several places without calling them that. The old phone, the new phone, a laptop folder, and a cloud account form an informal multi-copy system. The audit question is whether those copies agree, and a shared hash manifest is the cheapest way to ask.\n\nThree states must therefore be kept apart in any honest backup interface. Sent means the client believes bytes left the device. Acknowledged means the server confirms receipt of a named chunk. Committed means the server has verified the chunk against the manifest and recorded it as part of a complete, restorable backup. Most data loss stories in this setting are state confusion stories. A person sees sent, reads it as committed, and erases the only verified copy. The framework below prices that confusion in megabytes and in undetected errors, so that the interface recommendation rests on arithmetic rather than on cautionary slogans.\n\nAcknowledgement deserves the same careful treatment as chunking, because acknowledgement is where responsibility changes hands. Before acknowledgement, the client still owns the problem of delivering a chunk. After acknowledgement, the server has accepted that named chunk into its storage, and the client may safely forget the in-flight copy for resume purposes. A well-designed acknowledgement therefore names the chunk index or hash, not merely a byte count, because byte counts can agree while content differs. This is also why resume from a byte offset is weaker than resume from a chunk identity. An offset says where to continue; a chunk hash says what has already been secured.\n\nManifest design raises a further question about freshness. A manifest created before upload describes the archive as it was at the start, but photographs may be added, edited, or deleted while a long upload continues. If the client silently changes the manifest midway, the server may verify a mixture of two archive versions and declare completion for neither. The safe pattern is versioning: each backup attempt carries a manifest version, chunks belong to that version, and completion applies to exactly one version. New photographs then belong to the next version rather than corrupting the meaning of the current one. Versioning costs one identifier and prevents a subtle class of false completion.\n\nRestore is the often forgotten half of backup theory, and it changes what verification must prove. A backup that cannot be restored is not a slower kind of success; it is a failure discovered at the worst possible moment. Restoration needs the manifest, the chunk order, the photograph boundaries, and any encryption keys, all surviving independently of the original phone. If the manifest lives only on the phone being replaced, then verified chunks on the server may still be an unlabelled pile of bytes. The manifest should therefore be stored with the backup, versioned with it, and protected with the same care as the photographs themselves. Chunk hashes prove that pieces are correct, while the manifest proves how the pieces become photographs again."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is a theoretical audit of a declared invented composite scenario, following the catalogue variant of backing up family photographs before changing phones. No real family, phone, photograph, account, or backup service was observed. The sample is fixed by declaration: 240 photographs, 960 megabytes in total, a mean photograph size of 4 megabytes, fixed chunks of 1 megabyte, and therefore 960 chunks in the simplified archive stream. Forty interruptions occur during the upload. Twelve chunks suffer silent corruption in an invented fault injection. These numbers are assumptions for calculation, not measurements, and every result states its denominator.\n\nThe first step of the protocol is to define the unit of transfer. Each chunk receives an index, a byte length, and a hash computed on the phone before upload. The manifest is the ordered list of those hashes, together with the photograph boundaries that map chunks back to files. The second step is to define acknowledgement. The server acknowledges a chunk only after receiving its full bytes and storing them under the chunk index. The third step is to define commitment. A backup is committed only when every manifest hash matches the corresponding stored chunk and the server records that verification result. Selection of these definitions follows one criteria: each state must be observable by at least one party without guessing.\n\nFour decision rules are then applied to the identical sample, so that differences come from the rules and not from different interruptions. Rule A restarts the current photograph after each interruption, discarding partial progress within that file. Rule B resumes from the last byte the client sent, trusting client memory without server acknowledgement. Rule C resumes from the last acknowledged chunk, retransmitting any chunk that was in flight and unacknowledged. Rule D follows Rule C during transfer and adds a final hash manifest verification before declaring completion. The analysis compares retransmitted megabytes, missing megabytes, undetected corruptions, manifest overhead, and false completion declarations.\n\nThe interruption model is deliberately simple and is stated so that it can be challenged. Interruptions strike at a uniformly random point within the unit being transferred. Under Rule A, the unit is a photograph of mean size 4 megabytes, so the expected discarded progress per interruption is half of 4, namely 2 megabytes. Under Rules C and D, the unit is a 1 megabyte chunk with one chunk in flight, so the expected unacknowledged remainder is half of 1, namely 0.5 megabytes. Under Rule B, nothing is retransmitted, but the in-flight remainder is missing from the server while the client believes it was sent. The same expected 0.5 megabytes per interruption therefore becomes a gap rather than a retransmission.\n\nThe data source for every calculation is the declared scenario itself, and the procedure is arithmetic rather than simulation. Expected values are used where interruption timing is random, and exact counts are used where the scenario fixes a number, such as 960 chunks, 40 interruptions, and 12 corrupted chunks. A hash is assumed to occupy 32 bytes, corresponding to a 256-bit digest. An acknowledgement message is assumed to occupy 128 bytes, including identifiers and transport overhead in the model. Upload bandwidth is assumed to be 10 megabits per second when time is discussed. These are modelling assumptions, declared here, and the sensitivity of the conclusions to each one is examined in the discussion.\n\nDeduplication is audited as a separate layer, because it changes how many chunks need to travel at all. In the invented sample, 96 of the 960 chunks are duplicates of chunks already present on the server, a duplicate rate of 10 percent. A client that sends the manifest first can ask which chunk hashes the server already holds and skip those chunks. The review therefore calculates unique chunks, saved megabytes, and manifest upload cost for the deduplication layer separately from the resume rules. Combining the layers is then a matter of addition, and the article states when a combined figure is being reported and when it is not.\n\nChunk size is compared at three values, holding the archive and interruption count fixed. The sizes are 0.25 megabytes, 1 megabyte, and 4 megabytes, giving 3840, 960, and 240 chunks respectively. For each size, the analysis calculates expected retransmission under acknowledged resume, acknowledgement overhead, manifest size, total overhead, and serial request latency at an assumed 20 milliseconds per request. This comparison prevents a common audit error. A rule that looks best at one chunk size may merely be hiding its cost in request count or in retransmission, and the table forces both costs into the open at the same time.\n\nFinally, the protocol defines what counts as a false completion. A false completion occurs when the interface declares the backup complete while at least one chunk is missing or corrupted on the server. Under Rule B, gaps created by interruptions make false completion the expected outcome unless a later check intervenes. Under Rule C, acknowledged chunks are present, but silent corruption is never detected, so completion can still be false. Under Rule D, completion is declared only after manifest verification, so missing or corrupted chunks block the declaration and trigger repair. The method therefore measures not only efficiency, but also whether the word complete means anything.\n\nTwo coding criteria govern ambiguous cases throughout the analysis. First, a chunk counts as secured only when the server has acknowledged that specific chunk, following the chunk identity logic of deduplication systems [2]. Second, a backup counts as complete only when manifest verification has passed for the whole declared version, not when a percentage reaches one hundred. Hybrid chunking research shows that boundary choices affect which chunks exist [4], so the audit fixes boundaries before applying any rule. These criteria are applied identically to all four rules, including the proposed one, so that no rule gains an advantage from a looser definition of success.\n\nThe audit also records three secondary outcomes so that efficiency claims cannot hide their costs. The first is request count, equal to the number of chunk uploads plus acknowledgements and manifest transfers. The second is waiting time under the declared bandwidth and latency assumptions, reported separately from bytes sent. The third is repair scope after verification, measured as the number of chunks that must be retransmitted to fix detected damage. A rule that saves bytes by creating many requests, long waits, or whole-archive repairs would be exposed by these secondary outcomes. In the event, the proposed rule remains favourable on all three, but the protocol required the check before the conclusion was allowed."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first result concerns retransmission, and it shows that the unit of resume decides the cost of interruption. Under Rule A, restarting the current photograph discards an expected 2 megabytes per interruption. Across 40 interruptions, that is 80 megabytes retransmitted, so the phone sends 1040 megabytes to deliver a 960 megabyte archive. Efficiency, defined as archive megabytes divided by sent megabytes, is 960 divided by 1040, or 92.3 percent. The finding is not that restarting is catastrophic. The finding is that file-level resume quietly taxes every interruption with half a photograph, and the tax grows with photograph size even when the network failure is brief.\n\nRule B appears to abolish that tax, and the evidence shows why the appearance is false. Resuming from the last sent byte retransmits nothing, so sent megabytes equal 960 and nominal efficiency is 100 percent. But each interruption leaves an expected 0.5 megabytes that the client sent into a dying connection and the server never received. Across 40 interruptions, the expected missing total is 20 megabytes, spread as gaps inside photographs. Those gaps do not announce themselves. The archive on the server has the right number of photographs and nearly the right total size, yet about 2.1 percent of its bytes are absent. Rule B is therefore not efficient; it is incomplete with good public relations.\n\nRule C, resuming from the last acknowledged chunk, pays a small and honest price. The expected unacknowledged remainder is 0.5 megabytes per interruption, giving 20 megabytes retransmitted across 40 interruptions. Total sent is 980 megabytes and efficiency is 960 divided by 980, or 98.0 percent. Compared with Rule A, acknowledged resume saves 60 megabytes of retransmission in this scenario. Compared with Rule B, it spends 20 megabytes to buy the knowledge that every chunk up to the resume point is actually present on the server. That knowledge is the product being purchased, and the price is about 2 percent of the archive under heavy interruption.\n\nRule D adds manifest verification to Rule C, and the result demonstrates how cheap proof can be. The manifest contains 960 hashes of 32 bytes each, totalling 30720 bytes, or about 0.03 megabytes. Acknowledgement messages add 960 times 128 bytes, about 0.12 megabytes. Together, proof and acknowledgement overhead are roughly 0.15 megabytes against an archive of 960 megabytes, about 0.016 percent. In exchange, the 12 silently corrupted chunks in the fault injection are all detected, because their recomputed hashes differ from the manifest. Under Rules A, B, and C, those same 12 corruptions pass undetected, since no rule ever compares stored bytes with committed hashes.\n\nThe corruption result deserves emphasis, because it separates presence from correctness. Rule C guarantees that acknowledged chunks arrived, but arrival is not integrity. A chunk can be acknowledged, stored, and later damaged by a disk error, a faulty synchronisation, or a software bug that overwrites part of a file. Without a manifest, the backup system has no independent memory of what the chunk should contain. With a manifest, detection is mechanical and repair is local: retransmit only the 12 bad chunks, costing 12 megabytes, rather than repeating the archive. The evidence therefore supports a strong claim. Verification is not a luxury feature for archivists; it is the difference between a copy and a hope.\n\nDeduplication changes the volume that must travel, and the calculation is equally direct. Of 960 chunks, 96 are duplicates already held by the server, so only 864 unique chunks need to be uploaded. Skipping duplicates saves 96 megabytes, which is 10 percent of the archive and more than the entire retransmission cost of Rule C. The cost of asking is the manifest itself, about 0.03 megabytes sent before the transfer. Even if the manifest were sent twice, once for deduplication and once for verification, the saving would remain about 96 megabytes against a cost below 0.1 megabytes. The finding shows that manifest-first design pays for itself twice, first by avoiding duplicate transfer and then by proving completion.\n\nCombining the layers gives the practical figure for the proposed design. With deduplication, unique data are 864 megabytes. Acknowledged resume adds expected retransmission of 20 megabytes under the same 40 interruptions, although a stricter model would scale retransmission with unique chunks and give about 18 megabytes. Repairing 12 corrupted chunks adds 12 megabytes. Manifest and acknowledgement overhead add about 0.15 megabytes. The combined total is therefore about 896 megabytes sent to secure a verified 960 megabyte archive. That is less than the archive size itself, despite interruptions and corruption, because deduplication savings exceed every overhead in the model. No other rule achieves both completeness and a total below the archive size.\n\nChunk size comparison shows where the remaining trade-off lives. With 0.25 megabyte chunks, there are 3840 chunks, expected retransmission falls to 5 megabytes, but acknowledgement overhead rises to about 0.47 megabytes and the manifest to about 0.12 megabytes, for total overhead near 5.6 megabytes. With 1 megabyte chunks, total overhead is about 20.1 megabytes, dominated by retransmission. With 4 megabyte chunks, there are only 240 chunks, but expected retransmission rises to 80 megabytes and total overhead reaches about 80 megabytes. On bytes alone, smaller chunks win clearly under frequent interruption. The countervailing cost is request count and latency, which bytes do not capture.\n\nLatency makes the trade-off honest. At an assumed 20 milliseconds of serial request latency, 3840 chunk requests add 76.8 seconds, 960 requests add 19.2 seconds, and 240 requests add 4.8 seconds. Four parallel streams would divide those figures by about four, at the price of more chunks in flight and therefore more unacknowledged data at each interruption. Upload time for the archive itself, at 10 megabits per second, is 960 times 8 divided by 10, or 768 seconds, about 12.8 minutes. Against that background, even 76.8 seconds of serial latency is a 10 percent addition, while saving about 15 megabytes of retransmission relative to 1 megabyte chunks. The reasonable conclusion is a middle chunk size with bounded parallelism, not an extreme in either direction.\n\nFalse completion is the most serious outcome, because it converts a recoverable delay into permanent loss. Under Rule B, expected gaps of 20 megabytes mean that a declaration of completion is false with practical certainty in this scenario. Under Rule C, completion is false whenever silent corruption has occurred, which the fault injection guarantees 12 times over. Under the proposed rule, by contrast, the declaration waits for manifest verification, so damaged or absent chunks prevent completion and are queued for repair instead. The interface consequence follows directly. A progress bar may show sent percentage during transfer, but the word complete, and any invitation to erase the old phone, must be gated on verified commitment. Anything earlier is a category error with a friendly colour.\n\nSeveral limitations bound these results. The scenario is invented, so its interruption count, duplicate rate, and corruption count illustrate mechanisms rather than estimate their real frequency. Expected values hide variance; a single interruption near the end of a large photograph costs more than the average, and a family experiences the single case, not the average. Fixed chunks were assumed, while content-defined chunking would change duplicate detection when photographs are edited or recompressed. Bandwidth was held constant, although real uploads compete with other traffic and slow down precisely when networks are unstable. None of these limitations reverses the ordering of the rules, because the gaps between them are large relative to the modelling assumptions.\n\nA final discussion point concerns trust in the server acknowledgement itself. Rule D trusts the server to report hash verification honestly, which is reasonable for a family backup service but weaker than the provable possession schemes discussed earlier [9]. A stronger design would let the phone download a sample of chunks, or verify a Merkle root proof, before erasing the old device. Sampling even 30 chunks at random would detect widespread corruption with high probability, at a download cost of 30 megabytes in this scenario. That extra step is optional for ordinary use. The essential step is not optional: completion must mean verified, and resume must restart from acknowledgement, not from memory.\n\nParallelism deserves a closer look, because it interacts with interruption cost in a way that single-stream arithmetic hides. With four chunks in flight, throughput may rise, but an interruption can leave up to four chunks unacknowledged instead of one. In the present model, expected retransmission per interruption would rise from 0.5 megabytes toward 2 megabytes if all four in-flight chunks were lost at random points. Across 40 interruptions, that is up to 80 megabytes, erasing the advantage of acknowledged resume over restarting a photograph. Bounded parallelism with frequent acknowledgement is therefore not an implementation detail. It is part of the safety and efficiency claim, and backup software should state its in-flight window as plainly as its chunk size.\n\nBattery and heat form another hidden cost that the byte arithmetic understates. Computing 960 hashes, maintaining connections through 40 interruptions, and retransmitting data all consume energy on a phone that may already be low on charge before a device change. Faster chunking methods reduce the processor share of that cost [5], and hybrid hashing aims to reduce redundant work [8]. Yet no processor improvement removes the network cost of sending the same megabytes twice. The cheapest energy policy is therefore the same as the cheapest data policy: acknowledge chunks, resume precisely, deduplicate through the manifest, and verify once at the end rather than repeatedly.\n\nThe restore test proposed in the conclusion can be priced in the same framework, which removes any excuse that it is impractical. Restoring one average photograph downloads 4 megabytes and takes about 3.2 seconds at the assumed 10 megabits per second, ignoring latency. Restoring a random sample of 30 chunks downloads 30 megabytes and takes about 24 seconds at the same rate. Compared with a 12.8 minute upload and the irreversible cost of erasing the only verified copy, those seconds are negligible. The finding is that the final human check is cheaper than almost every automated overhead already accepted in the design. Interfaces should therefore present the restore test as part of completion, not as an advanced option buried in settings.\n\nEncryption adds one more state that families must not confuse with backup completion. An encrypted backup whose key is lost is verified, acknowledged, committed, and completely useless. The manifest can prove that ciphertext chunks are intact while proving nothing about whether anyone can decrypt them. A complete backup report should therefore separate three questions: are the chunks present, are they intact, and can the owner actually restore them with the credentials and keys available on the new phone? The third question is answered only by the restore test performed from the new device, before the old device is erased. That ordering turns a potential permanent loss into a recoverable inconvenience."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This article audited a familiar moment, the backup of family photographs before changing phones, and separated three states that interfaces often merge. Sent bytes may never arrive. Acknowledged chunks are present on the server. Committed chunks have been verified against a hash manifest and recorded as part of a restorable backup. On the declared invented sample of 240 photographs, 960 megabytes, 960 chunks, and 40 interruptions, that separation changed every outcome that matters. Restarting each photograph retransmitted an expected 80 megabytes. Trusting sent bytes retransmitted nothing and silently lost an expected 20 megabytes. Acknowledged resume retransmitted 20 megabytes and knew where it stood [1].\n\nThe proposed rule adds manifest verification to acknowledged resume, and the arithmetic shows that proof is almost free. A manifest of 960 hashes occupies about 0.03 megabytes, and acknowledgements add about 0.12 megabytes, against an archive of 960 megabytes. That small overhead detected all 12 silently corrupted chunks in the fault injection and reduced repair to retransmitting only the damaged chunks. Deduplication through the same manifest skipped 96 duplicate chunks and saved 96 megabytes, more than every overhead combined. The contribution is a simple ordering principle for backup design: send the manifest first, resume from acknowledgement, and declare completion only after verification [10].\n\nChunk size remains a genuine trade-off rather than a detail. Smaller chunks reduce retransmission after interruption, from 80 megabytes at 4 megabyte chunks to 5 megabytes at 0.25 megabyte chunks in this scenario. Larger chunks reduce request count, acknowledgement traffic, and serial latency. A middle size near 1 megabyte, with bounded parallelism, balances those costs for a family archive uploaded over an imperfect connection. Designers should state the interruption model behind any chunk size claim, because a size that is optimal on a stable network can be wasteful on a phone that keeps losing its connection [3].\n\nFor families, the practical rule can be stated without any technical vocabulary. A percentage bar shows effort, not safety. The old phone should be erased, sold, or reset only after the backup service reports that the copy was verified, and ideally after one photograph has been restored and opened from the backup. That single restore test checks the whole chain, from manifest to stored chunk to readable image, in a way no progress bar can. Backup guidance that omits the restore test teaches confidence without evidence, which is the exact failure this audit measured [12].\n\nFuture work could replace the invented interruption model with measured traces from real uploads, while keeping the same three-state framework. It could also compare fixed and content-defined chunking on edited photograph libraries, where recompression destroys chunk-level duplication. The framework itself, however, does not depend on those measurements. Wherever bytes travel over an unreliable connection toward a copy that must be trusted, sent, acknowledged, and committed must remain distinct words with distinct evidence. A backup that respects that distinction can be interrupted forty times and still deserve the name complete at the end.\n\nThe ordering principle can also guide anyone choosing a backup service, even without inspecting its code. Ask what the service means by complete, whether interrupted uploads resume from server acknowledgement, whether stored data are verified against hashes, and whether a restore test is supported before the old device is erased. A service that answers those questions clearly is describing a system of evidence. A service that answers only with a percentage bar is describing a system of effort. For irreplaceable family photographs, evidence is the feature that matters, and this audit shows that evidence costs almost nothing compared with the archive it protects."
+    }
+  ],
+  "slug": "family-photo-backup-interrupted-upload-chunk-resume-hash-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Resume rule outcomes on the declared invented sample of 240 photographs, 960 megabytes, 960 chunks, and 40 interruptions.",
+      "rows": [
+        [
+          "Rule",
+          "Retransmitted",
+          "Missing or undetected",
+          "False completion"
+        ],
+        [
+          "A restart photograph",
+          "80 MB expected",
+          "12 corruptions undetected",
+          "Possible"
+        ],
+        [
+          "B resume from sent byte",
+          "0 MB",
+          "20 MB gaps expected; 12 corruptions undetected",
+          "Expected"
+        ],
+        [
+          "C resume from acknowledged chunk",
+          "20 MB expected",
+          "12 corruptions undetected",
+          "Possible"
+        ],
+        [
+          "D acknowledged resume plus manifest verification",
+          "20 MB expected plus 12 MB repair",
+          "0 corruptions undetected",
+          "Blocked by verification"
+        ]
+      ],
+      "source": "Author's declared invented composite; no real family, phone, photograph, account, or backup service was observed."
+    },
+    {
+      "caption": "Chunk size comparison for the 960 megabyte invented archive with 40 interruptions under acknowledged resume.",
+      "rows": [
+        [
+          "Chunk size",
+          "Chunks",
+          "Expected retransmission",
+          "Acknowledgement plus manifest",
+          "Total overhead"
+        ],
+        [
+          "0.25 MB",
+          "3840",
+          "5 MB",
+          "0.59 MB",
+          "5.59 MB"
+        ],
+        [
+          "1 MB",
+          "960",
+          "20 MB",
+          "0.15 MB",
+          "20.15 MB"
+        ],
+        [
+          "4 MB",
+          "240",
+          "80 MB",
+          "0.04 MB",
+          "80.04 MB"
+        ]
+      ],
+      "source": "Author's declared invented composite; acknowledgement assumed 128 bytes and hash assumed 32 bytes."
+    },
+    {
+      "caption": "Three backup states that an honest interface must keep separate during interrupted upload.",
+      "rows": [
+        [
+          "State",
+          "Meaning",
+          "Evidence",
+          "Safe to erase old phone"
+        ],
+        [
+          "Sent",
+          "Client believes bytes left the device",
+          "Progress bar percentage",
+          "No"
+        ],
+        [
+          "Acknowledged",
+          "Server confirms receipt of named chunk",
+          "Chunk acknowledgement",
+          "No"
+        ],
+        [
+          "Committed",
+          "Stored chunks verified against hash manifest",
+          "Verification record and restore test",
+          "Yes"
+        ]
+      ],
+      "source": "Author's framework applied to the declared invented composite scenario."
+    },
+    {
+      "caption": "Combined proposed design accounting with deduplication, acknowledged resume, corruption repair, and proof overhead.",
+      "rows": [
+        [
+          "Component",
+          "Megabytes"
+        ],
+        [
+          "Unique chunks after deduplication",
+          "864"
+        ],
+        [
+          "Expected retransmission after 40 interruptions",
+          "20"
+        ],
+        [
+          "Repair of 12 corrupted chunks",
+          "12"
+        ],
+        [
+          "Manifest and acknowledgement overhead",
+          "0.15"
+        ],
+        [
+          "Total sent for verified 960 MB archive",
+          "896.15"
+        ]
+      ],
+      "source": "Author's declared invented composite; 96 of 960 chunks are duplicates already held by the server."
+    }
+  ],
+  "title": "Sent Is Not Saved: Interrupted Family Photo Backup, Acknowledged Chunk Resume and Hash Manifest Verification"
+}
