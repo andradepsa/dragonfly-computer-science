@@ -1,0 +1,373 @@
+{
+  "abstract": "The objective of this article is to audit the full storage life of a shopping list program that accepts new items without erasing old ones. The method is an exact counting comparison on a declared invented list that grows from capacity four to two hundred items and is then emptied at checkout. Seven growth policies and seven removal designs are judged by copies, resizes, waste, peak capacity, shifts, scans, and preservation of written order. The result is that doubling needs only 252 growth copies, growth by 1.5 needs 476 copies with about half the average waste, and exact-fit growth needs 19,894 copies. Order-preserving removal from the front needs 19,900 shifts, dwarfing every growth saving. Marking with periodic compaction or advancing a circular head pointer removes almost all of that cost. The conclusion is that removal semantics should be decided before the growth factor is tuned, because the expensive phase of a list is often its emptying rather than its filling.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "bncc": "EM13MAT405",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by calculation from the declared invented composite scenario.",
+    "author_contributions": "The author conceived the two-sided growth and checkout audit, performed the calculations, and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: the starting capacity, final size, seven growth policies, seven removal designs, formulas, and sensitivity inputs are stated in full and every result can be recalculated from them.",
+    "ethics": "No human participants, animals, or personal data were involved. The shopping list, shopper, and program are a declared invented composite scenario; no real shopper, application, or device was observed.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Exact-fit copies from capacity 4 to 200 items: 4 + 5 + ... + 199 = 19894 copies in 196 resizes",
+    "Fixed increment k copies approximately n squared divided by 2k; for k = 16 and n = 200, 40000 / 32 = 1250, against the exact 1300",
+    "Doubling copies: 4 + 8 + 16 + 32 + 64 + 128 = 252 copies, final capacity 256, final waste 56 slots",
+    "Growth by 1.5 copies: 4 + 6 + 9 + 14 + 21 + 32 + 48 + 72 + 108 + 162 = 476 copies, final capacity 243",
+    "Average waste while filling to 200 items: doubling 46.3 slots, growth by 1.5 a total of 24.45 slots, growth by 1.25 a total of 12.11 slots",
+    "Front-removal shifts at checkout: 199 + 198 + ... + 1 + 0 = 19900 shifts, about 79 times the 252 doubling growth copies",
+    "Random-order removal expected shifts: sum over m from 1 to 200 of (m - 1) / 2 = 9950 shifts",
+    "Mark and compact every 50 marks: survivor copies 150 + 100 + 50 + 0 = 300, scanned slots 200 + 150 + 100 + 50 = 500",
+    "Shrink thrash probe at capacity 128 and size 64: half-full shrinking copies 64 + 64 = 128 items per remove-and-append cycle",
+    "Ideal allocator reuse for growth by 1.5: freed blocks 4 + 6 + 9 + 14 = 33 slots, enough for the next block of 32 slots"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "shopping list append dynamic array growth factor copy cost audit computer science",
+    "exact fit fixed increment geometric growth doubling waste peak capacity",
+    "checkout front removal shifting order preservation mark compaction head pointer",
+    "amortized analysis resizable array shrink hysteresis thrashing",
+    "allocator reuse golden ratio fragmentation freed block coalescing",
+    "tiered vector finger tree RRB vector rope sequence alternatives"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-30T04:05:19Z",
+  "references": [
+    {
+      "authors": "Tarjan, R. E.",
+      "database": "crossref",
+      "source": "SIAM Journal on Algebraic and Discrete Methods",
+      "source_site": "https://doi.org",
+      "title": "Amortized Computational Complexity",
+      "url": "https://doi.org/10.1137/0606031",
+      "year": 1985
+    },
+    {
+      "authors": "Brodnik, A.; Carlsson, S.; Demaine, E. D.; Munro, J. I.; Sedgewick, R.",
+      "database": "crossref",
+      "source": "Lecture Notes in Computer Science",
+      "source_site": "https://doi.org",
+      "title": "Resizable Arrays in Optimal Time and Space",
+      "url": "https://doi.org/10.1007/3-540-48447-7_4",
+      "year": 1999
+    },
+    {
+      "authors": "Tarjan, R. E.; Zwick, U.",
+      "database": "crossref",
+      "source": "SIAM Journal on Computing",
+      "source_site": "https://doi.org",
+      "title": "Optimal Resizable Arrays",
+      "url": "https://doi.org/10.1137/23M1575792",
+      "year": 2024
+    },
+    {
+      "authors": "Goodrich, M. T.; Kloss, J. G.",
+      "database": "crossref",
+      "source": "Lecture Notes in Computer Science",
+      "source_site": "https://doi.org",
+      "title": "Tiered Vectors: Efficient Dynamic Arrays for Rank-Based Sequences",
+      "url": "https://doi.org/10.1007/3-540-48447-7_21",
+      "year": 1999
+    },
+    {
+      "authors": "Bille, P.; Christiansen, A. R.; Ettienne, M. B.; Gortz, I. L.",
+      "database": "crossref",
+      "source": "Proceedings of the 25th Annual European Symposium on Algorithms",
+      "source_site": "https://doi.org",
+      "title": "Fast Dynamic Arrays",
+      "url": "https://doi.org/10.4230/LIPIcs.ESA.2017.16",
+      "year": 2017
+    },
+    {
+      "authors": "Shore, J. E.",
+      "database": "crossref",
+      "source": "Communications of the ACM",
+      "source_site": "https://doi.org",
+      "title": "Anomalous Behavior of the Fifty-Percent Rule in Dynamic Memory Allocation",
+      "url": "https://doi.org/10.1145/359863.359880",
+      "year": 1977
+    },
+    {
+      "authors": "Lamprakos, C. P.; Xydis, S.; Catthoor, F.; Soudris, D.",
+      "database": "arxiv",
+      "source": "arXiv",
+      "source_site": "https://arxiv.org",
+      "title": "Viewing Allocators as Bin Packing Solvers Demystifies Fragmentation",
+      "url": "https://arxiv.org/abs/2304.10862",
+      "year": 2023
+    },
+    {
+      "authors": "Okasaki, C.",
+      "database": "crossref",
+      "source": "Proceedings of the Seventh International Conference on Functional Programming Languages and Computer Architecture",
+      "source_site": "https://doi.org",
+      "title": "Purely Functional Random-Access Lists",
+      "url": "https://doi.org/10.1145/224164.224187",
+      "year": 1995
+    },
+    {
+      "authors": "Kaplan, H.; Okasaki, C.; Tarjan, R. E.",
+      "database": "crossref",
+      "source": "SIAM Journal on Computing",
+      "source_site": "https://doi.org",
+      "title": "Simple Confluently Persistent Catenable Lists",
+      "url": "https://doi.org/10.1137/S0097539798339430",
+      "year": 2000
+    },
+    {
+      "authors": "Hinze, R.; Paterson, R.",
+      "database": "crossref",
+      "source": "Journal of Functional Programming",
+      "source_site": "https://doi.org",
+      "title": "Finger Trees: A Simple General-Purpose Data Structure",
+      "url": "https://doi.org/10.1017/S0956796805005769",
+      "year": 2006
+    },
+    {
+      "authors": "Stucki, N.; Rompf, T.; Ureche, V.; Bagwell, P.",
+      "database": "crossref",
+      "source": "Proceedings of the 20th ACM SIGPLAN International Conference on Functional Programming",
+      "source_site": "https://doi.org",
+      "title": "RRB Vector: A Practical General Purpose Immutable Sequence",
+      "url": "https://doi.org/10.1145/2784731.2784739",
+      "year": 2015
+    },
+    {
+      "authors": "Boehm, H.-J.; Atkinson, R.; Plass, M.",
+      "database": "crossref",
+      "source": "Software: Practice and Experience",
+      "source_site": "https://doi.org",
+      "title": "Ropes: An Alternative to Strings",
+      "url": "https://doi.org/10.1002/spe.4380251203",
+      "year": 1995
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A shopping list program looks too simple to hide an algorithmic decision. The user types one item, then another, and expects every earlier item to remain available. Nothing in that ordinary interaction announces that the program must repeatedly decide how much empty room to keep. Yet the innocent requirement that new items be accepted without erasing old ones forces a data structure choice. That choice determines how often stored items are copied, how much memory sits unused, and what happens later when items are ticked off during checkout.\n\nThe simplest mental model is a row of boxes. If the row has exactly as many boxes as items, adding one item requires a longer row. Every old item must then be moved into the new row before the new item can be placed. Repeating that exact-fit rule makes the total moving work grow roughly with the square of the final list size. Amortized analysis exists precisely to expose such costs hidden inside a sequence of individually simple operations [1].\n\nReserving spare boxes changes the bargain. A program that doubles its row whenever the row fills copies far less often, because each expensive move buys room for many cheap additions. The price is unused capacity, sometimes almost as large as the list itself. Resizable arrays formalize this trade-off between access, copying, and extra space [2]. Later work shows that more elaborate structures can reduce the extra space dramatically, although usually with greater implementation complexity [3].\n\nGrowth, however, is only half of the life of a shopping list. Items are also removed, checked, or crossed out, often in the order in which they were written. Removing the first item from a packed row requires shifting every remaining item one place left. Repeating that removal for the whole list again produces quadratic work, even if growth was handled perfectly. A design audit that counts only appends can therefore celebrate a saving while missing the larger cost waiting at checkout.\n\nThis article makes a novel contribution by placing growth copies and checkout shifts in one exact ledger. The new framework compares seven growth policies and seven removal designs on one declared invented list of two hundred items. It counts copies, resizes, final waste, average waste, peak capacity during copying, shifts, scans, and whether the original order survives. The contribution is not a new data structure, but a disciplined way to see which phase dominates and which apparent saving merely moves work elsewhere.\n\nThe central finding can be stated early. Doubling needs only 252 growth copies to build the two hundred item list, while order-preserving removal from the front needs 19,900 shifts to empty it. The removal phase is therefore about seventy-nine times more expensive than the growth phase under the best simple growth policy. By contrast, marking items and compacting occasionally, or advancing a circular head pointer, removes almost all of that shift cost. The practical lesson is that list semantics must be chosen before growth factors are tuned.\n\nA second reason to study this small program is that its operations are easy to state exactly. There is no uncertainty about what appending means, no hidden probability distribution over item sizes, and no need to guess how a user behaves. That clarity makes the shopping list a clean teaching model for a general engineering pattern. Whenever a collection grows one element at a time, the same questions return: how much spare room should be kept, when should storage be replaced, and what will removal cost later?\n\nThe answers are often presented as slogans, such as the claim that appending is constant time. That slogan is true only in the amortized sense and only after the growth rule has been fixed [1]. It says nothing about the single append that copies the whole list, nothing about memory held empty, and nothing about deletion. A careful audit must therefore separate average cost, worst single cost, and space cost, because a design can win one measure while losing the other two.\n\nHousehold scale also deserves respect rather than dismissal. A list of two hundred items is large for a weekly shop but tiny for a computer, and at that scale almost any policy finishes instantly. The point of counting copies is not to claim that a shopper will feel the difference. The point is to reveal the shape of the cost curve before the same code is reused for a catalogue, a log, or a synchronized household inventory. Resizable array research begins from exactly that gap between small examples and general guarantees [2][3].\n\nOrder is the final ingredient that makes the example interesting. A shopping list is not a set, because the written sequence often reflects a route through a store or a plan for meals. Destroying that order to save moves may be acceptable for a bag of unrelated items and unacceptable for a route. The audit therefore treats order preservation as a requirement to be priced, not as a free property. Once its price is known, the designer can decide whether the requirement is worth paying for."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "A dynamic array stores its items in one contiguous block and distinguishes size from capacity. Size is the number of items currently stored, while capacity is the number of slots allocated. Appending is cheap when size is below capacity, because the new item is written into the next free slot. When size equals capacity, a larger block must be allocated and every item copied before the append can finish. Indexed access remains direct, since the address of an item is computed from its position.\n\nAmortized analysis charges the occasional expensive copy to the many cheap appends that made it necessary [1]. With doubling from a small start, the copied block sizes form a geometric sequence. Their sum stays below a constant multiple of the final size, so the average copying cost per append is bounded. This does not mean that every append is cheap. The append that triggers a resize still copies the whole list, which matters for latency even when the total is small.\n\nThe growth factor controls the constant hidden inside that average. A factor close to one keeps waste low but copies more often, while a large factor copies rarely and leaves more empty slots. For a factor g above one, total copies are bounded by a multiple of the final size that grows as g approaches one. Brodnik and coauthors place this elementary doubling scheme beside structures whose extra space is only about the square root of the size [2]. Tarjan and Zwick later sharpen the space and time trade-off for resizable arrays [3].\n\nFixed increments behave differently from geometric growth. Adding four or sixteen slots at a time feels generous for a short list, and at twenty items it can beat every geometric policy. As the list grows, however, the same fixed allowance is exhausted after the same number of appends, while each copy moves more items. Total copies therefore grow roughly as the square of the final size divided by twice the increment. A policy that wins at household scale can lose badly at catalogue scale.\n\nChunked and tiered designs avoid copying the whole sequence by storing blocks instead of one block. Goodrich and Kloss describe tiered vectors that balance access time against insertion and deletion cost [4]. Bille and coauthors show that a carefully optimized tiered vector can be competitive in practice, not only in asymptotic bounds [5]. For a two hundred item list, such machinery is heavier than needed. Its value here is conceptual, because it proves that contiguity is a choice rather than a law.\n\nMemory allocation adds a second, less visible ledger. During a resize, the old and new blocks coexist, so peak capacity is their sum rather than the final capacity alone. After copying, the old block is freed, but freed space is useful only if the allocator can place a later block there. Shore showed long ago that simple rules for fragmentation in dynamic allocation can behave anomalously [6]. Modern allocator analysis likewise treats fragmentation as an interaction between workload and placement policy [7].\n\nThe golden ratio appears in that allocator story under an idealized coalescing model. If every freed block could be merged into one reusable region, a growth factor below about 1.618 eventually lets the next block fit into previously freed space. Doubling never achieves that fit, because the sum of all earlier blocks remains smaller than the next block. This is a statement about an idealized allocator, not a promise about any real runtime. Headers, alignment, other allocations, and nonadjacent blocks can all defeat the arithmetic.\n\nRemoval semantics are equally varied. A packed array preserves order and supports direct indexing, but deleting from the front shifts the suffix. A linked list removes a known node without shifting, yet reaching an arbitrary item requires walking from an end. Okasaki's random-access lists show how list-like persistence can coexist with faster indexed access [8]. Catenable lists and deques extend that search for sequence operations with small amortized cost [9]. Each design protects a different operation and exposes another.\n\nTree-shaped sequences make the same point from the opposite direction. Finger trees give amortized constant access to the ends and support splitting and concatenation efficiently [10]. RRB vectors use a relaxed radix tree to obtain practical immutable sequences with good locality [11]. Ropes store text as balanced fragments so that concatenation and editing avoid copying a whole string [12]. None of these structures is justified by a two hundred item shopping list alone. Together they mark the boundary where a simple array stops being the obvious answer.\n\nThree distinctions organize the theory. First, total work differs from worst single-operation latency, because one resize can copy everything. Second, final waste differs from average waste, because a list may stop just after a resize or just before one. Third, deleting an item differs from marking it done, because marking preserves positions while deletion may shift them. The audit below keeps those distinctions separate instead of compressing them into one misleading speed score.\n\nThe potential method gives a compact proof for doubling. Assign the array a potential equal to twice its size minus its capacity, so a nearly full array carries stored credit. An append into free space raises the potential by two, while a resizing append spends the accumulated credit on copying. Every append then has the same amortized charge, including the expensive one [1]. The proof is elegant because it turns a irregular sequence of costs into a uniform accounting rule without pretending that the expensive operation disappeared.\n\nSmaller growth factors need a larger amortized charge, because resizing happens sooner after the previous copy. In return, the capacity never exceeds the size by as large a multiple, so waste is bounded more tightly. This is the fundamental exchange rate of the subject: copies per append rise as spare capacity falls. No choice of factor escapes the exchange, although better structures can change its terms by abandoning a single contiguous block [2][3].\n\nContiguity itself has benefits that copy counts do not capture. Items stored side by side are friendly to caches, simple to serialize, and easy to pass to other code as one block. A chunked structure may copy less while paying in pointer chasing and more complicated iteration. Tiered vectors and their optimized implementations exist to recover much of that practical speed [4][5]. For a small list, the simplicity of one block is a genuine engineering advantage, not merely a failure of imagination.\n\nShrinking deserves the same care as growing. If capacity is halved as soon as the array is half full, one removal can trigger a copy and the next append can trigger another. The standard remedy is hysteresis: grow at full, but shrink only at one quarter full, leaving a stable band between thresholds. That band guarantees that many cheap operations separate any two expensive resizes. Without it, an alternating workload can turn an amortized structure into a quadratic one at the boundary.\n\nAllocator behaviour complicates every clean bound. A freed block may be split, merged, reserved for another size class, or left unusable because neighbouring blocks are still alive. Fragmentation research shows that placement policy and release order interact in ways that simple ratios do not predict [6][7]. The golden ratio reuse argument should therefore be read as a best case for a smaller growth factor. It identifies a possibility that doubling excludes, not a benefit that growth by 1.5 automatically delivers.\n\nSequence structures beyond arrays protect different operations. Random-access lists and catenable lists serve persistent functional programs, where old versions must remain usable [8][9]. Finger trees serve workloads that split and join sequences at measured positions [10]. RRB vectors serve immutable collections that still need practical locality [11], and ropes serve text editing where concatenation is frequent [12]. Naming the workload precisely is what separates an appropriate structure from an overengineered one."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is an exact counting audit, not a timing experiment. The source material is a declared invented composite scenario, created for this analysis and not observed from any real shopper, application, or device. A program starts with capacity for four items and appends two hundred distinct items, one at a time. No item is deleted during the growth phase, no duplicate is merged, and every item occupies one slot. These criteria isolate storage policy from text handling, networking, and user interface costs.\n\nSeven growth policies are compared under one protocol. The exact-fit policy adds one slot whenever the block is full. Two fixed policies add four slots or sixteen slots at each resize. Three geometric policies multiply capacity by 1.25, by 1.5, or by 2, rounding up when the product is not an integer. The seventh policy reserves capacity for all two hundred items at the start, representing perfect foreknowledge rather than a realistic default.\n\nThe counting procedure records five quantities for each policy. It counts copied items, meaning existing items moved during a resize, and counts resize events separately. It records final capacity, final waste, and peak capacity, where peak is old plus new capacity during a copy. It also averages waste over every list size from one to two hundred, so a policy is not judged only by where it happens to stop. The initial write of each new item is excluded from copy counts and is identical across policies.\n\nA sensitivity analysis then repeats the same calculation at final sizes of twenty, fifty, two hundred, one thousand, and ten thousand items. This step tests whether a ranking found at household scale survives a change of scale. The sample sizes are chosen to expose the crossover where fixed increments stop helping. No random sample is involved, because append order does not affect copy counts in this model. Every number can be recalculated from the stated rules without simulation software.\n\nThe checkout phase starts again from a packed list of two hundred items in written order. Seven removal designs are compared: shifting after front removal, shifting after removal in random order, removing from the back, swapping the last item into each hole, marking with periodic compaction, marking until the end, and advancing a circular head pointer. The analysis counts shifts, swaps, copied survivors, and scanned slots. It also records whether the surviving items retain their original relative order.\n\nTwo boundary probes complete the method. The first examines shrink rules at a capacity of one hundred twenty-eight with sixty-four items, where alternating removal and append can cause repeated resizing. The second examines idealized allocator reuse by comparing each new block with the sum of blocks freed before it. Both probes use explicit selection criteria and simple arithmetic. They are included because a growth policy that looks optimal during appends can still thrash or fragment during a longer life.\n\nSeveral exclusions are deliberate and limit the claims. The audit does not measure cache behaviour, allocator speed, garbage collection, string length, or the cost of saving the list to disk. It does not model concurrent editing by two people, undo history, or synchronization after offline changes. Those features can dominate a real product, but they would obscure the storage arithmetic studied here. The comparison is therefore a design ledger for one layer of the program, not a benchmark of complete applications.\n\nThe audit uses slot counts rather than bytes, because item representation is deliberately excluded. A slot may hold a reference to a text string, a small record, or an index into another table. Multiplying every capacity by a constant slot size would change byte totals without changing any ranking in the tables. This abstraction keeps the comparison honest across programming languages. It also prevents a false precision that would arise from inventing a particular runtime and object layout.\n\nRounding rules are stated because they affect small capacities. Geometric growth multiplies the current capacity and rounds up to the next integer, so growth by 1.25 from four slots gives five, then seven, then nine. Without that rule, a factor applied to a tiny block might add nothing and stall. The same rounding explains why exact copy totals differ slightly from smooth formulas. At larger sizes the formulas and the exact counts converge in ratio, as the sensitivity table confirms.\n\nAverage waste is computed over list sizes, not over time. That choice assumes each size is equally worth reporting, which is a neutral convention rather than a claim about shoppers. A list that sits at two hundred items for a week would weight final waste more heavily. A list that is rebuilt daily would weight intermediate waste more heavily. Reporting both final and average waste lets a reader apply a different weighting without redoing the arithmetic.\n\nThe removal comparison holds the starting list fixed so that growth policy cannot contaminate the result. Every design begins with the same two hundred items in the same order and must account for all of them. Designs are not allowed to discard the order silently; when order is surrendered, the table says so explicitly. That rule prevents a common benchmarking error in which a faster method wins by doing a different job. Equal work and equal semantics are prerequisites for a fair count.\n\nFinally, the audit distinguishes three kinds of number. Exact counts follow directly from the stated rules and can be checked by hand. Expected counts, such as random-order removal, depend on an explicit uniform assumption and are labelled as expectations. Idealized bounds, such as allocator reuse, depend on assumptions about coalescing that real systems may violate. Keeping those categories apart is part of the method, because a conclusion is only as strong as the weakest number supporting it.\n\nThe protocol follows the amortized counting tradition rather than wall-clock benchmarking, so its results are comparable across machines [1]. It also adopts the resizable-array distinction between size, capacity, and extra space as its basic vocabulary [2]."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The first result is that exact-fit growth is ruinous even at this modest size. Building the list copies 19,894 items across 196 resizes, almost one hundred copies per append on average. Adding four slots at a time reduces copies to 4,900, and adding sixteen reduces them to 1,300. Those improvements look dramatic, yet both fixed policies remain far behind geometric growth at two hundred items. The evidence shows that a fixed allowance mainly postpones the quadratic pattern rather than removing it.\n\nGeometric policies separate cleanly. Growth by 1.25 copies 891 items in seventeen resizes and ends with capacity 232, leaving thirty-two empty slots. Growth by 1.5 copies 476 items in ten resizes and ends at capacity 243, leaving forty-three empty slots. Doubling copies only 252 items in six resizes and ends at capacity 256, leaving fifty-six empty slots. Each step toward a larger factor buys fewer copies with more waste, exactly as the theory predicts [1][2].\n\nAverage waste tells a less flattering story for doubling than final waste does. Averaged over every size from one to two hundred, exact fit wastes 0.03 slots, the plus-four policy wastes 1.5 slots, and plus-sixteen wastes 7.5 slots. The corresponding averages are 12.11 slots for growth by 1.25, 24.45 for growth by 1.5, and 46.3 for doubling. A list that is usually read while still growing therefore carries more spare room under doubling than the final snapshot suggests.\n\nPeak capacity during copying reverses part of that ranking. Doubling reaches a peak of 384 slots when the block grows from 128 to 256. Growth by 1.5 peaks at 405 slots, growth by 1.25 at 417, and plus-sixteen at 408. Exact fit peaks at 399 slots, despite its terrible copy count, because its blocks are nearly the same size. The finding demonstrates that final waste, average waste, and transient peak are three different memory costs, and no policy wins all three.\n\nReserving two hundred slots at the start copies nothing and never resizes. That perfection is purchased with foreknowledge and with an average waste of 99.5 slots while the list fills. If the list stopped at twenty items, one hundred eighty reserved slots would have been carried for nothing. Reserve is therefore best understood as a bet on final size, not as a free optimization. A smaller reserve followed by geometric growth hedges that bet, at the cost of some later copies.\n\nScale sensitivity shows why small examples mislead. At twenty items, plus-sixteen copies only four items, beating doubling at twenty-eight copies and growth by 1.5 at thirty-three. At fifty items, plus-sixteen and doubling tie at sixty copies. By two hundred items, plus-sixteen needs 1,300 copies against 252 for doubling. At ten thousand items, plus-sixteen needs 3,122,500 copies, while doubling needs 16,380. The crossover is not a matter of taste; it is forced by quadratic against geometric growth.\n\nThe same sensitivity table softens the case for very small geometric factors. Growth by 1.25 is respectable at two hundred items, with 891 copies, but needs 41,338 copies at ten thousand items. Growth by 1.5 needs 28,088 copies at that size, and doubling needs 16,380. The ratio between policies persists because each factor fixes copies per append at a different constant. Choosing 1.25 is thus a deliberate purchase of lower waste with permanently higher copying, not a temporary inefficiency.\n\nCheckout removal then dwarfs every growth saving. Removing items from the front of a packed two hundred item list shifts 199 items, then 198, and so on down to zero. The total is 19,900 shifts, nearly the same as exact-fit growth and about seventy-nine times the doubling growth cost. Even removal in random order has an expected total of 9,950 shifts. The result shows that preserving order by physically closing every gap is the most expensive decision in the whole life cycle.\n\nCheaper removal designs each surrender something different. Removing from the back costs no shifts but checks items in reverse written order. Swapping the last item into each hole costs only 199 moves, yet destroys the order of the survivors. Marking items as done and compacting after every fifty marks copies three hundred survivors and scans five hundred slots. Marking until the end copies nothing, but dead slots remain in memory and every scan must skip them.\n\nA circular buffer with a head pointer preserves order without shifting. Front removal merely advances the head, so emptying the list costs no item moves at all. The complexity moves elsewhere: indexing must wrap around the block, and growth must linearize the wrapped sequence into the new block. For a queue-like checkout that is an excellent bargain. For a list that is mostly edited in the middle, the same design offers much less help.\n\nThe shrink probe shows a separate failure mode. With capacity 128 and sixty-four items, a rule that halves capacity at half full copies sixty-four items after one removal. The next append then grows back to 128 and copies sixty-four again. One hundred such remove-and-append cycles cost 12,800 copies while the list size barely changes. Shrinking only at one quarter full avoids the thrash entirely in this probe. Hysteresis between grow and shrink thresholds is therefore not a refinement but a necessity.\n\nAllocator reuse gives growth by 1.5 one advantage that copy counts hide. Its capacities run 4, 6, 9, 14, 21, and then 32. Before the block of thirty-two is allocated, the freed blocks total thirty-three slots, so an ideal coalescing allocator could reuse them. Doubling reaches capacity 256 after freeing blocks totalling only 252 slots, four short of the new request. Shore's warning and modern fragmentation analysis both caution that this ideal fit is not guaranteed in a real heap [6][7].\n\nPutting both phases together changes the recommended design. If checkout must follow written order and items are physically deleted, growth tuning is almost irrelevant beside front shifting. The first decision should be to mark rather than delete, or to use a head pointer, or to accept a chunked structure. Only after removal is made cheap does the choice between growth by 1.5 and doubling become the main remaining trade-off. That ordering of decisions is the practical contribution of the two-sided ledger.\n\nFor the stated household scale, growth by 1.5 is a defensible middle choice. It copies 476 items rather than 252, but carries about half the average waste of doubling and can reuse freed space in the ideal allocator model. Doubling is better when copying cost or latency spikes dominate and memory is plentiful. Growth by 1.25 suits tighter memory when the list is known to stay small. Tiered, tree, and rope structures become relevant only when middle editing, persistence, or much larger scale enters the requirements [4][10][11][12].\n\nA combined ledger makes the phase imbalance unmistakable. Doubling growth plus front-shifting checkout costs 252 plus 19,900, for a total of 20,152 item moves. Doubling growth plus marking and compaction costs 252 copies plus 300 compaction copies, apart from scans. The second design moves about thirty-six times fewer items over the whole life cycle. No refinement of the growth factor can close a gap of that size, because the entire growth phase is smaller than the saving available in checkout.\n\nThe same ledger explains why exact-fit growth and front deletion feel similar in retrospect. Both repeatedly move almost the whole list for the sake of one item, once while filling and once while emptying. A program that used exact fit for growth and shifting for deletion would move about 39,794 items across the two phases. Replacing only the growth policy would still leave half of that work untouched. Symmetry between building and emptying is a useful diagnostic when a collection feels slow at both ends of its life.\n\nMiddle deletion, although not tabulated, follows the same arithmetic. Deleting the item at position i from a packed list shifts every item after it, so the cost depends on how much of the list lies to the right. Deleting near the end is cheap, deleting near the front is expensive, and deleting uniformly at random has the expected cost already reported. A workload dominated by corrections near the end can therefore tolerate a packed array that a front-consuming workload cannot.\n\nUndo and audit history would change the recommendation again. Marking an item as done preserves the evidence that it was on the list, which may be exactly what a household wants after checkout. Physical deletion destroys that record unless a separate history is kept. Swap-with-last deletion is even more destructive, because it also scrambles the surviving order. Data structure choice is thus entangled with product semantics: what the program remembers is part of what the structure must support.\n\nSynchronization between two phones would add a further constraint that this audit excludes. If one device marks an item done while another edits its quantity, positions alone cannot identify the item safely. Stable identities, timestamps, or merge rules become necessary, and the storage layer must preserve them. Those requirements favour records with identity over bare positions in a row. They do not, however, repeal the copy arithmetic for whatever sequence stores those records.\n\nLatency deserves a separate sentence because totals can hide spikes. The append that grows a doubling array from 128 to 256 copies 128 items at once, while its neighbours copy none. At shopping scale that spike is invisible, but the same pattern at a million items can pause an interface. Incremental copying spreads that work across later appends at the cost of keeping two blocks alive. Resizable array theory treats worst-case and amortized guarantees as distinct goals for precisely this reason [2][3].\n\nMemory pressure points in the opposite direction from copy counts. Doubling carries an average of 46.3 empty slots while filling to two hundred items, and its final capacity is 256 slots. On a constrained device holding many lists, that spare room multiplies across every collection. Growth by 1.25 carries far less waste but copies about three and a half times as much as doubling. The right factor depends on whether the scarce resource is processor time, memory, or battery spent on either.\n\nThe sensitivity results also warn against tuning by anecdote. A developer who tested only twenty items would conclude that adding sixteen slots is the best policy and might ship it. That conclusion is correct for the tested size and wrong for the sizes that follow. Exact counting at several scales is cheap insurance against such local optima. It converts a plausible rule of thumb into a statement with a known domain of validity.\n\nOne further comparison clarifies the value of foreknowledge. Reserving exactly two hundred slots saves all 252 doubling copies, but carries an average of 99.5 empty slots while the list fills. If empty slots are charged even a small price per append, that saving is quickly repaid. The break-even charge is about 252 divided by the total empty slot-steps, a fraction of one copy per slot-step. Foreknowledge is therefore valuable only when memory is nearly free or the reserved list is filled almost immediately.\n\nGuessing a reserve that is too small is much less costly than guessing one that is too large. Reserving sixty-four slots and then doubling copies sixty-four items at the first resize and 128 at the second, for 192 copies in total. That is still fewer than the 252 copies of doubling from four, and the final capacity is the same 256 slots. A modest reserve based on a typical list size thus hedges both ways. It avoids the worst waste of an exact reserve while removing the earliest, most frequent resizes.\n\nThese observations suggest a layered default for list-like features in small applications. Start with a modest capacity matched to the common case, grow by a factor between 1.5 and 2, shrink only at one quarter full, and represent completion as a mark rather than a deletion. That combination is easy to implement, easy to explain, and free of quadratic behaviour in both phases. More elaborate structures should be adopted only when a measured requirement, such as persistence or middle editing at scale, demands them [4][8][11]."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The audit shows that accepting new items without erasing old ones is a policy decision with measurable consequences. Exact-fit growth copies 19,894 items to build a two hundred item list, fixed increments remain quadratic, and geometric growth reduces copies to a few hundred. Doubling minimizes copies among the simple policies, while growth by 1.5 balances copies against average waste and idealized allocator reuse. Reserve is optimal only when the final size is genuinely known in advance [1][2][3].\n\nThe larger lesson concerns the second half of the list's life. Order-preserving deletion from the front costs 19,900 shifts, dwarfing the 252 copies needed to grow the list by doubling. Marking with occasional compaction, or advancing a circular head pointer, removes that dominant cost while preserving the order that matters at checkout. A program that optimizes appends but deletes from the front has tuned the cheap phase and ignored the expensive one.\n\nDesigners should therefore decide removal semantics before choosing a growth factor. If items are merely ticked off, marking is honest and cheap. If the list is consumed in order, a head pointer fits the workload. If order does not matter, swap-with-last deletion is nearly free. Only when random access, middle editing, persistence, or large scale is required should tiered vectors, finger trees, RRB vectors, or ropes enter the discussion [4][10][11][12].\n\nThree practical rules summarize the evidence. Grow geometrically rather than by a fixed allowance, unless the maximum size is small and known. Shrink with hysteresis, so that alternating removal and append cannot force repeated copying at a boundary. Delete by marking or by advancing a head pointer when order matters, instead of shifting the whole list for every item checked off. Each rule is simple, and together they remove both quadratic traps identified in the audit.\n\nThe choice between growth by 1.5 and doubling remains a genuine trade-off rather than a settled verdict. Doubling copies less and peaks lower during its final resize, while growth by 1.5 wastes less on average and permits idealized allocator reuse. A memory-rich program that appends constantly should prefer doubling. A program holding many mostly idle lists should prefer the smaller factor. Stating the scarce resource is what turns that preference into an engineering decision.\n\nFor teaching, the shopping list offers a complete story in miniature. It shows why spare capacity is bought, what the purchase costs, how a boundary rule can thrash, and how deletion semantics can dominate growth. Students can verify every number in the tables by hand or with a short program. That verifiability is the deeper value of the example: the arithmetic is small enough to check and general enough to transfer.\n\nThe declared invented scenario limits these conclusions to exact storage arithmetic. Real applications must still measure allocator behaviour, cache effects, text storage, persistence, and concurrent editing before committing to a structure. Within those limits, the ledger gives a clear rule: grow geometrically, shrink with hysteresis, and never pay quadratic shifting for a list that only needed its items marked done. That rule protects both the memory of the device and the patience of the shopper."
+    }
+  ],
+  "slug": "shopping-list-growth-checkout-shift-order-preservation-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Seven growth policies for the declared invented shopping list growing from capacity four to two hundred items.",
+      "rows": [
+        [
+          "Policy",
+          "Copies",
+          "Resizes",
+          "Final capacity",
+          "Final waste",
+          "Average waste",
+          "Peak capacity"
+        ],
+        [
+          "Exact fit, plus 1",
+          "19894",
+          "196",
+          "200",
+          "0",
+          "0.03",
+          "399"
+        ],
+        [
+          "Fixed plus 4",
+          "4900",
+          "49",
+          "200",
+          "0",
+          "1.5",
+          "396"
+        ],
+        [
+          "Fixed plus 16",
+          "1300",
+          "13",
+          "212",
+          "12",
+          "7.5",
+          "408"
+        ],
+        [
+          "Geometric 1.25",
+          "891",
+          "17",
+          "232",
+          "32",
+          "12.11",
+          "417"
+        ],
+        [
+          "Geometric 1.5",
+          "476",
+          "10",
+          "243",
+          "43",
+          "24.45",
+          "405"
+        ],
+        [
+          "Geometric 2, doubling",
+          "252",
+          "6",
+          "256",
+          "56",
+          "46.3",
+          "384"
+        ],
+        [
+          "Reserve 200 at start",
+          "0",
+          "0",
+          "200",
+          "0",
+          "99.5",
+          "200"
+        ]
+      ],
+      "source": "Author's declared invented composite; no real shopper, application, or device was observed."
+    },
+    {
+      "caption": "Sensitivity of growth copies to final list size, showing the crossover between fixed increments and geometric growth.",
+      "rows": [
+        [
+          "Final items",
+          "Exact fit copies",
+          "Plus 16 copies",
+          "1.25 copies",
+          "1.5 copies",
+          "Doubling copies"
+        ],
+        [
+          "20",
+          "184",
+          "4",
+          "71",
+          "33",
+          "28"
+        ],
+        [
+          "50",
+          "1219",
+          "60",
+          "211",
+          "134",
+          "60"
+        ],
+        [
+          "200",
+          "19894",
+          "1300",
+          "891",
+          "476",
+          "252"
+        ],
+        [
+          "1000",
+          "499494",
+          "31500",
+          "4396",
+          "2454",
+          "1020"
+        ],
+        [
+          "10000",
+          "49994994",
+          "3122500",
+          "41338",
+          "28088",
+          "16380"
+        ]
+      ],
+      "source": "Author's calculations from the stated growth rules for the declared invented scenario."
+    },
+    {
+      "caption": "Seven checkout removal designs for a packed list of two hundred items in written order.",
+      "rows": [
+        [
+          "Removal design",
+          "Shifts or moves",
+          "Copies or scans",
+          "Order preserved",
+          "Main surrender"
+        ],
+        [
+          "Front removal with shifting",
+          "19900 shifts",
+          "0 copies",
+          "Yes",
+          "Quadratic shifting"
+        ],
+        [
+          "Random-order removal with shifting",
+          "9950 expected shifts",
+          "0 copies",
+          "Yes, among survivors",
+          "Still quadratic in expectation"
+        ],
+        [
+          "Back removal",
+          "0 shifts",
+          "0 copies",
+          "No, reverse checkout",
+          "Written order abandoned"
+        ],
+        [
+          "Swap last into hole",
+          "199 moves",
+          "0 copies",
+          "No",
+          "Survivor order destroyed"
+        ],
+        [
+          "Mark, compact every 50",
+          "0 shifts",
+          "300 copies, 500 scans",
+          "Yes",
+          "Dead slots held between compactions"
+        ],
+        [
+          "Mark until the end",
+          "0 shifts",
+          "0 copies, 200 dead slots",
+          "Yes",
+          "Memory and scans carry dead items"
+        ],
+        [
+          "Circular head pointer",
+          "0 shifts",
+          "Growth must linearize",
+          "Yes",
+          "Wrap-around indexing complexity"
+        ]
+      ],
+      "source": "Author's calculations from the stated removal rules for the declared invented scenario."
+    }
+  ],
+  "title": "Adding Without Erasing: Growth Copies, Checkout Shifts, and the Price of Order in a Two-Hundred-Item Shopping List"
+}
