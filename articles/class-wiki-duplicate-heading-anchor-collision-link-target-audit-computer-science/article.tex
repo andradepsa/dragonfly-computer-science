@@ -1,0 +1,265 @@
+% Dragonfly article - professional LaTeX, compiled to article.pdf.
+% Journal: Dragonfly Journal of Computer Science (no author name in the paper; ORCID only).
+% Dragonfly code: Dragonfly-1TLcwJTo7AdW
+% Published: 29 December 2026, 18:12 UTC (GMT) (2026-12-29T18:12:34Z)
+% ORCID: https://orcid.org/0009-0007-6299-2008
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{mathptmx}\usepackage[scaled=0.92]{helvet}\usepackage{courier}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.88]
+\fi
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=24mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage{parskip}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\usepackage[table]{xcolor}
+\definecolor{dgnavy}{HTML}{14213D}
+\definecolor{dggold}{HTML}{B7791F}
+\definecolor{dggray}{HTML}{5A6472}
+\definecolor{dglight}{HTML}{F2F0E9}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{dgnavy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.55em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{dgnavy}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.7em}{0.6em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dggray}DRAGONFLY JOURNAL OF COMPUTER SCIENCE}
+\fancyhead[R]{\small\sffamily\color{dggray}Theoretical}
+\fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008}
+\fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{dggray}Dragonfly Journal of Computer Science \textperiodcentered{} ORCID 0009-0007-6299-2008 \textperiodcentered{} CC BY 4.0}
+  \fancyfoot[R]{\footnotesize\color{dggray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{tabularx}\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=dgnavy},margin=6pt}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{url}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=dgnavy,citecolor=dgnavy,urlcolor=dggold,
+  pdftitle={Same Results, Wrong Section: Auditing Duplicate Heading Anchor Collision in a Class Wiki},pdfauthor={Dragonfly Journal of Computer Science},
+  pdfsubject={Dragonfly Journal of Computer Science},pdfkeywords={class wiki, duplicate heading, anchor collision, link target, fragment identifier, collaborative editing}]{hyperref}
+\usepackage{bookmark}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+{\sffamily\bfseries\color{dgnavy}\fontsize{13}{16}\selectfont DRAGONFLY JOURNAL OF COMPUTER SCIENCE\par}
+\vspace{2pt}
+{\small\sffamily\color{dggray}A science communication journal \textperiodcentered{} Theoretical\par}
+\vspace{6pt}
+{\color{dggold}\rule{\linewidth}{1.6pt}\par}
+\vspace{14pt}
+{\LARGE\bfseries\color{dgnavy}Same Results, Wrong Section: Auditing Duplicate Heading Anchor Collision in a Class Wiki\par}
+\vspace{12pt}
+{\small ORCID: \href{https://orcid.org/0009-0007-6299-2008}{https://orcid.org/0009-0007-6299-2008}\par}
+\vspace{3pt}
+{\small\sffamily\color{dggray}Published: 29 December 2026, 18:12 UTC (GMT)\par}
+\vspace{3pt}{\small\color{dggray}BNCC EM13LGG703 · Computer Science\par}
+\end{center}
+\vspace{8pt}
+\begin{tcolorbox}[colback=dglight,colframe=dggold,boxrule=0.9pt,
+  arc=1.5mm,left=10pt,right=10pt,top=8pt,bottom=8pt]
+{\sffamily\bfseries\color{dgnavy}Abstract\par}\vspace{4pt}
+The objective of this article is to audit duplicate heading anchor collision in a class wiki, where repeated section titles silently send link readers to the wrong target. The method applies exact counting to a declared invented composite wiki page with sixty-four headings, forty-eight distinct naive slugs, and one hundred twenty internal fragment links. Four addressing schemes are compared under the same link inventory: naive title slugs, ordinal suffixes, context-prefixed slugs, and stable explicit identifiers. The results show that sixteen headings are shadowed by an earlier identical slug, so only seventy-five percent of headings are reachable by naive anchors. Thirty-seven of the one hundred twenty links intend a shadowed heading and therefore misroute, giving a correct-target rate of 69.2 percent despite a successful page load. Ordinal suffixes repair every link in the frozen snapshot, yet one inserted duplicate shifts eleven of eighteen external deep links. Context prefixes and stable explicit identifiers keep all audited links correct after that insertion, although prefixes remain vulnerable to group renaming. The conclusion is that a class wiki should treat heading anchors as addresses, not decorations. It should generate unique targets, preserve explicit identifiers during edits, and test intended destinations rather than page availability alone.
+\par\vspace{7pt}
+{\small\textbf{Keywords:} class wiki, duplicate heading, anchor collision, link target, fragment identifier, collaborative editing}
+\end{tcolorbox}
+\vspace{6pt}
+\begin{tcolorbox}[colback=white,colframe=dgnavy!45,boxrule=0.5pt,arc=1.5mm,
+  left=10pt,right=10pt,top=7pt,bottom=7pt]
+\footnotesize\raggedright
+\textbf{Article identifiers}\\[2pt]
+Dragonfly code: \texttt{Dragonfly-1TLcwJTo7AdW} (\url{https://andradepsa.github.io/dragonfly-computer-science/articles/class-wiki-duplicate-heading-anchor-collision-link-target-audit-computer-science/})\\[3pt]
+\textbf{Published:} 29 December 2026, 18:12 UTC (GMT)\\[3pt]
+\textbf{How to cite:} Same Results, Wrong Section: Auditing Duplicate Heading Anchor Collision in a Class Wiki. Dragonfly Journal of Computer Science. Published 29 December 2026, 18:12 UTC (GMT). \texttt{Dragonfly-1TLcwJTo7AdW}\\[3pt]
+\textbf{License:} CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/})
+\end{tcolorbox}
+
+\section{Introduction}
+A class wiki edited by every student turns headings into shared signposts. One group writes an introduction, another adds examples, and a third appends its own results near the end of a long page. The visible page can look orderly while its internal addresses quietly collide. This article examines that hidden failure: duplicate heading text producing one anchor slug for several different sections. The problem is not cosmetic. A table of contents entry, a teacher comment, or a peer review note may promise one destination and deliver another.
+
+Collaborative wiki writing is valued because students build, revise, and coordinate a common text rather than merely submitting separate files \cite{ref1}. Large-scale wiki collaboration likewise depends on coordination mechanisms that help many editors find, assess, and improve particular parts of a growing corpus \cite{ref2}. Classroom wiki projects also use staged planning, drafting, revising, and publishing, so readers repeatedly return to named stages and sections \cite{ref3}. A wiki-based essay technique similarly assumes that learners can locate drafts, comments, and revisions inside a shared virtual environment \cite{ref4}. Those educational benefits presuppose addressability. If a link labelled for the third group's results opens the first group's results, coordination receives false feedback.
+
+The research question is therefore precise. When several headings normalize to the same slug, how many headings become unreachable, how many intended links misroute, and which repair survives later editing? The question matters because ordinary link checking often asks only whether the page exists. A fragment link can load the correct page, return a success status, and still land at the wrong heading. That silent success distinguishes anchor collision from a missing page. It also makes the defect easy to miss during a quick visual inspection.
+
+Consider a composite page assembled from eight student groups. Each group uses familiar headings such as Introduction, Method, Examples, Results, Discussion, and Conclusion. Repetition is natural, even desirable, because parallel structure helps readers compare group work. The software, however, may derive an anchor from heading text alone. Lowercasing the words, removing punctuation, and replacing spaces with hyphens maps every Results heading to the same identifier. The browser then chooses the first matching element in document order. Later Results sections remain visible by scrolling, yet no naive fragment can select them directly.
+
+This audit makes three contributions. First, it separates heading reachability from link correctness, two quantities that are often confused. Second, it counts misrouting against intended destinations in a declared composite inventory, rather than treating every successful page load as success. Third, it compares four repair schemes under both a frozen snapshot and a later insertion. That second test is essential in a wiki. A scheme that works today but renumbers addresses after a routine edit merely postpones confusion.
+
+The contribution is deliberately narrow and original in its audit design. It does not claim that duplicate headings are always bad writing. Nor does it argue that every repeated title needs a clumsy visible rename. The claim is about addressing. Visible labels may repeat for pedagogical symmetry, but machine-readable targets must remain unique and stable. Separating display text from address identity is the central design principle developed below.
+
+The scope is a theoretical audit with invented composite data, declared as such throughout. No real class, student, school, or wiki server was measured. The numbers are exact consequences of the stated inventory, so any reader can recompute them. This design avoids exposing learners while still exposing the mechanism. It also prevents a common overclaim: percentages here describe the composite case, not the prevalence of collisions across all educational wikis.
+
+Three terms need early definition. A slug is the normalized text derived from a heading for use in a fragment. A shadowed heading is a later heading whose slug already occurred earlier on the page. A misrouted link is a link whose intended heading differs from the heading actually selected. These definitions allow a link to be syntactically valid, operationally successful, and semantically wrong at the same time.
+
+The stakes extend beyond convenience. A teacher may link feedback to a specific group's conclusion and unintentionally praise or criticize another group's work. A student using heading navigation may hear repeated labels without a reliable way to jump to the intended instance. A revision discussion may cite a section address that later points elsewhere after insertion. Each case damages trust in the shared record. The wiki history may preserve who changed what, yet the address used to discuss that change remains ambiguous.
+
+The article proceeds from mechanism to measurement and then to repair. The theoretical background explains fragments, identifiers, accessibility, and link decay. The approach defines the composite inventory and the four addressing schemes. The development section reports counts, stress tests, edge cases, and a practical audit protocol. The conclusion restates the objective, method, results, and design recommendation in compact form.
+
+A small example shows why intention must be recorded before resolution is judged. Suppose a peer reviewer writes, beside a link, that Group C should explain its anomalous measurement. The visible sentence identifies the intended Results section beyond reasonable doubt. If the fragment nevertheless opens Group A results, the failure belongs to addressing rather than interpretation. Without the surrounding sentence, an auditor might wrongly classify the link as correct because it reached some Results heading. Context converts an ambiguous click into a testable claim about destination identity. That is why the composite inventory specifies intention for every link instead of counting clicks alone.
+
+\section{Theoretical Background}
+A Uniform Resource Identifier can contain a fragment component after the number sign. The fragment identifies a secondary resource inside the primary resource, such as one section within a page \cite{ref5}. This separation is powerful because one document can expose many addressable parts. It is also fragile because the fragment is interpreted by the client after retrieval. A server can therefore deliver the page correctly without knowing which section the reader intended. Server logs and status codes cannot, by themselves, prove that a fragment reached its target.
+
+HTML gives that fragment a concrete matching rule through element identifiers. The identifier value must be unique among identifiers in the element tree, and it serves as a way to link to specific parts of a document \cite{ref6}. Uniqueness is not a stylistic preference in that rule. It is the condition that lets one name denote one element. When a generator emits duplicate identifiers, the document violates the addressing contract even if rendering continues. Browsers recover by selecting an early match, which hides the violation behind apparently normal navigation.
+
+Slug generation adds a second layer of loss. A heading is human language, complete with case, accents, punctuation, spacing, and context. A slug is a compressed machine token produced by normalization rules. Different headings can compress to the same token, and identical headings necessarily do so under a deterministic text-only rule. For example, Results, Results!, and Results? may all become results after punctuation removal. Likewise, an accented Portuguese heading and its unaccented twin may collide if diacritics are stripped. The mapping is many-to-one, so invertibility cannot be assumed.
+
+Accessibility guidance reinforces why heading identity matters. Mechanisms for bypassing repeated blocks and navigating structure help users reach primary content without traversing everything sequentially \cite{ref7}. Heading lists, skip links, landmarks, and tables of contents all depend on programmatic structure. Repeated visible labels already require context to distinguish. Duplicate programmatic targets remove even the possibility of reliable distinction. A screen reader user may select the fourth Results entry and still be moved to the first matching identifier.
+
+The educational wiki literature explains why such pages grow by accretion. Students coordinate additions, revisions, comments, and reorganizations over time rather than publishing a finished text once \cite{ref1}. Coordination research on Wikipedia shows that tools, roles, governance, and newcomer socialization shape whether many editors can sustain a shared artifact \cite{ref2}. In a classroom, the teacher supplies much of that governance through templates and routines. A template that asks every group for the same headings improves comparability. Without an addressing rule, the same template manufactures collisions at scale.
+
+Link decay research supplies a useful contrast. Reference rot combines links that stop resolving with content that drifts away from what was cited \cite{ref8}. Anchor collision is a local cousin of content drift. The address still resolves, and the page still contains the intended section somewhere. Yet the delivered location represents different content from the location the link author meant. Calling that outcome a working link confuses transport success with referential success. An audit should test the destination, not merely the response.
+
+Broken-link repair research also shows that anchor text and surrounding context carry information about an intended target \cite{ref9}. In the present problem, that context is exactly what a naive slug discards. A link inside Group C feedback probably intends Group C results, even when its fragment says only results. The intended target can be recovered from authorship, nearby text, and page structure. A robust generator should preserve that context in the address instead of forcing later readers to infer it. Context is not decoration; it is disambiguating data.
+
+Archiving and persistent identification literature warns that addresses need maintenance when resources move or change \cite{ref10}. A class wiki changes more often than a published reference list. Students insert sections, rename groups, merge drafts, and delete obsolete material. Any addressing scheme must therefore be judged across edits, not only at creation. Ordinal suffixes solve uniqueness in one snapshot, but their meaning depends on position. Position is volatile in a collaboratively edited page. Stability requires an identity that does not change when neighbours arrive.
+
+Wikipedia editing assignments illustrate the value of visible revision and peer evaluation \cite{ref11}. Students can inspect how a text evolved and respond to particular contributions. That pedagogy weakens if discussion links cannot isolate the contribution under review. A comment attached to the wrong Results section may still be thoughtful, but it is attached to the wrong evidence. The resulting confusion can look like careless reading rather than defective addressing. Good infrastructure prevents students from being blamed for a generator's ambiguity.
+
+Participative wiki frameworks similarly treat editing as active knowledge construction rather than passive consumption \cite{ref12}. Active construction includes linking, citing, reorganizing, and reviewing. Those acts create a web of references inside the class artifact. The more successful the collaboration becomes, the more internal references accumulate. Consequently, collision cost grows with pedagogical success. A page with few links may hide the defect, whereas a richly cross-referenced page multiplies misrouting opportunities.
+
+A useful theoretical model has four layers. The display layer contains heading text chosen for readers. The identity layer assigns each heading a unique target. The reference layer contains links that intend particular headings. The evolution layer describes insertions, deletions, renames, and moves over time. Naive slug generation collapses the first two layers into one. Ordinal suffixes separate them weakly, because identity still depends on order. Context prefixes separate them through group or chapter membership. Stable explicit identifiers separate them fully by storing identity with the heading.
+
+This model predicts distinct failure signatures. Naive slugs fail immediately for shadowed headings. Ordinal suffixes pass a frozen test but fail after an earlier duplicate is inserted or removed. Context prefixes survive insertion inside a stable group, yet fail if the group label changes and old links are not redirected. Explicit identifiers survive insertion and visible renaming, provided editors and software preserve them during copying and merging. No scheme is magic. Each moves responsibility to a different maintenance practice.
+
+The model also clarifies what counts as evidence. Counting distinct slugs measures address supply. Counting reachable headings measures whether each section can be selected. Counting intended links measures user-facing harm. Counting surviving external deep links after an edit measures temporal stability. A single percentage cannot summarize all four. The approach therefore reports a small family of exact indicators rather than one dramatic score.
+
+Identifier persistence also interacts with version history. A wiki can show that a heading existed in an earlier revision, moved during reorganization, or changed wording after review. History helps reconstruct provenance, but a current fragment still needs a current unique target. If the identifier changes at every rename, citations to older revisions and citations to the live page diverge. Frozen identity lets both references coexist: one names the revision, the other names the section. Separating revision identity from section identity prevents the history tool from becoming the only route back to a discussed passage.
+
+\section{Approach}
+The method is an exact audit of a declared invented composite page. The page represents eight student groups contributing parallel sections to one class wiki. It contains sixty-four headings in total. Forty-eight distinct naive slugs occur after lowercasing, punctuation removal, accent stripping, and hyphenation of spaces. Sixteen headings are therefore excess occurrences beyond the first use of their slug. Those sixteen are shadowed under first-match fragment resolution. No real learner data, server log, or classroom observation enters the calculation.
+
+The duplicate structure is specified so the arithmetic can be checked. Examples occurs five times, Results four times, Method three times, and Conclusion three times. Discussion, References, and Introduction each occur two times. The excess count is four plus three plus two plus two plus one plus one plus one, which equals sixteen. The remaining headings have unique slugs. This distribution is intentionally ordinary rather than extreme. It reflects templates and parallel group writing, not a page designed only to fail.
+
+The link inventory contains one hundred twenty internal fragment links. Eighty-three links intend either a unique heading or the first occurrence of a duplicated heading. Thirty-seven links intend a shadowed later occurrence. Intention is part of the composite specification, inferred in a real audit from link context, author group, and nearby discussion. The audit compares intended heading identity with the heading selected by each addressing scheme. A link is correct only when those identities match exactly.
+
+Four schemes are evaluated on the identical inventory. The naive scheme uses the normalized heading text alone. The ordinal scheme appends occurrence numbers to later duplicates, such as results-2 and results-3, while the first occurrence keeps the bare slug. The context scheme prefixes the group identifier, such as group-c-results, while retaining readable heading words. The explicit scheme stores a stable identifier with each heading, such as sec-7f3a, independent of visible wording and position.
+
+Each scheme is tested twice. The snapshot test asks whether all headings are reachable and all one hundred twenty links reach their intended targets before any further edit. The insertion test then adds one new Results heading near the top of the page, before the existing Results sections. Eighteen external deep links to duplicate headings are tracked through that insertion. External here means links stored outside the page, such as teacher feedback, chat messages, or another wiki page, which the generator cannot automatically rewrite.
+
+The insertion test distinguishes uniqueness from stability. A scheme can manufacture unique addresses today while assigning different addresses tomorrow. When a new duplicate appears earlier, ordinal numbering for later duplicates shifts. Links created under the old numbering may then select a different heading, even though every address still exists. That outcome is counted as breakage because intended identity changes. A mere existence check would miss it, which is precisely the audit lesson.
+
+Selection criteria for the composite case are transparency and recomputability. Every heading count, link count, and scenario outcome is stated in the article. Inclusion requires a heading to appear in the rendered page outline. Exclusion removes navigation chrome, site menus, and automatically generated page titles from the heading inventory. Those exclusions prevent platform furniture from inflating the denominator. The analysis compares schemes under identical inclusion rules, so no scheme gains an artificial advantage.
+
+The procedure has six steps. First, list headings in document order with group context. Second, normalize each heading into a naive slug. Third, mark first occurrences and shadowed occurrences. Fourth, classify each link by intended heading. Fifth, simulate fragment resolution under each scheme. Sixth, insert the new duplicate and repeat resolution for external deep links. The protocol can be implemented with a spreadsheet, a script, or careful manual counting for a small page.
+
+Several edge cases are included in interpretation rather than hidden. Punctuation-only differences can collide after normalization. Accented and unaccented spellings can collide after diacritic stripping. Case differences disappear under lowercasing. A heading renamed for clarity changes a text-derived slug, whereas an explicit identifier can remain fixed. Copying a section to another page can duplicate an explicit identifier unless the editor regenerates it. These cases show why the audit must inspect rendered identifiers, not only visible titles.
+
+The analysis does not estimate prevalence across schools or platforms. It establishes mechanism, magnitude inside the composite case, and relative robustness of repairs. That limitation is a strength for a theoretical article because claims stay tied to declared data. A later empirical study could sample real wikis with consent, extract heading inventories, and classify intended links from context. Until then, the correct inference is conditional: if a page has this duplicate structure, these exact consequences follow.
+
+Quality control uses independent arithmetic checks. Heading totals must reconcile distinct slugs plus excess occurrences. Link totals must reconcile correct plus misrouted links. Percentages are recomputed from integer counts rather than rounded intermediate values. Scenario tables use the same denominators across schemes unless a denominator change is explicitly named. Any mismatch would indicate a counting error, not a substantive finding. This discipline matters because small integer audits are persuasive only when every total closes.
+
+A sensitivity check clarifies which conclusions depend on the chosen distribution. If only eight headings were shadowed instead of sixteen, reachability would rise to eighty-seven point five percent. The qualitative ordering of schemes would remain unchanged, because naive slugs would still hide later duplicates. If links favoured unique headings, misrouting would fall even while reachability stayed fixed. Conversely, a feedback-heavy page could misroute more links than the composite case. Reporting both denominators protects readers from treating one percentage as a universal property of wikis or of duplicate headings.
+
+The scheme comparison also reflects classroom editing practice, where peer evaluation makes section-level references consequential \cite{ref11}. Participative wiki production likewise multiplies internal references as learners build on one another's contributions \cite{ref12}.
+
+\section{Development and Discussion}
+The first result concerns address supply. Sixty-four headings produce only forty-eight distinct naive slugs. Sixteen headings are shadowed, so heading reachability is forty-eight divided by sixty-four, or seventy-five percent. One quarter of the page outline cannot be selected directly by a naive fragment. Those sections are not deleted, hidden, or malformed in visible text. They are present but unaddressable, a distinction that ordinary page inspection rarely reveals. Scrolling finds them; linking cannot reliably name them.
+
+The second result concerns user-facing harm. Eighty-three of one hundred twenty links reach their intended heading under naive slugs. Thirty-seven links intend shadowed headings and land on the first occurrence instead. The correct-target rate is therefore 69.2 percent, and the misroute rate is 30.8 percent. Every one of those thirty-seven failures can still produce a successful page load. A checker that records only status codes would report one hundred percent success. That false assurance is the central measurement finding.
+
+The gap between seventy-five percent heading reachability and 69.2 percent link correctness is instructive. Links are not distributed evenly across headings. Popular duplicated sections such as Results and Examples attract more references than unique headings. Consequently, a minority of shadowed headings can generate a larger minority of failed intentions. Auditors should therefore weight collisions by link demand. Counting duplicate headings alone understates harm when the duplicated sections are exactly the sections people discuss.
+
+Ordinal suffixes repair the frozen snapshot completely. The first Results heading keeps results, while later instances receive results-2, results-3, and results-4. Similar suffixes distinguish every duplicate group. All sixty-four headings become reachable, and all one hundred twenty links can be written to their intended targets. If the page were finished and never edited, that repair would suffice. A wiki page, however, is valuable because it continues to change. Snapshot perfection is therefore an incomplete criterion.
+
+The insertion test exposes the weakness of position-based identity. Adding one Results heading near the top shifts the ordinal suffixes of existing Results headings. Eleven of eighteen tracked external deep links then select a different heading from the one intended. Only seven survive with identity intact, a stability rate of 38.9 percent for that tracked set. Internal table-of-contents links can be regenerated by software, but external feedback links cannot. The address changed meaning without changing spelling, which is especially confusing.
+
+Context-prefixed slugs perform better under the same insertion. A heading addressed as group-c-results remains group-c-results when another group inserts its own Results section. All sixty-four headings are reachable in the snapshot, all one hundred twenty links are correct, and all eighteen external deep links survive insertion. The prefix also helps human readers predict the destination before clicking. Its weakness appears during renaming. If Group C becomes Team Comet and prefixes are regenerated, old group-c-results links need redirects or aliases.
+
+Stable explicit identifiers match context prefixes on the measured tests and add rename resistance. An identifier stored with the heading does not change when a neighbour is inserted. It also survives visible retitling from Results to Findings, provided the editor preserves the stored value. All audited links remain correct after insertion. The cost is human opacity. An address such as sec-7f3a communicates little in a chat message, and copying a section without regenerating its identifier can recreate duplication elsewhere.
+
+A hybrid design captures most benefits. The generator can create a readable context slug at first publication, then freeze it as the heading's explicit identifier. Later visible edits do not regenerate the address. If a group renames itself, the old frozen slug remains valid, perhaps with a redirect from any new alias. New headings receive fresh unique identifiers after checking the page registry. This approach treats the first generated slug as a birth name rather than a continuously recomputed description.
+
+The audit also reveals a subtle problem with first-occurrence privilege. The earliest group receives the clean bare slug, while later groups receive marked addresses. That asymmetry can look like priority or ownership, even when order was accidental. Context prefixes distribute qualification evenly across all groups. Explicit identifiers avoid hierarchy altogether. Fairness is not the main technical criterion, but classroom tools should avoid implying that the first writer owns the generic section name. Parallel structure deserves parallel addressing.
+
+Normalization collisions widen the risk beyond exact duplicate titles. Results with an exclamation mark, Results with a question mark, and plain Results may share one slug. Accented and unaccented variants may also merge. Students may believe they chose distinct headings because punctuation or spelling differs visibly. The generator silently erases that distinction. An audit must therefore group by rendered slug, not by exact heading string. Visible uniqueness is neither necessary nor sufficient for address uniqueness.
+
+Deletion creates another temporal hazard. Removing the first Results heading promotes the second occurrence to the bare slug under naive generation. Old links to results then land on a different group's section without any edit to those links. Under ordinal suffixes, deletion shifts later numbers upward. Under frozen explicit identifiers, surviving headings keep their addresses and the deleted address simply stops resolving. A clean failure is preferable to silent substitution. Readers can investigate a missing target; they may never notice a wrong target.
+
+Merging pages compounds the problem. Two pages may each contain unique identifiers internally, yet the merged page can contain duplicates. Section copying has the same effect at smaller scale. The audit unit must therefore be the final rendered document, not the source fragment. Whenever pages merge, templates expand, or transclusions render, identifier uniqueness needs rechecking. This is analogous to checking the assembled program rather than each module in isolation. Composition creates collisions that local correctness cannot prevent.
+
+A practical classroom protocol follows from these findings. Before publishing a wiki page, list rendered heading identifiers and flag duplicates. Generate context-qualified addresses for parallel group sections. Freeze addresses once links have been shared. Test each table-of-contents entry against its intended heading, not merely against page load. After insertion, deletion, renaming, or merging, rerun the duplicate check and sample external deep links. Keep a small alias table for renamed sections so old feedback remains interpretable.
+
+Teacher feedback deserves special protection because it carries assessment consequences. A comment link should include group context in visible text and a stable target in the fragment. Students should be taught to verify the landed heading before responding to criticism. That verification is not bureaucratic caution; it is source checking inside a collaborative artifact. The habit transfers to citations, data tables, and shared documents. Address literacy belongs beside search literacy and citation literacy in digital education.
+
+Platform designers can automate most of the protocol. The editor can warn when a new heading would duplicate an existing slug. It can propose a context prefix based on the enclosing group or chapter. It can store a persistent identifier in heading metadata and preserve it through drag-and-drop reordering. It can also maintain redirects when a slug must change. Most importantly, link checking should compare intended and resolved heading identity where context permits. A green status icon should not certify a wrong destination.
+
+There are limits to automation. Software cannot always infer which Results section a vague external link intended. It can, however, refuse to create ambiguity in the first place. Prevention is cheaper than forensic reconstruction after feedback has been misdirected. When legacy duplicates already exist, the platform should report shadowed headings explicitly. Silent first-match behaviour may be necessary for browser compatibility, but authoring tools need not remain silent. Warnings at edit time convert a hidden defect into a teachable moment.
+
+The composite numbers should not be generalized as prevalence estimates. Another page may have fewer duplicates, more links to unique sections, or software that already suffixes headings. The mechanism nevertheless generalizes wherever text-derived slugs meet repeated headings. The exact percentages will vary, but shadowed headings and silent misrouting follow from the addressing rule. That conditional generality is the proper theoretical claim. It invites empirical measurement without pretending that one invented page sampled the world.
+
+Alternative explanations deserve consideration. Perhaps students rarely use fragment links, so misrouting may matter less in some classes. Perhaps teachers navigate by scrolling and visual search rather than shared addresses. Those possibilities reduce exposure, not defect severity when links are used. Accessibility navigation, peer review, and external feedback all increase exposure. The audit therefore recommends proportional action: fix addressing where links support assessment, accessibility, or long-lived collaboration. Even a small page benefits from unique identifiers because the cost is low.
+
+The strongest objection is that explicit identifiers add complexity for novice editors. That objection is valid if students must invent and manage codes manually. It weakens when software generates, stores, and preserves identifiers invisibly. Students continue writing natural headings, including repeated ones. The system handles uniqueness behind the scenes and exposes readable context where helpful. Good design hides bookkeeping without hiding consequences. Complexity belongs in the generator, not in every learner's working memory.
+
+A second objection favours renaming duplicate headings visibly, such as Results from Group A and Results from Group B. Visible qualification can improve clarity and should be encouraged when space permits. It is not a complete substitute for stable identity. Renames, punctuation changes, and normalization can still alter slugs. Long headings also burden navigation lists. The robust solution combines clear labels with frozen unique targets. Readers get meaning; machines get identity; links get continuity.
+
+Evidence from collaborative writing research supports investing in that infrastructure. Wiki projects ask learners to coordinate contributions across stages and authors \cite{ref1}\cite{ref3}. Coordination at larger scale depends on tools and governance, not goodwill alone \cite{ref2}. Reference maintenance research shows that addresses decay when maintenance is postponed \cite{ref8}\cite{ref10}. Broken-link studies show context can identify intended targets \cite{ref9}. The present audit connects those lessons at heading scale. A section address is a small citation, and it deserves citation-grade care.
+
+\section{Conclusion}
+The objective of this article was to audit duplicate heading anchor collision in a class wiki and to identify a repair that survives editing. The method used a declared invented composite page with sixty-four headings, forty-eight distinct naive slugs, and one hundred twenty intended internal links. Four schemes were compared in a frozen snapshot and after insertion of a new duplicate heading. That design separated reachability, link correctness, and temporal stability instead of collapsing them into page availability.
+
+The results show why naive title slugs are unsafe for parallel group sections. Sixteen headings were shadowed, leaving seventy-five percent heading reachability. Thirty-seven links misrouted to an earlier heading, so the correct-target rate was only 69.2 percent. Those failures remain invisible to a checker that asks only whether the page loaded. A successful response can still deliver the wrong Results, Examples, or Conclusion section. Destination identity must therefore be part of link quality.
+
+Ordinal suffixes repaired every snapshot link but failed the evolution test. After one insertion, eleven of eighteen external deep links selected a different heading. Context-prefixed slugs preserved all audited links through insertion, although group renaming would require aliases. Stable explicit identifiers also preserved every link and additionally resist visible retitling when editors preserve stored values. The recommended design is a readable context slug generated once, frozen as explicit identity, and protected by redirects after any necessary change.
+
+The conclusion is practical rather than merely diagnostic. Let students keep parallel visible headings when those headings aid comparison. Require the software to assign unique, stable targets beneath those labels. Audit rendered identifiers after merges, insertions, deletions, and renames. Test intended destinations in tables of contents, teacher feedback, and peer review links. Collaborative writing research shows that wikis support coordination and revision \cite{ref1}\cite{ref2}, while link research warns that unmaintained addresses drift from their intended context \cite{ref8}\cite{ref10}.
+
+A class wiki earns trust when a shared address reliably returns readers to the same intellectual place. Duplicate heading text need not threaten that trust. Duplicate heading identity does. Treating anchors as addresses, not decorations, turns a silent collision into a manageable design requirement. The next empirical step is to measure real classroom wikis with consent and compare observed duplicate structures with this composite benchmark.
+
+For teachers, the immediate checklist is short enough to use before assessment begins. Open the rendered outline, search for repeated identifiers, and click every contents entry that students will rely on. Ask whether each landing heading matches the group named in the link text. Share feedback only after that destination test passes. When a section must move, preserve its identifier or leave an alias that explains the move. These habits cost minutes, yet they protect the meaning of comments that may influence grades and revision decisions.
+
+For students, the lesson is equally concrete. A link is a claim that a particular passage supports a statement, answers a question, or needs correction. Checking the landed heading is part of checking evidence. If the destination looks wrong, the student should report the address problem rather than silently responding to another group's work. That response models responsible digital authorship. It also gives the teacher a chance to repair infrastructure before confusion spreads through peer review.
+
+Future work should test these design rules on consented real pages across platforms. Researchers can extract rendered identifiers, classify duplicate groups, and sample intended links from comments or contents entries. They should report heading reachability, link correctness, and stability after edits as separate outcomes. Such evidence would estimate prevalence without weakening the present theoretical result. Even before that study, the composite audit gives practitioners a recomputable benchmark and a clear repair standard for class wiki anchor collision.
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Heading reachability and intended-link correctness in the declared composite class wiki. Source: Author's exact calculation from the declared invented composite inventory; no real class or wiki was measured.}\begin{tabularx}{\linewidth}{>{\hsize=1.030\hsize\raggedright\arraybackslash}X>{\hsize=0.745\hsize\raggedright\arraybackslash}X>{\hsize=0.745\hsize\raggedright\arraybackslash}X>{\hsize=1.480\hsize\raggedright\arraybackslash}X}\toprule Measure & Count & Rate & Reading \\ Headings in outline & 64 & 100 percent & Eight groups with parallel sections \\ Distinct naive slugs & 48 & 75.0 percent & Reachable headings under first-match resolution \\ Shadowed headings & 16 & 25.0 percent & Later duplicates without a distinct naive target \\ Internal fragment links & 120 & 100 percent & Declared intended-link inventory \\ Links reaching intended heading & 83 & 69.2 percent & Unique headings plus first occurrences \\ Misrouted links & 37 & 30.8 percent & Intended shadowed headings, delivered to first match \\ \bottomrule\end{tabularx}\end{table}
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}\caption{Four addressing schemes in the frozen snapshot and after inserting one earlier duplicate heading. Source: Author's exact scenario calculation from the declared invented composite inventory.}\begin{tabularx}{\linewidth}{>{\hsize=0.951\hsize\raggedright\arraybackslash}X>{\hsize=0.778\hsize\raggedright\arraybackslash}X>{\hsize=0.791\hsize\raggedright\arraybackslash}X>{\hsize=1.286\hsize\raggedright\arraybackslash}X>{\hsize=1.194\hsize\raggedright\arraybackslash}X}\toprule Scheme & Reachable headings & Correct links of 120 & External links surviving insertion of 18 & Main weakness \\ Naive title slug & 48 & 83 & 7 & Shadowed headings cannot be selected \\ Ordinal suffix & 64 & 120 & 7 & Insertion renumbers later duplicates \\ Context-prefixed slug & 64 & 120 & 18 & Group renaming needs aliases \\ Stable explicit identifier & 64 & 120 & 18 & Opaque address and copy management \\ \bottomrule\end{tabularx}\end{table}
+\begin{equation}Excess duplicate headings = 4 + 3 + 2 + 2 + 1 + 1 + 1 = 16\end{equation}
+\begin{equation}Distinct naive slugs = 64 headings - 16 excess duplicates = 48\end{equation}
+\begin{equation}Heading reachability = 48 / 64 = 0.750 = 75.0 percent\end{equation}
+\begin{equation}Correct-target rate = 83 / 120 = 0.6917 = 69.2 percent\end{equation}
+\begin{equation}Misroute rate = 37 / 120 = 0.3083 = 30.8 percent\end{equation}
+\begin{equation}Ordinal external-link stability = 7 / 18 = 0.3889 = 38.9 percent\end{equation}
+\begin{equation}Context or explicit external-link stability = 18 / 18 = 1.000 = 100 percent\end{equation}
+
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
+\paragraph{Ethics} No human participants, animals or personal data were involved. The class wiki, headings and links are a declared invented composite dataset created for this audit; no real student, teacher, school or wiki server was measured.
+\paragraph{Funding} This work received no external funding.
+\paragraph{Conflict of Interest} The author declares no conflict of interest.
+\paragraph{Data Availability} All data are contained in the article: every composite heading count, duplicate distribution, link classification, scenario rule and percentage is stated in full and can be recalculated exactly.
+\paragraph{Author Contributions} The author conceived the duplicate heading anchor audit, performed the exact calculations and wrote the article.
+\paragraph{License} This article is distributed under the CC BY 4.0 license.
+
+\small\raggedright
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{ref1} Du, H. S.; Chu, S. K. W.; Chan, R. C. H.; He, W. (2016). Collaborative writing with wikis: An empirical investigation. \textit{Online Information Review}. \url{https://doi.org/10.1108/OIR-06-2015-0173}
+\bibitem{ref2} Ren, Y.; Zhang, H.; Kraut, R. E. (2023). How Did They Build the Free Encyclopedia? A Literature Review of Collaboration and Coordination among Wikipedia Editors. \textit{ACM Transactions on Computer-Human Interaction}. \url{https://doi.org/10.1145/3617369}
+\bibitem{ref3} Chao, Y.-C. J.; Lo, H.-C. (2011). Students' perceptions of Wiki-based collaborative writing for learners of English as a foreign language. \textit{Interactive Learning Environments}. \url{https://doi.org/10.1080/10494820903298662}
+\bibitem{ref4} Ortiz Navarrete, M.; Ferreira Cabrera, A. (2014). Proposing a Wiki-Based Technique for Collaborative Essay Writing. \textit{PROFILE Issues in Teachers' Professional Development}. \url{https://doi.org/10.15446/profile.v16n2.38877}
+\bibitem{ref5} Berners-Lee, T.; Fielding, R.; Masinter, L. (2005). Uniform Resource Identifier (URI): Generic Syntax. \textit{RFC 3986, Internet Engineering Task Force}. \url{https://doi.org/10.17487/RFC3986}
+\bibitem{ref6} WHATWG (2026). HTML Standard: Semantics, structure, and APIs of HTML documents. \textit{WHATWG HTML Living Standard}. \url{https://html.spec.whatwg.org/dev/dom.html}
+\bibitem{ref7} World Wide Web Consortium (2018). Web Content Accessibility Guidelines (WCAG) 2.1: Bypass Blocks. \textit{W3C Web Accessibility Initiative}. \url{https://www.w3.org/WAI/WCAG21/Understanding/bypass-blocks.html}
+\bibitem{ref8} Klein, M.; Van de Sompel, H.; Sanderson, R.; Shankar, H.; Balakireva, L.; Zhou, K.; Tobin, R. (2014). Scholarly Context Not Found: One in Five Articles Suffers from Reference Rot. \textit{PLOS ONE}. \url{https://doi.org/10.1371/journal.pone.0115253}
+\bibitem{ref9} Martinez-Romo, J.; Araujo, L. (2012). Updating broken web links: An automatic recommendation system. \textit{Information Processing and Management}. \url{https://doi.org/10.1016/j.ipm.2011.03.006}
+\bibitem{ref10} Teixeira da Silva, J. A.; Nazarovets, M. (2023). Archiving website-based references in academic papers: Problems caused by reference rot, potential solutions and limitations. \textit{Learned Publishing}. \url{https://doi.org/10.1002/leap.1560}
+\bibitem{ref11} Shane-Simpson, C.; Che, E.; Brooks, P. J. (2016). Giving psychology away: Implementation of Wikipedia editing in an introductory Human Development course. \textit{Psychology Learning and Teaching}. \url{https://doi.org/10.1177/1475725716653081}
+\bibitem{ref12} Mareca, M. P.; Bordel, B. (2019). The educative model is changing: toward a student participative learning framework 3.0 - editing Wikipedia in the higher education. \textit{Universal Access in the Information Society}. \url{https://doi.org/10.1007/s10209-019-00687-6}
+\end{thebibliography}
+\end{document}
