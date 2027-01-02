@@ -1,0 +1,271 @@
+{
+  "abstract": "The objective of this article is to audit a fake bank message whose shortened link points to a harmless page when a scanner checks it and to a credential form when the customer clicks later. The method uses a declared invented composite of 300 shortened bank-like links in four classes, exact policy recomputation, and a timing model with a destination swap 32 minutes after the first scan. The results show that a scan-once verdict cached for 24 hours catches only 86 of 170 phishing links, a recall of 50.6 percent, because all 80 swap links look benign at check time. Click-time rescanning catches 162 of 170 phishing links with 5 false positives among 130 benign links. Blocking every destination change catches 166 phishing links but falsely blocks 43 benign links, mostly harmless rotating campaign pages. Combining click-time rescanning with a changed-destination credential gate catches 168 of 170 phishing links at the same 5 false positives. The conclusion is that a scanner verdict is a statement about one moment, not a property of the link. Defenders should therefore expire verdicts quickly, rescan at click time, and treat a changed destination asking for secrets as a fresh, unchecked link. The contribution is a new approach that names this failure as a time-of-check to time-of-use binding flaw in link scanning.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "bncc": "EM13LGG701",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite dataset.",
+    "author_contributions": "The author conceived the destination-swap audit, performed the exact calculations and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite class count, scanner outcome, swap time, policy rule and timing assumption is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals or personal data were involved. The 300 shortened links are a declared invented composite dataset created for this audit; no real bank, customer, message, shortener account or credential was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Scan-once recall = 86 / 170 = 0.506, or 50.6 percent; misses = 4 stable + 80 swap = 84",
+    "Click-time recall = 162 / 170 = 0.953, or 95.3 percent; precision = 162 / (162 + 5) = 0.970",
+    "Change-blocking precision = 166 / (166 + 43) = 0.794; false positive rate = 43 / 130 = 0.331",
+    "Combined gate recall = 168 / 170 = 0.988, or 98.8 percent; precision = 168 / (168 + 5) = 0.971",
+    "Cached-verdict exposure = (1440 - 32) / 1440 = 0.979, or 97.9 percent of uniform swap-link clicks",
+    "Hourly rescan exposure = (60 - 32) / 1440 = 0.019; fifteen-minute exposure = (45 - 32) / 1440 = 0.009",
+    "Daily scan cost for 300 links: hourly = 24 x 300 = 7200; fifteen-minute = 96 x 300 = 28800; click-time = 300 extra scans"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "phishing",
+    "shortened link",
+    "destination swap",
+    "time-of-check to time-of-use",
+    "click-time rescanning",
+    "verdict expiry"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T20:30:00Z",
+  "references": [
+    {
+      "authors": "Hong, J.",
+      "database": "acm",
+      "source": "Communications of the ACM",
+      "source_site": "https://dl.acm.org",
+      "title": "The state of phishing attacks",
+      "url": "https://doi.org/10.1145/2063176.2063197",
+      "year": 2012
+    },
+    {
+      "authors": "Dhamija, R.; Tygar, J. D.; Hearst, M.",
+      "database": "acm",
+      "source": "Proceedings of the SIGCHI Conference on Human Factors in Computing Systems",
+      "source_site": "https://dl.acm.org",
+      "title": "Why phishing works",
+      "url": "https://doi.org/10.1145/1124772.1124861",
+      "year": 2006
+    },
+    {
+      "authors": "Bell, S.; Komisarczuk, P.",
+      "database": "acm",
+      "source": "Proceedings of the Australasian Computer Science Week Multiconference",
+      "source_site": "https://dl.acm.org",
+      "title": "Measuring the Effectiveness of Twitter's URL Shortener (t.co) at Protecting Users from Phishing and Malware Attacks",
+      "url": "https://doi.org/10.1145/3373017.3373019",
+      "year": 2020
+    },
+    {
+      "authors": "Bishop, M.; Dilger, M.",
+      "database": "usenix",
+      "source": "Computing Systems",
+      "source_site": "https://www.usenix.org",
+      "title": "Checking for Race Conditions in File Accesses",
+      "url": "https://seclab.cs.ucdavis.edu/projects/vulnerabilities/scriv/1996-compsys.pdf",
+      "year": 1996
+    },
+    {
+      "authors": "Garera, S.; Provos, N.; Chew, M.; Rubin, A. D.",
+      "database": "acm",
+      "source": "Proceedings of the 2007 ACM workshop on Recurring malcode",
+      "source_site": "https://dl.acm.org",
+      "title": "A framework for detection and measurement of phishing attacks",
+      "url": "https://doi.org/10.1145/1314389.1314391",
+      "year": 2007
+    },
+    {
+      "authors": "Ma, J.; Saul, L. K.; Savage, S.; Voelker, G. M.",
+      "database": "acm",
+      "source": "ACM Transactions on Intelligent Systems and Technology",
+      "source_site": "https://dl.acm.org",
+      "title": "Learning to detect malicious URLs",
+      "url": "https://doi.org/10.1145/1961189.1961202",
+      "year": 2011
+    },
+    {
+      "authors": "Gupta, N.; Aggarwal, A.",
+      "database": "arxiv",
+      "source": "arXiv",
+      "source_site": "https://arxiv.org",
+      "title": "bit.ly/malicious: Deep Dive into Short URL based e-Crime Detection",
+      "url": "https://arxiv.org/abs/1406.3687",
+      "year": 2014
+    },
+    {
+      "authors": "Oest, A.; Safaei, Y.; Zhang, P.; Wardman, B.; Tyers, K.; Shoshitaishvili, Y.; Doupé, A.",
+      "database": "usenix",
+      "source": "29th USENIX Security Symposium",
+      "source_site": "https://www.usenix.org",
+      "title": "PhishTime: Continuous Longitudinal Measurement of the Effectiveness of Anti-phishing Blacklists",
+      "url": "https://www.usenix.org/conference/usenixsecurity20/presentation/oest-phishtime",
+      "year": 2020
+    },
+    {
+      "authors": "Zhang, P.; Oest, A.; Cho, H.; Sun, Z.; Johnson, R. C.; Wardman, B.; Sarker, S.; Kapravelos, A.; Bao, T.; Wang, R.; Shoshitaishvili, Y.; Doupé, A.; Ahn, G.-J.",
+      "database": "ieee",
+      "source": "2021 IEEE Symposium on Security and Privacy",
+      "source_site": "https://ieeexplore.ieee.org",
+      "title": "CrawlPhish: Large-scale Analysis of Client-side Cloaking Techniques in Phishing",
+      "url": "https://doi.org/10.1109/SP40001.2021.00021",
+      "year": 2021
+    },
+    {
+      "authors": "Sheng, S.; Holbrook, M.; Kumaraguru, P.; Cranor, L. F.; Downs, J.",
+      "database": "acm",
+      "source": "Proceedings of the SIGCHI Conference on Human Factors in Computing Systems",
+      "source_site": "https://dl.acm.org",
+      "title": "Who falls for phish?",
+      "url": "https://doi.org/10.1145/1753326.1753383",
+      "year": 2010
+    },
+    {
+      "authors": "Dawkins, S.; Jacobs, J.",
+      "database": "crossref",
+      "source": "NIST Technical Note 2276",
+      "source_site": "https://crossref.org",
+      "title": "NIST Phish Scale user guide",
+      "url": "https://doi.org/10.6028/NIST.TN.2276",
+      "year": 2023
+    },
+    {
+      "authors": "Favoretti, J. P.; Dantas, F.; Pereira Junior, L. A.",
+      "database": "dblp",
+      "source": "Anais do SBSeg 2025",
+      "source_site": "https://dblp.org",
+      "title": "Inside the Phishing Reel: Leveraging Browser Instrumentation to Analyse Evasive Phishing",
+      "url": "https://sol.sbc.org.br/index.php/sbseg/article/download/36642/36429",
+      "year": 2025
+    },
+    {
+      "authors": "Christou, O.; Pitropakis, N.; Papadopoulos, P.; McKeown, S.; Buchanan, W. J.",
+      "database": "arxiv",
+      "source": "arXiv",
+      "source_site": "https://arxiv.org",
+      "title": "Phishing URL Detection Through Top-Level Domain Analysis: A Descriptive Approach",
+      "url": "https://arxiv.org/abs/2005.06599",
+      "year": 2020
+    },
+    {
+      "authors": "Chen, Z.; Subramanian, D.",
+      "database": "arxiv",
+      "source": "arXiv",
+      "source_site": "https://arxiv.org",
+      "title": "An Unsupervised Approach to Detect Spam Campaigns that Use Botnets on Twitter",
+      "url": "https://arxiv.org/abs/1804.05232",
+      "year": 2018
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A bank message arrives with urgent words and a short link. The link shows a shortening service domain and a compact code. It does not show the bank name, the final host, or the page waiting behind the redirect. That concealment is the everyday starting point of shortened-link phishing [1]. The recipient must decide before the destination becomes visible. The decision is therefore made with less evidence than the address bar normally provides.\n\nSecurity tools try to supply the missing evidence. A scanner follows the redirect, inspects the landing page, and records a verdict. The verdict may then travel with the message as a badge, a warning, or a silent allow decision. Users often trust such cues even when page content looks wrong [2]. The badge feels like a property of the link itself. In reality, the badge describes one visit at one moment.\n\nShortening services add a second layer to that problem. The visible alias is stable, while the destination behind it is a stored mapping. Whoever controls the mapping, an intermediate redirector, or the landing host can change what the alias resolves to. Research on a major platform shortener shows that wrapping links can protect users when the wrapper checks destinations [3]. The same wrapping, however, creates a name whose binding can move after the check.\n\nThis article examines that movement directly. The focal attack is simple to state and hard for cached verdicts to survive. At scan time, the shortened link resolves to a harmless bank-information page. Minutes later, the destination is swapped to a lookalike login form asking for a password and a one-time code. The message text never changes. The short code never changes. Only the binding between name and destination changes.\n\nThat pattern is a classic time-of-check to time-of-use flaw. Bishop and Dilger described binding flaws in which a name is checked, then used, while its object changes between the two references [4]. A file path was their original example. A shortened link is a network name with the same logical shape. The scanner checks the name, the customer uses the name, and the attacker edits the binding in between.\n\nThe problem addressed here is precise. How much protection survives when a verdict is cached after the first scan, and which repair recovers protection without blocking harmless links whose destinations legitimately rotate? The question matters because destination change alone is not proof of crime. Marketing pages rotate, campaign addresses expire, and banks move help pages. A defense that blocks every change will punish ordinary communication.\n\nThe gap is temporal rather than visual. Much phishing advice teaches recipients to inspect the destination domain before typing secrets. That advice remains sound at the moment of typing. It does not repair a scanner badge earned earlier by a different destination. Nor does a strong classifier help if its input page was benign when classified. The failure sits between two correct observations taken at different times.\n\nThe contribution of this article is a new framework for auditing that gap with exact, checkable arithmetic. It uses a declared invented composite of 300 shortened bank-like links. Four link classes separate stable benign pages, rotating benign pages, stable phishing pages, and swap-after-scan phishing pages. Five defense policies are then recomputed exactly on the same composite. A timing model measures how long a stale verdict leaves customers exposed.\n\nThis contribution extends earlier shortened-link audits in one specific direction. Redirect chains, cloaked scanner views, and lookalike domains concern where a link goes or whom it shows itself to. The present audit concerns when the destination changes relative to the check. That timing angle turns a familiar phishing message into a binding-flaw problem. It also yields a concrete design rule: verdicts need expiry, and clicks need fresh checks.\n\nThree research questions organize the analysis. First, what recall does a scan-once cached verdict retain when 80 of 170 phishing links swap after scanning? Second, how do click-time rescanning, change blocking, and a combined gate compare on recall and false positives? Third, how does verdict lifetime change the share of clicks that meet an unflagged credential form? Each question receives a numeric answer from the declared composite.\n\nReaders should keep the scope firmly in mind. No real bank, customer, message, or link was measured. Every count in the composite is invented and declared as such. The value of the exercise is mechanical, not epidemiological. It shows what cached verdicts must lose when bindings move, under stated assumptions. Real deployments would replace the composite counts with their own telemetry.\n\nA concrete focal message makes the mechanism tangible for non-specialist readers. The message claims an account block and urges immediate confirmation through the short link. At delivery, the link opens a harmless page explaining security tips. The scanner records a clean verdict and the platform shows no warning. Forty minutes later, the same link opens a login form copying the bank's colors. Nothing in the customer's inbox changed, yet everything about the risk changed.\n\nThat focal trace also separates this audit from ordinary warnings about strange domains. The final domain is indeed strange, and careful customers may still refuse it. The system, however, has already spoken in the attacker's favor. Its silence or badge contradicts the domain evidence at the decisive moment. Repairing that contradiction is a systems problem before it is an education problem. The audit therefore prices system repairs rather than blaming recipients."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Phishing succeeds by borrowing trust cues faster than recipients can verify them. Hong describes phishing as an industrialized deception practice built on impersonation and rapid infrastructure turnover [1]. A fake bank message borrows urgency, brand language, and a plausible reason to act now. The shortened link removes the one cue that might contradict the story. The recipient sees confidence in the text and opacity in the address.\n\nUser studies explain why that opacity is dangerous. Dhamija, Tygar, and Hearst found that good phishing sites fooled most participants in their experiment [2]. Participants relied on page appearance and failed to use browser security indicators reliably. A scanner badge can become one more appearance cue. If the badge was earned by an earlier harmless destination, it actively misleads. The interface then certifies a page the scanner never saw.\n\nShortened links are not inherently malicious, and that ambiguity is the point. Bell and Komisarczuk measured how a platform shortener protected users by checking wrapped destinations [3]. Their setting shows the defensive value of an intermediary that inspects links before delivery. It also shows the dependency created by wrapping. Protection lasts only while the checked destination remains the delivered destination. A mutable mapping breaks that continuity silently.\n\nBinding flaws supply the formal vocabulary for the break. Bishop and Dilger defined time-of-check-to-time-of-use flaws as decisions based on a name whose binding changes before use [4]. Their remedy logic is instructive for link scanning. Either make check and use atomic, bind the decision to the exact object checked, or recheck at use time. A cached link verdict does none of these by default. It binds trust to an alias, not to a destination.\n\nEarly phishing measurement already warned that detection is a moving target. Garera and colleagues built a framework for detecting and measuring phishing attacks as they evolved [5]. Their work treated phishing infrastructure as dynamic rather than fixed. A destination swap is an extreme case of that dynamism. The malicious page does not merely move to a new address. It inherits the reputation of the harmless address that preceded it.\n\nURL classification research faces the same temporal limit from another side. Ma and colleagues showed that statistical learning could detect malicious URLs beyond blacklists [6]. Lexical features, host features, and reputation signals all describe the URL at classification time. A swap link presents benign features at that time by construction. No classifier, however accurate on static data, can label a future destination it has not observed. Freshness is therefore a separate axis from model quality.\n\nShort-URL abuse has been measured directly in social and messaging ecosystems. Gupta and Aggarwal analyzed hundreds of thousands of suspicious short URLs and found weak control of recurrent abuse [7]. Their findings underline how shorteners concentrate trust and traffic. A single alias can reach many recipients quickly. When its destination swaps, every delivered copy inherits the new destination at once. The message copies are old, but the binding is new.\n\nBlacklist effectiveness research adds the time dimension at ecosystem scale. Oest and colleagues continuously measured how anti-phishing blacklists responded to evasive sites over time [8]. Detection speed and coverage varied, and evasion delayed protection. A swap attack exploits the same delay from inside the verdict cache. Even a perfect blacklist entry for the final host arrives too late if the cached alias verdict suppresses a fresh lookup. The cache becomes the evasion technique.\n\nCloaking research is related but distinct from the present mechanism. Zhang and colleagues found client-side cloaking on about thirty-one percent of collected phishing websites [9]. Cloaking serves different content to different visitors at roughly the same time. Swapping serves different content to everyone at different times. The distinction matters for defense design. Perspective diversity defeats cloaking, while verdict expiry and click-time checks defeat swapping.\n\nHuman susceptibility research warns against pushing the whole burden onto recipients. Sheng and colleagues studied who falls for phishing and how demographics and training shaped susceptibility [10]. Telling customers to inspect domains helps some people some of the time. It cannot be the only control when a trusted badge contradicts the inspection. The safer design makes the system recheck before asking the human to judge. Human vigilance then becomes a second layer, not the repair for stale automation.\n\nDifficulty calibration also matters for honest evaluation. The NIST Phish Scale gives practitioners a structured way to rate phishing difficulty and user detection [11]. A swap link with a fresh-looking safety badge sits at the hard end of that scale. The recipient receives contradictory signals, with automation vouching for the attacker. Evaluating such links as ordinary phishing understates their difficulty. Audit design should therefore record verdict age beside message content.\n\nRecent Brazilian research shows evasion continuing to evolve against crawlers. Favoretti, Dantas, and Pereira Junior used browser instrumentation to collect evasive phishing samples that cloaking hid from ordinary crawlers [12]. Their approach improved collection by observing what browsers actually execute. The lesson transfers to swap links. Observation must happen close to the victim's moment of use. A laboratory observation from delivery time cannot speak for click time.\n\nMachine-learning detectors remain useful inside that fresher observation window. Christou and colleagues explored phishing URL detection through domain and feature analysis [13]. Such models can score the destination that exists at click time. Their scores expire as destinations change, just like blacklist verdicts. Model cards for link scanners should therefore state verdict lifetime explicitly. Accuracy without a freshness bound is an incomplete safety claim.\n\nSpam and abuse campaigns through shorteners complete the background picture. Chen and Subramanian detected botnet spam campaigns that abused URL shortening services on social platforms [14]. Campaigns reuse aliases, accounts, and infrastructure across many messages. A destination swap multiplies that reuse across time as well as audience. One checked alias can serve a harmless page to scanners and a credential form to later clicks. Scale and timing combine into the attack.\n\nFour theoretical claims follow from this literature. First, trust cues earned at check time can mislead at use time [2][4]. Second, classifiers and blacklists describe observed destinations, not future bindings [6][8]. Third, cloaking defenses based on visitor perspective do not automatically cover temporal swaps [9][12]. Fourth, recipient training cannot compensate for automation that certifies the wrong page [10][11]. The audit below turns those claims into counts.\n\nA final theoretical distinction separates verdict expiry from ordinary cache hygiene. Caches usually trade freshness for speed with acceptable staleness. Security verdicts trade freshness for safety with adversarial staleness. An attacker who controls the binding chooses the worst staleness deliberately. Cache lifetimes that are harmless for images become exploitable for trust decisions. Security caches therefore need adversarial reasoning, not performance reasoning alone."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is an exact policy audit on a declared invented composite dataset. No real message, bank, customer, shortener account, or credential was collected or observed. The sample contains 300 shortened bank-like links in total. Every class count, scanner outcome, swap time, and click assumption is stated in full. Any reader can recompute each result from the numbers given here. The design favors transparency over realism claims.\n\nStep one defines the four link classes in the sample. Ninety links are stable benign links whose destinations never change. Forty links are rotating benign links whose destinations change between harmless campaign or help pages. Ninety links are stable phishing links showing a credential form from the start. Eighty links are swap phishing links that look harmless at scan time and show a credential form after the swap. Phishing links therefore total 170, and benign links total 130.\n\nStep two fixes the timeline for every link. The scanner checks each link at time zero, representing message delivery. Swap phishing links change destination 32 minutes after that check. Rotating benign links change destination once during the same day, at varied harmless moments. Customers click at times spread across the following 24 hours. The focal question is which policy still protects a click that happens after the swap.\n\nStep three records the initial scanner outcome for each class. The scanner catches 86 of the 90 stable phishing links at time zero. It catches none of the 80 swap links, because their pages are genuinely harmless then. It falsely flags 3 of the 130 benign links. These counts define the scan-once policy without any later information. The scanner is competent at its moment and blind to the future binding.\n\nStep four defines the click-time rescanning policy. Under this policy, the system resolves and rescans the destination again when the customer clicks. The fresher scan catches 88 stable phishing links, because two more final hosts have entered blocklists by click time. It catches 74 of the 80 swap links, whose credential forms are now visible. It falsely flags 5 benign links. The policy spends one extra scan per click to buy freshness.\n\nStep five defines the change-blocking policy. The system pins the first destination seen for each alias. Any later destination change blocks the click, whatever the new page contains. Initial scanner verdicts still apply to unchanged links. This policy therefore blocks all 80 swap links and all 40 rotating benign links. It tests whether binding stability alone can serve as the safety rule.\n\nStep six defines the combined gate policy. A click is blocked when the click-time rescan judges the destination malicious. A click is also blocked when the destination changed since first scan and the new page requests credentials. Rotating benign pages change destination but request no secrets, so they pass. Swap links missed by the click scanner still fail the changed-plus-credential test. The gate joins freshness with a content condition.\n\nStep seven defines the timing model for verdict lifetime. Clicks are assumed uniform across 24 hours after delivery for the exposure calculation. The swap occurs 32 minutes after delivery in the focal scenario. A verdict cached for 24 hours never refreshes inside the window. Hourly rescanning refreshes at each hour mark. Fifteen-minute rescanning refreshes four times per hour. Exposure means a swap-link click arriving while the cached verdict still says harmless.\n\nSelection criteria for policies were fixed before computing outcomes. Each policy had to be implementable by a messaging platform, mail gateway, browser, or shortener. Each policy had to state its scan cost in scans per link or per click. Each policy had to report false positives beside recall, never recall alone. Policies requiring customers to read raw redirect chains were excluded as unrealistic. The comparison therefore stays inside deployable system behavior.\n\nInclusion and exclusion rules govern the composite itself. Links with cloaking by visitor type were excluded, because perspective evasion is a different mechanism [9]. Links with homograph domains were excluded, because visual domain deception is also separate. Only temporal destination change distinguishes the swap class. That narrow inclusion keeps the audit honest about what it proves. The results speak about verdict freshness, not about every phishing trick.\n\nThe analysis compares policies with standard classification counts. True positives are blocked phishing links, and false negatives are phishing links allowed through. False positives are benign links blocked, and true negatives are benign links allowed. Recall divides true positives by all 170 phishing links. Precision divides true positives by all blocked links. False positive rate divides false positives by all 130 benign links.\n\nCost accounting accompanies every effectiveness claim in the analysis. Scan-once costs 300 scans for the composite day. Click-time rescanning costs 300 delivery scans plus one scan per click. Hourly rescanning of all links costs 7,200 scans per day for 300 links. Fifteen-minute rescanning costs 28,800 scans per day. The method compares protection per scan, not protection in the abstract.\n\nSensitivity checks vary the assumptions that matter most. The swap share of phishing links rises and falls around the focal 80 of 170. Rotating benign volume rises to test change-blocking tolerance. Click timing shifts earlier and later relative to the swap. Scanner accuracy at click time improves and degrades by a few links. Each check recomputes recall and false positives exactly. Fragile conclusions are labeled as fragile in the discussion.\n\nThe protocol also states what would falsify its recommendation. If real telemetry showed destination swaps after scanning to be vanishingly rare, click-time rescanning would waste effort. If rotating benign destinations usually requested credentials, the combined gate would false-block heavily. If click-time scanning added unacceptable latency, shorter verdict lifetimes would be the fallback. The composite cannot settle those empirical questions. It can only price each policy under declared conditions.\n\nReproducibility rests on complete numeric disclosure in this section. Class sizes, scanner catches, false flags, swap minute, and click window are all given. Tables repeat the policy outcomes in compact form. Equations show the recall, exposure, and cost arithmetic explicitly. A reader with a pocket calculator can verify every headline number. That verifiability is the method's main defense against invented-data abuse.\n\nOne further protocol rule prevents silent assumption drift during interpretation. Every percentage in the discussion names its denominator in the same sentence or table. Recall always divides by 170 phishing links, and false positive rate by 130 benign links. Exposure always divides by the 1,440 minutes of the uniform click day. Cost always counts scans for the same 300-link composite. Consistent denominators keep policy comparisons from shifting mid-argument."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The scan-once policy fails exactly where the binding-flaw theory predicts. It blocks 86 phishing links and allows 84 through. Recall is therefore 50.6 percent, barely above half. Precision stays high at 96.6 percent, because only 3 benign links are blocked. A dashboard reporting precision alone would call this policy excellent. Customers clicking swap links would experience the missing half as total failure.\n\nThe composition of the 84 misses matters more than their count. Four misses are ordinary scanner errors on stable phishing pages. Eighty misses are structural, created by checking before the malicious destination existed. Improving the classifier cannot repair those eighty misses. Their pages were harmless when classified, so better features change nothing. Only a later observation can catch a later destination [6][8].\n\nClick-time rescanning recovers most of the structural loss. It blocks 162 of 170 phishing links, for recall of 95.3 percent. False positives rise from 3 to 5 among 130 benign links. Precision remains 97.0 percent, essentially unchanged from scan-once. The extra two false flags buy seventy-six additional blocked phishing links. That trade is overwhelmingly favorable under any plausible cost weighting.\n\nThe eight remaining misses under click-time rescanning deserve scrutiny. Two are stable phishing links that evade both scans. Six are swap links whose credential forms evade the click scanner's heuristics. Those six motivate the combined gate rather than complacency. A changed destination asking for secrets is suspicious even when a classifier scores it benign. The gate uses binding history as evidence beside page content.\n\nChange blocking shows why binding stability alone is too blunt. It blocks 166 phishing links, reaching recall of 97.6 percent. It also blocks 43 benign links, a false positive rate of 33.1 percent. Forty of those false blocks are rotating campaign and help pages. Precision falls to 79.4 percent, so one blocked link in five is harmless. Users would learn to distrust or bypass such a gate quickly.\n\nThe rotating benign class is the audit's most important control group. Without it, change blocking would look like a clean solution. Real messaging traffic contains expiring campaigns, moved help pages, and updated event addresses. Banks themselves rotate destinations for legitimate reasons. A defense that treats every change as crime taxes exactly the communication it should protect. Content conditions must accompany change detection.\n\nThe combined gate achieves the best balance in the composite. It blocks 168 of 170 phishing links, for recall of 98.8 percent. False positives stay at 5, matching click-time rescanning alone. Precision is 97.1 percent, the highest among the fresh policies. The changed-plus-credential rule catches all six swap links the click scanner missed. It adds no false blocks, because rotating benign pages request no secrets.\n\nThat clean result depends on one stated assumption. Rotating benign destinations in the composite never request credentials. A legitimate bank page that moves and then asks for login would trip the gate. The honest repair is an allowlist of verified bank domains for credential pages. Changed destinations on verified domains pass, while changed credential pages elsewhere block. The gate should verify domain ownership, not merely detect a password field.\n\nTiming analysis shows how verdict lifetime controls exposure between scans. With a 24-hour cached verdict, swap-link clicks after minute 32 meet a stale harmless badge. Under uniform clicks across 24 hours, that is 97.9 percent of swap-link clicks. The badge is not merely absent during that window. It affirmatively reassures the customer about a credential form. Stale trust is worse than no trust signal at all [2][10].\n\nHourly rescanning shrinks the exposure window sharply. The swap at minute 32 is caught at the minute-60 rescan. Only clicks between minutes 32 and 60 meet the stale verdict. That window is 28 minutes, or 1.9 percent of the 24-hour click day. Protection improves fiftyfold over the daily cache. The cost is 7,200 scans per day for 300 links, most of them wasted on unchanged destinations.\n\nFifteen-minute rescanning shrinks exposure further at steep cost. Rescans at minutes 45 catch the minute-32 swap after 13 exposed minutes. Exposure falls to 0.9 percent of the click day. The scan bill rises to 28,800 scans per day for the same 300 links. Each halving of exposure roughly doubles scanning volume. Periodic rescanning buys freshness with brute repetition.\n\nClick-time rescanning breaks that cost curve elegantly. It scans exactly when freshness matters, at the moment of use. For 300 links receiving one click each, the extra cost is 300 scans. That is twenty-four times cheaper than hourly rescanning of every link. It also observes the destination the customer will actually see. Atomicity between check and use is approximated as closely as network systems allow [4].\n\nLatency is the honest objection to click-time checks. Resolving a redirect chain and scoring a page adds delay before navigation. The delay can be bounded with cached domain reputation and parallel fetching. A changed destination can trigger a fuller check while unchanged verified destinations pass quickly. Risk-based depth keeps ordinary clicks fast. Only suspicious bindings pay the full inspection cost.\n\nPrivacy is the second honest objection. Click-time rescanning tells the scanner which link a customer opened and when. That telemetry is sensitive, especially for bank messages. Designs should rescan on the device where possible, or send only the destination domain for reputation lookup. Hash-prefix lookups, as used by safe-browsing systems, limit disclosure. Freshness must not become a surveillance excuse.\n\nSensitivity analysis tests whether conclusions survive different composites. If swap links were only 20 of 170 phishing links, scan-once recall would rise to about 86 percent. The structural argument would weaken but not vanish. If swap links were 120 of 170, scan-once recall would collapse near 29 percent. The policy ranking stays constant across that range. Click-time freshness wins whenever swaps exist at meaningful volume.\n\nRotating benign volume tests the change-blocking policy from the other side. Doubling rotating benign links from 40 to 80 would push its false positives toward 83. Precision would fall below 67 percent, and user bypass would become rational. The combined gate is insensitive to that change, provided rotating pages request no credentials. Content-aware gating scales with legitimate change. Change-only blocking does not.\n\nClick timing shifts alter exposure percentages without altering rankings. If most customers click within the first hour, hourly rescanning leaves a larger exposed share. Click-time rescanning is immune to that shift, because it checks at whatever moment the click occurs. Early-click concentration actually strengthens the case for click-time checks. Periodic schedules guess when clicks happen, while click-time checks observe them.\n\nScanner quality at click time also matters, but less than freshness. Degrading click-scanner catches by ten links still leaves recall near 89 percent. That remains far above the 50.6 percent of scan-once caching. Improving the delivery scanner by ten links cannot match it, because swap pages are benign at delivery. Investment should therefore flow to observation timing before classifier refinement. A mediocre fresh check beats an excellent stale one.\n\nShortener-side defenses complement platform-side click checks. Shortening services can forbid destination edits after first delivery, or version every edit visibly. They can require re-verification when a destination changes to a credential page. They can expire aliases quickly for financial-looking messages. Gupta and Aggarwal showed recurrent abuse surviving weak shortener controls [7]. Binding discipline at the shortener attacks the flaw at its source.\n\nBank-side communication policy removes the attack surface entirely. Banks can promise never to send shortened links or credential requests by message. Customers then treat any such message as fake by rule, whatever its badge says. The NIST Phish Scale perspective supports simple, learnable rules for hard cases [11]. A categorical rule beats case-by-case domain inspection for most recipients. System checks remain necessary for messages impersonating other senders.\n\nRecipient guidance should match the temporal mechanism. Advice to check the destination before typing secrets remains essential [10]. The audit adds one sentence to that guidance. A safety badge describes where the link went earlier, not where it goes now. Customers who understand verdict expiry will trust badges less and domains more. Interface designers should display verdict age beside every safety cue.\n\nLimitations bound every number reported here. The composite is invented, so class shares are assumptions, not measurements. Uniform click timing simplifies real behavior, which clusters after delivery. Scanner catches are stipulated rather than observed from a named product. Attackers may adapt with faster swaps or credential-free first pages. None of these limits rescues cached verdicts, because the binding flaw is structural.\n\nFuture measurement could replace each assumption with telemetry. Platforms could log how often delivered link destinations change before clicks. Shorteners could publish destination-edit rates for financial-looking aliases. Browsers could measure verdict age at credential entry. Those three measurements would price click-time rescanning precisely. Until then, the composite shows the direction and rough magnitude of the loss.\n\nThe results therefore support a clear design ordering. First, expire link verdicts quickly and display their age. Second, rescan destinations at click time, with privacy-preserving lookups. Third, gate changed destinations that request credentials on unverified domains. Fourth, press shorteners to discipline destination edits. Fifth, teach recipients that badges age. Each layer covers a failure the previous layer leaves open.\n\nDeployment sequencing can start where risk concentrates most visibly. Messaging platforms can rescan only links whose messages mention banks, passwords, or account blocks. That narrow trigger captures the focal attack class with modest scan volume. Browsers can add the changed-credential gate at password-entry time as a second net. Shorteners can freeze destination edits for newly created financial-looking aliases. Each step is independently useful, so adoption need not wait for a complete redesign.\n\nMeasurement after deployment should track verdict age at credential entry. That single metric reveals whether stale trust still reaches password fields. Platforms should also log destination-change rates between delivery and click. A rising change rate signals swap adoption before losses confirm it. False-block appeals from rotating legitimate senders deserve the same dashboard. Balanced telemetry prevents freshness defenses from quietly taxing honest communication."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This article audited a fake bank message whose shortened link swaps destination after scanning. The objective was to measure how much protection a cached verdict retains. The method used a declared invented composite of 300 links and exact policy recomputation. The results show scan-once recall of 50.6 percent against 98.8 percent for the combined gate. That gap is the cost of trusting a name after its binding moves.\n\nThe contribution is a new framework that treats link scanning as a binding problem. It extends phishing defense from page classification to verdict freshness. The novel element is the temporal audit itself, with rotating benign links as controls. Those controls prove that change alone cannot be the blocking rule. Changed destinations asking for secrets on unverified domains are the precise danger signal.\n\nSeveral practical conclusions follow for defenders. Verdicts should expire in minutes or hours, never silently for a day. Click-time rescanning should become the default for financial-looking links. Safety badges should display their age so customers can discount stale trust. Shorteners should restrict or visibly version destination edits. Banks should keep promising never to send shortened credential links.\n\nThe conclusion is therefore direct. A scanner verdict is a statement about one moment, not a property of the link. Systems should therefore recheck at use time, exactly as binding-flaw theory prescribes [4]. Recipients should therefore judge the destination in front of them, not the badge behind it. Freshness, not classifier cleverness, is the missing defense in shortened-link phishing.\n\nHonest limits remain attached to every recommendation here. The composite counts are invented and declared, awaiting real telemetry. Click timing, swap frequency, and rotating-page behavior need field measurement. Privacy and latency costs of click-time checks need engineering budgets. Those open questions refine the design without reversing it. A check that cannot see the future must be repeated in the present.\n\nThe ordering of repairs matters as much as their individual strength. Expiring verdicts first removes the false reassurance that helps the attacker most. Click-time rescanning next restores observation at the moment of use. The changed-credential gate then covers scanner misses with binding history. Shortener discipline and bank communication rules shrink the attack surface over time. Recipient education finally reinforces a system that no longer contradicts itself.\n\nA short rule summarizes the whole audit for practitioners and customers alike. Trust the destination you can see now, never the verdict earned earlier. Platforms should build that rule into caches, badges, and click handling. Customers should apply it whenever a message asks for secrets. The shortened link may stay identical while its meaning changes completely. Fresh checks are how defenders keep meaning and verdict aligned.\n\nThat alignment is the real product a scanner sells to its users. Accuracy on yesterday's destination is inventory, not protection. Protection exists only when the checked page and the clicked page coincide. Destination swapping breaks that coincidence by design and by timing. Click-time verification restores it by construction. The audit's numbers merely price what the binding-flaw theory already predicts."
+    }
+  ],
+  "slug": "fake-bank-shortened-link-destination-swap-after-scan-toctou-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Declared invented composite of 300 shortened bank-like links by class and behavior.",
+      "rows": [
+        [
+          "Link class",
+          "Links",
+          "At scan time",
+          "At click time"
+        ],
+        [
+          "Stable benign",
+          "90",
+          "Harmless page",
+          "Same harmless page"
+        ],
+        [
+          "Rotating benign",
+          "40",
+          "Harmless page",
+          "Different harmless page"
+        ],
+        [
+          "Stable phishing",
+          "90",
+          "Credential form",
+          "Same credential form"
+        ],
+        [
+          "Swap phishing",
+          "80",
+          "Harmless page",
+          "Credential form after swap"
+        ]
+      ],
+      "source": "Author's declared invented composite dataset; no real bank, customer, message or link was measured."
+    },
+    {
+      "caption": "Exact policy outcomes on the declared composite of 170 phishing and 130 benign shortened links.",
+      "rows": [
+        [
+          "Policy",
+          "True positives",
+          "False positives",
+          "Recall",
+          "Precision"
+        ],
+        [
+          "Scan-once cached verdict",
+          "86",
+          "3",
+          "50.6 percent",
+          "96.6 percent"
+        ],
+        [
+          "Click-time rescanning",
+          "162",
+          "5",
+          "95.3 percent",
+          "97.0 percent"
+        ],
+        [
+          "Block every destination change",
+          "166",
+          "43",
+          "97.6 percent",
+          "79.4 percent"
+        ],
+        [
+          "Combined changed-credential gate",
+          "168",
+          "5",
+          "98.8 percent",
+          "97.1 percent"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite; no real scanner or traffic was measured."
+    }
+  ],
+  "title": "Checked Harmless, Clicked Hostile: Auditing a Shortened Bank Link Whose Destination Swaps After the Scan"
+}
