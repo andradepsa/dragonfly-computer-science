@@ -1,0 +1,266 @@
+{
+  "abstract": "The objective of this article is to audit an automated teller machine withdrawal decision when a settled card payment remains counted as a pending authorization hold. The method uses a declared invented composite account, an exact state machine for authorization, settlement, reversal and expiry, a parameter grid, and partial-settlement cases. The results show that a ledger balance of 1,000 units with a 400-unit hold correctly leaves 600 units available, so a 500-unit cash withdrawal is approved. When the 400-unit payment then settles, the true available balance is 100 units, but a stale hold reports minus 300 units and falsely declines an affordable 80-unit request. Across 1,540 declared grid combinations, the stale hold causes 945 false declines, or 61.4 percent of tested requests. A partial settlement of 340 units leaves a smaller residual error when only the unreleased remainder survives. The conclusion is that settlement must atomically replace its hold, matched by transaction identity rather than amount alone. Banks should therefore test the exactly-once contribution invariant before releasing balance-checking software. This novel contribution turns a familiar pending-versus-posted confusion into reproducible acceptance tests for withdrawal algorithms.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "bncc": "EM13MAT315",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact calculation from the declared invented composite account.",
+    "author_contributions": "The author conceived the pending-hold double-counting audit, performed the exact calculations and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite amount, state transition, grid boundary, false-decline rule and acceptance criterion is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals or personal data were involved. The account, authorization, withdrawal and settlement amounts are a declared invented composite case created for this audit; no real customer, bank, card or cash machine was measured.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Available balance A = ledger balance L - active holds H",
+    "Opening state: A = 1000 - 400 = 600 units",
+    "After cash withdrawal: A = 500 - 400 = 100 units",
+    "Correct settlement: L = 500 - 400 = 100; H = 400 - 400 = 0; A = 100 units",
+    "Defective settlement: A = 100 - 400 = -300 units; error = 100 - (-300) = 400 units",
+    "Grid false declines = 945 / 1540 = 0.6136, or 61.4 percent of declared combinations",
+    "Partial settlement correct state: A = 160 - 0 = 160 units; residual defect: A = 160 - 60 = 100 units"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "available balance",
+    "authorization hold",
+    "cash machine algorithm",
+    "double counting",
+    "idempotent settlement",
+    "transaction state machine"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T20:33:15Z",
+  "references": [
+    {
+      "authors": "Office of the Comptroller of the Currency",
+      "database": "occ",
+      "source": "OCC Bulletin 2023-12",
+      "source_site": "https://www.occ.gov",
+      "title": "Overdraft Protection Programs: Risk Management Practices",
+      "url": "https://www.occ.gov/news-issuances/bulletins/2023/bulletin-2023-12.html",
+      "year": 2023
+    },
+    {
+      "authors": "Federal Deposit Insurance Corporation",
+      "database": "fdic",
+      "source": "FDIC Financial Institution Letter FIL-19-2023",
+      "source_site": "https://www.fdic.gov",
+      "title": "Supervisory Guidance on Charging Overdraft Fees for Authorize Positive, Settle Negative Transactions",
+      "url": "https://www.fdic.gov/news/financial-institution-letters/2023/fil23019a.pdf",
+      "year": 2023
+    },
+    {
+      "authors": "Consumer Financial Protection Bureau",
+      "database": "consumer financial protection bureau",
+      "source": "Consumer Financial Protection Bureau",
+      "source_site": "https://www.consumerfinance.gov",
+      "title": "Consumer Financial Protection Circular 2022-06: Unanticipated Overdraft Fee Assessment Practices",
+      "url": "https://www.consumerfinance.gov/compliance/circulars/consumer-financial-protection-circular-2022-06-unanticipated-overdraft-fee-assessment-practices/",
+      "year": 2022
+    },
+    {
+      "authors": "Visa",
+      "database": "visa",
+      "source": "Visa Merchant Guidance",
+      "source_site": "https://usa.visa.com",
+      "title": "Estimated and Incremental Authorization and Reversal Processing Requirements for Visa Merchants",
+      "url": "https://usa.visa.com/content/dam/VCOM/regional/na/us/support-legal/documents/authorization-and-reversal-processing-best-practices-for-merchants.pdf",
+      "year": 2024
+    },
+    {
+      "authors": "Mastercard",
+      "database": "mastercard",
+      "source": "Mastercard Gateway Documentation",
+      "source_site": "https://developer.mastercard.com",
+      "title": "Authorize, Capture, Void, Reverse, and Partially Refund a Payment",
+      "url": "https://developer.mastercard.com/mastercard-gateway/documentation/solutions-by-goal/authorize-capture-void-refund/",
+      "year": 2026
+    },
+    {
+      "authors": "Gray, J.; Reuter, A.",
+      "database": "elsevier",
+      "source": "Morgan Kaufmann",
+      "source_site": "https://www.elsevier.com",
+      "title": "Transaction Processing: Concepts and Techniques",
+      "url": "https://shop.elsevier.com/books/transaction-processing/gray/978-0-08-051955-5",
+      "year": 1993
+    },
+    {
+      "authors": "Bernstein, P. A.; Newcomer, E.",
+      "database": "elsevier",
+      "source": "Morgan Kaufmann",
+      "source_site": "https://www.elsevier.com",
+      "title": "Principles of Transaction Processing",
+      "url": "https://www.oreilly.com/library/view/principles-of-transaction/9781558606234/",
+      "year": 2009
+    },
+    {
+      "authors": "Helland, P.",
+      "database": "acm",
+      "source": "ACM Queue",
+      "source_site": "https://queue.acm.org",
+      "title": "Idempotence Is Not a Medical Condition",
+      "url": "https://queue.acm.org/doi/10.1145/2181796.2187821",
+      "year": 2012
+    },
+    {
+      "authors": "Garcia-Molina, H.; Salem, K.",
+      "database": "acm",
+      "source": "Proceedings of the 1987 ACM SIGMOD International Conference on Management of Data",
+      "source_site": "https://dl.acm.org",
+      "title": "Sagas",
+      "url": "https://doi.org/10.1145/38714.38742",
+      "year": 1987
+    },
+    {
+      "authors": "International Organization for Standardization",
+      "database": "iso",
+      "source": "International Organization for Standardization",
+      "source_site": "https://www.iso.org",
+      "title": "ISO 8583-1:2003 Financial Transaction Card Originated Messages - Interchange Message Specifications",
+      "url": "https://en.wikipedia.org/wiki/ISO_8583",
+      "year": 2003
+    },
+    {
+      "authors": "Kleppmann, M.",
+      "database": "o'reilly",
+      "source": "O'Reilly Media",
+      "source_site": "https://www.oreilly.com",
+      "title": "Designing Data-Intensive Applications",
+      "url": "https://dataintensive.net/",
+      "year": 2017
+    },
+    {
+      "authors": "Stripe",
+      "database": "stripe",
+      "source": "Stripe Documentation",
+      "source_site": "https://docs.stripe.com",
+      "title": "Place a Hold on a Payment Method",
+      "url": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
+      "year": 2026
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "A cash machine appears to follow a simple algorithm. The customer enters a personal identification number, requests an amount, and waits while the machine checks the account. If enough money is available, notes are dispensed and the withdrawal is recorded. If the balance is too small, the request is refused. That classroom description is correct as far as it goes, yet it hides the hardest question in the flow. Which balance should the algorithm check, and what events may already have claimed part of that balance?\n\nTwo balances answer different questions in a deposit account. The ledger balance records transactions that have settled and posted. The available balance starts from posted funds and subtracts holds for authorized but pending debit transactions. Regulators describe this distinction because the two figures can diverge sharply while a payment is between authorization and settlement [1]. The Federal Deposit Insurance Corporation likewise defines the available figure through authorized but unsettled obligations, rather than through settled entries alone [2]. A withdrawal algorithm that reads only the ledger balance can therefore promise money that another payment has already reserved.\n\nThe opposite error is quieter and is the problem examined here. Suppose a card payment was authorized earlier and correctly placed a hold on the account. Later, that payment settles and its amount is subtracted from the ledger balance. At that moment, the hold has done its work and must disappear. If software posts the settlement but leaves the hold in place, one purchase reduces available funds twice. The customer then sees a refusal at the cash machine although the account genuinely contains enough unreserved money.\n\nThis failure is not a harmless display defect. Available balance is the figure customers see through digital channels and the figure many institutions use when deciding whether to authorize a transaction [3]. A false negative available balance can block cash access, trigger avoidable branch contact, and undermine trust in every later balance message. It can also distort overdraft logic, because a system may treat an affordable request as an overdraft request. The error is especially confusing when the settled purchase already appears in the transaction history. From the customer perspective, the money has visibly left once, while the machine behaves as if it had left twice.\n\nThe catalogue theme behind this audit is the cash machine that releases money only after checking balance and password. The new angle is to follow one earlier authorization through its full life cycle. Authorization, settlement, reversal, partial settlement and expiry are treated as state transitions, not as independent balance adjustments. That framing exposes a precise invariant. Each authorized payment must contribute exactly once to the available-balance calculation at any moment. Before settlement, its contribution is a hold. After settlement, its contribution is the posted debit. During a correct transition, one form replaces the other without overlap or gap.\n\nThis article asks how large the harm from violating that invariant can be in a small, exactly reproducible case. It also asks which matching rule prevents the violation when settlement amount, timing or message order differs from the original authorization. Those questions matter because real payment flows are not always tidy. A hotel, fuel station or rental service may authorize an estimate and settle a different final amount. A reversal may arrive before a delayed settlement record. A settlement message may be retried after a network timeout. Amount-only matching is fragile in every one of those situations.\n\nThe contribution of this article is an audit method that makes the double-counting error measurable before deployment. A declared composite account supplies exact numbers that any reader can recompute by hand. A parameter grid then shows how often the stale hold changes a withdrawal decision. Partial settlement and message-replay cases separate three different defects that are often lumped together as a pending transaction problem. The result is a set of acceptance tests for the balance-checking algorithm itself.\n\nThe novel element is the combination of an exactly-once contribution invariant with decision-level counting. Many explanations stop at defining ledger and available balances. This audit goes further by counting false declines across declared combinations of withdrawal, settlement and later request amounts. It also distinguishes a full stale hold from a small unreleased residual. That distinction changes both diagnosis and repair, because the two errors have different sizes and different causes.\n\nThe remainder of the article proceeds in four steps. The theoretical background explains authorization holds, transaction atomicity, idempotent message handling and compensating actions. The approach defines the composite account, the state machine, the grid and the acceptance criteria. The development and discussion section computes the headline case, the grid result, partial settlements and recovery rules. The conclusion restates the invariant as a practical release gate for cash-machine and account software."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "An authorization is a reservation, not yet a completed payment. When an issuer approves a card transaction, available funds are reduced so that the approved amount remains earmarked for later completion. Visa merchant guidance calls this reduction an authorization hold and warns that unsettled authorizations tie up money that customers could otherwise use [4]. The hold therefore protects the merchant claim while settlement is pending. It is not an extra charge layered on top of the eventual debit. Once the final transaction posts, the reservation and the posted entry represent the same economic obligation at different stages.\n\nMastercard gateway documentation expresses the same life cycle through operations rather than balance terminology. Authorization reserves funds without moving them, capture transfers authorized funds, and voiding an authorization releases the reserved amount [5]. Partial reversal can reduce a reservation when the final amount is smaller than the amount first approved. These operations imply a disciplined state model. A reservation can be captured, reduced, voided or allowed to expire, but it should not remain fully active after capture has consumed it.\n\nTransaction processing theory explains why the transition must be atomic. Gray and Reuter treat a transaction as a transformation that either happens completely or does not happen at all, with recovery mechanisms preserving that guarantee after failures [6]. Applied to settlement posting, atomicity means the ledger debit and the hold release belong to one indivisible account update. A crash between those two writes must not leave a durable state in which both effects are visible. If the two writes cannot share one local transaction, the system needs a recovery procedure that can finish or undo the interrupted transition safely.\n\nBernstein and Newcomer similarly ground transaction systems in atomicity, consistency, isolation and durability, while emphasizing recovery after partial failure [7]. Consistency here is not an abstract slogan. It is the account invariant that available funds equal posted funds minus active reservations and other declared restrictions. Isolation matters because a cash-machine check may read the account while settlement processing is updating it. The reader should observe either the state before settlement or the state after settlement. It should never observe a torn state containing the posted debit plus the still-active hold.\n\nMessage retries add a second requirement, namely idempotence. Helland defines an idempotent operation as one whose repeated performance has the same effect as a single performance [8]. Settlement files and network messages can be delivered more than once, especially after timeouts where the sender cannot tell whether the first attempt succeeded. Processing the same settlement twice must therefore not debit the ledger twice or release unrelated holds. A durable transaction identity allows the receiver to recognize a replay and return the earlier outcome without applying the effect again.\n\nLong-lived payment flows also resemble sagas when authorization, capture, reversal and customer notification occur in separate systems. Garcia-Molina and Salem introduced sagas as sequences of subtransactions paired with compensating transactions that semantically undo earlier steps [9]. A reversal is such a compensation for an authorization that will not settle. Expiry is a time-based compensation when no completion arrives within the allowed window. Compensation must target the original reservation identity, because releasing an equal amount from a different reservation would corrupt another payment claim.\n\nInterchange messaging standards reinforce the importance of identity and message class. ISO 8583 defines structured messages for card-originated financial transactions, including authorization, financial, reversal and reconciliation functions [10]. The standard does not by itself guarantee correct account arithmetic. It does, however, show why software should distinguish message purpose and carry trace identifiers through the flow. A settlement record that cannot be linked to its authorization forces the account system into heuristic matching. Heuristics based only on amount and approximate time are exactly where stale holds and wrong releases begin.\n\nKleppmann warns that consistency is ultimately an application invariant, even when a database supplies transactions and isolation levels [11]. That warning fits the present audit closely. A database can commit both a settlement row and a hold row without knowing that they represent one obligation. The application must declare the invariant, enforce it in the transition logic, and test it under replay and reordering. Storage correctness alone does not prove balance correctness.\n\nA useful way to view the account is as a small ledger of claims rather than as one stored number. Posted entries claim that value has already moved. Active holds claim that value is promised to a pending payment. Available balance is a derived view over both claim sets. Deriving the view from explicit claims makes double counting visible, because the same identity appears in two claim sets at once. Storing only a mutable available-balance counter hides that duplication. Counter updates can drift through missed decrements, duplicated increments and partial failures, leaving no record of which claim caused the drift. Claim-based state is therefore easier to audit, reconcile and explain.\n\nThe distinction also separates safety from liveness in withdrawal decisions. Safety means the machine must not dispense money already promised to another obligation. Liveness means an affordable request should eventually succeed rather than remain blocked by a ghost claim. Checking the ledger balance alone threatens safety, because pending holds are ignored. Leaving stale holds after settlement threatens liveness, because affordable requests are refused. A correct algorithm must satisfy both properties together. That pairing is the theoretical heart of the audit.\n\nThe theoretical picture can now be summarized as three rules. First, an active hold and a posted settlement for the same authorization must never coexist as separate deductions. Second, the transition from hold to posted debit must be atomic or recoverable to an equivalent outcome. Third, repeated or reordered messages must be absorbed by identity-aware, idempotent processing. The approach section turns those rules into a concrete account model with exact arithmetic."
+    },
+    {
+      "title": "Approach",
+      "text": "The study uses a declared invented composite account created only for this audit. No real customer, bank, card, cash machine or transaction record was measured. The opening ledger balance is 1,000 generic currency units. One earlier card payment has been authorized for 400 units and remains pending. No overdraft facility, deposit hold, fee, interest charge or daily withdrawal limit is included. Those exclusions isolate the double-counting mechanism from unrelated reasons for refusal.\n\nThe method defines three state variables. Ledger balance L contains settled funds after posted debits and credits. Active holds H contains the sum of reservations that have not settled, reversed or expired. Available balance A is computed as L minus H, following the ledger-versus-available distinction described by regulators [1]. A cash withdrawal request of amount r is approved when r is less than or equal to A, assuming the password check has already passed. Password verification is treated as a separate gate, because the audit concerns the balance decision after authentication succeeds.\n\nThe headline sequence contains four events. First, the account opens with L equal to 1,000, H equal to 400 and A equal to 600. Second, the customer withdraws 500 units at the cash machine, so the posted ledger falls to 500 while the pending hold remains 400. Third, the earlier card payment settles for its full authorized amount of 400 units. Correct processing subtracts 400 from L and removes 400 from H in one transition, leaving L equal to 100, H equal to zero and A equal to 100. Fourth, the customer requests another 80 units, which should be approved.\n\nThe defective variant changes only the third event. Settlement still subtracts 400 from the ledger, but the matching hold is not released. The resulting state is L equal to 100, H equal to 400 and A equal to minus 300. The same 80-unit request is then declined. Comparing the two variants isolates the stale hold as the sole cause of the changed decision. Every other amount, event and rule remains identical.\n\nThe procedure also evaluates a declared parameter grid. The first cash withdrawal w takes values from 100 to 600 units in steps of 50, giving eleven values. The settlement amount s takes values from 100 to 400 units in steps of 50, giving seven values. The later request r takes values from 10 to 200 units in steps of 10, giving twenty values. The full grid therefore contains 11 times 7 times 20, which equals 1,540 combinations. For each combination, true available funds after settlement equal 1,000 minus w minus s. Defective available funds equal the true figure minus the stale 400-unit hold.\n\nA false decline is counted when the later request is affordable under true available funds but exceeds defective available funds. Formally, the request must satisfy r less than or equal to true available funds and r greater than defective available funds. Combinations where the request is genuinely unaffordable are not counted as false declines. Combinations where even the defective balance covers the request are also not counted. This definition measures decision harm rather than merely measuring the size of the accounting error.\n\nPartial settlement receives separate treatment because the authorized and final amounts can differ. In the partial case, the hold remains 400 units, the first withdrawal remains 500 units, and settlement posts only 340 units. Correct processing releases the entire reservation, because the authorization has completed for a smaller final amount. A residual defect reduces the hold by the settled 340 units but leaves 60 units active. A full stale-hold defect leaves all 400 units active. Comparing those outcomes shows why release logic must close the authorization, not merely subtract the settlement amount from it.\n\nThe method further examines three message-order cases. In the replay case, the same settlement message arrives twice with the same transaction identity. In the early-reversal case, a reversal arrives before a delayed settlement record for the same authorization. In the equal-amount case, two distinct authorizations share the same amount, and only one of them settles. These cases test whether identity, rather than amount, controls the transition. They are qualitative state checks, while the headline case and grid supply exact numerical evidence.\n\nFour acceptance criteria translate the analysis into software requirements. First, after settlement, no active hold may carry the settled authorization identity. Second, available balance must equal ledger balance minus active holds after every event. Third, replaying a settlement message must leave all three state variables unchanged. Fourth, settling one of two equal-amount authorizations must release only the matching reservation. A fifth criterion covers partial settlement, requiring the residual reservation to reach zero when the authorization closes. Replay criteria follow the idempotence principle that repeated delivery must not repeat the effect [8].\n\nThe method records decision outcomes separately from state errors. A combination can contain a wrong available balance without changing the immediate approval decision. Counting only false declines would understate the accounting defect, while counting only state errors would overstate immediate customer harm. Reporting both views prevents either exaggeration. The invariant check fails whenever a settled identity retains an active hold. The decision check fails only when a request falls inside the shifted boundary interval. Release criteria require both checks to pass, because a latent state error can become a customer-facing refusal at the next request.\n\nBoundary values receive explicit attention in the procedure. A request exactly equal to true available funds should be approved, because the rule uses less than or equal to. A request one unit above true available funds should be refused. A settlement exactly equal to the hold should close the reservation completely. A settlement one unit below the hold should still close it when the authorization is final. These edge cases prevent off-by-one and residual-amount defects from hiding inside average behavior.\n\nThe approach deliberately avoids statistical sampling and significance testing. The grid is an exhaustive enumeration of declared values, so its count is exact within the model. That exactness is also its limitation. The percentage describes the chosen grid, not the frequency of false declines at any real bank. Operational frequency would require production logs, hold durations, customer request patterns and institution-specific posting rules. The audit claim is narrower and stronger within its boundary: if the stale-hold defect exists, these are the decision errors it necessarily creates."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The headline case shows the defect in its clearest form. Before the first withdrawal, the ledger balance is 1,000 units and the pending authorization reserves 400 units. Available funds are therefore 600 units, not the full ledger figure. A 500-unit cash withdrawal is affordable and leaves 100 units of available headroom while the hold remains active. After dispensing, the ledger balance is 500 units, active holds remain 400 units, and available balance remains 100 units. Nothing about that state is erroneous, because the pending payment still needs its reservation.\n\nSettlement changes the representation of the obligation. The merchant claim is no longer merely reserved; it becomes a posted debit of 400 units. Correct processing moves the ledger from 500 to 100 and simultaneously moves active holds from 400 to zero. Available balance stays at 100 units across the transition. That stability is the signature of a correct hold-to-posting conversion. The customer neither gains nor loses spending power merely because a reserved payment became a settled payment.\n\nThe defective transition breaks that stability. Ledger balance still falls from 500 to 100, but active holds stay at 400. Available balance consequently falls from 100 to minus 300. The drop equals exactly the stale hold amount, even though no new purchase, fee or withdrawal occurred. An 80-unit request that was affordable before settlement becomes impossible after settlement under the defective calculation. The paradox is diagnostic: settlement of an already-reserved payment should not reduce available funds a second time. Regulatory definitions treat the hold as covering an authorized but unsettled obligation, not as a second obligation after settlement [2].\n\nThe size of the error deserves emphasis. True available balance after settlement is 100 units. Reported available balance is minus 300 units. The absolute error is 400 units, which is four times the true available amount. Expressed against the opening ledger balance, the error is 40 percent. A customer checking the account could reasonably interpret the negative figure as debt, although the ledger itself remains positive. The interface would be reporting a reservation ghost, not an actual overdraft.\n\nThe grid generalizes the headline arithmetic. True available funds after the first withdrawal and settlement equal 1,000 minus w minus s. Defective available funds equal that result minus 400. The decision boundary therefore shifts downward by exactly 400 units in every combination. Any later request lying above the defective boundary but at or below the true boundary changes from approval to refusal. That interval is wide relative to the tested request range, which explains the large false-decline count.\n\nExhaustive enumeration finds 945 false declines among 1,540 combinations. The proportion is 945 divided by 1,540, which equals approximately 61.4 percent. This percentage must be read with its declared boundary. It is not an estimate that 61.4 percent of real customers would be refused. It shows that, across a modest grid of plausible amounts, the stale hold very often sits exactly where it changes the decision. The defect is not confined to a knife-edge boundary case.\n\nThe grid also reveals where the defect does not change the immediate decision. If the later request is tiny and defective available funds still cover it, the withdrawal proceeds despite wrong accounting. If the request exceeds even true available funds, refusal is correct although the reported balance remains wrong. Those non-counted combinations should not be mistaken for safety. A wrong available balance can still mislead the customer, affect another channel, or become decisive for the next request. Decision counting measures one visible harm, while invariant checking catches the underlying state error in every combination.\n\nPartial settlement exposes a subtler version of the same problem. With a 400-unit hold, a 500-unit withdrawal and a 340-unit final settlement, correct processing leaves a ledger balance of 160 units and no active hold. Available balance is therefore 160 units. If software reduces the hold only by the settled amount, a 60-unit residual remains and available balance falls to 100 units. A request for 120 units would then be falsely declined, although the error is much smaller than in the full stale-hold case. If software leaves the entire hold active, available balance becomes minus 240 units and the error returns to 400 units.\n\nThe partial case clarifies the correct release rule. Settlement closes the authorization; it does not merely pay part of a continuing reservation unless the payment product explicitly supports multiple captures against one authorization. Stripe documentation for manual capture illustrates the broader principle that authorizing reserves funds for later capture and that uncaptured authorization eventually expires or is released [12]. Where a final capture is smaller than the reservation, the unused remainder must not linger as an unexplained claim. Product rules may allow incremental or multiple captures in specific settings, but those exceptions need explicit state, remaining amount and expiry. Silence should default to closure, not to a permanent residual.\n\nEqual-amount authorizations show why amount matching is unsafe. Imagine two pending holds of 150 units each, created by different merchants on the same day. When one payment settles for 150 units, an amount-only matcher might release the wrong hold or, in a defective implementation, release none because the match is ambiguous. Releasing the wrong hold can leave the settled identity active and free the still-pending identity. The total H may look correct immediately after settlement, which makes the bug harder to detect by totals alone. Later, when the second payment settles, the system may double-count or over-release depending on which ghost remains.\n\nIdentity-aware matching avoids that trap. Each authorization should carry a durable identifier from approval through clearing, settlement, reversal and expiry. The settlement transition should name the authorization it consumes. Database constraints can then enforce that one authorization identity has at most one active hold and at most one settlement posting. Audit logs should record the before-and-after values of L, H and A for that identity. With those records, a support team can explain a refusal by pointing to a specific reservation rather than to an opaque negative balance.\n\nReplay handling follows from the same identity discipline. If a settlement message is retried after a timeout, the second delivery should find the authorization already settled and make no further change. Without that guard, a replay could subtract the settlement from the ledger again, release a different hold, or drive H below zero. Each outcome violates a different part of the invariant. Idempotent processing converts an unavoidable network uncertainty into a harmless duplicate acknowledgement [8].\n\nEarly reversal requires careful state ordering. A reversal says the authorization will not be completed and its hold should be released. If a delayed settlement record arrives afterward, the system must decide whether that record is a genuine late presentment or a stale duplicate. Payment network rules and account agreements govern the business outcome, so software should not improvise silently. The safe engineering requirement is explicit conflict handling: flag the identity, preserve both messages, and apply the documented precedence rule. Quietly posting the debit while the hold is already gone may be correct in one product and wrong in another. Quietly ignoring it may leave a merchant unpaid. The audit point is that the conflict must be visible and rule-based.\n\nExpiry creates a related boundary. When an authorization expires without settlement, the hold must be released so that available funds rise back toward the ledger figure. If a settlement arrives after expiry, the account may face a debit that was no longer reserved. That event can legitimately reduce available balance at posting time, unlike the double-counting case. Distinguishing late settlement after expiry from settlement of an active hold is essential for customer explanation. The first is a timing risk created by delayed presentment. The second is a software defect in the transition.\n\nRecovery design should assume that failures will interrupt multi-step updates. The strongest design performs the ledger posting and hold release in one local database transaction. Where separate services own posting and reservation state, an outbox or durable workflow can record the intended transition and drive it to completion. Reconciliation jobs should search for settled identities that still have active holds and for active holds older than their expiry. Those jobs are safety nets, not substitutes for correct primary processing. A nightly repair still leaves customers exposed to false declines during the day.\n\nCustomer communication should reflect the same state model. A balance screen that shows only one number invites confusion when reservations exist. Showing ledger balance, pending holds and available balance as separate lines helps the customer verify the arithmetic. Each hold line should name the merchant or channel, the reserved amount and the expected release condition. After settlement, the pending line should disappear as the posted line appears. If both lines remain visible, the customer has direct evidence of the double count and support staff have a precise defect report. Clear balance presentation matters because customers reasonably rely on the available figure shown through digital and cash-machine channels [3].\n\nTesting should therefore include decision tests, invariant tests and message-order tests. Decision tests cover the headline sequence and boundary requests equal to true available funds. Invariant tests assert A equals L minus H after every event, including failures injected between writes. Message-order tests replay settlement, reverse before settlement, settle after expiry and settle one of two equal holds. Partial-settlement tests assert that the residual reaches zero when the authorization closes. Together, those tests convert the audit into a release gate that can run in continuous integration.\n\nThe educational value of the case is also substantial. The catalogue algorithm begins with password and balance checks, which are easy to draw as a flowchart. Adding one pending authorization turns the flowchart into a state machine with memory. Students can see why a correct local decision rule can still fail when its input state is stale. They can also compute the false-decline interval by hand and verify the grid with a short program. That progression connects elementary algorithm design to transaction processing without requiring a real bank account.\n\nDuration converts the accounting error into blocked liquidity over time. A stale 400-unit hold repaired after one day blocks 400 unit-days of available funds. The same ghost repaired after seven days blocks 2,800 unit-days. After thirty days, the blocked amount reaches 12,000 unit-days. Those products are simple, yet they give operations teams a severity measure beyond a single refusal count. A small residual hold that survives for a month can matter more than a large ghost repaired within minutes. Monitoring should therefore report both stale amount and stale age for every settled identity.\n\nThe same duration view helps prioritize repair queues. Ghost holds attached to accounts with frequent cash withdrawals deserve urgent correction, because each request may hit the shifted boundary. Ghost holds on dormant accounts still require correction, although immediate customer harm is less likely. Automatic release after identity verification is preferable to manual balance adjustment. Manual adjustment can fix the displayed number while leaving the settled identity and active hold inconsistent. The next reconciliation cycle may then recreate the error or release the wrong claim.\n\nSeveral limitations bound the conclusions. The composite account excludes overdraft credit, deposit availability schedules, fees, interest, currency conversion and multiple account holders. Real institutions may use available or ledger balance differently for authorization, posting and fee decisions. Network rules for authorization validity and reversal timing vary by product and merchant category. Those variations affect operational frequency and customer remedy, but they do not rescue the defective transition. In any model where a hold reserves funds before settlement, counting both the hold and the settled debit for the same identity remains double counting.\n\nA further limitation concerns the grid design. Withdrawal, settlement and request amounts were chosen as round declared values, not sampled from customer behavior. The 61.4 percent figure therefore measures sensitivity inside the model rather than prevalence in production. A bank seeking prevalence should replay anonymized event logs through correct and defective state machines. That replay would count actual false declines, measure stale-hold duration and identify which matching failures created ghosts. The present audit supplies the state machine and counting rule for such a replay.\n\nThe central finding remains exact and portable. Settlement must replace a hold, not accumulate beside it. When that replacement fails, available balance falls by the full stale reservation and affordable cash requests are refused. The repair is equally clear: match by identity, close the authorization atomically, absorb replays idempotently, release residuals on partial settlement, and reconcile ghosts continuously. Those rules protect both the customer at the machine and the integrity of the account ledger."
+    },
+    {
+      "title": "Conclusion",
+      "text": "The objective of this article was to audit a cash-machine balance check when a settled payment remains counted as a pending hold. The method used a declared invented composite account, an exact authorization state machine, a 1,540-combination grid and partial-settlement cases. The results show that correct settlement leaves 100 units available, while a stale 400-unit hold reports minus 300 units. That single ghost reservation falsely declines an affordable 80-unit request and produces 945 false declines across the declared grid. Partial settlement leaves a smaller but still decisive error when the unused residual is not released.\n\nThe conclusion is that available balance must count each authorization exactly once. Before settlement, the obligation appears as an active hold. After settlement, the same obligation appears as a posted ledger debit. Software should therefore match settlement to authorization by durable identity and close the hold in the same atomic transition. Replay protection, explicit reversal precedence, expiry handling and reconciliation for settled identities with active holds complete the defense. Atomic transition design, in the transaction-processing sense, is what prevents a crash from preserving the torn state [6].\n\nThe practical repair sequence follows directly from the state model. First, inventory every settled authorization that still carries an active hold. Second, release those ghost holds by identity and record the before-and-after available balance. Third, change the settlement transition so that posting and hold closure commit together. Fourth, add replay, partial-settlement, equal-amount and expiry tests to the release pipeline. Fifth, monitor stale amount multiplied by stale age so that slow repairs become visible before customers report refusals. That sequence repairs existing harm while preventing recurrence.\n\nThis contribution is a novel, reproducible audit bridge from a simple password-and-balance flowchart to transaction-processing correctness. It gives teachers a hand-checkable example and gives engineers acceptance tests for false declines, residual holds and equal-amount matching. Banks and software teams should therefore treat the exactly-once contribution invariant as a release gate, not as a display preference. When settlement replaces its hold cleanly, the cash machine decision becomes trustworthy again."
+    }
+  ],
+  "slug": "atm-available-balance-pending-hold-double-count-withdrawal-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Headline composite account states before and after settlement of the pending authorization.",
+      "rows": [
+        [
+          "State",
+          "Ledger balance L",
+          "Active holds H",
+          "Available balance A = L - H"
+        ],
+        [
+          "Opening with pending authorization",
+          "1000",
+          "400",
+          "600"
+        ],
+        [
+          "After 500-unit cash withdrawal",
+          "500",
+          "400",
+          "100"
+        ],
+        [
+          "After correct 400-unit settlement",
+          "100",
+          "0",
+          "100"
+        ],
+        [
+          "After defective settlement with stale hold",
+          "100",
+          "400",
+          "-300"
+        ],
+        [
+          "Later 80-unit request, correct state",
+          "100",
+          "0",
+          "Approved"
+        ],
+        [
+          "Later 80-unit request, defective state",
+          "100",
+          "400",
+          "Falsely declined"
+        ]
+      ],
+      "source": "Author's exact calculation from the declared invented composite account; no real customer or bank was measured."
+    },
+    {
+      "caption": "Partial-settlement outcomes for a 400-unit hold settling at 340 units after a 500-unit withdrawal.",
+      "rows": [
+        [
+          "Settlement handling",
+          "Ledger balance L",
+          "Active holds H",
+          "Available balance A"
+        ],
+        [
+          "Correct closure of authorization",
+          "160",
+          "0",
+          "160"
+        ],
+        [
+          "Residual hold not released",
+          "160",
+          "60",
+          "100"
+        ],
+        [
+          "Full stale hold retained",
+          "160",
+          "400",
+          "-240"
+        ],
+        [
+          "Error from residual defect",
+          "0",
+          "60",
+          "60 too low"
+        ],
+        [
+          "Error from full stale hold",
+          "0",
+          "400",
+          "400 too low"
+        ]
+      ],
+      "source": "Author's exact scenario calculation from the declared invented composite account."
+    }
+  ],
+  "title": "The Ghost Hold at the Cash Machine: Auditing Double-Counted Pending Authorizations in Available-Balance Withdrawal Decisions"
+}
