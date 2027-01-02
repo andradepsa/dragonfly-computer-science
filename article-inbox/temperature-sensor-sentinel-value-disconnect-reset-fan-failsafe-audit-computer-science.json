@@ -1,0 +1,277 @@
+{
+  "abstract": "The objective of this article is to audit what a fan controller does when its temperature sensor stops reporting temperature and starts reporting error codes instead. The method uses a declared invented composite trace of 360 readings taken every ten seconds, three controller policies, exact state counting, and an oracle that knows the true temperature. The results show that a naive threshold program keeps the fan off for fifteen dangerous minutes during a hot disconnect, because minus 127 looks like extreme cold. A simple range guard removes that danger in this trace, yet it still accepts the power-on reset value of 85 degrees as real heat. A sentinel-aware fail-safe policy never leaves the fan wrongly off, raises an alarm after thirty seconds, and pays for that safety with extra running time. The conclusion is that error values must never enter a control comparison as if they were measurements. A responsible program should therefore separate validity from value, declare a safe state, and make sensor failure visible. This contribution is a novel audit framework that extends threshold tuning into sentinel handling, alarm latency, and failure visibility.",
+  "article_type": "theoretical",
+  "author": "Paulo Sérgio de Andrade",
+  "bncc": "EM13MAT405",
+  "classification": [
+    "Computer Science"
+  ],
+  "declarations": {
+    "ai_use": "AI assistance was used in drafting and checking this article under the author's direction; all numerical results were verified by exact counting from the declared invented composite trace.",
+    "author_contributions": "The author conceived the sentinel-value audit, performed the exact counting, and wrote the article.",
+    "conflict_of_interest": "The author declares no conflict of interest.",
+    "data_availability": "All data are contained in the article: every composite segment, policy rule, threshold, count, and energy figure is stated in full and can be recalculated exactly.",
+    "ethics": "No human participants, animals, or personal data were involved. The temperature trace, room, and fan are a declared invented composite model created for this audit; no real sensor or installation was observed.",
+    "funding": "This work received no external funding.",
+    "license": "This article is distributed under the CC BY 4.0 license."
+  },
+  "discipline": "Computer Science",
+  "equations": [
+    "Readings in the composite hour: 360 readings x 10 seconds = 3600 seconds",
+    "Invalid readings: 90 + 30 + 60 = 180 of 360 readings, exactly one half",
+    "Policy A disagreement: 90 wrongly off + 30 wrongly on = 120 readings = 20 minutes",
+    "Policy B disagreement: 30 wrongly on readings = 5 minutes; wrongly off = 0",
+    "Policy C disagreement: 88 wrongly on readings; wrongly off = 0; alarm after 3 readings = 30 seconds",
+    "Wrongly-on energy, Policy C: 88 x 10 seconds x 45 watts = 39600 joules = 11 watt-hours",
+    "Mean reported value including sentinels: -31.8 degrees; mean valid value: 28.0 degrees; mean true value: 29.3 degrees"
+  ],
+  "journal": "Dragonfly Journal of Computer Science",
+  "keywords": [
+    "temperature sensor",
+    "sentinel value",
+    "fan controller",
+    "fail-safe design",
+    "embedded programming",
+    "sensor fault detection"
+  ],
+  "language": "en",
+  "orcid": "0009-0007-6299-2008",
+  "published_at": "2026-12-29T21:18:00Z",
+  "references": [
+    {
+      "authors": "Analog Devices (Maxim Integrated)",
+      "database": "analog devices",
+      "source": "Analog Devices datasheet",
+      "source_site": "https://uy.mouser.com/",
+      "title": "DS18B20 Programmable Resolution 1-Wire Digital Thermometer",
+      "url": "https://uy.mouser.com/pdfdocs/DS18B20.pdf",
+      "year": 2015
+    },
+    {
+      "authors": "Burton, M.",
+      "database": "github",
+      "source": "DallasTemperature library documentation",
+      "source_site": "https://deepwiki.com/",
+      "title": "Arduino Temperature Control Library (DallasTemperature) Quick Start",
+      "url": "https://deepwiki.com/milesburton/Arduino-Temperature-Control-Library/1.2-quick-start",
+      "year": 2026
+    },
+    {
+      "authors": "Avizienis, A.; Laprie, J.-C.; Randell, B.; Landwehr, C.",
+      "database": "ieee xplore",
+      "source": "IEEE Transactions on Dependable and Secure Computing",
+      "source_site": "https://ieeexplore.ieee.org/",
+      "title": "Basic Concepts and Taxonomy of Dependable and Secure Computing",
+      "url": "https://doi.org/10.1109/TDSC.2004.2",
+      "year": 2004
+    },
+    {
+      "authors": "Lee, E. A.; Seshia, S. A.",
+      "database": "mit press",
+      "source": "MIT Press",
+      "source_site": "https://mitpressbookstore.mit.edu/",
+      "title": "Introduction to Embedded Systems: A Cyber-Physical Systems Approach",
+      "url": "https://mitpressbookstore.mit.edu/book/9780262533812",
+      "year": 2017
+    },
+    {
+      "authors": "Leveson, N. G.",
+      "database": "addison-wesley",
+      "source": "Addison-Wesley",
+      "source_site": "http://users.ece.cmu.edu/",
+      "title": "Safeware: System Safety and Computers",
+      "url": "http://users.ece.cmu.edu/~koopman/depend/book/leves95.htm",
+      "year": 1995
+    },
+    {
+      "authors": "Isermann, R.",
+      "database": "elsevier",
+      "source": "Annual Reviews in Control",
+      "source_site": "https://www.sciencedirect.com/",
+      "title": "Model-based fault-detection and diagnosis - status and applications",
+      "url": "https://doi.org/10.1016/j.arcontrol.2004.12.002",
+      "year": 2005
+    },
+    {
+      "authors": "Koopman, P.",
+      "database": "drumnadrochit press",
+      "source": "Drumnadrochit Press",
+      "source_site": "http://www.koopman.us/",
+      "title": "Better Embedded System Software",
+      "url": "http://www.koopman.us/embsys/books/",
+      "year": 2010
+    },
+    {
+      "authors": "Barr, M.; Massa, A.",
+      "database": "o'reilly",
+      "source": "O'Reilly Media",
+      "source_site": "https://www.oreilly.com/",
+      "title": "Programming Embedded Systems with C and GNU Development Tools",
+      "url": "https://www.Oreilly.com/pub/pr/1633",
+      "year": 2006
+    },
+    {
+      "authors": "International Electrotechnical Commission",
+      "database": "iec",
+      "source": "International Electrotechnical Commission",
+      "source_site": "https://standards.globalspec.com/",
+      "title": "IEC 61508-1 Functional safety of electrical/electronic/programmable electronic safety-related systems - Part 1: General requirements",
+      "url": "https://standards.globalspec.com/std/1263397/en-61508-1",
+      "year": 2010
+    },
+    {
+      "authors": "White, E.",
+      "database": "o'reilly",
+      "source": "O'Reilly Media",
+      "source_site": "https://www.oreilly.com/",
+      "title": "Making Embedded Systems: Design Patterns for Great Software",
+      "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/",
+      "year": 2024
+    },
+    {
+      "authors": "Vuorikari, R.; Kluzer, S.; Punie, Y.",
+      "database": "european commission",
+      "source": "Publications Office of the European Union",
+      "source_site": "https://publications.jrc.ec.europa.eu/",
+      "title": "DigComp 2.2: The Digital Competence Framework for Citizens",
+      "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC128415",
+      "year": 2022
+    },
+    {
+      "authors": "Byun, Y.-S.; Kim, B.-H.; Jeong, R.-G.",
+      "database": "pubmed",
+      "source": "Sensors",
+      "source_site": "https://pmc.ncbi.nlm.nih.gov/",
+      "title": "Sensor Fault Detection and Signal Restoration in Intelligent Vehicles",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6695637/",
+      "year": 2019
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "text": "The catalogue variant behind this article is a temperature sensor that sends a reading while a program decides whether to switch on a fan. In its simplest classroom form, the rule fits in one line. If the reading reaches thirty degrees, the fan starts. If the reading falls below twenty-eight degrees, the fan stops. Between those two limits, the previous state continues, which prevents rapid switching near one boundary. That small hysteresis band already teaches an important lesson about state. A controller is not only a comparison. It also remembers what it did last, and that memory shapes the next decision.\n\nThe problem begins when the number arriving at the comparison is not a temperature at all. A widely used digital thermometer, the DS18B20, measures from minus fifty-five to plus one hundred twenty-five degrees Celsius [1]. Its temperature register holds plus eighty-five degrees after power-on reset, before any conversion has finished [1]. A popular software library adds another special value. When no valid reply arrives from the sensor, the library returns minus one hundred twenty-seven as a disconnected-device code [2]. Neither value describes the room. One describes a register that has not measured yet. The other describes a conversation that failed.\n\nA naive program cannot tell the difference, because both error values arrive in the same variable as genuine readings. Minus one hundred twenty-seven is far below any fan threshold, so it reads as extreme cold. Eighty-five is far above any comfort threshold, so it reads as extreme heat. The same broken sensor can therefore push the fan in opposite directions. Which direction occurs depends only on which failure happened first. A loose wire argues for switching the fan off. A reset or a premature read argues for switching it on. The physical room may have changed very little in either case.\n\nThis asymmetry is the central question of the audit. How much wrong behaviour does each failure value cause, and which guard removes the dangerous part? The question matters because fan control looks harmless in a school exercise. The same pattern, however, appears in greenhouse vents, battery enclosures, aquarium heaters, server cabinets, and incubators. In each setting, a sensor value drives an actuator. In each setting, an error code that masquerades as a measurement can drive that actuator wrongly. The fan is small, but the software pattern is general.\n\nThe gap addressed here is specific. Threshold choice, hysteresis width, sampling interval, smoothing, and sensor placement all receive frequent attention in beginner material. Sentinel handling receives much less, even though it decides behaviour exactly when hardware misbehaves. A program can have a perfectly tuned threshold and still fail dangerously. It fails because validity was never checked before value was used. This article therefore treats validity as a separate channel. Every reading must first earn the right to be compared with a threshold.\n\nThe contribution is a novel sentinel audit with three explicit policies and one declared composite trace. The first policy is the naive threshold program that many first sketches resemble. The second policy adds a physical range guard based on the sensor operating limits [1]. The third policy recognises both sentinel values, counts consecutive failures, forces a declared safe state, and raises an alarm. Comparing the three policies separates three different virtues. Those virtues are correctness during normal readings, safety during failure, and visibility of the failure itself.\n\nThe trace used for the comparison is invented, and the article says so wherever its numbers appear. No real room, fan, sensor, or student was observed. The composite trace contains three hundred sixty readings at ten-second intervals, covering exactly one hour. Half of those readings are invalid, which is deliberately harsher than a healthy installation. A harsh trace is useful for an audit because it exposes policy differences quickly. It should never be read as a claim about how often real sensors fail. Frequency in the field is a different empirical question.\n\nThree measures carry the argument. The first measure counts readings where the fan state disagrees with an oracle that knows the true temperature. The second measure splits disagreement into wrongly on and wrongly off, because those errors carry different risks. The third measure records alarm latency, meaning how long failure can continue before the program announces it. Energy use is reported as a secondary cost, using a declared forty-five watt fan. Together, these measures prevent a single accuracy number from hiding the dangerous direction.\n\nThe headline result can be stated before the details. In the composite hour, the naive policy is wrong for one hundred twenty readings, or twenty minutes. Ninety of those readings are dangerously wrong, with the fan off while the true temperature is thirty-three degrees. The range guard cuts total disagreement to thirty readings and removes the dangerous direction in this trace. The sentinel-aware fail-safe policy is wrong for eighty-eight readings, all in the safe direction, and it alarms. That ordering surprises readers who expect the safest policy to win every measure. Safety, accuracy, and visibility are different objectives, and the audit keeps them apart.\n\nA useful way to read the audit is as a story about trust. The program trusts the sensor completely, trusts the library return value completely, and trusts its own comparison completely. Each trust is reasonable in isolation. Together, they create a system with no scepticism anywhere. Engineering scepticism is not pessimism. It is the habit of asking what a value would look like if the world had misbehaved. Sentinel checking is that habit, written in code."
+    },
+    {
+      "title": "Theoretical Background",
+      "text": "Dependability theory gives precise names to what happens inside this small controller. A fault is the underlying cause, such as a loose wire or a supply dip. An error is the resulting incorrect internal state, here a variable holding minus one hundred twenty-seven or eighty-five. A failure is the delivered service deviating from its specification, here a fan standing still in a hot room [3]. The chain matters because each link offers a different place to intervene. Better wiring prevents some faults. Validity checks detect some errors. A safe state limits some failures. No single intervention covers the whole chain.\n\nThe same taxonomy distinguishes fault prevention, fault tolerance, fault removal, and fault forecasting [3]. Sentinel checking belongs mainly to fault tolerance, because the program continues operating despite a faulty input. Forcing the fan on belongs to failure response, because service degrades toward a chosen safe state. Raising an alarm supports fault removal, because a person can repair the wire. Counting failure episodes supports forecasting, because repeated disconnects predict a worsening connection. A one-line threshold program performs none of these functions. It assumes the input channel is perfect, which is the one assumption hardware rarely honours.\n\nCyber-physical systems thinking adds the physical half of the story. Computation and physical processes evolve together, and correctness depends on their interaction over time [4]. A fan controller is a modest cyber-physical system. The room warms and cools continuously, while the program samples discretely every ten seconds. Between samples, the program acts on old information. During a disconnect, it acts on false information. The distinction between stale truth and fresh falsehood is important. A held last-valid reading ages gracefully for a while. A sentinel value is wrong immediately and confidently.\n\nTiming also governs the eighty-five degree value. At twelve-bit resolution, a DS18B20 conversion can take up to seven hundred fifty milliseconds [1]. Reading the register before conversion completes can return the power-on reset value instead of a measurement. The value is therefore a timing symptom as much as a temperature symptom. Software that requests a conversion and waits properly avoids many such reads. Software that resets the sensor through a supply dip can still meet the value later. Defence in depth means handling the value even when timing discipline should prevent it.\n\nSystem safety literature warns against treating component correctness as system safety [5]. The sensor can behave exactly as its datasheet specifies, register reset value included. The library can behave exactly as its documentation specifies, disconnected code included. The threshold comparison can execute exactly as written. Yet the assembled system still leaves a hot room unventilated. Every component kept its local promise, and the system broke its global one. The missing promise was about the interface. Nobody specified which numbers were allowed to mean temperature.\n\nThat interface view explains why sentinel values are a design choice, not merely a nuisance. A library must return something when communication fails, and a float variable cannot hold an exception by itself. Choosing minus one hundred twenty-seven is clever, because the sensor cannot legitimately report it [1][2]. The value sits seventy-two degrees below the physical minimum. Any range check can therefore reject it with certainty. The design invites the caller to test before use. Trouble starts when example code prints the value without testing, and learners copy the shape of that example into control code.\n\nThe eighty-five degree value is harder, because it lies inside the physical range. A hot enclosure, an oven probe, or a motor housing could genuinely reach eighty-five degrees. Rejecting every eighty-five reading would blind the controller in exactly the hottest conditions. Accepting every eighty-five reading invites false alarms after each reset. This ambiguity cannot be solved by the number alone. It needs context, such as whether a conversion completed, whether the previous reading was near eighty-five, or whether a confirmation conversion agrees. Context turns an ambiguous value into a diagnosable event.\n\nFault detection research generalises this point through residuals and plausibility checks [6]. A residual compares what a sensor reports with what a model expects. For a room fan, the model can be extremely simple. Room temperature rarely jumps fifty degrees in ten seconds. It never falls to minus one hundred twenty-seven indoors. It seldom leaps from twenty-seven to exactly eighty-five and back again. Rate limits, range limits, and exact-sentinel tests are all elementary residual checks. They cost a few comparisons, yet they catch the failures that matter most here.\n\nEmbedded software practice adds a warning about silent degradation [7]. A controller that quietly holds its last state during a long disconnect may look calm while becoming blind. Calmness is not the same as health. Operators trust a quiet system, so silence itself becomes misleading evidence. An alarm, a blinking indicator, or a logged fault counter converts hidden blindness into visible maintenance work. Visibility is therefore a safety feature, not a cosmetic extra. The audit measures alarm latency precisely because delayed visibility extends exposure.\n\nThe safe-state question also needs care, because safe depends on the actuator. For a cooling fan, running unnecessarily wastes energy and adds noise. Standing still during overheating can damage equipment or spoil stored goods. The asymmetry usually favours running the fan when temperature is unknown. For a heater, the asymmetry reverses, and unknown temperature should switch heating off. No universal rule says actuators should turn on during sensor failure. The rule is that each system must declare its safer direction in advance. Declaring it during design beats discovering it during an incident.\n\nHysteresis interacts with failure handling in a subtle way. The band between twenty-eight and thirty degrees means the fan state depends on history. Holding state during invalid readings extends that history dependence. If the fan was on when the sensor disconnected, holding keeps cooling. If the fan was off, holding keeps the room unventilated. The same guard therefore protects in one episode and endangers in another. This dependence on the state at failure onset is easy to miss. It is also the reason a timed escalation to a safe state beats indefinite holding.\n\nRedundancy offers another theoretical lens, even with a single sensor. Analytical redundancy compares a reading against expectations derived from physics and history [6]. A room cannot cool by one hundred fifty-eight degrees in ten seconds. That physical bound is a free second opinion. It requires no extra hardware, only a remembered previous reading and a plausible rate limit. Temporal redundancy likewise asks whether a value persists across conversions. The confirmation rule for eighty-five degrees is temporal redundancy in its smallest form.\n\nAlarm management theory warns that alarms must be rare enough to remain meaningful. An alarm that cries during every brief glitch teaches operators to ignore it. The three-reading delay in Policy C balances detection speed against nuisance alarms. Thirty seconds of blindness is tolerable for a room fan. It might not be tolerable for a fast thermal process. Alarm delay is therefore a risk decision, not a coding convenience. It should scale with how quickly harm develops."
+    },
+    {
+      "title": "Approach",
+      "text": "The method is an exact-counting audit over a declared invented composite trace. Every step, criterion, and selection rule is stated so that another reader can rebuild the numbers. The sample contains three hundred sixty readings spaced ten seconds apart. That spacing gives six readings per minute and sixty minutes in total. Each reading pairs a true temperature with a reported value. The true temperature feeds only the oracle. The reported value feeds only the three controller policies. Keeping those channels separate prevents the policies from cheating.\n\nThe protocol divides the hour into six consecutive segments. First, sixty readings sit at a true and reported twenty-six degrees. Second, sixty readings sit at thirty-one degrees, so the fan should run. Third, ninety readings report minus one hundred twenty-seven while the true temperature reaches thirty-three degrees. Fourth, thirty readings report eighty-five while the true temperature falls to twenty-seven degrees. Fifth, sixty honest readings report twenty-seven degrees. Sixth, sixty readings report minus one hundred twenty-seven while the true temperature is twenty-nine degrees.\n\nThis selection of segments is deliberate rather than random. The first two segments prove that all policies behave during honest readings. The third segment tests the dangerous disconnect, where cold-looking error meets real heat. The fourth segment tests the reset value, where heat-looking error meets a cool room. The fifth segment lets every policy recover and switch the fan off honestly. The sixth segment tests a disconnect that begins from the off state. Together, the segments cover both sentinels and both starting states.\n\nThe oracle applies the same hysteresis rule to true temperature. It switches on at thirty degrees or above. It switches off below twenty-eight degrees. Between those limits, it holds its previous state. The oracle is not a proposed product. It is a measuring instrument that defines correctness for counting. Without an oracle, wrongly on and wrongly off cannot be separated. With an oracle, every reading receives an unambiguous verdict. That clarity is the main benefit of a composite trace over anecdote.\n\nPolicy A is the naive threshold program. It compares every reported value directly with the hysteresis limits. It performs no validity test of any kind. Minus one hundred twenty-seven therefore switches the fan off. Eighty-five therefore switches the fan on. Policy A represents the first sketch that a learner might write after seeing a sensor example. Its inclusion is not mockery. It is the baseline that shows what unguarded comparison costs when hardware misbehaves.\n\nPolicy B adds one physical range guard. A reported value outside minus fifty-five to plus one hundred twenty-five degrees is ignored, and the fan holds its previous state [1]. Values inside the range enter the hysteresis comparison normally. This policy rejects the disconnected code with certainty. It cannot reject the reset value, because eighty-five lies inside the range. Policy B therefore tests how far a single cheap check can go. Many real programs stop at exactly this level of defence.\n\nPolicy C is the sentinel-aware fail-safe design. It treats minus one hundred twenty-seven as invalid, following the library contract [2]. It also treats an exact eighty-five reading as suspect until a conversion-complete context confirms it. In this trace, no such confirmation exists, so eighty-five counts as invalid. The policy counts consecutive invalid readings. During the first two, it holds the previous fan state. From the third consecutive invalid reading onward, it forces the fan on and raises an alarm.\n\nThe three-reading delay before escalation is a chosen criterion, not a law of nature. One invalid reading can be a transient bus glitch. Two can still be a brief disturbance. Three consecutive failures over thirty seconds suggest a persistent fault. Embedded design guidance repeatedly stresses explicit handling of peripheral failure modes rather than hoping they stay rare [8]. Functional safety standards likewise expect a defined safe state and a defined response to detected faults [9]. The audit adopts those expectations in miniature, without claiming any certification.\n\nAnalysis compares the policies on five quantities. Total disagreement counts readings where fan state differs from the oracle. Wrongly-on readings count unnecessary running. Wrongly-off readings count missing cooling, which is the dangerous direction here. Alarm latency counts readings from failure onset until the alarm first rises. Energy use multiplies fan-on readings by ten seconds and forty-five watts. A data review also computes the mean of reported values, to show how sentinels poison simple statistics. Each quantity is an exact count or a direct product, with no sampling uncertainty.\n\nTwo exclusion rules keep the audit honest. First, no claim is made about real failure frequency, because the trace is invented. Second, no claim is made about thermal outcomes, because room temperature is prescribed rather than simulated. The fan does not cool the composite room, and the room does not respond to the fan. This simplification isolates software policy from building physics. It also limits the conclusions to decision quality, alarm behaviour, and relative energy waste. Those limits are stated again where the results are interpreted.\n\nA sensitivity check accompanies the main counting, without changing the trace. If the escalation delay were one reading instead of three, Policy C would alarm ten seconds after onset. Its wrongly-on count would grow by four readings across the two disconnect episodes. If the delay were six readings, the alarm would wait a full minute. Wrongly-on readings would fall slightly, while silent blindness would double. This sensitivity framing shows that the delay trades visibility against energy. The chosen three readings sit between nervous and negligent.\n\nThe comparison also records what each policy would log, because logs shape later decisions. Policy A logs temperatures, including impossible ones. Policy B logs temperatures and silently drops invalid readings. Policy C logs temperatures, invalid episodes, alarm intervals, and recovery moments. Reviewing those logs after the hour gives three different histories. Only the third history explains why the fan ran. Auditability is thus part of the method, not an afterthought added for presentation."
+    },
+    {
+      "title": "Development and Discussion",
+      "text": "The honest segments behave exactly as a teacher would hope. During the first sixty readings at twenty-six degrees, every policy keeps the fan off. During the next sixty readings at thirty-one degrees, every policy switches the fan on. No policy earns any advantage there, which is precisely the point. Sentinel handling should be invisible during healthy operation. A guard that disturbs normal readings would trade one problem for another. All three policies pass the healthy hour-half without disagreement.\n\nThe dangerous segment separates them immediately. For ninety readings, the true temperature is thirty-three degrees while the sensor reports minus one hundred twenty-seven. Policy A reads extreme cold and switches the fan off at the first invalid reading. It then stays off for the full fifteen minutes. Those ninety readings are all wrongly off. Nothing in Policy A notices, logs, or announces the failure. From outside, the system looks like a fan that simply decided the room was cold.\n\nPolicy B survives this segment by holding its previous state. The fan was already on when the disconnect began, so holding keeps it on. All ninety readings agree with the oracle. This success is real, but it is partly luck. Holding preserves whatever state existed at failure onset. Had the disconnect begun while the fan was off, holding would have preserved the dangerous state instead. The sixth segment tests exactly that case. A guard whose protection depends on timing luck deserves scrutiny, even when its numbers look good.\n\nPolicy C also keeps the fan on throughout the dangerous segment. It holds during the first two invalid readings, then escalates to forced-on with an alarm. The alarm rises at the third invalid reading, thirty seconds after failure onset. That announcement changes the meaning of the episode. Cooling continues, and a human learns that the sensor needs attention. Policy B cools silently, while Policy C cools loudly. For maintenance, loudness is a feature. A silent success today can become a silent failure tomorrow.\n\nThe reset segment reverses the trap. For thirty readings, the true temperature is twenty-seven degrees while the reported value is eighty-five. Policy A believes the heat and runs the fan for five unnecessary minutes. Policy B also believes it, because eighty-five passes the range guard. Both policies accumulate thirty wrongly-on readings. The energy waste is small, at three point seven five watt-hours for a forty-five watt fan. The diagnostic waste is larger, because neither policy records that anything unusual happened.\n\nPolicy C treats the eighty-five readings as invalid, since no conversion-complete confirmation exists in the trace. However, its fail-safe state is fan-on, so it also runs during this segment. The invalid count simply continues from the preceding disconnect, because no valid reading intervened. In total, one hundred twenty consecutive readings are invalid across the two segments. Policy C alarms through almost all of them. Its fan state is wrong for the thirty reset readings, yet its alarm correctly says the sensor channel is untrustworthy.\n\nThat result deserves emphasis, because it blocks a simplistic ranking. Policy C is not more accurate than Policy B in this trace. It is more honest about uncertainty. When temperature is unknown, some fan state must be chosen, and either choice can be wrong. Policy C chooses the safer wrongness and announces the uncertainty. Policy B chooses by accident of history and announces nothing. Judging only by disagreement counts would crown Policy B. Judging by dangerous disagreement and visibility reverses the verdict.\n\nThe recovery segment shows that none of the policies latches forever. Sixty honest readings at twenty-seven degrees switch every fan off. Policy C clears its invalid counter and silences the alarm. This recovery behaviour matters for real deployments. A fail-safe that needs manual reset after every glitch will eventually be disabled by annoyed users. Automatic recovery on valid data keeps the protection politically sustainable. The alarm history should still be logged, even after the alarm itself clears.\n\nThe final segment begins a disconnect from the off state. Sixty readings report minus one hundred twenty-seven while the true temperature is twenty-nine degrees. The oracle holds the fan off, because twenty-nine lies inside the hysteresis band and the previous oracle state was off. Policy A also stays off, accidentally agreeing with the oracle. Policy B holds off as well, again agreeing. Policy C holds for two readings, then forces the fan on and alarms for the remaining fifty-eight readings.\n\nThose fifty-eight readings are Policy C being visibly cautious. The true temperature might have been rising toward danger, and the program cannot know. Running the fan costs eleven watt-hours across the whole trace in wrongly-on energy. That cost buys a guarantee that unknown temperature never means silent stillness. Whether the price is acceptable depends on the application. For a bedroom fan, maybe not. For a battery cabinet or a greenhouse on a hot day, almost certainly yes.\n\nThe totals summarise the trade-off cleanly. Policy A disagrees with the oracle on one hundred twenty readings, split into ninety wrongly off and thirty wrongly on. Policy B disagrees on thirty readings, all wrongly on. Policy C disagrees on eighty-eight readings, also all wrongly on. Only Policy A ever leaves the fan wrongly off. Only Policy C ever raises an alarm. Energy use follows fan-on counts, at ninety, one hundred eighty, and two hundred thirty-eight readings respectively. Accuracy, safety, and visibility crown three different winners.\n\nSimple statistics suffer even worse than control decisions. The mean of all reported values in the trace is about minus thirty-one point eight degrees. That number describes no room that ever existed. The mean true temperature is about twenty-nine point three degrees. The mean of the one hundred eighty valid reported readings is exactly twenty-eight degrees. A dashboard averaging raw values would display nonsense with two decimal places. Sentinel filtering is therefore also a data-quality requirement, not only a control requirement.\n\nLogging deserves the same discipline as control. A log that stores minus one hundred twenty-seven as temperature corrupts every later analysis. A better log stores value and validity as separate fields. It also stores the reason for invalidity, distinguishing disconnect from reset-suspect readings. Those reasons point to different repairs. Disconnect suggests wiring, pull-up, or addressing problems. Reset-suspect suggests timing, supply, or conversion management. Merging both into one generic error slows diagnosis. Preserving the distinction costs one extra field.\n\nRecent embedded practice emphasises designing for hardware difficulty rather than assuming clean peripherals [10]. Sensors disconnect, buses glitch, supplies dip, and connectors corrode. A controller that only works when every reading is honest is a demonstration, not a product. The sentinel audit turns that general advice into countable behaviour. It asks what the fan does during the worst fifteen minutes, not only during the best hour. That question belongs in design reviews, classroom rubrics, and acceptance tests alike.\n\nDigital competence frameworks make a parallel point for learners [11]. Programming competence includes solving problems with digital tools, not merely producing code that runs once. A student who handles sensor failure explicitly demonstrates deeper understanding than one who tunes thresholds alone. The fan exercise can therefore assess validity reasoning directly. Learners can be asked to predict policy behaviour before running the trace. Prediction exposes whether they see minus one hundred twenty-seven as cold or as missing information. That distinction is the conceptual heart of the exercise.\n\nSensor fault detection in larger systems uses richer machinery, including model-based residuals and signal restoration [12]. A room fan needs none of that complexity. Range checks, sentinel tests, consecutive-failure counting, and a declared safe state cover the observed failure modes. Simplicity is a virtue here because every rule can be explained and tested. The audit deliberately avoids machine learning, adaptive thresholds, and statistical filtering. Those tools answer different questions. This question is whether error values are allowed to impersonate measurements.\n\nSeveral limitations bound the conclusions. The trace is invented, so its segment lengths carry no frequency information. True temperature is prescribed, so thermal feedback from the fan is absent. Only one sensor is present, so voting and redundancy are untested. The eighty-five ambiguity is resolved by assumption, because conversion context is absent. A genuinely hot enclosure would need the confirmation-conversion rule discussed earlier. Each limitation suggests a follow-up audit rather than undermining the counting method itself.\n\nA confirmation rule for eighty-five deserves a concrete sketch. When an exact eighty-five arrives without conversion-complete context, the program requests a fresh conversion and waits the full conversion time. If the new reading is also near eighty-five, the heat is accepted as real. If it returns to a plausible room value, the first reading is logged as a reset artefact. This costs under a second of delay. It converts an ambiguous sentinel into a tested hypothesis. Few safety improvements are that cheap.\n\nThe same sketch clarifies why exact equality is the right test. A genuine temperature of eighty-five point zero six two five degrees is not the reset value. The register reset pattern corresponds to exactly eighty-five point zero. Testing a narrow band around eighty-five would reject some genuine hot readings. Testing exact equality targets the artefact precisely. Floating-point caution still applies, so comparing the raw register pattern is cleaner where the library exposes it. Precision about the artefact prevents overbroad rejection.\n\nConsider how each policy fails a maintenance interview after the composite hour. Policy A reports a cold spell and a heat spike that never happened. Policy B reports a heat spike and says nothing about two disconnects. Policy C reports two sensor-fault episodes, their durations, and the safe-state response. A technician receiving the third report knows where to look first. Wiring and conversion timing become the suspects, in that order. Good fault reporting shortens repair time before any tool is lifted.\n\nThe energy numbers also deserve a calmer reading than they usually receive. Policy C uses about eighteen watt-hours more than Policy A across the hour. That difference is roughly the energy of a phone charge. In exchange, it removes fifteen minutes of missing cooling during real heat. Framed that way, the fail-safe premium looks modest. Framed only as a percentage increase, it looks extravagant. Percentages without absolute quantities mislead energy debates. The audit therefore reports both readings and watt-hours."
+    },
+    {
+      "title": "Conclusion",
+      "text": "This article set out to audit a fan controller whose sensor sometimes reports error codes instead of temperature. The objective was to measure wrong behaviour under two sentinel values, minus one hundred twenty-seven and eighty-five. The method compared three policies over a declared invented composite trace of three hundred sixty readings. An oracle knowing the true temperature separated wrongly-on from wrongly-off disagreement. Alarm latency and energy use completed the picture. The contribution is a novel sentinel audit that extends threshold tuning into validity, safe state, and failure visibility.\n\nThe results show a clear ordering of dangers. The naive policy leaves the fan off for fifteen minutes in a thirty-three degree room. That single episode accounts for ninety dangerously wrong readings. A range guard removes that danger in this trace, yet accepts the reset value as heat. The sentinel-aware fail-safe policy never leaves the fan wrongly off. It alarms after thirty seconds and pays with eighty-eight safely wrong readings. Therefore, validity checking is not optional decoration on a threshold program. It is the difference between cooling and confident stillness.\n\nThree design rules follow for any similar controller. First, separate validity from value before any comparison, average, or log entry. Second, declare the safe state for unknown input during design, choosing the direction by actuator risk. Third, make persistent failure visible through an alarm, indicator, or fault counter. A fourth rule handles ambiguity. Suspect values inside the physical range need context or confirmation, not blind acceptance or blind rejection. Together, these rules cost a handful of comparisons and one counter.\n\nThe classroom value matches the engineering value. Learners meet state, hysteresis, timing, and failure handling in one small program. They also meet the idea that numbers carry provenance. A reading is not just a magnitude, but a claim made by a device under conditions. Checking those conditions is part of programming, not an advanced extra. The fan still switches on at thirty degrees. It simply refuses to take orders from a disconnected wire.\n\nDependability language summarises the lesson without exaggeration [3]. The fault was a loose connection or a reset. The error was a sentinel value sitting in a temperature variable. The failure was a fan obeying that value as if it were weather. Intervening at the error stage is cheapest, because validity tests cost almost nothing. Intervening at the failure stage, through a safe state, bounds the harm when detection is imperfect. Visibility then recruits a human to remove the fault itself.\n\nFuture audits can extend the same counting method in several directions. A second sensor would allow voting and disagreement detection. A thermal model would allow the fan to change the true temperature it responds to. A heater variant would reverse the safe direction and test whether designers notice. A confirmation-conversion variant would measure how quickly eighty-five ambiguity resolves. Each extension keeps the oracle idea, because counted disagreement beats impressionistic claims. The method travels well beyond one fan.\n\nThe final recommendation is deliberately small enough to teach. Check validity before value. Count consecutive failures. Declare the safe state. Announce persistent faults. Confirm ambiguous readings. Those five habits fit on an index card, yet they transform the controller behaviour during hardware trouble. A program that follows them may still waste some energy. It will not mistake a broken wire for a cold room. That refusal is the whole point."
+    }
+  ],
+  "slug": "temperature-sensor-sentinel-value-disconnect-reset-fan-failsafe-audit-computer-science",
+  "tables": [
+    {
+      "caption": "Declared invented composite trace segments, ten seconds per reading, with oracle fan state from true temperature.",
+      "rows": [
+        [
+          "Segment",
+          "Readings",
+          "True temperature",
+          "Reported value",
+          "Oracle fan"
+        ],
+        [
+          "Honest cool",
+          "60",
+          "26 degrees",
+          "26 degrees",
+          "Off"
+        ],
+        [
+          "Honest warm",
+          "60",
+          "31 degrees",
+          "31 degrees",
+          "On"
+        ],
+        [
+          "Hot disconnect",
+          "90",
+          "33 degrees",
+          "-127 sentinel",
+          "On"
+        ],
+        [
+          "Cool reset",
+          "30",
+          "27 degrees",
+          "85 sentinel",
+          "Off"
+        ],
+        [
+          "Honest recovery",
+          "60",
+          "27 degrees",
+          "27 degrees",
+          "Off"
+        ],
+        [
+          "Mild disconnect",
+          "60",
+          "29 degrees",
+          "-127 sentinel",
+          "Off"
+        ]
+      ],
+      "source": "Author's exact counting from the declared invented composite trace; no real sensor, room, or fan was observed."
+    },
+    {
+      "caption": "Policy outcomes over the composite hour with a declared forty-five watt fan.",
+      "rows": [
+        [
+          "Policy",
+          "Fan-on readings",
+          "Wrongly off",
+          "Wrongly on",
+          "Alarm",
+          "Energy"
+        ],
+        [
+          "A naive threshold",
+          "90",
+          "90",
+          "30",
+          "Never",
+          "11.25 watt-hours"
+        ],
+        [
+          "B range guard",
+          "180",
+          "0",
+          "30",
+          "Never",
+          "22.5 watt-hours"
+        ],
+        [
+          "C sentinel fail-safe",
+          "238",
+          "0",
+          "88",
+          "After 30 seconds",
+          "29.75 watt-hours"
+        ],
+        [
+          "Oracle",
+          "150",
+          "0",
+          "0",
+          "Not applicable",
+          "18.75 watt-hours"
+        ]
+      ],
+      "source": "Author's exact state counting from the declared invented composite trace."
+    }
+  ],
+  "title": "When the Sensor Lies in Numbers: A Sentinel-Value Fail-Safe Audit of a Temperature Fan Controller"
+}
